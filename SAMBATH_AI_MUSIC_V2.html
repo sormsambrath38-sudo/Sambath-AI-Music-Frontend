@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMBATH AI MUSIC — V1</title>
+<style>
+:root{
+  --bg:#07060b;--panel:#111018;--panel2:#17151f;--text:#fff;
+  --muted:#aaa5b5;--accent:#9b5cff;--accent2:#6b36d9;--border:#292632;
+}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#28163e 0,#07060b 43%);color:var(--text);font-family:Arial,"Noto Sans Khmer",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit} button{cursor:pointer}
+.nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1a24;background:rgba(7,6,11,.78);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}
+.logo{font-weight:900;letter-spacing:.4px}.logo span{color:#b87cff}
+.navlinks{display:flex;gap:6px}.navlinks button,.lang button{background:transparent;border:0;color:var(--muted);padding:9px 11px;border-radius:9px}.navlinks button.active,.lang button.active{color:#fff;background:#181420}
+main{max-width:1050px;margin:auto;padding:30px 18px 70px}
+.view{display:none}.view.active{display:block}
+.hero{text-align:center;padding:50px 10px 34px}.badge{display:inline-block;border:1px solid #3c2c54;background:#120d1b;color:#d8c4ef;border-radius:999px;padding:7px 12px;font-size:12px}
+h1{font-size:clamp(34px,8vw,62px);line-height:1.03;margin:18px 0 12px} h1 span{color:#b87cff}
+.hero p{color:var(--muted);max-width:670px;margin:auto;line-height:1.7;font-size:16px}
+.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));padding:14px 20px;border-radius:13px;font-weight:800;box-shadow:0 12px 30px #6e3cba33}
+.hero .primary{margin-top:24px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 42px}.card{background:#111018d9;border:1px solid var(--border);border-radius:18px;padding:20px}.icon{font-size:25px}.card h3{margin:9px 0 5px}.card p{margin:0;color:var(--muted);line-height:1.5}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.section-title h2{margin:0;font-size:27px}
+.builder{background:#111018e8;border:1px solid var(--border);border-radius:22px;padding:20px}
+label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textarea,select{width:100%;background:#0c0b10;border:1px solid #302b39;color:#fff;border-radius:11px;padding:13px;outline:none} textarea{min-height:180px;resize:vertical} input:focus,textarea:focus,select:focus{border-color:#9b5cff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.field{margin-top:15px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}
+.generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}
+.result{display:none;margin-top:16px;border:1px dashed #443850;border-radius:15px;padding:16px;background:#0d0b12}.result.show{display:block}
+.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}
+.empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}
+.auth-error{color:#ff9a9a}.auth-ok{color:#9ee6b0}
+.account{display:grid;grid-template-columns:1fr 1fr;gap:14px}.account .card{min-height:110px}
+.footer{text-align:center;color:#716c79;border-top:1px solid #19161f;padding:25px 10px;font-size:12px;margin-top:45px}
+@media(max-width:720px){.cards,.row,.account{grid-template-columns:1fr}.nav{padding:0 12px}.navlinks button{padding:8px 7px}.logo{font-size:13px}.hero{padding-top:38px}}
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">SAMBATH <span>AI MUSIC</span></div>
+  <div class="navlinks">
+    <button class="active" data-view="create">🎵 Create</button>
+    <button data-view="songs">🎼 My Songs</button>
+    <button data-view="account">👤 Account</button>
+  </div>
+  <div class="lang"><button class="active">🇰🇭</button><button>EN</button></div>
+</nav>
+
+<main>
+<section id="create" class="view active">
+  <div class="hero">
+    <div class="badge">SAMBATH AI MUSIC • V1</div>
+    <h1>បង្កើតចម្រៀង <span>AI</span> របស់អ្នក</h1>
+    <p>បញ្ចូល Lyrics របស់អ្នក ជ្រើសសំឡេង និង Style រួចរៀបចំសម្រាប់បង្កើតជាចម្រៀង។</p>
+    <button class="primary" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">🎵 ចាប់ផ្តើមបង្កើត</button>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="icon">✍️</div><h3>Lyrics</h3><p>ដាក់បទចម្រៀងរបស់អ្នកជាភាសាខ្មែរ ឬភាសាផ្សេងៗ។</p></div>
+    <div class="card"><div class="icon">🎤</div><h3>Vocal</h3><p>ជ្រើស Male, Female ឬ Duet តាមបទដែលអ្នកចង់បាន។</p></div>
+    <div class="card"><div class="icon">🎚️</div><h3>Style</h3><p>កំណត់ Mood, Music Style និង Tempo មុនពេល Generate។</p></div>
+  </div>
+
+  <div id="builder" class="builder">
+    <div class="section-title"><h2>🎼 បង្កើតចម្រៀង</h2></div>
+    <div class="field">
+      <label>ចំណងជើងបទចម្រៀង</label>
+      <input id="title" placeholder="ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន">
+    </div>
+    <div class="field">
+      <label>Lyrics</label>
+      <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>
+    </div>
+        <div class="field">
+      <label>🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង</label>
+      <textarea
+        id="songDescription"
+        rows="5"
+        placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន... ឧ. បទមនោសញ្ចេតនាសោកសៅ សំឡេងបុរសធ្ងន់ៗ មានព្យាណូ ហ្គីតា និងសំឡេងភ្លៀងធ្លាក់..."
+      ></textarea>
+      <small class="note">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
+    </div>
+    <div class="row">
+      <div>
+        <label>Vocal</label>
+        <div class="choice" id="vocal">
+          <button class="selected">🎤 Male</button><button>🎤 Female</button><button>🎤 Duet</button>
+        </div>
+      </div>
+      <div>
+        <label>Mood</label>
+        <select id="mood"><option>Emotional</option><option>Sad</option><option>Romantic</option><option>Dark</option><option>Hopeful</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Music Style</label>
+        <select id="style"><option>Khmer Emotional Pop</option><option>Rainy Bar / Blues</option><option>Acoustic Ballad</option><option>Modern Pop</option><option>Slow Rock</option></select>
+      </div>
+      <div>
+        <label>Tempo</label>
+        <select id="tempo"><option>Slow • 60–70 BPM</option><option>Medium • 80–100 BPM</option><option>Fast • 110–130 BPM</option></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Instrumental</label>
+      <div class="choice" id="instrumental"><button class="selected">🎤 Vocal Song</button><button>🎹 Instrumental Only</button></div>
+    </div>
+    <button class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>
+    <div id="status" class="note">បានភ្ជាប់ផ្លូវ Backend។ សូម Login មុនពេល Generate។</div>
+    <div id="requestBox" class="result">
+      <div class="result-title">🔌 Backend Request Preview</div>
+      <pre id="requestPreview" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>
+    </div>
+    <div id="result" class="result">
+      <div class="result-title" id="resultTitle">Backend response</div>
+      <pre id="backendResponse" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>
+    </div>
+  </div>
+</section>
+
+<section id="songs" class="view">
+  <div class="section-title">
+    <h2>🎼 ចម្រៀងរបស់ខ្ញុំ</h2>
+    <button class="small" data-view="create">＋ Create Song</button>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:15px;flex-wrap:wrap;">
+    <button class="small" id="refreshSongsBtn">🔄 Refresh Songs</button>
+    <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>
+  </div>
+
+  <div id="songsList">
+    <div class="empty">
+      មិនទាន់មានបទចម្រៀងទេ។<br>
+      បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។
+    </div>
+  </div>
+</section>
+
+<section id="account" class="view">
+  <div class="section-title"><h2>👤 Account</h2></div>
+  <div class="builder">
+    <div id="authStatus" class="note">សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។</div>
+    <div id="authForms">
+      <div class="row">
+        <div>
+          <label>Email</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="យ៉ាងតិច 8 តួអក្សរ">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="loginBtn">🔐 Login</button>
+        <button class="small" id="registerBtn">＋ Register</button>
+      </div>
+    </div>
+    <div id="signedInBox" class="result">
+      <div class="result-title">បាន Login រួចហើយ</div>
+      <p id="signedInEmail" class="note"></p>
+      <p id="signedInRole" class="note"></p>
+      <button class="small" id="checkBackendBtn" type="button">🔌 សាកល្បង Backend Login</button>
+      <button class="small" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+  
+  <div id="adminDashboard" class="result" style="margin-top:16px">
+    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>
+
+    <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>
+
+    <button class="small" id="loadAdminOverview" type="button">
+      🔄 Load Dashboard
+    </button>
+
+    <div id="adminOverviewStatus" class="note">
+      ចុច Load Dashboard ដើម្បីទាញយកទិន្នន័យ។
+    </div>
+
+    <div id="adminOverviewData"></div>
+    
+<hr style="margin:18px 0;border-color:#334155">
+
+<h3>👥 User Management</h3>
+
+<button class="small" id="loadAdminUsers" type="button">
+  👥 Load All Users
+</button>
+
+<div id="adminUsersStatus" class="note">
+  ចុច Load All Users ដើម្បីមើលបញ្ជីអ្នកប្រើប្រាស់។
+</div>
+
+<div id="adminUsersData"></div>
+  </div>
+  <div class="cards" style="margin-top:16px">
+    <div class="card"><h3>🔒 Account Security</h3><p>Password ត្រូវបានគ្រប់គ្រងដោយ Supabase Auth។ កុំចែករំលែក Password ជាមួយអ្នកណា។</p></div>
+    <div class="card"><h3>🌐 Language</h3><p>Khmer និង English UI។ ភាសា UI មិនកំណត់ភាសា Lyrics ទេ។</p></div>
+    <div class="card"><h3>🛡️ Privacy</h3><p>អ្នកប្រើប្រាស់នីមួយៗប្រើគណនីផ្ទាល់ខ្លួន។</p></div>
+  </div>
+</section>
+</main>
+
+<div class="footer">SAMBATH AI MUSIC • Create Your Music. Tell Your Story.</div>
+
+<script>
+// 1) Public frontend configuration.
+// The publishable key is designed for browser use. NEVER put a Supabase secret/service-role key here.
+const SUPABASE_URL = "https://ogmbgoqukzingsmeuwjb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MMtfT6fIeMETq-b_mUnX4g_o6QXQTSZ";
+const BACKEND_URL = "https://sambath-ai-music-backend.onrender.com";
+
+let supabaseClient = null;
+if (window.supabase && SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE") {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+}
+
+// Existing navigation.
+document.querySelectorAll('[data-view]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const id=btn.dataset.view;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById(id)?.classList.add('active');
+    document.querySelectorAll('.navlinks button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+    window.scrollTo({top:0,behavior:'smooth'});
+
+    if(id === 'create' && typeof updateCreateStatus === 'function'){
+      updateCreateStatus();
+    }
+  });
+});
+document.querySelectorAll('.choice').forEach(group=>{
+  group.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+    group.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+    btn.classList.add('selected');
+  }));
+});
+function getSelected(id){
+  const el=document.querySelector('#'+id+' .selected');
+  return el ? el.textContent.trim() : '';
+}
+async function generateDemo(){
+  const title=document.getElementById('title').value.trim();
+  const lyrics=document.getElementById('lyrics').value.trim();
+  const songDescription=document.getElementById('songDescription').value.trim();
+  const result=document.getElementById('result');
+  const requestBox=document.getElementById('requestBox');
+  const status=document.getElementById('status');
+  const button=document.getElementById('generateBtn');
+  if(!title || !lyrics){alert('សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។');return;}
+  if(!supabaseClient){status.textContent='មិនទាន់ភ្ជាប់ Supabase Key ទេ។';return;}
+  const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+  if(sessionError || !session){
+    status.textContent = sessionError
+      ? 'បញ្ហា Login Session: ' + sessionError.message
+      : 'មិនមាន Login Session នៅក្នុង Create Song ទេ។ សូម Logout ហើយ Login ម្តងទៀត។';
+    return;
+}
+  const tempoChoice=document.getElementById('tempo').value;
+  const tempo=tempoChoice.startsWith('Slow') ? 65 : tempoChoice.startsWith('Medium') ? 90 : 120;
+  const vocal=getSelected('vocal').replace(/^🎤\s*/, '');
+  const instrumental=getSelected('instrumental').includes('Instrumental Only');
+  const payload={
+    title,
+    lyrics,
+    song_description: songDescription,
+    vocal,
+    mood:document.getElementById('mood').value,
+    music_style:document.getElementById('style').value,
+    tempo,
+    instrumental
+  };
+  document.getElementById('requestPreview').textContent=JSON.stringify(payload,null,2);
+  requestBox.classList.add('show');
+  document.getElementById('backendResponse').textContent='';
+  document.getElementById('resultTitle').textContent='⏳ កំពុងផ្ញើសំណើទៅ Backend...';
+  result.classList.add('show');
+  status.textContent='កំពុងពិនិត្យ Session និងភ្ជាប់ Backend...';
+  button.disabled=true;
+  button.textContent='⏳ Please wait...';
+  try {
+    const response=await fetch(`${BACKEND_URL}/api/v1/music/generate`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`},
+      body:JSON.stringify(payload)
+    });
+    const data=await response.json().catch(()=>({ok:false,error:'Backend បានឆ្លើយតបជាទម្រង់ដែលមិនអាចអានបាន។'}));
+    document.getElementById('backendResponse').textContent=JSON.stringify(data,null,2);
+    if(!response.ok){
+      document.getElementById('resultTitle').textContent='⚠️ Backend មិនអាចបំពេញសំណើបាន';
+      status.textContent=`សំណើត្រូវបានបដិសេធ (${response.status})។ សូមផ្ញើសារកំហុសមកខ្ញុំ ដើម្បីពិនិត្យ។`;
+    } else {
+      document.getElementById('resultTitle').textContent='✅ Backend បានទទួលសំណើ';
+      status.textContent='Backend បានទទួលសំណើហើយ។ នេះមិនទាន់មានន័យថាបទចម្រៀងបានបង្កើតចប់ទេ។';
+    }
+    result.scrollIntoView({behavior:'smooth',block:'center'});
+  } catch (error) {
+    document.getElementById('resultTitle').textContent='❌ មិនអាចភ្ជាប់ Backend';
+    document.getElementById('backendResponse').textContent=String(error.message || error);
+    status.textContent='មិនអាចភ្ជាប់ទៅ Backend បានទេ។ សូមពិនិត្យ Internet ឬផ្ញើសារកំហុសមកខ្ញុំ។';
+  } finally {
+    button.disabled=false;
+    button.textContent='✨ Generate Music';
+  }
+}
+
+// Supabase Auth UI.
+function setAuthMessage(message, kind="") {
+  const el = document.getElementById("authStatus");
+  el.textContent = message;
+  el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");
+}
+function showSignedOut() {
+  document.getElementById("authForms").style.display = "block";
+  document.getElementById("signedInBox").classList.remove("show");
+  document.getElementById("adminDashboard").classList.remove("show");
+}
+async function refreshAuthState() {
+  if (!supabaseClient) {
+    setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");
+    showSignedOut();
+    return;
+  }
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    setAuthMessage("មិនអាចពិនិត្យ Login Session បានទេ: " + error.message, "error");
+    return;
+  }
+  if (!session) {
+    showSignedOut();
+    setAuthMessage("សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។");
+    return;
+  }
+  document.getElementById("authForms").style.display = "none";
+  document.getElementById("signedInBox").classList.add("show");
+  document.getElementById("signedInEmail").textContent = "Email: " + (session.user.email || "");
+  let roleText = "Role: user";
+  const { data: profile } = await supabaseClient
+    .from("profiles").select("role, credits").eq("id", session.user.id).maybeSingle();
+      const adminDashboard = document.getElementById("adminDashboard");
+  if (adminDashboard) {
+    adminDashboard.classList.toggle("show", profile?.role === "admin");
+  }
+  if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;
+  document.getElementById("signedInRole").textContent = roleText;
+  setAuthMessage("បាន Login ជោគជ័យ។", "ok");
+}
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  if (!supabaseClient) return setAuthMessage("មិនទាន់កំណត់ Supabase Publishable Key ទេ។", "error");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) return setAuthMessage("សូមបញ្ចូល Email និង Password។", "error");
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) return setAuthMessage(error.message, "error");
+  await refreshAuthState();
+});
+document.getElementById("registerBtn").addEventListener("click", async () => {
+  if (!supabaseClient) return setAuthMessage("មិនទាន់កំណត់ Supabase Publishable Key ទេ។", "error");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) return setAuthMessage("សូមបញ្ចូល Email និង Password។", "error");
+  if (password.length < 8) return setAuthMessage("Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។", "error");
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  if (error) return setAuthMessage(error.message, "error");
+  if (data.session) {
+    await refreshAuthState();
+  } else {
+    setAuthMessage("បានចុះឈ្មោះហើយ។ សូមពិនិត្យ Email ដើម្បី Confirm គណនី មុន Login។", "ok");
+  }
+});
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) return setAuthMessage(error.message, "error");
+  showSignedOut();
+  setAuthMessage("បាន Logout ជោគជ័យ។", "ok");
+});
+
+// Safe backend authentication check. This route does NOT generate music or use GPU.
+document.getElementById("checkBackendBtn").addEventListener("click", async () => {
+  const button = document.getElementById("checkBackendBtn");
+  if (!supabaseClient) return setAuthMessage("មិនទាន់ភ្ជាប់ Supabase ទេ។", "error");
+  button.disabled = true;
+  button.textContent = "⏳ កំពុងពិនិត្យ Backend...";
+  try {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error || !session) {
+      setAuthMessage("សូម Login ជាមុនសិន រួចសាកល្បងម្តងទៀត។", "error");
+      return;
+    }
+    const response = await fetch(`${BACKEND_URL}/api/v1/auth/check`, {
+      method: "GET",
+      headers: { "Authorization": `Bearer ${session.access_token}` }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.ok && result.authenticated) {
+      const who = result.user && result.user.email ? " (" + result.user.email + ")" : "";
+      setAuthMessage("ជោគជ័យ! Backend បានទទួល Login Token" + who + "។ មិនបានបង្កើតចម្រៀងទេ។", "ok");
+    } else {
+      setAuthMessage("Backend ឆ្លើយតប ប៉ុន្តែការផ្ទៀងផ្ទាត់មិនជោគជ័យ: " + (result.error || response.status), "error");
+    }
+  } catch (error) {
+    setAuthMessage("មិនអាចភ្ជាប់ Backend បានទេ: " + (error.message || error), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "🔌 សាកល្បង Backend Login";
+  }
+});
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(() => {
+    // Defer the profile query to avoid running Supabase calls inside the auth callback.
+    setTimeout(() => refreshAuthState(), 0);
+  });
+  }
+async function loadSongs() {
+  const status = document.getElementById("songsStatus");
+  const list = document.getElementById("songsList");
+  const button = document.getElementById("refreshSongsBtn");
+
+  if (!status || !list || !button) return;
+
+  button.disabled = true;
+  status.textContent = "កំពុងទាញយកបញ្ជីចម្រៀង...";
+
+  try {
+    if (!supabaseClient) {
+      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
+    }
+
+    const { data: { session }, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session) {
+      status.textContent = "សូម Login ដើម្បីមើលចម្រៀង។";
+      list.innerHTML = '<div class="empty">សូម Login ជាមុនសិន។</div>';
+      return;
+    }
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/jobs`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "មិនអាចទាញយកចម្រៀងបានទេ។");
+    }
+
+    const jobs = Array.isArray(result.jobs) ? result.jobs : [];
+
+    if (jobs.length === 0) {
+      list.innerHTML = `
+        <div class="empty">
+          មិនទាន់មានបទចម្រៀងទេ។<br>
+          បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។
+        </div>
+      `;
+      status.textContent = "មិនទាន់មានចម្រៀងក្នុងគណនីនេះទេ។";
+      return;
+    }
+
+    list.innerHTML = jobs.map(job => {
+      const safe = value => String(value || "").replace(
+        /[&<>"']/g,
+        char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char])
+      );
+
+      const title = safe(job.title || "Untitled Song");
+      const songStatus = safe(job.status || "unknown");
+      const created = job.created_at
+        ? safe(new Date(job.created_at).toLocaleString())
+        : "";
+
+      return `
+        <div class="card" style="margin-bottom:12px;">
+          <h3>🎵 ${title}</h3>
+          <p>Status: ${songStatus}</p>
+          <p class="note">${created}</p>
+        </div>
+      `;
+    }).join("");
+
+    status.textContent = `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
+
+  } catch (error) {
+    status.textContent =
+      "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById("refreshSongsBtn")
+  .addEventListener("click", loadSongs);
+async function updateCreateStatus() {
+  const status = document.getElementById("status");
+
+  if (!supabaseClient) {
+    status.textContent = "មិនទាន់ភ្ជាប់ Supabase ទេ។";
+    return;
+  }
+
+  const { data: { session }, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+    status.textContent = "បញ្ហា Login Session: " + error.message;
+  } else if (session) {
+    status.textContent = "បាន Login ជោគជ័យ។ អាចរៀបចំចម្រៀងបាន។";
+  } else {
+    status.textContent = "សូម Login មុនពេលបង្កើតចម្រៀង។";
+  }
+}
+
+document.querySelectorAll('[data-view="create"]').forEach(btn => {
+  btn.addEventListener("click", updateCreateStatus);
+});
+
+// Admin Dashboard — Safe read-only overview.
+document.getElementById("loadAdminOverview").addEventListener("click", async () => {
+  const button = document.getElementById("loadAdminOverview");
+  const status = document.getElementById("adminOverviewStatus");
+  const dataBox = document.getElementById("adminOverviewData");
+
+  button.disabled = true;
+  status.textContent = "កំពុងទាញយកទិន្នន័យ Admin...";
+
+  try {
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ជាមុនសិន។");
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/admin/overview`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "មិនអាចចូល Admin Dashboard បានទេ។");
+    }
+dataBox.innerHTML = `
+  <div class="cards" style="margin-top:14px">
+    <div class="card">
+      <h3>👥 Total Users</h3>
+      <p>${Number(result.overview?.total_users ?? 0).toLocaleString()}</p>
+    </div>
+    <div class="card">
+      <h3>🎵 Total Jobs</h3>
+      <p>${Number(result.overview?.total_songs ?? 0).toLocaleString()}</p>
+    </div>
+    <div class="card">
+      <h3>💳 Total Credits</h3>
+      <p>${Number(result.overview?.total_credits ?? 0).toLocaleString()}</p>
+    </div>
+  </div>
+`;
+    status.textContent = "បានទាញយកទិន្នន័យ Admin ជោគជ័យ។";
+  } catch (error) {
+    status.textContent = "បញ្ហា Admin: " + error.message;
+    dataBox.innerHTML = "";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Admin User Management — Read-only list of all users.
+document.getElementById("loadAdminUsers").addEventListener("click", async () => {
+  const button = document.getElementById("loadAdminUsers");
+  const status = document.getElementById("adminUsersStatus");
+  const dataBox = document.getElementById("adminUsersData");
+
+  button.disabled = true;
+  status.textContent = "កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...";
+
+  try {
+    if (!supabaseClient) {
+      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
+    }
+
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ជាមុនសិន។");
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/admin/users`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "មិនអាចទាញយកបញ្ជីអ្នកប្រើប្រាស់បានទេ។");
+    }
+
+    const users = Array.isArray(result.users) ? result.users : [];
+
+    dataBox.innerHTML = "";
+
+    if (users.length === 0) {
+      status.textContent = "មិនទាន់មានអ្នកប្រើប្រាស់ទេ។";
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.marginTop = "14px";
+
+    const header = document.createElement("tr");
+
+    ["Email", "Role", "Credits"].forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      header.appendChild(th);
+    });
+
+    table.appendChild(header);
+
+    users.forEach(user => {
+      const row = document.createElement("tr");
+
+      [user.email || "-", user.role || "-", user.credits ?? 0]
+        .forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = String(value);
+          cell.style.padding = "10px 6px";
+          row.appendChild(cell);
+        });
+
+      table.appendChild(row);
+    });
+
+    tableWrapper.appendChild(table);
+dataBox.appendChild(tableWrapper);
+
+status.textContent = `បានរកឃើញអ្នកប្រើប្រាស់ ${users.length} នាក់។`;
+
+  } catch (error) {
+    status.textContent = "បញ្ហា User Management: " + error.message;
+    dataBox.innerHTML = "";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Admin User Management — Add and Subtract Credits.
+document.getElementById("loadAdminUsers").addEventListener("click", async () => {
+  const button = document.getElementById("loadAdminUsers");
+  const status = document.getElementById("adminUsersStatus");
+  const dataBox = document.getElementById("adminUsersData");
+
+  button.disabled = true;
+  status.textContent = "កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...";
+
+  try {
+    if (!supabaseClient) {
+      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
+    }
+
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ជាមុនសិន។");
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/admin/users`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "មិនអាចទាញយកបញ្ជីអ្នកប្រើប្រាស់បានទេ។");
+    }
+
+    const users = Array.isArray(result.users) ? result.users : [];
+
+    dataBox.innerHTML = "";
+
+    if (users.length === 0) {
+      status.textContent = "មិនទាន់មានអ្នកប្រើប្រាស់ទេ។";
+      return;
+    }
+    const tableWrapper = document.createElement("div");
+tableWrapper.style.width = "100%";
+tableWrapper.style.overflowX = "auto";
+tableWrapper.style.overflowY = "hidden";
+tableWrapper.style.webkitOverflowScrolling = "touch";
+tableWrapper.style.marginTop = "14px";
+
+const table = document.createElement("table");
+table.style.width = "100%";
+table.style.minWidth = "650px";
+table.style.borderCollapse = "collapse";
+
+    const header = document.createElement("tr");
+
+    ["Email", "Role", "Credits", "Manage"].forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      header.appendChild(th);
+    });
+
+    table.appendChild(header);
+
+    users.forEach(user => {
+      const row = document.createElement("tr");
+
+      [user.email || "-", user.role || "-", user.credits ?? 0]
+        .forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = String(value);
+          cell.style.padding = "10px 6px";
+          row.appendChild(cell);
+        });
+
+      const actionCell = document.createElement("td");
+      actionCell.style.padding = "10px 6px";
+
+      const amountInput = document.createElement("input");
+      amountInput.type = "number";
+      amountInput.min = "1";
+      amountInput.step = "1";
+      amountInput.placeholder = "ចំនួន";
+      amountInput.style.width = "85px";
+
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.textContent = "➕ Add";
+      addButton.className = "small";
+
+      const subtractButton = document.createElement("button");
+      subtractButton.type = "button";
+      subtractButton.textContent = "➖ Subtract";
+      subtractButton.className = "small";
+
+      async function changeCredits(action) {
+        const amount = Number(amountInput.value);
+
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
+          alert("សូមបញ្ចូលចំនួន Credit ជាចំនួនគត់ធំជាង 0។");
+          return;
+        }
+
+        if (!confirm(
+          `${action === "add" ? "បន្ថែម" : "ដក"} ${amount} Credits សម្រាប់ ${user.email} មែនទេ?`
+        )) return;
+
+        addButton.disabled = true;
+        subtractButton.disabled = true;
+
+        try {
+          const updateResponse = await fetch(
+            `${BACKEND_URL}/api/v1/admin/users/${encodeURIComponent(user.id)}/credits`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${session.access_token}`
+              },
+              body: JSON.stringify({ amount, action })
+            }
+          );
+
+          const updateResult = await updateResponse.json();
+
+          if (!updateResponse.ok || !updateResult.ok) {
+            throw new Error(updateResult.error || "មិនអាចកែ Credit បានទេ។");
+          }
+
+          status.textContent =
+            `បានកែ Credit របស់ ${user.email} ជោគជ័យ។`;
+
+          amountInput.value = "";
+          document.getElementById("loadAdminUsers").click();
+
+        } catch (error) {
+          alert("បញ្ហា Credit: " + error.message);
+        } finally {
+          addButton.disabled = false;
+          subtractButton.disabled = false;
+        }
+      }
+
+      addButton.addEventListener("click", () => changeCredits("add"));
+      subtractButton.addEventListener("click", () => changeCredits("subtract"));
+
+      actionCell.appendChild(amountInput);
+      actionCell.appendChild(document.createElement("br"));
+      actionCell.appendChild(addButton);
+      actionCell.appendChild(subtractButton);
+
+      row.appendChild(actionCell);
+      table.appendChild(row);
+    });
+
+    tableWrapper.appendChild(table);
+dataBox.appendChild(tableWrapper);
+
+status.textContent = `បានរកឃើញអ្នកប្រើប្រាស់ ${users.length} នាក់។`;
+
+  } catch (error) {
+    status.textContent = "បញ្ហា User Management: " + error.message;
+    dataBox.innerHTML = "";
+  } finally {
+    button.disabled = false;
+  }
+});
+refreshAuthState();
+updateCreateStatus();
+</script>
+</body>
+</html>
