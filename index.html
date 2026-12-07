@@ -592,98 +592,11 @@ dataBox.innerHTML = `
   }
 });
 
-// Admin User Management — Read-only list of all users.
-document.getElementById("loadAdminUsers").addEventListener("click", async () => {
-  const button = document.getElementById("loadAdminUsers");
-  const status = document.getElementById("adminUsersStatus");
-  const dataBox = document.getElementById("adminUsersData");
-
-  button.disabled = true;
-  status.textContent = "កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...";
-
-  try {
-    if (!supabaseClient) {
-      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
-    }
-
-    const { data: { session }, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error) throw error;
-    if (!session) throw new Error("សូម Login ជាមុនសិន។");
-
-    const response = await fetch(
-      `${BACKEND_URL}/api/v1/admin/users`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${session.access_token}`
-        }
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.ok) {
-      throw new Error(result.error || "មិនអាចទាញយកបញ្ជីអ្នកប្រើប្រាស់បានទេ។");
-    }
-
-    const users = Array.isArray(result.users) ? result.users : [];
-
-    dataBox.innerHTML = "";
-
-    if (users.length === 0) {
-      status.textContent = "មិនទាន់មានអ្នកប្រើប្រាស់ទេ។";
-      return;
-    }
-
-    const table = document.createElement("table");
-    table.style.width = "100%";
-    table.style.marginTop = "14px";
-
-    const header = document.createElement("tr");
-
-    ["Email", "Role", "Credits"].forEach(label => {
-      const th = document.createElement("th");
-      th.textContent = label;
-      header.appendChild(th);
-    });
-
-    table.appendChild(header);
-
-    users.forEach(user => {
-      const row = document.createElement("tr");
-
-      [user.email || "-", user.role || "-", user.credits ?? 0]
-        .forEach(value => {
-          const cell = document.createElement("td");
-          cell.textContent = String(value);
-          cell.style.padding = "10px 6px";
-          row.appendChild(cell);
-        });
-
-      table.appendChild(row);
-    });
-
-    tableWrapper.appendChild(table);
-dataBox.appendChild(tableWrapper);
-
-status.textContent = `បានរកឃើញអ្នកប្រើប្រាស់ ${users.length} នាក់។`;
-
-  } catch (error) {
-    status.textContent = "បញ្ហា User Management: " + error.message;
-    dataBox.innerHTML = "";
-  } finally {
-    button.disabled = false;
-  }
-});
-
 // Admin User Management — Add and Subtract Credits.
 document.getElementById("loadAdminUsers").addEventListener("click", async () => {
   const button = document.getElementById("loadAdminUsers");
   const status = document.getElementById("adminUsersStatus");
   const dataBox = document.getElementById("adminUsersData");
-
   button.disabled = true;
   status.textContent = "កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...";
 
