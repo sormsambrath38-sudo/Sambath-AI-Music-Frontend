@@ -687,11 +687,17 @@ table.style.borderCollapse = "collapse";
       subtractButton.type = "button";
       subtractButton.textContent = "➖ Subtract";
       subtractButton.className = "small";
+      
+      let pendingCreditOperation = null;
 
       async function changeCredits(action) {
         const amount = Number(amountInput.value);
 
-        if (!Number.isSafeInteger(amount) || amount <= 0) {
+        if (
+          !Number.isSafeInteger(amount) ||
+          amount <= 0 ||
+          amount > 2147483647
+        ) {
           alert("សូមបញ្ចូលចំនួន Credit ជាចំនួនគត់ធំជាង 0។");
           return;
         }
@@ -700,9 +706,26 @@ table.style.borderCollapse = "collapse";
           `${action === "add" ? "បន្ថែម" : "ដក"} ${amount} Credits សម្រាប់ ${user.email} មែនទេ?`
         )) return;
 
+        if (pendingCreditOperation) {
+          if (
+            pendingCreditOperation.amount !== amount ||
+            pendingCreditOperation.action !== action
+          ) {
+            alert(
+              "សូមសាកល្បងប្រតិបត្តិការចាស់ម្តងទៀត ដោយប្រើចំនួន Credit និងសកម្មភាពដដែលសិន។"
+            );
+            return;
+          }
+        } else {
+          pendingCreditOperation = {
+            amount,
+            action,
+            id: crypto.randomUUID()
+          };
+        }
+
         addButton.disabled = true;
         subtractButton.disabled = true;
-
         try {
           const updateResponse = await fetch(
             `${BACKEND_URL}/api/v1/admin/users/${encodeURIComponent(user.id)}/credits`,
@@ -710,7 +733,8 @@ table.style.borderCollapse = "collapse";
               method: "PATCH",
               headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${session.access_token}`
+                "Authorization": `Bearer ${session.access_token}`,
+                "Idempotency-Key": pendingCreditOperation.id
               },
               body: JSON.stringify({ amount, action })
             }
@@ -721,6 +745,8 @@ table.style.borderCollapse = "collapse";
           if (!updateResponse.ok || !updateResult.ok) {
             throw new Error(updateResult.error || "មិនអាចកែ Credit បានទេ។");
           }
+
+          pendingCreditOperation = null;
 
           status.textContent =
             `បានកែ Credit របស់ ${user.email} ជោគជ័យ។`;
