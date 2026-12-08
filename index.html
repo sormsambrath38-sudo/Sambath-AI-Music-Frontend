@@ -348,6 +348,11 @@ async function refreshAuthState() {
     adminDashboard.classList.toggle("show", profile?.role === "admin");
   }
   if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;
+  const backendTestButton = document.getElementById("checkBackendBtn");
+if (backendTestButton) {
+  backendTestButton.style.display =
+    profile?.role === "admin" ? "inline-block" : "none";
+}
   document.getElementById("signedInRole").textContent = roleText;
   setAuthMessage("បាន Login ជោគជ័យ។", "ok");
 }
