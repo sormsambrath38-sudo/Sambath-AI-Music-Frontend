@@ -366,7 +366,13 @@ document.getElementById("registerBtn").addEventListener("click", async () => {
   const password = document.getElementById("authPassword").value;
   if (!email || !password) return setAuthMessage("សូមបញ្ចូល Email និង Password។", "error");
   if (password.length < 8) return setAuthMessage("Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។", "error");
-  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  const { data, error } = await supabaseClient.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo: window.location.origin + window.location.pathname
+  }
+});
   if (error) return setAuthMessage(error.message, "error");
   if (data.session) {
     await refreshAuthState();
