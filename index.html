@@ -367,6 +367,45 @@ if (backendTestButton) {
   document.getElementById("signedInRole").textContent = roleText;
   setAuthMessage("បាន Login ជោគជ័យ។", "ok");
 }
+  // Temporary Admin Security Test
+const testUserAdminAccessButton = document.getElementById("testUserAdminAccess");
+
+if (testUserAdminAccessButton) {
+  testUserAdminAccessButton.addEventListener("click", async () => {
+    const status = document.getElementById("userAdminTestStatus");
+
+    if (!supabaseClient) {
+      status.textContent = "Supabase មិនទាន់ភ្ជាប់ទេ។";
+      return;
+    }
+
+    status.textContent = "កំពុងសាកល្បង Admin API...";
+
+    try {
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+
+      if (error || !session) {
+        status.textContent = "សូម Login ជាមុនសិន។";
+        return;
+      }
+
+      const response = await fetch(`${BACKEND_URL}/api/v1/admin/overview`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      status.textContent =
+        `HTTP ${response.status}: ${data.error || JSON.stringify(data)}`;
+
+    } catch (error) {
+      status.textContent = "មិនអាចភ្ជាប់ Backend: " + (error.message || error);
+    }
+  });
+}
 document.getElementById("loginBtn").addEventListener("click", async () => {
   if (!supabaseClient) return setAuthMessage("មិនទាន់កំណត់ Supabase Publishable Key ទេ។", "error");
   const email = document.getElementById("authEmail").value.trim();
