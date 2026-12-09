@@ -526,12 +526,11 @@ async function loadSongs() {
   jobs.map(async (job) => {
     if (!job.task_id) return job;
 
-    if (["completed", "failed"].includes(
-      String(job.status).toLowerCase()
-    )) {
-      return job;
+    if (
+  String(job.status).toLowerCase() === "failed"
+) {
+  return job;
     }
-
     try {
       const checkResponse = await fetch(
         `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(job.task_id)}`,
@@ -554,9 +553,10 @@ async function loadSongs() {
       }
 
       return {
-        ...job,
-        status: checkResult.status || job.status
-      };
+  ...job,
+  status: checkResult.status || job.status,
+  audio_url: checkResult.audio_url || null
+};
 
     } catch (checkError) {
       console.warn("Music job status check error:", checkError);
@@ -589,16 +589,20 @@ async function loadSongs() {
       );
 
       const title = safe(job.title || "Untitled Song");
-      const songStatus = safe(job.status || "unknown");
-      const created = job.created_at
-        ? safe(new Date(job.created_at).toLocaleString())
-        : "";
+const songStatus = safe(job.status || "unknown");
+const audioStatus = job.audio_url
+  ? "រកឃើញទីតាំង MP3"
+  : "មិនទាន់រកឃើញទីតាំង MP3";
+const created = job.created_at
+  ? safe(new Date(job.created_at).toLocaleString())
+  : "";
 
       return `
         <div class="card" style="margin-bottom:12px;">
           <h3>🎵 ${title}</h3>
           <p>Status: ${songStatus}</p>
-          <p class="note">${created}</p>
+<p>Audio: ${audioStatus}</p>
+<p class="note">${created}</p>
         </div>
       `;
     }).join("");
