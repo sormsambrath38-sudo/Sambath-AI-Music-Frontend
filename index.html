@@ -587,8 +587,12 @@ async function loadSongs() {
           "'": "&#39;"
         }[char])
       );
-
       const title = safe(job.title || "Untitled Song");
+
+      const taskId = safe(job.task_id);
+const playButton = job.audio_url
+  ? `<button type="button" data-play-job="${taskId}">▶ Play MP3</button>`
+  : "";
 const songStatus = safe(job.status || "unknown");
 const audioStatus = job.audio_url
   ? "រកឃើញទីតាំង MP3"
@@ -602,10 +606,64 @@ const created = job.created_at
           <h3>🎵 ${title}</h3>
           <p>Status: ${songStatus}</p>
 <p>Audio: ${audioStatus}</p>
+${playButton}
 <p class="note">${created}</p>
         </div>
       `;
     }).join("");
+    
+    list.querySelectorAll("[data-play-job]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const job = checkedJobs.find(
+          item => item.task_id === button.dataset.playJob
+        );
+
+        if (!job || !job.audio_url) return;
+
+        button.disabled = true;
+        button.textContent = "កំពុងទាញយក MP3...";
+
+        try {
+          const audioResponse = await fetch(
+            `${BACKEND_URL}${job.audio_url}`,
+            {
+              headers: {
+                "Authorization": `Bearer ${session.access_token}`
+              }
+            }
+          );
+
+          if (!audioResponse.ok) {
+            throw new Error("មិនអាចទាញយក MP3 បានទេ។");
+          }
+
+          const audioBlob = await audioResponse.blob();
+          const audioUrl = URL.createObjectURL(audioBlob);
+
+          const audioPlayer = document.createElement("audio");
+          audioPlayer.controls = true;
+          audioPlayer.src = audioUrl;
+          audioPlayer.style.width = "100%";
+
+          const card = button.closest(".card");
+          const oldPlayer = card.querySelector("audio");
+
+          if (oldPlayer) {
+            URL.revokeObjectURL(oldPlayer.src);
+            oldPlayer.remove();
+          }
+
+          card.appendChild(audioPlayer);
+          await audioPlayer.play();
+
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          button.disabled = false;
+          button.textContent = "▶ Play MP3";
+        }
+      });
+    });
 
     status.textContent = `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
 
