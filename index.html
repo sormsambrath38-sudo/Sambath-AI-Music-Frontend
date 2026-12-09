@@ -522,6 +522,48 @@ async function loadSongs() {
     }
 
     const jobs = Array.isArray(result.jobs) ? result.jobs : [];
+    const checkedJobs = await Promise.all(
+  jobs.map(async (job) => {
+    if (!job.task_id) return job;
+
+    if (["completed", "failed"].includes(
+      String(job.status).toLowerCase()
+    )) {
+      return job;
+    }
+
+    try {
+      const checkResponse = await fetch(
+        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(job.task_id)}`,
+        {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${session.access_token}`
+          }
+        }
+      );
+
+      const checkResult = await checkResponse.json();
+
+      if (!checkResponse.ok || !checkResult.ok) {
+        console.warn(
+          "Music job status check failed:",
+          checkResult.error || checkResponse.status
+        );
+        return job;
+      }
+
+      return {
+        ...job,
+        status: checkResult.status || job.status
+      };
+
+    } catch (checkError) {
+      console.warn("Music job status check error:", checkError);
+      return job;
+    }
+  })
+);
 
     if (jobs.length === 0) {
       list.innerHTML = `
@@ -534,7 +576,7 @@ async function loadSongs() {
       return;
     }
 
-    list.innerHTML = jobs.map(job => {
+    list.innerHTML = checkedJobs.map(job => {
       const safe = value => String(value || "").replace(
         /[&<>"']/g,
         char => ({
