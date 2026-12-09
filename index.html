@@ -749,9 +749,38 @@ table.style.borderCollapse = "collapse";
       subtractButton.textContent = "➖ Subtract";
       subtractButton.className = "small";
       
-      let pendingCreditOperation = null;
+      const pendingCreditStorageKey =
+  `sambath_pending_credit_${session.user.id}_${user.id}`;
 
-      async function changeCredits(action) {
+let pendingCreditOperation = null;
+
+try {
+  const savedOperation =
+    localStorage.getItem(pendingCreditStorageKey);
+
+  if (savedOperation) {
+    const parsedOperation = JSON.parse(savedOperation);
+
+    const validOperation =
+      parsedOperation &&
+      Number.isSafeInteger(parsedOperation.amount) &&
+      parsedOperation.amount > 0 &&
+      parsedOperation.amount <= 2147483647 &&
+      ["add", "subtract"].includes(parsedOperation.action) &&
+      typeof parsedOperation.id === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsedOperation.id);
+
+    if (validOperation) {
+      pendingCreditOperation = parsedOperation;
+    } else {
+      localStorage.removeItem(pendingCreditStorageKey);
+    }
+  }
+} catch (error) {
+  console.error("Could not restore pending credit operation:", error);
+}
+
+async function changeCredits(action) {
         const amount = Number(amountInput.value);
 
         if (
@@ -778,11 +807,22 @@ table.style.borderCollapse = "collapse";
             return;
           }
         } else {
-          pendingCreditOperation = {
-            amount,
-            action,
-            id: crypto.randomUUID()
-          };
+  pendingCreditOperation = {
+    amount,
+    action,
+    id: crypto.randomUUID()
+  };
+
+  try {
+    localStorage.setItem(
+      pendingCreditStorageKey,
+      JSON.stringify(pendingCreditOperation)
+    );
+  } catch (error) {
+    pendingCreditOperation = null;
+    alert("មិនអាចរក្សាទុកប្រតិបត្តិការ Credit បានទេ។ សូមពិនិត្យ Browser Storage។");
+    return;
+  }
         }
 
         addButton.disabled = true;
@@ -808,6 +848,11 @@ table.style.borderCollapse = "collapse";
           }
 
           pendingCreditOperation = null;
+          try {
+  localStorage.removeItem(pendingCreditStorageKey);
+} catch (error) {
+  console.error("Could not clear pending credit operation:", error);
+          }
 
           status.textContent =
             `បានកែ Credit របស់ ${user.email} ជោគជ័យ។`;
