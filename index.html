@@ -35,6 +35,79 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .account{display:grid;grid-template-columns:1fr 1fr;gap:14px}.account .card{min-height:110px}
 .footer{text-align:center;color:#716c79;border-top:1px solid #19161f;padding:25px 10px;font-size:12px;margin-top:45px}
 @media(max-width:720px){.cards,.row,.account{grid-template-columns:1fr}.nav{padding:0 12px}.navlinks button{padding:8px 7px}.logo{font-size:13px}.hero{padding-top:38px}}
+  /* ===== CREATE STUDIO: CHOOSE CREATION ===== */
+
+.creation-intro{
+  text-align:center;
+  padding:32px 10px 12px;
+}
+
+.creation-intro h2{
+  font-size:clamp(25px,6vw,36px);
+  margin:12px 0;
+}
+
+.creation-intro p{
+  color:var(--muted);
+  line-height:1.7;
+  max-width:600px;
+  margin:0 auto;
+}
+
+.creation-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  max-width:760px;
+  margin:24px auto 35px;
+}
+
+.creation-card{
+  width:100%;
+  min-height:155px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:9px;
+  padding:18px;
+  text-align:left;
+  background:linear-gradient(145deg,#1b1426,#111018);
+  border:1px solid #3a2b4d;
+  border-radius:18px;
+  color:var(--text);
+  transition:border-color .2s,transform .2s;
+}
+
+.creation-card:hover{
+  border-color:var(--accent);
+  transform:translateY(-2px);
+}
+
+.creation-card:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+.creation-card .creation-icon{
+  font-size:30px;
+}
+
+.creation-card strong{
+  font-size:16px;
+}
+
+.creation-card span{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+
+@media(max-width:360px){
+  .creation-grid{
+    grid-template-columns:1fr;
+  }
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -51,6 +124,55 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 
 <main>
 <section id="create" class="view active">
+    <!-- ===== CREATE STUDIO: CHOOSE CREATION ===== -->
+
+  <div id="chooseCreation">
+
+    <div class="creation-intro">
+      <div class="badge">SAMBATH INTELLIGENCE</div>
+
+      <h2>តើអ្នកចង់បង្កើតចម្រៀងបែបណា?</h2>
+
+      <p>
+        ចាប់ផ្តើមពីអ្វីដែលអ្នកមាន។
+        AI នឹងជួយរៀបចំគំនិត និងទិសដៅតន្ត្រីរបស់អ្នក។
+      </p>
+    </div>
+
+    <div class="creation-grid">
+
+      <button type="button" class="creation-card"
+        onclick="selectCreation('lyrics')">
+        <div class="creation-icon">✍️</div>
+        <strong>I Already Have Lyrics</strong>
+        <span>ខ្ញុំមាន Lyrics រួចហើយ ចង់បង្កើតជាបទចម្រៀង។</span>
+      </button>
+
+      <button type="button" class="creation-card"
+        onclick="selectCreation('story')">
+        <div class="creation-icon">💭</div>
+        <strong>I Have a Story</strong>
+        <span>ខ្ញុំមានរឿងរ៉ាវ និងអារម្មណ៍ ចង់ឱ្យ AI ជួយបង្កើត Lyrics។</span>
+      </button>
+
+      <button type="button" class="creation-card"
+        onclick="selectCreation('manual')">
+        <div class="creation-icon">🎨</div>
+        <strong>Create Manually</strong>
+        <span>ខ្ញុំចង់កំណត់ Lyrics, Vocal និង Music Style ដោយខ្លួនឯង។</span>
+      </button>
+
+      <button type="button" class="creation-card"
+        onclick="selectCreation('ai')">
+        <div class="creation-icon">🤖</div>
+        <strong>AI Help Me Choose</strong>
+        <span>ខ្ញុំចង់ឱ្យ AI ណែនាំជំហានបង្កើតចម្រៀង។</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ===== END CHOOSE CREATION ===== -->
   <div class="hero">
     <div class="badge">SAMBATH AI MUSIC • V1</div>
     <h1>បង្កើតចម្រៀង <span>AI</span> របស់អ្នក</h1>
@@ -63,17 +185,176 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
     <div class="card"><div class="icon">🎤</div><h3>Vocal</h3><p>ជ្រើស Male, Female ឬ Duet តាមបទដែលអ្នកចង់បាន។</p></div>
     <div class="card"><div class="icon">🎚️</div><h3>Style</h3><p>កំណត់ Mood, Music Style និង Tempo មុនពេល Generate។</p></div>
   </div>
-
+        
   <div id="builder" class="builder">
-    <div class="section-title"><h2>🎼 បង្កើតចម្រៀង</h2></div>
+
+    <button type="button" class="small"
+      onclick="backToCreationChoices()">
+      ← ត្រឡប់ទៅជ្រើសរើស
+    </button>
+
+    <div class="section-title">
+      <h2>🎼 បង្កើតចម្រៀង</h2>
+    </div>
+
     <div class="field">
       <label>ចំណងជើងបទចម្រៀង</label>
       <input id="title" placeholder="ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន">
     </div>
+
     <div class="field">
       <label>Lyrics</label>
       <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>
     </div>
+
+    <div class="field">
+      <label>🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង</label>
+      <textarea
+        id="songDescription"
+        rows="5"
+        placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន..."
+      ></textarea>
+      <small class="note">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Vocal</label>
+        <div class="choice" id="vocal">
+          <button class="selected">🎤 Male</button><button>🎤 Female</button><button>🎤 Duet</button>
+        </div>
+      </div>
+
+      <div>
+        <label>Mood</label>
+        <select id="mood">
+          <option>Emotional</option>
+          <option>Sad</option>
+          <option>Romantic</option>
+          <option>Dark</option>
+          <option>Hopeful</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div>
+        <label>Music Style</label>
+        <select id="style">
+          <option>Khmer Emotional Pop</option>
+          <option>Rainy Bar / Blues</option>
+          <option>Acoustic Ballad</option>
+          <option>Modern Pop</option>
+          <option>Slow Rock</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Tempo</label>
+        <select id="tempo">
+          <option>Slow • 60–70 BPM</option>
+          <option>Medium • 80–100 BPM</option>
+          <option>Fast • 110–130 BPM</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Instrumental</label>
+      <div class="choice" id="instrumental">
+        <button class="selected">🎤 Vocal Song</button>
+        <button>🎹 Instrumental Only</button>
+      </div>
+    </div>
+        
+    <button class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>
+    <div id="status" class="note">បានភ្ជាប់ផ្លូវ Backend។ សូម Login មុនពេល Generate។</div>
+    <div id="requestBox" class="result">
+      <div class="result-title">🔌 Backend Request Preview</div>
+      <pre id="requestPreview" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>
+    </div>
+    <div id="result" class="result">
+      <div class="result-title" id="resultTitle">Backend response</div>
+      <pre id="backendResponse" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>
+    </div>
+  </div>
+</section>
+
+<section id="songs" class="view">
+  <div class="section-title">
+    <h2>🎼 ចម្រៀងរបស់ខ្ញុំ</h2>
+    <button class="small" data-view="create">＋ Create Song</button>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:15px;flex-wrap:wrap;">
+    <button class="small" id="refreshSongsBtn">🔄 Refresh Songs</button>
+    <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>
+  </div>
+
+  <div id="songsList">
+    <div class="empty">
+      មិនទាន់មានបទចម្រៀងទេ។<br>
+      បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។
+    </div>
+  </div>
+</section>
+
+<section id="account" class="view">
+  <div class="section-title"><h2>👤 Account</h2></div>
+  <div class="builder">
+    <div id="authStatus" class="note">សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។</div>
+    <div id="authForms">
+      <div class="row">
+        <div>
+          <label>Email</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="យ៉ាងតិច 8 តួអក្សរ">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="loginBtn">🔐 Login</button>
+        <button class="small" id="registerBtn">＋ Register</button>
+      </div>
+    </div>
+    <div id="signedInBox" class="result">
+      <div class="result-title">បាន Login រួចហើយ</div>
+      <p id="signedInEmail" class="note"></p>
+      <p id="signedInRole" class="note"></p>
+      <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>
+      <button class="small" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+  
+  <div id="adminDashboard" class="result" style="margin-top:16px">
+    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>
+
+    <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>
+
+    <button class="small" id="loadAdminOverview" type="button">
+      🔄 Load Dashboard
+    </button>
+
+    <div id="adminOverviewStatus" class="note">
+      ចុច Load Dashboard ដើម្បីទាញយកទិន្នន័យ។
+    </div>
+
+    <div id="adminOverviewData"></div>
+    
+<hr style="margin:18px 0;border-color:#334155">
+
+<h3>👥 User Management</h3>
+
+<button class="small" id="loadAdminUsers" type="button">
+  👥 Load All Users
+</button>
+
+<div id="adminUsersStatus" class="note">
+  ចុច Load All Users ដើម្បីមើលបញ្ជីអ្នកប្រើប្រាស់។
+</div>
+
         <div class="field">
       <label>🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង</label>
       <textarea
@@ -256,6 +537,77 @@ function getSelected(id){
   const el=document.querySelector('#'+id+' .selected');
   return el ? el.textContent.trim() : '';
 }
+  
+function selectCreation(type) {
+  const chooser = document.getElementById('chooseCreation');
+  const hero = document.querySelector('#create .hero');
+  const cards = document.querySelector('#create > .cards');
+  const builder = document.getElementById('builder');
+  const status = document.getElementById('status');
+
+  if (type === 'story' || type === 'ai') {
+    alert(
+      type === 'story'
+        ? 'មុខងារ I Have a Story កំពុងរៀបចំ។ យើងនឹងបង្កើត Story Intelligence ជាបន្តបន្ទាប់។'
+        : 'មុខងារ AI Help Me Choose កំពុងរៀបចំ។'
+    );
+    return;
+  }
+
+  if (!chooser || !builder) return;
+
+  chooser.style.display = 'none';
+  if (hero) hero.style.display = 'none';
+  if (cards) cards.style.display = 'none';
+  builder.style.display = 'block';
+
+  if (type === 'lyrics') {
+    status.textContent =
+      'អ្នកបានជ្រើសរើស I Already Have Lyrics។ សូមបញ្ចូល Lyrics របស់អ្នក។';
+    document.getElementById('lyrics').focus();
+  } else {
+    status.textContent =
+      'អ្នកបានជ្រើសរើស Create Manually។ អ្នកអាចកំណត់ជម្រើសដោយខ្លួនឯង។';
+    document.getElementById('title').focus();
+  }
+
+  builder.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+function backToCreationChoices() {
+  const chooser = document.getElementById('chooseCreation');
+  const hero = document.querySelector('#create .hero');
+  const cards = document.querySelector('#create > .cards');
+  const builder = document.getElementById('builder');
+
+  if (!chooser || !builder) return;
+
+  chooser.style.display = 'block';
+  if (hero) hero.style.display = 'none';
+  if (cards) cards.style.display = 'none';
+  builder.style.display = 'none';
+
+  chooser.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+// Prepare the initial Create Studio screen.
+const creationChooser = document.getElementById('chooseCreation');
+const creationHero = document.querySelector('#create .hero');
+const creationCards = document.querySelector('#create > .cards');
+const creationBuilder = document.getElementById('builder');
+
+if (creationChooser && creationBuilder) {
+  if (creationHero) creationHero.style.display = 'none';
+  if (creationCards) creationCards.style.display = 'none';
+  creationBuilder.style.display = 'none';
+}
+  
 async function generateDemo(){
   const title=document.getElementById('title').value.trim();
   const lyrics=document.getElementById('lyrics').value.trim();
