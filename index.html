@@ -2,7 +2,7 @@
 <html lang="km">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" , initial-scale=1.0">
 <title>SAMBATH AI MUSIC — V1</title>
 <style>
 :root{
@@ -112,10 +112,12 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
 <nav class="nav">
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
   <div class="navlinks">
-    <button class="active" data-view="create">🎵 Create</button>
+    <button class="active" data-view="home">🏠 Home</button>
+    <button data-view="create">🎵 Create</button>
     <button data-view="songs">🎼 My Songs</button>
     <button data-view="account">👤 Account</button>
   </div>
@@ -123,7 +125,55 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 </nav>
 
 <main>
-<section id="create" class="view active">
+  
+<section id="home" class="view active">
+
+  <div class="hero">
+    <div class="badge">SAMBATH AI MUSIC</div>
+
+    <h1>
+      Your Story.
+      <span>Your Emotion.</span>
+      <br>Your Music.
+    </h1>
+
+    <p>
+      បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក
+      ទៅជាចម្រៀងដែលមានអត្ថន័យ។
+    </p>
+
+    <button
+      class="primary"
+      type="button"
+      data-view="create">
+      🎵 Start Creating
+    </button>
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="icon">💭</div>
+      <h3>AI Companion</h3>
+      <p>កន្លែងចែករំលែករឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🎼</div>
+      <h3>Song Blueprint</h3>
+      <p>រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🩺</div>
+      <h3>Song Doctor</h3>
+      <p>ជួយពិនិត្យ និងកែលម្អគុណភាពបទចម្រៀង។</p>
+    </div>
+
+  </div>
+
+</section>
+  <section id="create" class="view">
     <!-- ===== CREATE STUDIO: CHOOSE CREATION ===== -->
 
   <div id="chooseCreation">
