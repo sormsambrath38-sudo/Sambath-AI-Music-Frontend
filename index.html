@@ -834,7 +834,7 @@ async function loadSongs() {
       return {
   ...job,
   status: checkResult.status || job.status,
-  audio_url: checkResult.audio_url || null
+  audio_url: checkResult.audio_url || job.audio_url || null
 };
 
     } catch (checkError) {
