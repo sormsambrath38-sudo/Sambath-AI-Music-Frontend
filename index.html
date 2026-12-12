@@ -452,6 +452,9 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     if(id === 'create' && typeof updateCreateStatus === 'function'){
       updateCreateStatus();
     }
+    if (id === 'songs' && typeof loadSongs === 'function') {
+  loadSongs();
+    }
   });
 });
 document.querySelectorAll('.choice').forEach(group=>{
