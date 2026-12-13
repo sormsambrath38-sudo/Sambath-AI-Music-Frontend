@@ -796,52 +796,14 @@ async function loadSongs() {
     const result = await response.json();
 
     if (!response.ok || !result.ok) {
-      throw new Error(result.error || "មិនអាចទាញយកចម្រៀងបានទេ។");
-    }
-
-    const jobs = Array.isArray(result.jobs) ? result.jobs : [];
-    const checkedJobs = await Promise.all(
-  jobs.map(async (job) => {
-    if (!job.task_id) return job;
-
-    if (
-  String(job.status).toLowerCase() === "failed"
-) {
-  return job;
-    }
-    try {
-      const checkResponse = await fetch(
-        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(job.task_id)}`,
-        {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${session.access_token}`
-          }
-        }
+      throw new Error(
+        result.error || "មិនអាចទាញយកចម្រៀងបានទេ។"
       );
-
-      const checkResult = await checkResponse.json();
-
-      if (!checkResponse.ok || !checkResult.ok) {
-        console.warn(
-          "Music job status check failed:",
-          checkResult.error || checkResponse.status
-        );
-        return job;
-      }
-
-      return {
-  ...job,
-  status: checkResult.status || job.status,
-  audio_url: checkResult.audio_url || job.audio_url || null
-};
-
-    } catch (checkError) {
-      console.warn("Music job status check error:", checkError);
-      return job;
     }
-  })
-);
+
+    const jobs = Array.isArray(result.jobs)
+      ? result.jobs
+      : [];
 
     if (jobs.length === 0) {
       list.innerHTML = `
@@ -854,56 +816,51 @@ async function loadSongs() {
       return;
     }
 
-    list.innerHTML = checkedJobs.map(job => {
-      const safe = value => String(value || "").replace(
-        /[&<>"']/g,
-        char => ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;"
-        }[char])
-      );
-      const title = safe(job.title || "Untitled Song");
+    const safe = value => String(value || "").replace(
+      /[&<>"']/g,
+      char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char])
+    );
 
-      const taskId = safe(job.task_id);
-const playButton = job.audio_url
-  ? `<button type="button" data-play-job="${taskId}">▶ Play MP3</button>`
-  : "";
-const songStatus = safe(job.status || "unknown");
-const audioStatus = job.audio_url
-  ? "រកឃើញទីតាំង MP3"
-  : "មិនទាន់រកឃើញទីតាំង MP3";
-const created = job.created_at
-  ? safe(new Date(job.created_at).toLocaleString())
-  : "";
+    const jobsByTaskId = new Map();
 
-      return `
-        <div class="card" style="margin-bottom:12px;">
-          <h3>🎵 ${title}</h3>
-          <p>Status: ${songStatus}</p>
-<p>Audio: ${audioStatus}</p>
-${playButton}
-<p class="note">${created}</p>
-        </div>
-      `;
-    }).join("");
-    
-    list.querySelectorAll("[data-play-job]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const job = checkedJobs.find(
-          item => item.task_id === button.dataset.playJob
+    jobs.forEach(job => {
+      if (job.task_id) {
+        jobsByTaskId.set(String(job.task_id), job);
+      }
+    });
+
+    function addPlayButton(card, job) {
+      if (!job.audio_url) return;
+
+      let button = card.querySelector("[data-play-job]");
+
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("data-play-job", job.task_id);
+        button.textContent = "▶ Play MP3";
+        card.appendChild(button);
+      }
+
+      button.onclick = async () => {
+        const currentJob = jobsByTaskId.get(
+          String(button.dataset.playJob)
         );
 
-        if (!job || !job.audio_url) return;
+        if (!currentJob || !currentJob.audio_url) return;
 
         button.disabled = true;
         button.textContent = "កំពុងទាញយក MP3...";
 
         try {
           const audioResponse = await fetch(
-            `${BACKEND_URL}${job.audio_url}`,
+            `${BACKEND_URL}${currentJob.audio_url}`,
             {
               headers: {
                 "Authorization": `Bearer ${session.access_token}`
@@ -923,7 +880,6 @@ ${playButton}
           audioPlayer.src = audioUrl;
           audioPlayer.style.width = "100%";
 
-          const card = button.closest(".card");
           const oldPlayer = card.querySelector("audio");
 
           if (oldPlayer) {
@@ -940,16 +896,141 @@ ${playButton}
           button.disabled = false;
           button.textContent = "▶ Play MP3";
         }
-      });
+      };
+    }
+
+    // បង្ហាញបញ្ជីចម្រៀងភ្លាមៗ។
+    list.innerHTML = jobs.map(job => {
+      const taskId = safe(job.task_id);
+      const title = safe(job.title || "Untitled Song");
+      const songStatus = safe(job.status || "unknown");
+
+      const audioStatus = job.audio_url
+        ? "រកឃើញទីតាំង MP3"
+        : "កំពុងពិនិត្យទីតាំង MP3...";
+
+      const created = job.created_at
+        ? safe(new Date(job.created_at).toLocaleString())
+        : "";
+
+      return `
+        <div class="card"
+             style="margin-bottom:12px;"
+             data-job-card="${taskId}">
+          <h3>🎵 ${title}</h3>
+          <p>Status: <span data-job-status>${songStatus}</span></p>
+          <p>Audio: <span data-audio-status>${audioStatus}</span></p>
+          <p class="note">${created}</p>
+        </div>
+      `;
+    }).join("");
+
+    // បន្ថែមប៊ូតុង Play សម្រាប់បទដែលមាន MP3 រួចហើយ។
+    jobs.forEach(job => {
+      if (!job.audio_url || !job.task_id) return;
+
+      const card = Array.from(
+        list.querySelectorAll("[data-job-card]")
+      ).find(item =>
+        item.dataset.jobCard === String(job.task_id)
+      );
+
+      if (card) addPlayButton(card, job);
     });
 
-    status.textContent = `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
+    status.textContent =
+      `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
 
-    } catch (error) {
+    // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។
+    // មិនរារាំងការបង្ហាញបញ្ជីចម្រៀងទេ។
+    Promise.all(jobs.map(async job => {
+      if (!job.task_id) return;
+
+      if (
+        String(job.status).toLowerCase() === "failed"
+      ) {
+        return;
+      }
+
+      if (
+        String(job.status).toLowerCase() === "completed" &&
+        job.audio_url
+      ) {
+        return;
+      }
+
+      try {
+        const checkResponse = await fetch(
+          `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(job.task_id)}`,
+          {
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${session.access_token}`
+            }
+          }
+        );
+
+        const checkResult = await checkResponse.json();
+
+        if (!checkResponse.ok || !checkResult.ok) {
+          console.warn(
+            "Music job status check failed:",
+            checkResult.error || checkResponse.status
+          );
+          return;
+        }
+
+        const updatedJob = {
+          ...job,
+          status: checkResult.status || job.status,
+          audio_url: checkResult.audio_url || job.audio_url || null
+        };
+
+        jobsByTaskId.set(String(job.task_id), updatedJob);
+
+        const card = Array.from(
+          list.querySelectorAll("[data-job-card]")
+        ).find(item =>
+          item.dataset.jobCard === String(job.task_id)
+        );
+
+        if (!card) return;
+
+        const statusElement =
+          card.querySelector("[data-job-status]");
+
+        const audioElement =
+          card.querySelector("[data-audio-status]");
+
+        if (statusElement) {
+          statusElement.textContent =
+            updatedJob.status || "unknown";
+        }
+
+        if (audioElement) {
+          audioElement.textContent = updatedJob.audio_url
+            ? "រកឃើញទីតាំង MP3"
+            : "មិនទាន់រកឃើញទីតាំង MP3";
+        }
+
+        if (updatedJob.audio_url) {
+          addPlayButton(card, updatedJob);
+        }
+
+      } catch (checkError) {
+        console.warn(
+          "Music job status check error:",
+          checkError
+        );
+      }
+    }));
+
+  } catch (error) {
     status.textContent =
       "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;
   }
 }
+  
 async function updateCreateStatus() {
   const status = document.getElementById("status");
 
