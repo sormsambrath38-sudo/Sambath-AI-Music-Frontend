@@ -1022,11 +1022,11 @@ dataBox.innerHTML = `
   </div>
 `;
     status.textContent = "បានទាញយកទិន្នន័យ Admin ជោគជ័យ។";
-  } catch (error) {
+    } catch (error) {
     status.textContent = "បញ្ហា Admin: " + error.message;
     dataBox.innerHTML = "";
-    }
-}
+  }
+});
 // Admin User Management — Add and Subtract Credits.
 document.getElementById("loadAdminUsers").addEventListener("click", async () => {
   const button = document.getElementById("loadAdminUsers");
