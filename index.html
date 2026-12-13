@@ -335,11 +335,9 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
     <h2>🎼 ចម្រៀងរបស់ខ្ញុំ</h2>
     <button class="small" data-view="create">＋ Create Song</button>
   </div>
-
-  <div style="display:flex;gap:10px;align-items:center;margin-bottom:15px;flex-wrap:wrap;">
-    <button class="small" id="refreshSongsBtn">🔄 Refresh Songs</button>
-    <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>
-  </div>
+<div style="margin-bottom:15px;">
+  <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>
+ </div>
 
   <div id="songsList">
     <div class="empty">
@@ -764,11 +762,9 @@ if (supabaseClient) {
 async function loadSongs() {
   const status = document.getElementById("songsStatus");
   const list = document.getElementById("songsList");
-  const button = document.getElementById("refreshSongsBtn");
 
-  if (!status || !list || !button) return;
+  if (!status || !list) return;
 
-  button.disabled = true;
   status.textContent = "កំពុងទាញយកបញ្ជីចម្រៀង...";
 
   try {
@@ -949,16 +945,11 @@ ${playButton}
 
     status.textContent = `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
 
-  } catch (error) {
+    } catch (error) {
     status.textContent =
       "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;
-  } finally {
-    button.disabled = false;
   }
 }
-
-document.getElementById("refreshSongsBtn")
-  .addEventListener("click", loadSongs);
 async function updateCreateStatus() {
   const status = document.getElementById("status");
 
@@ -1034,11 +1025,8 @@ dataBox.innerHTML = `
   } catch (error) {
     status.textContent = "បញ្ហា Admin: " + error.message;
     dataBox.innerHTML = "";
-  } finally {
-    button.disabled = false;
-  }
-});
-
+    }
+}
 // Admin User Management — Add and Subtract Credits.
 document.getElementById("loadAdminUsers").addEventListener("click", async () => {
   const button = document.getElementById("loadAdminUsers");
