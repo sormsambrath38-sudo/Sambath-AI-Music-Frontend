@@ -498,8 +498,36 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   </div>
 </section>
 </main>
-
+  
 <div class="footer">SAMBATH AI MUSIC • Create Your Music. Tell Your Story.</div>
+  <div id="miniPlayer" aria-label="Music player">
+  <div class="mini-player-top">
+    <div class="mini-player-info">
+      <div id="miniPlayerTitle">No song selected</div>
+    </div>
+
+    <div class="mini-player-controls">
+      <button id="miniPlayerPlayPause"
+        class="mini-player-btn"
+        type="button">▶</button>
+
+      <button id="miniPlayerClose"
+        type="button">×</button>
+    </div>
+  </div>
+
+  <input
+    id="miniPlayerProgress"
+    type="range"
+    min="0"
+    max="100"
+    value="0">
+
+  <div class="mini-player-time">
+    <span id="miniPlayerCurrentTime">0:00</span>
+    <span id="miniPlayerDuration">0:00</span>
+  </div>
+  </div>
 
 <script>
 // 1) Public frontend configuration.
@@ -829,11 +857,182 @@ document.getElementById("checkBackendBtn").addEventListener("click", async () =>
   }
 });
 if (supabaseClient) {
+  
   supabaseClient.auth.onAuthStateChange(() => {
     // Defer the profile query to avoid running Supabase calls inside the auth callback.
     setTimeout(() => refreshAuthState(), 0);
   });
+}
+
+// SAMBATH AI MUSIC - Global Mini Player
+const miniAudio = new Audio();
+let miniAudioObjectUrl = null;
+let currentMiniJob = null;
+let miniIsSeeking = false;
+
+function formatMiniTime(seconds) {
+  const safeSeconds = Number.isFinite(seconds)
+    ? Math.max(0, Math.floor(seconds))
+    : 0;
+
+  const minutes = Math.floor(safeSeconds / 60);
+  const remainingSeconds = String(safeSeconds % 60).padStart(2, "0");
+
+  return `${minutes}:${remainingSeconds}`;
+}
+ 
+function showMiniPlayer(job) {
+  const player = document.getElementById("miniPlayer");
+  const title = document.getElementById("miniPlayerTitle");
+
+  if (!player || !title) return;
+
+  title.textContent = job.title || "Untitled Song";
+  player.classList.add("active");
+}
+
+function updateMiniPlayerProgress() {
+  const progress = document.getElementById("miniPlayerProgress");
+  const currentTime = document.getElementById("miniPlayerCurrentTime");
+  const duration = document.getElementById("miniPlayerDuration");
+
+  if (!progress || !currentTime || !duration) return;
+
+  const total = Number.isFinite(miniAudio.duration)
+    ? miniAudio.duration
+    : 0;
+
+  currentTime.textContent = formatMiniTime(miniAudio.currentTime);
+  duration.textContent = formatMiniTime(total);
+
+  if (total <= 0) {
+    progress.value = "0";
+    return;
   }
+
+  if (!miniIsSeeking) {
+    progress.value = String(
+      (miniAudio.currentTime / total) * 100
+    );
+  }
+}
+  
+miniAudio.addEventListener("timeupdate", updateMiniPlayerProgress);
+miniAudio.addEventListener("durationchange", updateMiniPlayerProgress);
+  
+const miniPlayPauseButton =
+  document.getElementById("miniPlayerPlayPause");
+
+if (miniPlayPauseButton) {
+  miniPlayPauseButton.addEventListener("click", async () => {
+    if (miniAudio.paused) {
+      try {
+        await miniAudio.play();
+      } catch (error) {
+        console.warn("Mini Player playback error:", error);
+      }
+    } else {
+      miniAudio.pause();
+    }
+  });
+}
+miniAudio.addEventListener("play", () => {
+  if (miniPlayPauseButton) {
+    miniPlayPauseButton.textContent = "Ⅱ";
+  }
+});
+
+miniAudio.addEventListener("pause", () => {
+  if (miniPlayPauseButton) {
+    miniPlayPauseButton.textContent = "▶";
+  }
+});
+  
+miniAudio.addEventListener("ended", () => {
+  if (miniPlayPauseButton) {
+    miniPlayPauseButton.textContent = "▶";
+  }
+
+  miniIsSeeking = false;
+  updateMiniPlayerProgress();
+});
+
+const miniPlayerCloseButton =
+  document.getElementById("miniPlayerClose");
+
+if (miniPlayerCloseButton) {
+  miniPlayerCloseButton.addEventListener("click", () => {
+    miniAudio.pause();
+    miniAudio.removeAttribute("src");
+    miniAudio.load();
+
+    if (miniAudioObjectUrl) {
+      URL.revokeObjectURL(miniAudioObjectUrl);
+      miniAudioObjectUrl = null;
+    }
+
+    currentMiniJob = null;
+    miniIsSeeking = false;
+
+    const player = document.getElementById("miniPlayer");
+    const progress = document.getElementById("miniPlayerProgress");
+    const currentTime =
+      document.getElementById("miniPlayerCurrentTime");
+    const duration =
+      document.getElementById("miniPlayerDuration");
+
+    if (progress) progress.value = "0";
+    if (currentTime) currentTime.textContent = "0:00";
+    if (duration) duration.textContent = "0:00";
+
+    if (miniPlayPauseButton) {
+      miniPlayPauseButton.textContent = "▶";
+    }
+
+    if (player) {
+      player.classList.remove("active");
+    }
+  });
+}
+
+const miniProgress = document.getElementById("miniPlayerProgress");
+
+if (miniProgress) {
+  miniProgress.addEventListener("input", () => {
+    miniIsSeeking = true;
+
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0) {
+      const previewTime =
+        (Number(miniProgress.value) / 100) * total;
+
+      const currentTime =
+        document.getElementById("miniPlayerCurrentTime");
+
+      if (currentTime) {
+        currentTime.textContent = formatMiniTime(previewTime);
+      }
+    }
+  });
+
+  miniProgress.addEventListener("change", () => {
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0) {
+      miniAudio.currentTime =
+        (Number(miniProgress.value) / 100) * total;
+    }
+
+    miniIsSeeking = false;
+    updateMiniPlayerProgress();
+  });
+}
+  
 async function loadSongs() {
   const status = document.getElementById("songsStatus");
   const list = document.getElementById("songsList");
@@ -909,70 +1108,85 @@ async function loadSongs() {
         jobsByTaskId.set(String(job.task_id), job);
       }
     });
+  
+ function addPlayButton(card, job) {
+  if (!job.audio_url) return;
 
-    function addPlayButton(card, job) {
-      if (!job.audio_url) return;
+  let button = card.querySelector("[data-play-job]");
 
-      let button = card.querySelector("[data-play-job]");
+  if (!button) {
+    button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("data-play-job", job.task_id);
+    button.textContent = "▶ Play MP3";
+    card.appendChild(button);
+  }
 
-      if (!button) {
-        button = document.createElement("button");
-        button.type = "button";
-        button.setAttribute("data-play-job", job.task_id);
-        button.textContent = "▶ Play MP3";
-        card.appendChild(button);
+  button.onclick = async () => {
+    const currentJob = jobsByTaskId.get(
+      String(button.dataset.playJob)
+    );
+
+    if (!currentJob || !currentJob.audio_url) return;
+
+    button.disabled = true;
+    button.textContent = "កំពុងទាញយក MP3...";
+
+    try {
+      const {
+        data: { session: freshSession },
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!freshSession) {
+        throw new Error("សូម Login ម្ដងទៀត។");
       }
 
-      button.onclick = async () => {
-        const currentJob = jobsByTaskId.get(
-          String(button.dataset.playJob)
-        );
-
-        if (!currentJob || !currentJob.audio_url) return;
-
-        button.disabled = true;
-        button.textContent = "កំពុងទាញយក MP3...";
-
-        try {
-          const audioResponse = await fetch(
-            `${BACKEND_URL}${currentJob.audio_url}`,
-            {
-              headers: {
-                "Authorization": `Bearer ${session.access_token}`
-              }
-            }
-          );
-
-          if (!audioResponse.ok) {
-            throw new Error("មិនអាចទាញយក MP3 បានទេ។");
+      const audioResponse = await fetch(
+        `${BACKEND_URL}${currentJob.audio_url}`,
+        {
+          headers: {
+            "Authorization":
+              `Bearer ${freshSession.access_token}`
           }
-
-          const audioBlob = await audioResponse.blob();
-          const audioUrl = URL.createObjectURL(audioBlob);
-
-          const audioPlayer = document.createElement("audio");
-          audioPlayer.controls = true;
-          audioPlayer.src = audioUrl;
-          audioPlayer.style.width = "100%";
-
-          const oldPlayer = card.querySelector("audio");
-
-          if (oldPlayer) {
-            URL.revokeObjectURL(oldPlayer.src);
-            oldPlayer.remove();
-          }
-
-          card.appendChild(audioPlayer);
-          await audioPlayer.play();
-
-        } catch (error) {
-          alert(error.message);
-        } finally {
-          button.disabled = false;
-          button.textContent = "▶ Play MP3";
         }
-      };
+      );
+
+      if (!audioResponse.ok) {
+        throw new Error("មិនអាចទាញយក MP3 បានទេ។");
+      }
+
+      const audioBlob = await audioResponse.blob();
+
+      if (miniAudioObjectUrl) {
+        miniAudio.pause();
+        miniAudio.removeAttribute("src");
+        miniAudio.load();
+
+        URL.revokeObjectURL(miniAudioObjectUrl);
+        miniAudioObjectUrl = null;
+      }
+
+      miniAudioObjectUrl =
+        URL.createObjectURL(audioBlob);
+
+      currentMiniJob = currentJob;
+      miniAudio.src = miniAudioObjectUrl;
+
+      showMiniPlayer(currentJob);
+
+      await miniAudio.play();
+
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "▶ Play MP3";
     }
+  };
+}
 
     // បង្ហាញបញ្ជីចម្រៀងភ្លាមៗ។
     list.innerHTML = jobs.map(job => {
