@@ -183,6 +183,213 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   color: #aaa5b5;
   font-size: 11px;
 }
+  /* SAMBATH AI MUSIC - FULL PLAYER */
+
+#fullPlayer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #100e16;
+  color: #ffffff;
+  padding: 20px 18px;
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#fullPlayer.active {
+  display: flex;
+}
+
+.full-player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.full-player-header button {
+  background: transparent;
+  border: 0;
+  color: #aaa5b5;
+  font-size: 24px;
+  padding: 8px;
+}
+
+.full-player-label {
+  display: block;
+  color: #9b5cff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.full-player-subtitle {
+  color: #aaa5b5;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.full-player-song {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.full-player-cover {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #9b5cff, #302044);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+
+.full-player-song-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#fullPlayerTitle {
+  font-size: 17px;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+#fullPlayerArtist {
+  color: #aaa5b5;
+  font-size: 13px;
+  margin: 0;
+}
+
+#fullPlayerFavorite {
+  background: transparent;
+  border: 0;
+  color: #ff6b9d;
+  font-size: 28px;
+}
+
+.full-player-lyrics {
+  flex: 1;
+  min-height: 150px;
+  background: #191622;
+  border: 1px solid #30283d;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 20px;
+  overflow-y: auto;
+}
+
+.full-player-section-title {
+  display: flex;
+  justify-content: space-between;
+  color: #9b5cff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+
+#fullPlayerLanguage {
+  color: #aaa5b5;
+}
+
+#fullPlayerLyricsContent {
+  color: #ffffff;
+  font-size: 17px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.lyrics-placeholder {
+  color: #777181;
+  font-size: 14px;
+  margin-top: 30px;
+}
+
+.full-player-bottom {
+  width: 100%;
+}
+
+#fullPlayerProgress {
+  width: 100%;
+  accent-color: #9b5cff;
+}
+
+.full-player-time {
+  display: flex;
+  justify-content: space-between;
+  color: #aaa5b5;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.full-player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.full-player-controls button {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-size: 22px;
+  min-width: 42px;
+  min-height: 42px;
+}
+
+#fullPlayerPlayPause {
+  background: #9b5cff;
+  border-radius: 50%;
+  width: 58px;
+  height: 58px;
+  font-size: 24px;
+}
+
+.full-player-extra {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.full-player-extra button {
+  background: #211b2d;
+  border: 1px solid #49365f;
+  color: #ddd5e9;
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-size: 12px;
+}
+
+@media (max-height: 650px) {
+  .full-player-cover {
+    width: 56px;
+    height: 56px;
+  }
+
+  .full-player-lyrics {
+    min-height: 100px;
+  }
+
+  .full-player-controls {
+    margin: 10px 0;
+  }
+}
+
+/* END FULL PLAYER CSS */
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -528,6 +735,70 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
     <span id="miniPlayerDuration">0:00</span>
   </div>
   </div>
+  
+<!-- SAMBATH AI MUSIC - FULL PLAYER -->
+<div id="fullPlayer" class="full-player" aria-hidden="true">
+
+  <div class="full-player-header">
+    <button id="fullPlayerClose" type="button" aria-label="Close player">⌄</button>
+    <div>
+      <span class="full-player-label">NOW PLAYING</span>
+      <div class="full-player-subtitle">SAMBATH AI MUSIC</div>
+    </div>
+    <button id="fullPlayerMore" type="button" aria-label="More options">•••</button>
+  </div>
+
+  <div class="full-player-song">
+    <div class="full-player-cover" aria-label="Album artwork">
+      <span>♫</span>
+    </div>
+
+    <div class="full-player-song-info">
+      <h2 id="fullPlayerTitle">No song selected</h2>
+      <p id="fullPlayerArtist">SAMBATH AI MUSIC</p>
+    </div>
+
+    <button id="fullPlayerFavorite" type="button" aria-label="Favorite">♡</button>
+  </div>
+
+  <div class="full-player-lyrics">
+    <div class="full-player-section-title">
+      <span>LYRICS</span>
+      <span id="fullPlayerLanguage">AUTO</span>
+    </div>
+
+    <div id="fullPlayerLyricsContent">
+      <p class="lyrics-placeholder">
+        Lyrics will appear here when available.
+      </p>
+    </div>
+  </div>
+
+  <div class="full-player-bottom">
+    <input id="fullPlayerProgress" type="range"
+      min="0" max="100" value="0">
+
+    <div class="full-player-time">
+      <span id="fullPlayerCurrentTime">0:00</span>
+      <span id="fullPlayerDuration">0:00</span>
+    </div>
+
+    <div class="full-player-controls">
+      <button id="fullPlayerShuffle" type="button">🔀</button>
+      <button id="fullPlayerPrevious" type="button">⏮</button>
+      <button id="fullPlayerPlayPause" type="button">▶</button>
+      <button id="fullPlayerNext" type="button">⏭</button>
+      <button id="fullPlayerRepeat" type="button">🔁</button>
+    </div>
+
+    <div class="full-player-extra">
+      <button id="fullPlayerQueue" type="button">☷ Queue</button>
+      <button id="fullPlayerSpeed" type="button">1× Speed</button>
+    </div>
+  </div>
+
+</div>
+<!-- END FULL PLAYER -->
 
 <script>
 // 1) Public frontend configuration.
@@ -1636,6 +1907,671 @@ status.textContent = `បានរកឃើញអ្នកប្រើប្រ�
     button.disabled = false;
   }
 });
+  
+// ==========================================
+// SAMBATH AI MUSIC - FULL PLAYER CONNECTION
+// ==========================================
+
+const fullPlayer = document.getElementById("fullPlayer");
+const miniPlayer = document.getElementById("miniPlayer");
+
+const fullPlayerCloseButton =
+  document.getElementById("fullPlayerClose");
+
+const fullPlayerPlayPauseButton =
+  document.getElementById("fullPlayerPlayPause");
+
+const fullPlayerProgress =
+  document.getElementById("fullPlayerProgress");
+
+const fullPlayerCurrentTime =
+  document.getElementById("fullPlayerCurrentTime");
+
+const fullPlayerDuration =
+  document.getElementById("fullPlayerDuration");
+
+const fullPlayerTitle =
+  document.getElementById("fullPlayerTitle");
+
+const fullPlayerLyricsContent =
+  document.getElementById("fullPlayerLyricsContent");
+
+let fullPlayerIsSeeking = false;
+
+// Update Full Player information
+function updateFullPlayerInfo() {
+  if (!currentMiniJob) return;
+
+  if (fullPlayerTitle) {
+    fullPlayerTitle.textContent =
+      currentMiniJob.title || "Untitled Song";
+  }
+
+  if (fullPlayerLyricsContent) {
+    fullPlayerLyricsContent.textContent =
+      "Lyrics will appear here when available.";
+  }
+}
+
+// Update Full Player playback controls
+function updateFullPlayerProgress() {
+  if (!fullPlayerProgress ||
+      !fullPlayerCurrentTime ||
+      !fullPlayerDuration) return;
+
+  const total = Number.isFinite(miniAudio.duration)
+    ? miniAudio.duration
+    : 0;
+
+  fullPlayerCurrentTime.textContent =
+    formatMiniTime(miniAudio.currentTime);
+
+  fullPlayerDuration.textContent =
+    formatMiniTime(total);
+
+  if (total <= 0) {
+    fullPlayerProgress.value = "0";
+    return;
+  }
+
+  if (!fullPlayerIsSeeking) {
+    fullPlayerProgress.value = String(
+      (miniAudio.currentTime / total) * 100
+    );
+  }
+}
+
+// Open Full Player
+function openFullPlayer() {
+  if (!fullPlayer || !currentMiniJob) return;
+
+  updateFullPlayerInfo();
+  updateFullPlayerProgress();
+
+  fullPlayer.classList.add("active");
+  fullPlayer.setAttribute("aria-hidden", "false");
+}
+
+// Close Full Player without stopping music
+function closeFullPlayer() {
+  if (!fullPlayer) return;
+
+  fullPlayer.classList.remove("active");
+  fullPlayer.setAttribute("aria-hidden", "true");
+}
+
+// Tap Mini Player to open Full Player
+if (miniPlayer) {
+  miniPlayer.addEventListener("click", (event) => {
+    if (event.target.closest("button, input")) return;
+
+    openFullPlayer();
+  });
+}
+
+// Close Full Player
+if (fullPlayerCloseButton) {
+  fullPlayerCloseButton.addEventListener(
+    "click",
+    closeFullPlayer
+  );
+}
+
+// Play / Pause using the SAME miniAudio
+if (fullPlayerPlayPauseButton) {
+  fullPlayerPlayPauseButton.addEventListener(
+    "click",
+    async () => {
+      if (miniAudio.paused) {
+        try {
+          await miniAudio.play();
+        } catch (error) {
+          console.warn(
+            "Full Player playback error:",
+            error
+          );
+        }
+      } else {
+        miniAudio.pause();
+      }
+    }
+  );
+}
+
+// Synchronize both player buttons
+function updatePlayerPlayButtons() {
+  const isPlaying = !miniAudio.paused;
+
+  if (fullPlayerPlayPauseButton) {
+    fullPlayerPlayPauseButton.textContent =
+      isPlaying ? "Ⅱ" : "▶";
+  }
+
+  const miniButton =
+    document.getElementById("miniPlayerPlayPause");
+
+  if (miniButton) {
+    miniButton.textContent =
+      isPlaying ? "Ⅱ" : "▶";
+  }
+}
+
+miniAudio.addEventListener("play", () => {
+  updatePlayerPlayButtons();
+});
+
+miniAudio.addEventListener("pause", () => {
+  updatePlayerPlayButtons();
+});
+
+miniAudio.addEventListener("ended", () => {
+  updatePlayerPlayButtons();
+  updateFullPlayerProgress();
+});
+
+// Synchronize playback time
+miniAudio.addEventListener("timeupdate", () => {
+  updateFullPlayerProgress();
+});
+
+miniAudio.addEventListener("durationchange", () => {
+  updateFullPlayerProgress();
+});
+
+// Preview Full Player seeking
+if (fullPlayerProgress) {
+  fullPlayerProgress.addEventListener("input", () => {
+    fullPlayerIsSeeking = true;
+
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0 && fullPlayerCurrentTime) {
+      const previewTime =
+        (Number(fullPlayerProgress.value) / 100) * total;
+
+      fullPlayerCurrentTime.textContent =
+        formatMiniTime(previewTime);
+    }
+  });
+
+  // Seek the SAME audio
+  fullPlayerProgress.addEventListener("change", () => {
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0) {
+      miniAudio.currentTime =
+        (Number(fullPlayerProgress.value) / 100) * total;
+    }
+
+    fullPlayerIsSeeking = false;
+    updateFullPlayerProgress();
+  });
+}
+
+// If Mini Player is closed, close Full Player too
+const miniCloseForFullPlayer =
+  document.getElementById("miniPlayerClose");
+
+if (miniCloseForFullPlayer) {
+  miniCloseForFullPlayer.addEventListener(
+    "click",
+    closeFullPlayer
+  );
+}
+
+// Initial synchronization
+updatePlayerPlayButtons();
+updateFullPlayerProgress();
+
+  
+// ==========================================
+// SAMBATH AI MUSIC - FULL PLAYER CONNECTION
+// ==========================================
+
+const fullPlayer = document.getElementById("fullPlayer");
+const miniPlayer = document.getElementById("miniPlayer");
+
+const fullPlayerCloseButton =
+  document.getElementById("fullPlayerClose");
+
+const fullPlayerPlayPauseButton =
+  document.getElementById("fullPlayerPlayPause");
+
+const fullPlayerProgress =
+  document.getElementById("fullPlayerProgress");
+
+const fullPlayerCurrentTime =
+  document.getElementById("fullPlayerCurrentTime");
+
+const fullPlayerDuration =
+  document.getElementById("fullPlayerDuration");
+
+const fullPlayerTitle =
+  document.getElementById("fullPlayerTitle");
+
+const fullPlayerLyricsContent =
+  document.getElementById("fullPlayerLyricsContent");
+
+let fullPlayerIsSeeking = false;
+
+// Update Full Player information
+function updateFullPlayerInfo() {
+  if (!currentMiniJob) return;
+
+  if (fullPlayerTitle) {
+    fullPlayerTitle.textContent =
+      currentMiniJob.title || "Untitled Song";
+  }
+
+  if (fullPlayerLyricsContent) {
+    fullPlayerLyricsContent.textContent =
+      "Lyrics will appear here when available.";
+  }
+}
+
+// Update Full Player playback controls
+function updateFullPlayerProgress() {
+  if (!fullPlayerProgress ||
+      !fullPlayerCurrentTime ||
+      !fullPlayerDuration) return;
+
+  const total = Number.isFinite(miniAudio.duration)
+    ? miniAudio.duration
+    : 0;
+
+  fullPlayerCurrentTime.textContent =
+    formatMiniTime(miniAudio.currentTime);
+
+  fullPlayerDuration.textContent =
+    formatMiniTime(total);
+
+  if (total <= 0) {
+    fullPlayerProgress.value = "0";
+    return;
+  }
+
+  if (!fullPlayerIsSeeking) {
+    fullPlayerProgress.value = String(
+      (miniAudio.currentTime / total) * 100
+    );
+  }
+}
+
+// Open Full Player
+function openFullPlayer() {
+  if (!fullPlayer || !currentMiniJob) return;
+
+  updateFullPlayerInfo();
+  updateFullPlayerProgress();
+
+  fullPlayer.classList.add("active");
+  fullPlayer.setAttribute("aria-hidden", "false");
+}
+
+// Close Full Player without stopping music
+function closeFullPlayer() {
+  if (!fullPlayer) return;
+
+  fullPlayer.classList.remove("active");
+  fullPlayer.setAttribute("aria-hidden", "true");
+}
+
+// Tap Mini Player to open Full Player
+if (miniPlayer) {
+  miniPlayer.addEventListener("click", (event) => {
+    if (event.target.closest("button, input")) return;
+
+    openFullPlayer();
+  });
+}
+
+// Close Full Player
+if (fullPlayerCloseButton) {
+  fullPlayerCloseButton.addEventListener(
+    "click",
+    closeFullPlayer
+  );
+}
+
+// Play / Pause using the SAME miniAudio
+if (fullPlayerPlayPauseButton) {
+  fullPlayerPlayPauseButton.addEventListener(
+    "click",
+    async () => {
+      if (miniAudio.paused) {
+        try {
+          await miniAudio.play();
+        } catch (error) {
+          console.warn(
+            "Full Player playback error:",
+            error
+          );
+        }
+      } else {
+        miniAudio.pause();
+      }
+    }
+  );
+}
+
+// Synchronize both player buttons
+function updatePlayerPlayButtons() {
+  const isPlaying = !miniAudio.paused;
+
+  if (fullPlayerPlayPauseButton) {
+    fullPlayerPlayPauseButton.textContent =
+      isPlaying ? "Ⅱ" : "▶";
+  }
+
+  const miniButton =
+    document.getElementById("miniPlayerPlayPause");
+
+  if (miniButton) {
+    miniButton.textContent =
+      isPlaying ? "Ⅱ" : "▶";
+  }
+}
+
+miniAudio.addEventListener("play", () => {
+  updatePlayerPlayButtons();
+});
+
+miniAudio.addEventListener("pause", () => {
+  updatePlayerPlayButtons();
+});
+
+miniAudio.addEventListener("ended", () => {
+  updatePlayerPlayButtons();
+  updateFullPlayerProgress();
+});
+
+// Synchronize playback time
+miniAudio.addEventListener("timeupdate", () => {
+  updateFullPlayerProgress();
+});
+
+miniAudio.addEventListener("durationchange", () => {
+  updateFullPlayerProgress();
+});
+
+// Preview Full Player seeking
+if (fullPlayerProgress) {
+  fullPlayerProgress.addEventListener("input", () => {
+    fullPlayerIsSeeking = true;
+
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0 && fullPlayerCurrentTime) {
+      const previewTime =
+        (Number(fullPlayerProgress.value) / 100) * total;
+
+      fullPlayerCurrentTime.textContent =
+        formatMiniTime(previewTime);
+    }
+  });
+
+  // Seek the SAME audio
+  fullPlayerProgress.addEventListener("change", () => {
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0) {
+      miniAudio.currentTime =
+        (Number(fullPlayerProgress.value) / 100) * total;
+    }
+
+    fullPlayerIsSeeking = false;
+    updateFullPlayerProgress();
+  });
+}
+
+// If Mini Player is closed, close Full Player too
+const miniCloseForFullPlayer =
+  document.getElementById("miniPlayerClose");
+
+if (miniCloseForFullPlayer) {
+  miniCloseForFullPlayer.addEventListener(
+    "click",
+    closeFullPlayer
+  );
+}
+
+// Initial synchronization
+updatePlayerPlayButtons();
+updateFullPlayerProgress();
+
+  JavaScript
+
+// ==========================================
+// SAMBATH AI MUSIC - FULL PLAYER CONNECTION
+// ==========================================
+
+const fullPlayer = document.getElementById("fullPlayer");
+const miniPlayer = document.getElementById("miniPlayer");
+
+const fullPlayerCloseButton =
+  document.getElementById("fullPlayerClose");
+
+const fullPlayerPlayPauseButton =
+  document.getElementById("fullPlayerPlayPause");
+
+const fullPlayerProgress =
+  document.getElementById("fullPlayerProgress");
+
+const fullPlayerCurrentTime =
+  document.getElementById("fullPlayerCurrentTime");
+
+const fullPlayerDuration =
+  document.getElementById("fullPlayerDuration");
+
+const fullPlayerTitle =
+  document.getElementById("fullPlayerTitle");
+
+const fullPlayerLyricsContent =
+  document.getElementById("fullPlayerLyricsContent");
+
+let fullPlayerIsSeeking = false;
+
+// Update Full Player information
+function updateFullPlayerInfo() {
+  if (!currentMiniJob) return;
+
+  if (fullPlayerTitle) {
+    fullPlayerTitle.textContent =
+      currentMiniJob.title || "Untitled Song";
+  }
+
+  if (fullPlayerLyricsContent) {
+    fullPlayerLyricsContent.textContent =
+      "Lyrics will appear here when available.";
+  }
+}
+
+// Update Full Player playback controls
+function updateFullPlayerProgress() {
+  if (!fullPlayerProgress ||
+      !fullPlayerCurrentTime ||
+      !fullPlayerDuration) return;
+
+  const total = Number.isFinite(miniAudio.duration)
+    ? miniAudio.duration
+    : 0;
+
+  fullPlayerCurrentTime.textContent =
+    formatMiniTime(miniAudio.currentTime);
+
+  fullPlayerDuration.textContent =
+    formatMiniTime(total);
+
+  if (total <= 0) {
+    fullPlayerProgress.value = "0";
+    return;
+  }
+
+  if (!fullPlayerIsSeeking) {
+    fullPlayerProgress.value = String(
+      (miniAudio.currentTime / total) * 100
+    );
+  }
+}
+
+// Open Full Player
+function openFullPlayer() {
+  if (!fullPlayer || !currentMiniJob) return;
+
+  updateFullPlayerInfo();
+  updateFullPlayerProgress();
+
+  fullPlayer.classList.add("active");
+  fullPlayer.setAttribute("aria-hidden", "false");
+}
+
+// Close Full Player without stopping music
+function closeFullPlayer() {
+  if (!fullPlayer) return;
+
+  fullPlayer.classList.remove("active");
+  fullPlayer.setAttribute("aria-hidden", "true");
+}
+
+// Tap Mini Player to open Full Player
+if (miniPlayer) {
+  miniPlayer.addEventListener("click", (event) => {
+    if (event.target.closest("button, input")) return;
+
+    openFullPlayer();
+  });
+}
+
+// Close Full Player
+if (fullPlayerCloseButton) {
+  fullPlayerCloseButton.addEventListener(
+    "click",
+    closeFullPlayer
+  );
+}
+
+// Play / Pause using the SAME miniAudio
+if (fullPlayerPlayPauseButton) {
+  fullPlayerPlayPauseButton.addEventListener(
+    "click",
+    async () => {
+      if (miniAudio.paused) {
+        try {
+          await miniAudio.play();
+        } catch (error) {
+          console.warn(
+            "Full Player playback error:",
+            error
+          );
+        }
+      } else {
+        miniAudio.pause();
+      }
+    }
+  );
+}
+
+// Synchronize both player buttons
+function updatePlayerPlayButtons() {
+  const isPlaying = !miniAudio.paused;
+
+  if (fullPlayerPlayPauseButton) {
+    fullPlayerPlayPauseButton.textContent =
+      isPlaying ? "Ⅱ" : "▶";
+  }
+
+  const miniButton =
+    document.getElementById("miniPlayerPlayPause");
+
+  if (miniButton) {
+    miniButton.textContent =
+      isPlaying ? "Ⅱ" : "▶";
+  }
+}
+
+miniAudio.addEventListener("play", () => {
+  updatePlayerPlayButtons();
+});
+
+miniAudio.addEventListener("pause", () => {
+  updatePlayerPlayButtons();
+});
+
+miniAudio.addEventListener("ended", () => {
+  updatePlayerPlayButtons();
+  updateFullPlayerProgress();
+});
+
+// Synchronize playback time
+miniAudio.addEventListener("timeupdate", () => {
+  updateFullPlayerProgress();
+});
+
+miniAudio.addEventListener("durationchange", () => {
+  updateFullPlayerProgress();
+});
+
+// Preview Full Player seeking
+if (fullPlayerProgress) {
+  fullPlayerProgress.addEventListener("input", () => {
+    fullPlayerIsSeeking = true;
+
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0 && fullPlayerCurrentTime) {
+      const previewTime =
+        (Number(fullPlayerProgress.value) / 100) * total;
+
+      fullPlayerCurrentTime.textContent =
+        formatMiniTime(previewTime);
+    }
+  });
+
+  // Seek the SAME audio
+  fullPlayerProgress.addEventListener("change", () => {
+    const total = Number.isFinite(miniAudio.duration)
+      ? miniAudio.duration
+      : 0;
+
+    if (total > 0) {
+      miniAudio.currentTime =
+        (Number(fullPlayerProgress.value) / 100) * total;
+    }
+
+    fullPlayerIsSeeking = false;
+    updateFullPlayerProgress();
+  });
+}
+
+// If Mini Player is closed, close Full Player too
+const miniCloseForFullPlayer =
+  document.getElementById("miniPlayerClose");
+
+if (miniCloseForFullPlayer) {
+  miniCloseForFullPlayer.addEventListener(
+    "click",
+    closeFullPlayer
+  );
+}
+
+// Initial synchronization
+updatePlayerPlayButtons();
+updateFullPlayerProgress();
+
+// ==========================================
+// END FULL PLAYER CONNECTION
+// ==========================================
+  
 refreshAuthState();
 updateCreateStatus();
 </script>
