@@ -1151,15 +1151,20 @@ function formatMiniTime(seconds) {
 
   return `${minutes}:${remainingSeconds}`;
 }
- 
+
 function showMiniPlayer(job) {
   const player = document.getElementById("miniPlayer");
   const title = document.getElementById("miniPlayerTitle");
 
-  if (!player || !title) return;
+  if (!player || !title || !job) return;
+
+  currentMiniJob = job;
 
   title.textContent = job.title || "Untitled Song";
+
   player.classList.add("active");
+
+  updateFullPlayerInfo();
 }
 
 function updateMiniPlayerProgress() {
@@ -1939,17 +1944,25 @@ const fullPlayerLyricsContent =
 let fullPlayerIsSeeking = false;
 
 // Update Full Player information
+
 function updateFullPlayerInfo() {
   if (!currentMiniJob) return;
 
-  if (fullPlayerTitle) {
-    fullPlayerTitle.textContent =
-      currentMiniJob.title || "Untitled Song";
+  const title = document.getElementById("fullPlayerTitle");
+  const artist = document.getElementById("fullPlayerArtist");
+  const lyrics = document.getElementById("fullPlayerLyricsContent");
+
+  if (title) {
+    title.textContent = currentMiniJob.title || "Untitled Song";
   }
 
-  if (fullPlayerLyricsContent) {
-    fullPlayerLyricsContent.textContent =
-      "Lyrics will appear here when available.";
+  if (artist) {
+    artist.textContent = "SAMBATH AI MUSIC";
+  }
+
+  if (lyrics) {
+    lyrics.textContent =
+      currentMiniJob.lyrics || "Lyrics will appear here when available.";
   }
 }
 
