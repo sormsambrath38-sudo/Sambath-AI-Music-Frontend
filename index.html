@@ -1825,14 +1825,16 @@ miniAudio.addEventListener("pause", () => {
     miniPlayPauseButton.textContent = "▶";
   }
 });
-  
-miniAudio.addEventListener("ended", () => {
+  miniAudio.addEventListener("ended", () => {
   if (miniPlayPauseButton) {
     miniPlayPauseButton.textContent = "▶";
   }
 
   miniIsSeeking = false;
   updateMiniPlayerProgress();
+
+  // SAMBATH AI MUSIC - AUTO NEXT
+  playNextQueuedSong();
 });
 
 const miniPlayerCloseButton =
@@ -2897,12 +2899,13 @@ async function addSongToQueue(job) {
   }
 
   sambathQueue.push({
-    task_id: String(job.task_id),
-    title: job.title || "Untitled Song",
-    audio_url: job.audio_url,
-    status: job.status || "completed"
-  });
-
+  ...job,
+  task_id: String(job.task_id),
+  title: job.title || "Untitled Song",
+  audio_url: job.audio_url,
+  status: job.status || "completed"
+});
+  
   await saveSambathQueue();
   renderSambathQueue();
 }
@@ -2921,11 +2924,12 @@ async function playSongNext(job) {
   );
 
   sambathQueue.unshift({
-    task_id: String(job.task_id),
-    title: job.title || "Untitled Song",
-    audio_url: job.audio_url,
-    status: job.status || "completed"
-  });
+  ...job,
+  task_id: String(job.task_id),
+  title: job.title || "Untitled Song",
+  audio_url: job.audio_url,
+  status: job.status || "completed"
+});
 
   await saveSambathQueue();
   renderSambathQueue();
@@ -3069,7 +3073,6 @@ async function playNextQueuedSong() {
     miniAudioObjectUrl =
       URL.createObjectURL(audioBlob);
 
-    currentMiniJob = nextSong;
     miniAudio.src = miniAudioObjectUrl;
 
     showMiniPlayer(nextSong);
