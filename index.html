@@ -2712,18 +2712,28 @@ miniAudio.addEventListener("ended", () => {
 
 const fullPlayerFavoriteButton =
   document.getElementById("fullPlayerFavorite")
+  const songMenuFavoriteButton =
+  document.getElementById("songMenuFavorite");
 
 function updateBothFavoriteButtons(isFavorite) {
   const buttons = [
     miniPlayerFavoriteButton,
-    fullPlayerFavoriteButton
+    fullPlayerFavoriteButton,
+    songMenuFavoriteButton
   ];
 
   buttons.forEach(button => {
     if (!button) return;
 
     button.classList.toggle("active", isFavorite);
-    button.textContent = isFavorite ? "♥" : "♡";
+
+    if (button === songMenuFavoriteButton) {
+      button.textContent = isFavorite
+        ? "♥ Favorite"
+        : "♡ Favorite";
+    } else {
+      button.textContent = isFavorite ? "♥" : "♡";
+    }
 
     button.setAttribute(
       "aria-pressed",
@@ -2735,6 +2745,12 @@ function updateBothFavoriteButtons(isFavorite) {
 if (fullPlayerFavoriteButton) {
   fullPlayerFavoriteButton.addEventListener("click", () => {
     toggleCurrentSongFavorite(fullPlayerFavoriteButton);
+  });
+}
+  // Song Menu Favorite
+if (songMenuFavoriteButton) {
+  songMenuFavoriteButton.addEventListener("click", () => {
+    toggleCurrentSongFavorite(songMenuFavoriteButton);
   });
 }
 
