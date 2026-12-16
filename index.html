@@ -3080,8 +3080,17 @@ async function playNextQueuedSong() {
     await miniAudio.play();
 
   } catch (error) {
-    console.error("Auto Next error:", error);
-    alert(error.message);
+  console.error("Auto Next error:", error);
+
+  // Return failed song to the front of Queue
+  if (nextSong) {
+    sambathQueue.unshift(nextSong);
+
+    await saveSambathQueue();
+    renderSambathQueue();
+  }
+
+  alert(error.message);
   }
 
 // Song Menu open / close
@@ -3183,10 +3192,57 @@ document.getElementById("playingQueueClear")
     renderSambathQueue();
   });
 
-// Auto Next preference
-if (queueAutoNextElement) {
-  queueAutoNextElement.checked = true;
+// ==========================================
+// SAMBATH AI MUSIC - AUTO NEXT PREFERENCE
+// ==========================================
+
+function getAutoNextStorageKey() {
+  if (!sambathQueueUserId) return null;
+
+  return `sambath_music_auto_next_${sambathQueueUserId}`;
 }
+
+async function loadAutoNextPreference() {
+  if (!queueAutoNextElement) return;
+
+  try {
+    await getSambathQueueStorageKey();
+
+    const key = getAutoNextStorageKey();
+
+    if (!key) {
+      queueAutoNextElement.checked = true;
+      return;
+    }
+
+    const saved = localStorage.getItem(key);
+
+    queueAutoNextElement.checked =
+      saved === null ? true : saved === "true";
+
+  } catch (error) {
+    console.error("Auto Next preference error:", error);
+  }
+}
+
+if (queueAutoNextElement) {
+  queueAutoNextElement.addEventListener("change", () => {
+    const key = getAutoNextStorageKey();
+
+    if (!key) return;
+
+    localStorage.setItem(
+      key,
+      String(queueAutoNextElement.checked)
+    );
+  });
+}
+
+loadAutoNextPreference();
+
+// ==========================================
+// END AUTO NEXT PREFERENCE
+// ==========================================
 
 // Connect Full Player buttons
 document.getElementById("fullPlayerMore")
