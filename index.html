@@ -109,7 +109,8 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   }
 }
 
-/* SAMBATH AI MUSIC - Mini Player */
+/* SAMBATH AI MUSIC - Mini Player Premium */
+
 #miniPlayer {
   display: none;
   position: fixed;
@@ -117,11 +118,14 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   right: 12px;
   bottom: calc(12px + env(safe-area-inset-bottom));
   z-index: 1000;
-  background: #17141f;
-  border: 1px solid #49365f;
-  border-radius: 16px;
-  padding: 12px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+
+  background: linear-gradient(145deg, #191919, #101010);
+  border: 1px solid rgba(212, 175, 115, 0.45);
+  border-radius: 18px;
+  padding: 13px;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+  color: #f5f0e7;
 }
 
 #miniPlayer.active {
@@ -131,7 +135,24 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .mini-player-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.mini-player-cover {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(145deg, #b9955b, #59452c);
+  border: 1px solid rgba(230, 200, 150, 0.5);
+
+  color: #fff4df;
+  font-size: 27px;
 }
 
 .mini-player-info {
@@ -141,10 +162,19 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 
 #miniPlayerTitle {
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 700;
+  color: #f5f0e7;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+#miniPlayerArtist {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #c4a574;
 }
 
 .mini-player-controls {
@@ -158,14 +188,17 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   border-radius: 50%;
   width: 40px;
   height: 40px;
-  background: #9b5cff;
-  color: white;
+
+  background: linear-gradient(145deg, #d8bd8a, #a9824d);
+  color: #17130d;
+
   font-size: 17px;
+  font-weight: bold;
 }
 
 #miniPlayerClose {
   background: transparent;
-  color: #aaa5b5;
+  color: #c5b99f;
   font-size: 20px;
   width: 32px;
   height: 32px;
@@ -174,15 +207,17 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 
 #miniPlayerProgress {
   width: 100%;
-  accent-color: #9b5cff;
+  accent-color: #c6a36c;
+  margin-top: 9px;
 }
 
 .mini-player-time {
   display: flex;
   justify-content: space-between;
-  color: #aaa5b5;
+  color: #b8ad9a;
   font-size: 11px;
 }
+  
   /* SAMBATH AI MUSIC - FULL PLAYER */
 
 #fullPlayer {
@@ -708,9 +743,14 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   
 <div class="footer">SAMBATH AI MUSIC • Create Your Music. Tell Your Story.</div>
   <div id="miniPlayer" aria-label="Music player">
-  <div class="mini-player-top">
+    <div class="mini-player-top">
+    <div class="mini-player-cover" aria-hidden="true">
+      <span>♫</span>
+    </div>
+
     <div class="mini-player-info">
       <div id="miniPlayerTitle">No song selected</div>
+      <div id="miniPlayerArtist">SAMBATH AI MUSIC</div>
     </div>
 
     <div class="mini-player-controls">
