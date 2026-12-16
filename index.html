@@ -1755,6 +1755,9 @@ async function toggleCurrentSongFavorite(button) {
   if (fullPlayerFavoriteButton) {
     fullPlayerFavoriteButton.disabled = true;
   }
+  if (songMenuFavoriteButton) {
+  songMenuFavoriteButton.disabled = true;
+  }
 
   try {
     const {
