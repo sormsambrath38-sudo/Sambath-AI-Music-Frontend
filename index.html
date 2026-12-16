@@ -725,6 +725,50 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   border-radius: 10px;
 }
 
+/* ==========================================
+   PLAYING QUEUE SONG ITEM
+========================================== */
+
+.queue-song-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #1b1921;
+  border: 1px solid rgba(212, 175, 105, 0.15);
+  border-radius: 12px;
+}
+
+.queue-song-item span {
+  flex: 1;
+  min-width: 0;
+  color: #f5f0e6;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.queue-song-item button {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #d6b879;
+  background: #24212a;
+  border: 1px solid rgba(212, 175, 105, 0.2);
+  border-radius: 8px;
+}
+
+.queue-song-item button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.queue-song-item button:last-child {
+  color: #e58b8b;
+}
+
+/* END PLAYING QUEUE SONG ITEM */
+
 /* END SONG MENU & QUEUE CSS */
   
 </style>
