@@ -1448,19 +1448,6 @@ miniAudio.addEventListener("durationchange", updateMiniPlayerProgress);
 const miniPlayPauseButton =
   document.getElementById("miniPlayerPlayPause");
 
-if (miniPlayPauseButton) {
-  miniPlayPauseButton.addEventListener("click", async () => {
-    if (miniAudio.paused) {
-      try {
-        await miniAudio.play();
-      } catch (error) {
-        console.warn("Mini Player playback error:", error);
-      }
-    } else {
-      miniAudio.pause();
-    }
-  });
-}
 miniAudio.addEventListener("play", () => {
   if (miniPlayPauseButton) {
     miniPlayPauseButton.textContent = "Ⅱ";
