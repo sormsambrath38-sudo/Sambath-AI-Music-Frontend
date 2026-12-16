@@ -218,18 +218,31 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   font-size: 11px;
 }
   
-  /* SAMBATH AI MUSIC - FULL PLAYER */
+/* ==========================================
+   SAMBATH AI MUSIC - FULL PLAYER
+   DARK PREMIUM + CHAMPAGNE GOLD
+========================================== */
 
 #fullPlayer {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: #100e16;
-  color: #ffffff;
+
+  background:
+    radial-gradient(
+      circle at 50% 15%,
+      rgba(190, 150, 90, 0.10),
+      transparent 38%
+    ),
+    linear-gradient(160deg, #191714, #0d0c0a 75%);
+
+  color: #f5f0e7;
+
   padding: 20px 18px;
   padding-top: calc(20px + env(safe-area-inset-top));
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
+
   box-sizing: border-box;
   flex-direction: column;
   overflow-y: auto;
@@ -239,25 +252,27 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   display: flex;
 }
 
+/* HEADER */
+
 .full-player-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .full-player-header button {
   background: transparent;
   border: 0;
-  color: #aaa5b5;
-  font-size: 24px;
+  color: #c6ad83;
+  font-size: 25px;
   padding: 8px;
 }
 
 .full-player-label {
   display: block;
-  color: #9b5cff;
+  color: #d2b47d;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -265,114 +280,164 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 }
 
 .full-player-subtitle {
-  color: #aaa5b5;
+  color: #a99b84;
   font-size: 12px;
   text-align: center;
   margin-top: 4px;
 }
 
+/* SONG COVER AND INFORMATION */
+
 .full-player-song {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "cover cover"
+    "info favorite";
+
   align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
+  gap: 16px 12px;
+  margin-bottom: 22px;
 }
 
 .full-player-cover {
-  width: 76px;
-  height: 76px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #9b5cff, #302044);
+  grid-area: cover;
+
+  width: min(58vw, 230px);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  justify-self: center;
+
+  border-radius: 20px;
+
+  background:
+    radial-gradient(circle at 30% 25%, #d8bd8a, transparent 55%),
+    linear-gradient(145deg, #80623b, #30251a 75%);
+
+  border: 1px solid rgba(220, 190, 140, 0.65);
+
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+
+  color: #fff2d8;
+  font-size: 68px;
+
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.55),
+    0 0 25px rgba(190, 150, 90, 0.10);
 }
 
 .full-player-song-info {
-  flex: 1;
+  grid-area: info;
   min-width: 0;
 }
 
 #fullPlayerTitle {
-  font-size: 17px;
+  color: #f5f0e7;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
   margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 
 #fullPlayerArtist {
-  color: #aaa5b5;
-  font-size: 13px;
+  color: #c3a878;
+  font-size: 12px;
+  letter-spacing: 1px;
   margin: 0;
 }
 
 #fullPlayerFavorite {
+  grid-area: favorite;
+
   background: transparent;
   border: 0;
-  color: #ff6b9d;
-  font-size: 28px;
+  color: #d5b77e;
+  font-size: 29px;
+  padding: 8px;
 }
+
+/* LYRICS PANEL */
 
 .full-player-lyrics {
   flex: 1;
-  min-height: 150px;
-  background: #191622;
-  border: 1px solid #30283d;
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 20px;
+  min-height: 130px;
+
+  background: linear-gradient(145deg, #1d1a16, #14120f);
+
+  border: 1px solid rgba(195, 160, 105, 0.25);
+  border-radius: 18px;
+
+  padding: 17px;
+  margin-bottom: 18px;
+
   overflow-y: auto;
+
+  box-shadow: inset 0 1px 8px rgba(0, 0, 0, 0.25);
 }
 
 .full-player-section-title {
   display: flex;
   justify-content: space-between;
-  color: #9b5cff;
-  font-size: 12px;
+
+  color: #d2b47d;
+  font-size: 11px;
   font-weight: bold;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
+
   margin-bottom: 18px;
 }
 
 #fullPlayerLanguage {
-  color: #aaa5b5;
+  color: #a99b84;
 }
 
 #fullPlayerLyricsContent {
-  color: #ffffff;
-  font-size: 17px;
-  line-height: 1.9;
+  color: #eee7db;
+  font-size: 16px;
+  line-height: 2;
   text-align: center;
+  white-space: pre-wrap;
 }
 
 .lyrics-placeholder {
-  color: #777181;
+  color: #827968;
   font-size: 14px;
   margin-top: 30px;
 }
+
+/* PLAYBACK AREA */
 
 .full-player-bottom {
   width: 100%;
 }
 
+/* AUDIO PROGRESS */
+
 #fullPlayerProgress {
   width: 100%;
-  accent-color: #9b5cff;
+  accent-color: #c6a36c;
+  cursor: pointer;
 }
 
 .full-player-time {
   display: flex;
   justify-content: space-between;
-  color: #aaa5b5;
+
+  color: #b9aa90;
   font-size: 11px;
   margin-top: 4px;
 }
+
+/* MAIN CONTROLS */
 
 .full-player-controls {
   display: flex;
   align-items: center;
   justify-content: space-around;
+
   gap: 8px;
   margin: 18px 0;
 }
@@ -380,49 +445,87 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .full-player-controls button {
   background: transparent;
   border: 0;
-  color: #ffffff;
+
+  color: #d8cbb5;
   font-size: 22px;
+
   min-width: 42px;
   min-height: 42px;
 }
 
 #fullPlayerPlayPause {
-  background: #9b5cff;
+  background: linear-gradient(145deg, #e2c895, #ad8952);
+
+  color: #17130d;
+
+  border: 1px solid rgba(255, 235, 190, 0.55);
   border-radius: 50%;
-  width: 58px;
-  height: 58px;
-  font-size: 24px;
+
+  width: 62px;
+  height: 62px;
+
+  font-size: 25px;
+  font-weight: bold;
+
+  box-shadow: 0 5px 18px rgba(180, 140, 75, 0.25);
 }
+
+/* EXTRA CONTROLS */
 
 .full-player-extra {
   display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .full-player-extra button {
-  background: #211b2d;
-  border: 1px solid #49365f;
-  color: #ddd5e9;
-  border-radius: 20px;
-  padding: 9px 16px;
+  background: linear-gradient(145deg, #28231b, #1b1813);
+
+  border: 1px solid rgba(195, 160, 105, 0.30);
+
+  color: #d9c7a6;
+
+  border-radius: 22px;
+  padding: 10px 17px;
+
   font-size: 12px;
 }
 
+/* SMALL SCREEN SUPPORT */
+
 @media (max-height: 650px) {
+  .full-player-header {
+    margin-bottom: 12px;
+  }
+
   .full-player-cover {
-    width: 56px;
-    height: 56px;
+    width: min(42vw, 150px);
+    border-radius: 15px;
+  }
+
+  .full-player-song {
+    gap: 10px;
+    margin-bottom: 14px;
   }
 
   .full-player-lyrics {
-    min-height: 100px;
+    min-height: 90px;
+    padding: 12px;
   }
 
   .full-player-controls {
     margin: 10px 0;
   }
+
+  #fullPlayerPlayPause {
+    width: 52px;
+    height: 52px;
+  }
 }
+
+/* ==========================================
+   END FULL PLAYER PREMIUM DESIGN
+========================================== */
 
 /* END FULL PLAYER CSS */
 </style>
