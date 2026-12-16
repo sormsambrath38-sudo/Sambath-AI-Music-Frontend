@@ -1053,32 +1053,10 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
     </div>
 
     <div id="adminOverviewData"></div>
-    
-<hr style="margin:18px 0;border-color:#334155">
-
-<h3>👥 User Management</h3>
-
-<button class="small" id="loadAdminUsers" type="button">
-  👥 Load All Users
-</button>
-
-<div id="adminUsersStatus" class="note">
-  ចុច Load All Users ដើម្បីមើលបញ្ជីអ្នកប្រើប្រាស់។
-</div>
 
 <div id="adminUsersData"></div>
   </div>
   <hr style="margin:18px 0;border-color:#334155">
-
-<h3>🧪 Admin Security Test (Temporary)</h3>
-
-<button class="small" id="testUserAdminAccess" type="button">
-  🔐 Test User Admin Access
-</button>
-
-<div id="userAdminTestStatus" class="note">
-  ចុចប៊ូតុងដើម្បីសាកល្បងសិទ្ធិអ្នកប្រើប្រាស់។
-</div>
   <div class="cards" style="margin-top:16px">
     <div class="card"><h3>🔒 Account Security</h3><p>Password ត្រូវបានគ្រប់គ្រងដោយ Supabase Auth។ កុំចែករំលែក Password ជាមួយអ្នកណា។</p></div>
     <div class="card"><h3>🌐 Language</h3><p>Khmer និង English UI។ ភាសា UI មិនកំណត់ភាសា Lyrics ទេ។</p></div>
@@ -1211,7 +1189,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 
 </div>
 <!-- END FULL PLAYER -->
-  
+
 <!-- ========================================== -->
 <!-- SAMBATH AI MUSIC - SONG MENU -->
 <!-- ========================================== -->
@@ -1248,7 +1226,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 <!-- ========================================== -->
 <!-- SAMBATH AI MUSIC - PLAYING QUEUE -->
 <!-- ========================================== -->
-  
+
 <div id="playingQueue" class="playing-queue" aria-hidden="true">
 
   <div class="playing-queue-header">
@@ -1261,36 +1239,11 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
     <span id="playingQueueCount">0 Songs</span>
   </div>
 
-  <div id="playingQueueList" class="playing-queue-list">
-    <p class="queue-empty">
-      Your queue is empty.
-    </p>
-  </div>
-
-  <div class="playing-queue-footer">
-    <button id="playingQueueClear" type="button">
-      Clear Queue
-    </button>
-  </div>
-
-</div>
-
-<!-- ========================================== -->
-<!-- END SONG MENU AND PLAYING QUEUE -->
-<!-- ========================================== -->
-
-<div id="playingQueue" class="playing-queue" aria-hidden="true">
-
-  <div class="playing-queue-header">
-    <h3>PLAYING QUEUE</h3>
-    <button id="playingQueueClose" type="button">✕</button>
-  </div>
-
   <div class="queue-auto-next">
-  <label>
-    <input type="checkbox" id="queueAutoNext" checked>
-    Auto Next
-  </label>
+    <label>
+      <input type="checkbox" id="queueAutoNext" checked>
+      Auto Next
+    </label>
   </div>
 
   <div id="playingQueueList" class="playing-queue-list">
