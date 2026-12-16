@@ -1755,8 +1755,9 @@ async function toggleCurrentSongFavorite(button) {
   if (fullPlayerFavoriteButton) {
     fullPlayerFavoriteButton.disabled = true;
   }
+
   if (songMenuFavoriteButton) {
-  songMenuFavoriteButton.disabled = true;
+    songMenuFavoriteButton.disabled = true;
   }
 
   try {
@@ -1800,6 +1801,7 @@ async function toggleCurrentSongFavorite(button) {
 
   } catch (error) {
     alert(error.message);
+
   } finally {
     miniPlayerFavoriteLoading = false;
 
@@ -1809,6 +1811,10 @@ async function toggleCurrentSongFavorite(button) {
 
     if (fullPlayerFavoriteButton) {
       fullPlayerFavoriteButton.disabled = false;
+    }
+
+    if (songMenuFavoriteButton) {
+      songMenuFavoriteButton.disabled = false;
     }
   }
 }
@@ -2714,8 +2720,9 @@ miniAudio.addEventListener("ended", () => {
 // ==========================================
 
 const fullPlayerFavoriteButton =
-  document.getElementById("fullPlayerFavorite")
-  const songMenuFavoriteButton =
+  document.getElementById("fullPlayerFavorite");
+
+const songMenuFavoriteButton =
   document.getElementById("songMenuFavorite");
 
 function updateBothFavoriteButtons(isFavorite) {
@@ -2744,13 +2751,14 @@ function updateBothFavoriteButtons(isFavorite) {
     );
   });
 }
-  
+
 if (fullPlayerFavoriteButton) {
   fullPlayerFavoriteButton.addEventListener("click", () => {
     toggleCurrentSongFavorite(fullPlayerFavoriteButton);
   });
 }
-  // Song Menu Favorite
+
+// Song Menu Favorite
 if (songMenuFavoriteButton) {
   songMenuFavoriteButton.addEventListener("click", () => {
     toggleCurrentSongFavorite(songMenuFavoriteButton);
@@ -2760,6 +2768,7 @@ if (songMenuFavoriteButton) {
 // ==========================================
 // END FAVORITE SYNC
 // ==========================================
+  
   
 // Synchronize playback time
 miniAudio.addEventListener("timeupdate", () => {
