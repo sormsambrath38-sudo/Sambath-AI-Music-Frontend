@@ -2501,26 +2501,6 @@ const miniPlayer = document.getElementById("miniPlayer");
 const fullPlayerCloseButton =
   document.getElementById("fullPlayerClose");
 
-const fullPlayerPlayPauseButton =
-  document.getElementById("fullPlayerPlayPause");
-
-const fullPlayerProgress =
-  document.getElementById("fullPlayerProgress");
-
-const fullPlayerCurrentTime =
-  document.getElementById("fullPlayerCurrentTime");
-
-const fullPlayerDuration =
-  document.getElementById("fullPlayerDuration");
-
-const fullPlayerTitle =
-  document.getElementById("fullPlayerTitle");
-
-const fullPlayerLyricsContent =
-  document.getElementById("fullPlayerLyricsContent");
-
-let fullPlayerIsSeeking = false;
-
 // Update Full Player information
 
 function updateFullPlayerInfo() {
@@ -2543,6 +2523,25 @@ function updateFullPlayerInfo() {
       currentMiniJob.lyrics || "Lyrics will appear here when available.";
   }
 }
+  const fullPlayerPlayPauseButton =
+  document.getElementById("fullPlayerPlayPause");
+
+const fullPlayerProgress =
+  document.getElementById("fullPlayerProgress");
+
+const fullPlayerCurrentTime =
+  document.getElementById("fullPlayerCurrentTime");
+
+const fullPlayerDuration =
+  document.getElementById("fullPlayerDuration");
+
+const fullPlayerTitle =
+  document.getElementById("fullPlayerTitle");
+
+const fullPlayerLyricsContent =
+  document.getElementById("fullPlayerLyricsContent");
+
+let fullPlayerIsSeeking = false;
 
 // Update Full Player playback controls
 function updateFullPlayerProgress() {
