@@ -2843,6 +2843,60 @@ if (fullPlayerSpeedButton) {
 // ==========================================
   
 // ==========================================
+// FULL PLAYER - SHUFFLE & NEXT CONTROLS
+// ==========================================
+
+let fullPlayerShuffleEnabled = false;
+
+const fullPlayerShuffleButton =
+  document.getElementById("fullPlayerShuffle");
+
+const fullPlayerNextButton =
+  document.getElementById("fullPlayerNext");
+
+// SHUFFLE ON / OFF
+if (fullPlayerShuffleButton) {
+  fullPlayerShuffleButton.addEventListener("click", () => {
+    fullPlayerShuffleEnabled =
+      !fullPlayerShuffleEnabled;
+
+    fullPlayerShuffleButton.classList.toggle(
+      "active",
+      fullPlayerShuffleEnabled
+    );
+
+    fullPlayerShuffleButton.setAttribute(
+      "aria-pressed",
+      String(fullPlayerShuffleEnabled)
+    );
+  });
+}
+
+// NEXT SONG
+if (fullPlayerNextButton) {
+  fullPlayerNextButton.addEventListener("click", async () => {
+    if (fullPlayerShuffleEnabled) {
+      // Shuffle the existing queue
+      for (let i = sambathQueue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [sambathQueue[i], sambathQueue[j]] =
+          [sambathQueue[j], sambathQueue[i]];
+      }
+
+      await saveSambathQueue();
+      renderSambathQueue();
+    }
+
+    await playNextQueuedSong(true);
+  });
+}
+
+// ==========================================
+// END SHUFFLE & NEXT CONTROLS
+// ==========================================
+  
+// ==========================================
 // END FULL PLAYER CONNECTION
 // ==========================================
   
@@ -3061,8 +3115,8 @@ function renderSambathQueue() {
   });
 }
 
-// Play next song from queue
-async function playNextQueuedSong() {
+// Play next song from qplayNextQueuedSong()ueue
+async function  {
   if (
     !queueAutoNextElement ||
     !queueAutoNextElement.checked
@@ -3148,92 +3202,89 @@ function openSongMenu() {
   if (songMenuElement) {
     songMenuElement.classList.add("active");
     songMenuElement.setAttribute("aria-hidden", "false");
+
+// Play next song from queue
+async function playNextQueuedSong(force = false) {
+  // Auto Next is checked only for automatic playback.
+  // Manual Next button can still work when Auto Next is OFF.
+  if (
+    !force &&
+    (
+      !queueAutoNextElement ||
+      !queueAutoNextElement.checked
+    )
+  ) {
+    return;
   }
-}
 
-function closeSongMenu() {
-  if (songMenuElement) {
-    songMenuElement.classList.remove("active");
-    songMenuElement.setAttribute("aria-hidden", "true");
-  }
-}
-
-function openPlayingQueue() {
-  if (playingQueueElement) {
-    playingQueueElement.classList.add("active");
-    playingQueueElement.setAttribute("aria-hidden", "false");
-  }
-
-  renderSambathQueue();
-}
-
-function closePlayingQueue() {
-  if (playingQueueElement) {
-    playingQueueElement.classList.remove("active");
-    playingQueueElement.setAttribute("aria-hidden", "true");
-  }
-}
-
-// Song Menu buttons
-document.getElementById("songMenuClose")
-  ?.addEventListener("click", closeSongMenu);
-
-document.getElementById("songMenuAddToQueue")
-  ?.addEventListener("click", async () => {
-    await addSongToQueue(sambathSelectedSong);
-    closeSongMenu();
-  });
-
-document.getElementById("songMenuPlayNext")
-  ?.addEventListener("click", async () => {
-    await playSongNext(sambathSelectedSong);
-    closeSongMenu();
-  });
-
-// Share song
-document.getElementById("songMenuShare")
-  ?.addEventListener("click", async () => {
-    if (!sambathSelectedSong) return;
-
-    const shareData = {
-      title: sambathSelectedSong.title || "Sambath AI Music",
-      text: "Listen to this song on Sambath AI Music."
-    };
-
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else {
-      await navigator.clipboard.writeText(
-        shareData.title
-      );
-      alert("បានចម្លងចំណងជើងបទចម្រៀង។");
+  if (sambathQueue.length === 0) {
+    if (force) {
+      alert("មិនមានបទបន្ទាប់ក្នុង Queue ទេ។");
     }
-  });
+    return;
+  }
 
-// Song Details
-document.getElementById("songMenuDetails")
-  ?.addEventListener("click", () => {
-    if (!sambathSelectedSong) return;
+  const nextSong = sambathQueue.shift();
 
-    alert(
-      "Song: " +
-      (sambathSelectedSong.title || "Untitled Song") +
-      "\nStatus: " +
-      (sambathSelectedSong.status || "Unknown")
+  await saveSambathQueue();
+  renderSambathQueue();
+
+  try {
+    const {
+      data: { session },
+      error
+    } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+
+    const audioResponse = await fetch(
+      `${BACKEND_URL}${nextSong.audio_url}`,
+      {
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      }
     );
-  });
 
-// Queue buttons
-document.getElementById("playingQueueClose")
-  ?.addEventListener("click", closePlayingQueue);
+    if (!audioResponse.ok) {
+      throw new Error("មិនអាចទាញយក MP3 បន្ទាប់បានទេ។");
+    }
 
-document.getElementById("playingQueueClear")
-  ?.addEventListener("click", async () => {
-    sambathQueue = [];
+    const audioBlob = await audioResponse.blob();
 
-    await saveSambathQueue();
-    renderSambathQueue();
-  });
+    if (miniAudioObjectUrl) {
+      miniAudio.pause();
+      miniAudio.removeAttribute("src");
+      miniAudio.load();
+
+      URL.revokeObjectURL(miniAudioObjectUrl);
+      miniAudioObjectUrl = null;
+    }
+
+    miniAudioObjectUrl =
+      URL.createObjectURL(audioBlob);
+
+    miniAudio.src = miniAudioObjectUrl;
+
+    showMiniPlayer(nextSong);
+
+    await miniAudio.play();
+
+  } catch (error) {
+    console.error("Next song error:", error);
+
+    // Return failed song to the front of Queue
+    if (nextSong) {
+      sambathQueue.unshift(nextSong);
+
+      await saveSambathQueue();
+      renderSambathQueue();
+    }
+
+    alert(error.message);
+  }
+}
 
 // ==========================================
 // SAMBATH AI MUSIC - AUTO NEXT PREFERENCE
