@@ -2239,9 +2239,11 @@ dataBox.innerHTML = `
   </div>
 `;
     status.textContent = "បានទាញយកទិន្នន័យ Admin ជោគជ័យ។";
-    } catch (error) {
+      } catch (error) {
     status.textContent = "បញ្ហា Admin: " + error.message;
     dataBox.innerHTML = "";
+  } finally {
+    button.disabled = false;
   }
 });
 // Admin User Management — Add and Subtract Credits.
