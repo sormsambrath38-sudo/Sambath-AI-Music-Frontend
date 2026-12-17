@@ -2252,7 +2252,11 @@ dataBox.innerHTML = `
   }
 });
 // Admin User Management — Add and Subtract Credits.
-document.getElementById("loadAdminUsers").addEventListener("click", async () => {
+const loadAdminUsersButton =
+  document.getElementById("loadAdminUsers");
+
+if (loadAdminUsersButton) {
+  loadAdminUsersButton.addEventListener("click", async () => {
   const button = document.getElementById("loadAdminUsers");
   const status = document.getElementById("adminUsersStatus");
   const dataBox = document.getElementById("adminUsersData");
@@ -2490,6 +2494,7 @@ status.textContent = `បានរកឃើញអ្នកប្រើប្រ�
     button.disabled = false;
   }
 });
+}
   
 // ==========================================
 // SAMBATH AI MUSIC - FULL PLAYER CONNECTION
