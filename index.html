@@ -3183,86 +3183,6 @@ function renderSambathQueue() {
   });
 }
 
-// Play next song from qplayNextQueuedSong()ueue
-async function  {
-  if (
-    !queueAutoNextElement ||
-    !queueAutoNextElement.checked
-  ) {
-    return;
-  }
-
-  if (sambathQueue.length === 0) {
-    return;
-  }
-
-  const nextSong = sambathQueue.shift();
-
-  await saveSambathQueue();
-  renderSambathQueue();
-
-  try {
-    const {
-      data: { session },
-      error
-    } = await supabaseClient.auth.getSession();
-
-    if (error) throw error;
-    if (!session) throw new Error("សូម Login ម្ដងទៀត។");
-
-    const audioResponse = await fetch(
-      `${BACKEND_URL}${nextSong.audio_url}`,
-      {
-        headers: {
-          "Authorization": `Bearer ${session.access_token}`
-        }
-      }
-    );
-
-    if (!audioResponse.ok) {
-      throw new Error("មិនអាចទាញយក MP3 បន្ទាប់បានទេ។");
-    }
-
-    const audioBlob = await audioResponse.blob();
-
-    if (miniAudioObjectUrl) {
-      miniAudio.pause();
-      miniAudio.removeAttribute("src");
-      miniAudio.load();
-
-      URL.revokeObjectURL(miniAudioObjectUrl);
-      miniAudioObjectUrl = null;
-    }
-
-    miniAudioObjectUrl =
-      URL.createObjectURL(audioBlob);
-
-    miniAudio.src = miniAudioObjectUrl;
-
-// Save the currently playing song before switching
-if (currentMiniJob) {
-  fullPlayerPlaybackHistory.push(currentMiniJob);
-}
-
-showMiniPlayer(nextSong);
-
-    await miniAudio.play();
-
-  } catch (error) {
-  console.error("Auto Next error:", error);
-
-  // Return failed song to the front of Queue
-  if (nextSong) {
-    sambathQueue.unshift(nextSong);
-
-    await saveSambathQueue();
-    renderSambathQueue();
-  }
-
-    alert(error.message);
-  }
-}
-
 // Song Menu open / close
 function openSongMenu() {
   if (!currentMiniJob) {
@@ -3340,7 +3260,12 @@ async function playNextQueuedSong(force = false) {
 
     miniAudio.src = miniAudioObjectUrl;
 
-    showMiniPlayer(nextSong);
+// Save the currently playing song before switching
+if (currentMiniJob) {
+  fullPlayerPlaybackHistory.push(currentMiniJob);
+}
+
+showMiniPlayer(nextSong);
 
     await miniAudio.play();
 
