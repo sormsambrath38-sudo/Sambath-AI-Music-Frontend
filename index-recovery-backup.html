@@ -1,0 +1,3116 @@
+<!DOCTYPE html>  <html lang="km">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>SAMBATH AI MUSIC — V1</title>  
+<style>  
+:root{  
+  --bg:#07060b;--panel:#111018;--panel2:#17151f;--text:#fff;  
+  --muted:#aaa5b5;--accent:#9b5cff;--accent2:#6b36d9;--border:#292632;  
+}  
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#28163e 0,#07060b 43%);color:var(--text);font-family:Arial,"Noto Sans Khmer",sans-serif;min-height:100vh}  
+button,input,textarea,select{font:inherit} button{cursor:pointer}  
+.nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1a24;background:rgba(7,6,11,.78);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}  
+.logo{font-weight:900;letter-spacing:.4px}.logo span{color:#b87cff}  
+.navlinks{display:flex;gap:6px}.navlinks button,.lang button{background:transparent;border:0;color:var(--muted);padding:9px 11px;border-radius:9px}.navlinks button.active,.lang button.active{color:#fff;background:#181420}  
+main{max-width:1050px;margin:auto;padding:30px 18px 70px}  
+.view{display:none}.view.active{display:block}  
+.hero{text-align:center;padding:50px 10px 34px}.badge{display:inline-block;border:1px solid #3c2c54;background:#120d1b;color:#d8c4ef;border-radius:999px;padding:7px 12px;font-size:12px}  
+h1{font-size:clamp(34px,8vw,62px);line-height:1.03;margin:18px 0 12px} h1 span{color:#b87cff}  
+.hero p{color:var(--muted);max-width:670px;margin:auto;line-height:1.7;font-size:16px}  
+.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));padding:14px 20px;border-radius:13px;font-weight:800;box-shadow:0 12px 30px #6e3cba33}  
+.hero .primary{margin-top:24px}  
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 42px}.card{background:#111018d9;border:1px solid var(--border);border-radius:18px;padding:20px}.icon{font-size:25px}.card h3{margin:9px 0 5px}.card p{margin:0;color:var(--muted);line-height:1.5}  
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.section-title h2{margin:0;font-size:27px}  
+.builder{background:#111018e8;border:1px solid var(--border);border-radius:22px;padding:20px}  
+label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textarea,select{width:100%;background:#0c0b10;border:1px solid #302b39;color:#fff;border-radius:11px;padding:13px;outline:none} textarea{min-height:180px;resize:vertical} input:focus,textarea:focus,select:focus{border-color:#9b5cff}  
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.field{margin-top:15px}  
+.choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
+.generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
+.result{display:none;margin-top:16px;border:1px dashed #443850;border-radius:15px;padding:16px;background:#0d0b12}.result.show{display:block}  
+.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
+.empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}  
+.auth-error{color:#ff9a9a}.auth-ok{color:#9ee6b0}  
+.account{display:grid;grid-template-columns:1fr 1fr;gap:14px}.account .card{min-height:110px}  
+.footer{text-align:center;color:#716c79;border-top:1px solid #19161f;padding:25px 10px;font-size:12px;margin-top:45px}  
+@media(max-width:720px){.cards,.row,.account{grid-template-columns:1fr}.nav{padding:0 12px}.navlinks button{padding:8px 7px}.logo{font-size:13px}.hero{padding-top:38px}}  
+  /* ===== CREATE STUDIO: CHOOSE CREATION ===== */  .creation-intro{
+text-align:center;
+padding:32px 10px 12px;
+}
+
+.creation-intro h2{
+font-size:clamp(25px,6vw,36px);
+margin:12px 0;
+}
+
+.creation-intro p{
+color:var(--muted);
+line-height:1.7;
+max-width:600px;
+margin:0 auto;
+}
+
+.creation-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:14px;
+max-width:760px;
+margin:24px auto 35px;
+}
+
+.creation-card{
+width:100%;
+min-height:155px;
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+justify-content:center;
+gap:9px;
+padding:18px;
+text-align:left;
+background:linear-gradient(145deg,#1b1426,#111018);
+border:1px solid #3a2b4d;
+border-radius:18px;
+color:var(--text);
+transition:border-color .2s,transform .2s;
+}
+
+.creation-card:hover{
+border-color:var(--accent);
+transform:translateY(-2px);
+}
+
+.creation-card:focus-visible{
+outline:2px solid var(--accent);
+outline-offset:3px;
+}
+
+.creation-card .creation-icon{
+font-size:30px;
+}
+
+.creation-card strong{
+font-size:16px;
+}
+
+.creation-card span{
+color:var(--muted);
+font-size:13px;
+line-height:1.5;
+}
+
+@media(max-width:360px){
+.creation-grid{
+grid-template-columns:1fr;
+}
+}
+
+/* ==========================================
+SAMBATH AI MUSIC - MINI PLAYER
+DARK PREMIUM + CHAMPAGNE GOLD
+========================================== */
+
+#miniPlayer {
+display: none;
+position: fixed;
+left: 12px;
+right: 12px;
+bottom: calc(12px + env(safe-area-inset-bottom));
+z-index: 1000;
+
+padding: 12px 13px 8px;
+color: #f5f0e7;
+
+background: linear-gradient(145deg, #201d19, #100f0e);
+border: 1px solid rgba(212, 175, 115, 0.48);
+border-radius: 17px;
+
+box-shadow:
+0 8px 28px rgba(0, 0, 0, 0.55),
+inset 0 1px 0 rgba(255, 235, 200, 0.06);
+}
+
+#miniPlayer.active {
+display: block;
+}
+
+.mini-player-top {
+display: flex;
+align-items: center;
+gap: 10px;
+min-width: 0;
+}
+
+/* Album Artwork */
+
+.mini-player-cover {
+width: 48px;
+height: 48px;
+flex: 0 0 48px;
+overflow: hidden;
+
+display: flex;
+align-items: center;
+justify-content: center;
+
+border-radius: 10px;
+border: 1px solid rgba(224, 190, 135, 0.55);
+
+background: linear-gradient(145deg, #b9955b, #59452c);
+color: #fff2d9;
+font-size: 25px;
+}
+
+#miniPlayerArtwork {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+
+#miniPlayerArtwork[hidden] {
+display: none;
+}
+
+#miniPlayerArtworkFallback {
+display: block;
+}
+
+#miniPlayerArtwork:not([hidden]) + #miniPlayerArtworkFallback {
+display: none;
+}
+
+/* Centered Song Information */
+
+.mini-player-info {
+flex: 1;
+min-width: 0;
+text-align: center;
+padding: 0 2px;
+}
+
+#miniPlayerTitle {
+font-size: 14px;
+font-weight: 700;
+line-height: 1.4;
+color: #f5e9d2;
+
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+#miniPlayerArtist {
+margin-top: 3px;
+font-size: 9px;
+font-weight: 600;
+letter-spacing: 1.2px;
+color: #c6a36c;
+}
+
+/* Controls */
+
+.mini-player-controls {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+flex-shrink: 0;
+}
+
+.mini-player-btn {
+display: flex;
+align-items: center;
+justify-content: center;
+
+width: 34px;
+height: 36px;
+padding: 0;
+
+border: 1px solid rgba(218, 183, 126, 0.35);
+border-radius: 50%;
+
+background: rgba(210, 177, 125, 0.10);
+color: #e5c995;
+
+font-size: 17px;
+font-weight: bold;
+}
+
+#miniPlayerPlayPause {
+width: 38px;
+height: 38px;
+background: linear-gradient(145deg, #e4ca99, #b38a52);
+color: #17130d;
+border: 0;
+}
+
+#miniPlayerFavorite.active {
+color: #ff334f;
+background: rgba(255, 51, 79, 0.14);
+}
+
+#fullPlayerFavorite.active {
+color: #ff334f;
+background: rgba(255, 51, 79, 0.14);
+}
+
+#miniPlayerClose {
+width: 25px;
+height: 32px;
+padding: 0;
+
+border: 0;
+background: transparent;
+color: #b8aa91;
+
+font-size: 20px;
+}
+
+/* Progress */
+
+#miniPlayerProgress {
+display: block;
+width: 100%;
+height: 4px;
+margin: 9px 0 2px;
+accent-color: #c6a36c;
+cursor: pointer;
+}
+
+.mini-player-time {
+display: flex;
+justify-content: space-between;
+color: #b8ad9a;
+font-size: 10px;
+line-height: 1.4;
+}
+
+/* ==========================================
+SAMBATH AI MUSIC - FULL PLAYER
+DARK PREMIUM + CHAMPAGNE GOLD
+========================================== */
+
+#fullPlayer {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 2000;
+
+background:
+radial-gradient(
+circle at 50% 15%,
+rgba(190, 150, 90, 0.10),
+transparent 38%
+),
+linear-gradient(160deg, #191714, #0d0c0a 75%);
+
+color: #f5f0e7;
+
+padding: 20px 18px;
+padding-top: calc(20px + env(safe-area-inset-top));
+padding-bottom: calc(20px + env(safe-area-inset-bottom));
+
+box-sizing: border-box;
+flex-direction: column;
+overflow-y: auto;
+}
+
+#fullPlayer.active {
+display: flex;
+}
+
+/* HEADER */
+
+.full-player-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 20px;
+}
+
+.full-player-header button {
+background: transparent;
+border: 0;
+color: #c6ad83;
+font-size: 25px;
+padding: 8px;
+}
+
+.full-player-label {
+display: block;
+color: #d2b47d;
+font-size: 11px;
+font-weight: bold;
+letter-spacing: 2px;
+text-align: center;
+}
+
+.full-player-subtitle {
+color: #a99b84;
+font-size: 12px;
+text-align: center;
+margin-top: 4px;
+}
+
+/* SONG COVER AND INFORMATION */
+
+.full-player-song {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+grid-template-areas:
+"cover cover"
+"info favorite";
+
+align-items: center;
+gap: 16px 12px;
+margin-bottom: 22px;
+}
+.full-player-cover {
+grid-area: cover;
+
+width: 100%;
+height: min(58vw, 230px);
+aspect-ratio: auto;
+box-sizing: border-box;
+justify-self: stretch;
+
+border-radius: 20px;
+overflow: hidden;
+
+background:
+radial-gradient(circle at 30% 25%, #d8bd8a, transparent 55%),
+linear-gradient(145deg, #80623b, #30251a 75%);
+
+border: 1px solid rgba(220, 190, 140, 0.65);
+
+display: flex;
+align-items: center;
+justify-content: center;
+
+color: #fff2d8;
+font-size: 68px;
+
+box-shadow:
+0 12px 35px rgba(0, 0, 0, 0.55),
+0 0 25px rgba(190, 150, 90, 0.10);
+}
+
+.full-player-song-info {
+grid-area: info;
+min-width: 0;
+}
+
+#fullPlayerTitle {
+color: #f5f0e7;
+font-size: 18px;
+font-weight: 700;
+line-height: 1.5;
+margin: 0 0 6px;
+overflow-wrap: anywhere;
+text-align: center;
+}
+
+#fullPlayerArtist {
+color: #c3a878;
+font-size: 12px;
+letter-spacing: 1px;
+margin: 0;
+text-align: center;
+}
+
+#fullPlayerFavorite {
+grid-area: favorite;
+
+background: transparent;
+border: 0;
+color: #d5b77e;
+font-size: 29px;
+padding: 8px;
+}
+
+#fullPlayer #fullPlayerFavorite.active {
+color: #ff334f !important;
+background: rgba(255, 51, 79, 0.14);
+}
+
+/* LYRICS PANEL */
+
+.full-player-lyrics {
+flex: 1;
+min-height: 130px;
+
+background: linear-gradient(145deg, #1d1a16, #14120f);
+
+border: 1px solid rgba(195, 160, 105, 0.25);
+border-radius: 18px;
+
+padding: 17px;
+margin-bottom: 18px;
+
+overflow-y: auto;
+
+box-shadow: inset 0 1px 8px rgba(0, 0, 0, 0.25);
+}
+
+.full-player-section-title {
+display: flex;
+justify-content: space-between;
+
+color: #d2b47d;
+font-size: 11px;
+font-weight: bold;
+letter-spacing: 1.5px;
+
+margin-bottom: 18px;
+}
+
+#fullPlayerLanguage {
+color: #a99b84;
+}
+
+#fullPlayerLyricsContent {
+color: #eee7db;
+font-size: 16px;
+line-height: 2;
+text-align: center;
+white-space: pre-wrap;
+}
+
+.lyrics-placeholder {
+color: #827968;
+font-size: 14px;
+margin-top: 30px;
+}
+
+/* PLAYBACK AREA */
+
+.full-player-bottom {
+width: 100%;
+}
+
+/* AUDIO PROGRESS */
+
+#fullPlayerProgress {
+width: 100%;
+accent-color: #c6a36c;
+cursor: pointer;
+}
+
+.full-player-time {
+display: flex;
+justify-content: space-between;
+
+color: #b9aa90;
+font-size: 11px;
+margin-top: 4px;
+}
+
+/* MAIN CONTROLS */
+
+.full-player-controls {
+display: flex;
+align-items: center;
+justify-content: space-around;
+
+gap: 8px;
+margin: 18px 0;
+}
+
+.full-player-controls button {
+background: transparent;
+border: 0;
+
+color: #d8cbb5;
+font-size: 22px;
+
+min-width: 42px;
+min-height: 42px;
+}
+
+#fullPlayerPlayPause {
+background: linear-gradient(145deg, #e2c895, #ad8952);
+
+color: #17130d;
+
+border: 1px solid rgba(255, 235, 190, 0.55);
+border-radius: 50%;
+
+width: 62px;
+height: 62px;
+
+font-size: 25px;
+font-weight: bold;
+
+box-shadow: 0 5px 18px rgba(180, 140, 75, 0.25);
+}
+
+/* EXTRA CONTROLS */
+
+.full-player-extra {
+display: flex;
+justify-content: center;
+gap: 12px;
+}
+
+.full-player-extra button {
+background: linear-gradient(145deg, #28231b, #1b1813);
+
+border: 1px solid rgba(195, 160, 105, 0.30);
+
+color: #d9c7a6;
+
+border-radius: 22px;
+padding: 10px 17px;
+
+font-size: 12px;
+}
+
+/* SMALL SCREEN SUPPORT */
+
+@media (max-height: 650px) {
+.full-player-header {
+margin-bottom: 12px;
+}
+
+.full-player-cover {
+width: 100%;
+height: min(42vw, 150px);
+aspect-ratio: auto;
+border-radius: 15px;
+}
+
+.full-player-song {
+gap: 10px;
+margin-bottom: 14px;
+}
+
+.full-player-lyrics {
+min-height: 90px;
+padding: 12px;
+}
+
+.full-player-controls {
+margin: 10px 0;
+}
+
+#fullPlayerPlayPause {
+width: 52px;
+height: 52px;
+}
+}
+
+/* ==========================================
+END FULL PLAYER PREMIUM DESIGN
+========================================== */
+
+/* END FULL PLAYER CSS */
+
+/* ==========================================
+SAMBATH AI MUSIC - SONG MENU & QUEUE
+DARK PREMIUM + CHAMPAGNE GOLD
+========================================== */
+
+.song-menu,
+.playing-queue {
+position: fixed;
+z-index: 9999;
+left: 50%;
+bottom: 0;
+width: min(100%, 480px);
+max-height: 85vh;
+overflow-y: auto;
+padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+background: #111016;
+color: #f5f0e6;
+border: 1px solid rgba(212, 175, 105, 0.25);
+border-radius: 24px 24px 0 0;
+box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.55);
+transform: translate(-50%, 110%);
+visibility: hidden;
+opacity: 0;
+transition:
+transform 0.28s ease,
+opacity 0.28s ease,
+visibility 0.28s ease;
+}
+
+.song-menu.active,
+.playing-queue.active {
+transform: translate(-50%, 0);
+visibility: visible;
+opacity: 1;
+}
+
+.song-menu-header,
+.playing-queue-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 22px;
+}
+
+.song-menu-header h3,
+.playing-queue-header h3 {
+margin: 0;
+color: #d6b879;
+font-size: 15px;
+letter-spacing: 2px;
+}
+
+.song-menu button,
+.playing-queue button {
+font: inherit;
+cursor: pointer;
+}
+
+.song-menu > button {
+display: block;
+width: 100%;
+padding: 16px;
+margin-top: 8px;
+text-align: left;
+color: #f5f0e6;
+background: #1b1921;
+border: 1px solid rgba(212, 175, 105, 0.12);
+border-radius: 12px;
+}
+
+.song-menu > button:active,
+.playing-queue button:active {
+background: #29232a;
+}
+
+#songMenuClose,
+#playingQueueClose {
+width: 38px;
+height: 38px;
+color: #d6b879;
+background: #24212a;
+border: 1px solid rgba(212, 175, 105, 0.2);
+border-radius: 50%;
+}
+
+.playing-queue-summary {
+display: flex;
+justify-content: space-between;
+margin-bottom: 16px;
+color: #d6b879;
+font-size: 13px;
+}
+
+.playing-queue-list {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.queue-empty {
+padding: 28px 12px;
+color: #99939e;
+text-align: center;
+background: #1b1921;
+border-radius: 12px;
+}
+
+.playing-queue-footer {
+margin-top: 20px;
+text-align: right;
+}
+
+#playingQueueClear {
+padding: 10px 16px;
+color: #d6b879;
+background: #24212a;
+border: 1px solid rgba(212, 175, 105, 0.25);
+border-radius: 10px;
+}
+
+/* ==========================================
+PLAYING QUEUE SONG ITEM
+========================================== */
+
+.queue-song-item {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 12px;
+background: #1b1921;
+border: 1px solid rgba(212, 175, 105, 0.15);
+border-radius: 12px;
+}
+
+.queue-song-item span {
+flex: 1;
+min-width: 0;
+color: #f5f0e6;
+font-size: 14px;
+font-weight: 500;
+overflow-wrap: anywhere;
+}
+
+.queue-song-item button {
+flex-shrink: 0;
+width: 34px;
+height: 34px;
+color: #d6b879;
+background: #24212a;
+border: 1px solid rgba(212, 175, 105, 0.2);
+border-radius: 8px;
+}
+
+.queue-song-item button:disabled {
+opacity: 0.35;
+cursor: not-allowed;
+}
+
+.queue-song-item button:last-child {
+color: #e58b8b;
+}
+
+/* END PLAYING QUEUE SONG ITEM */
+
+/* END SONG MENU & QUEUE CSS */
+
+</style>  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+</head>  
+<body>  <nav class="nav">  
+  <div class="logo">SAMBATH <span>AI MUSIC</span></div>  
+  <div class="navlinks">  
+    <button class="active" data-view="home">🏠 Home</button>  
+    <button data-view="create">🎵 Create</button>  
+    <button data-view="songs">🎼 My Songs</button>  
+    <button data-view="account">👤 Account</button>  
+  </div>  
+  <div class="lang"><button class="active">🇰🇭</button><button>EN</button></div>  
+</nav>  <main>  <section id="home" class="view active">    <div class="hero">  
+    <div class="badge">SAMBATH AI MUSIC</div>  <h1>  
+  Your Story.  
+  <span>Your Emotion.</span>  
+  <br>Your Music.  
+</h1>  
+
+<p>  
+  បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក  
+  ទៅជាចម្រៀងដែលមានអត្ថន័យ។  
+</p>  
+
+<button  
+  class="primary"  
+  type="button"  
+  data-view="create">  
+  🎵 Start Creating  
+</button>
+
+  </div>    <div class="cards">  <div class="card">  
+  <div class="icon">💭</div>  
+  <h3>AI Companion</h3>  
+  <p>កន្លែងចែករំលែករឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។</p>  
+</div>  
+
+<div class="card">  
+  <div class="icon">🎼</div>  
+  <h3>Song Blueprint</h3>  
+  <p>រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។</p>  
+</div>  
+
+<div class="card">  
+  <div class="icon">🩺</div>  
+  <h3>Song Doctor</h3>  
+  <p>ជួយពិនិត្យ និងកែលម្អគុណភាពបទចម្រៀង។</p>  
+</div>
+
+  </div>  </section>  
+  <section id="create" class="view">  
+    <!-- ===== CREATE STUDIO: CHOOSE CREATION ===== -->    <div id="chooseCreation">  <div class="creation-intro">  
+  <div class="badge">SAMBATH INTELLIGENCE</div>  
+
+  <h2>តើអ្នកចង់បង្កើតចម្រៀងបែបណា?</h2>  
+
+  <p>  
+    ចាប់ផ្តើមពីអ្វីដែលអ្នកមាន។  
+    AI នឹងជួយរៀបចំគំនិត និងទិសដៅតន្ត្រីរបស់អ្នក។  
+  </p>  
+</div>  
+
+<div class="creation-grid">  
+
+  <button type="button" class="creation-card"  
+    onclick="selectCreation('lyrics')">  
+    <div class="creation-icon">✍️</div>  
+    <strong>I Already Have Lyrics</strong>  
+    <span>ខ្ញុំមាន Lyrics រួចហើយ ចង់បង្កើតជាបទចម្រៀង។</span>  
+  </button>  
+
+  <button type="button" class="creation-card"  
+    onclick="selectCreation('story')">  
+    <div class="creation-icon">💭</div>  
+    <strong>I Have a Story</strong>  
+    <span>ខ្ញុំមានរឿងរ៉ាវ និងអារម្មណ៍ ចង់ឱ្យ AI ជួយបង្កើត Lyrics។</span>  
+  </button>  
+
+  <button type="button" class="creation-card"  
+    onclick="selectCreation('manual')">  
+    <div class="creation-icon">🎨</div>  
+    <strong>Create Manually</strong>  
+    <span>ខ្ញុំចង់កំណត់ Lyrics, Vocal និង Music Style ដោយខ្លួនឯង។</span>  
+  </button>  
+
+  <button type="button" class="creation-card"  
+    onclick="selectCreation('ai')">  
+    <div class="creation-icon">🤖</div>  
+    <strong>AI Help Me Choose</strong>  
+    <span>ខ្ញុំចង់ឱ្យ AI ណែនាំជំហានបង្កើតចម្រៀង។</span>  
+  </button>  
+
+</div>
+
+  </div>    <!-- ===== END CHOOSE CREATION ===== -->    <div class="hero">  
+    <div class="badge">SAMBATH AI MUSIC • V1</div>  
+    <h1>បង្កើតចម្រៀង <span>AI</span> របស់អ្នក</h1>  
+    <p>បញ្ចូល Lyrics របស់អ្នក ជ្រើសសំឡេង និង Style រួចរៀបចំសម្រាប់បង្កើតជាចម្រៀង។</p>  
+    <button class="primary" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">🎵 ចាប់ផ្តើមបង្កើត</button>  
+  </div>    <div class="cards">  
+    <div class="card"><div class="icon">✍️</div><h3>Lyrics</h3><p>ដាក់បទចម្រៀងរបស់អ្នកជាភាសាខ្មែរ ឬភាសាផ្សេងៗ។</p></div>  
+    <div class="card"><div class="icon">🎤</div><h3>Vocal</h3><p>ជ្រើស Male, Female ឬ Duet តាមបទដែលអ្នកចង់បាន។</p></div>  
+    <div class="card"><div class="icon">🎚️</div><h3>Style</h3><p>កំណត់ Mood, Music Style និង Tempo មុនពេល Generate។</p></div>  
+  </div>    <div id="builder" class="builder">  <button type="button" class="small"  
+  onclick="backToCreationChoices()">  
+  ← ត្រឡប់ទៅជ្រើសរើស  
+</button>  
+
+<div class="section-title">  
+  <h2>🎼 បង្កើតចម្រៀង</h2>  
+</div>  
+
+<div class="field">  
+  <label>ចំណងជើងបទចម្រៀង</label>  
+  <input id="title" placeholder="ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន">  
+</div>  
+
+<div class="field">  
+  <label>Lyrics</label>  
+  <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>  
+</div>  
+
+<div class="field">  
+  <label>🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង</label>  
+  <textarea  
+    id="songDescription"  
+    rows="5"  
+    placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន..."  
+  ></textarea>  
+  <small class="note">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>  
+</div>  
+
+<div class="row">  
+  <div>  
+    <label>Vocal</label>  
+    <div class="choice" id="vocal">  
+      <button class="selected">🎤 Male</button><button>🎤 Female</button><button>🎤 Duet</button>  
+    </div>  
+  </div>  
+
+  <div>  
+    <label>Mood</label>  
+    <select id="mood">  
+      <option>Emotional</option>  
+      <option>Sad</option>  
+      <option>Romantic</option>  
+      <option>Dark</option>  
+      <option>Hopeful</option>  
+    </select>  
+  </div>  
+</div>  
+  
+<div class="row">  
+  <div>  
+    <label>Music Style</label>  
+    <select id="style">  
+      <option>Khmer Emotional Pop</option>  
+      <option>Rainy Bar / Blues</option>  
+      <option>Acoustic Ballad</option>  
+      <option>Modern Pop</option>  
+      <option>Slow Rock</option>  
+    </select>  
+  </div>  
+
+  <div>  
+    <label>Tempo</label>  
+    <select id="tempo">  
+      <option>Slow • 60–70 BPM</option>  
+      <option>Medium • 80–100 BPM</option>  
+      <option>Fast • 110–130 BPM</option>  
+    </select>  
+  </div>  
+</div>  
+
+<div class="field">  
+  <label>Instrumental</label>  
+  <div class="choice" id="instrumental">  
+    <button class="selected">🎤 Vocal Song</button>  
+    <button>🎹 Instrumental Only</button>  
+  </div>  
+</div>  
+      
+<button type="button" class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>  
+<div id="status" class="note">បានភ្ជាប់ផ្លូវ Backend។ សូម Login មុនពេល Generate។</div>  
+<div id="requestBox" class="result">  
+  <div class="result-title">🔌 Backend Request Preview</div>  
+  <pre id="requestPreview" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>  
+</div>  
+<div id="result" class="result">  
+  <div class="result-title" id="resultTitle">Backend response</div>  
+  <pre id="backendResponse" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>  
+</div>
+
+  </div>  
+</section>  <section id="songs" class="view">  
+  <div class="section-title">  
+    <h2>🎼 ចម្រៀងរបស់ខ្ញុំ</h2>  
+    <button class="small" data-view="create">＋ Create Song</button>  
+  </div>  
+<div style="margin-bottom:15px;">  
+  <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>  
+ </div>    <div id="songsList">  
+    <div class="empty">  
+      មិនទាន់មានបទចម្រៀងទេ។<br>  
+      បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។  
+    </div>  
+  </div>  
+</section>  <section id="account" class="view">  
+  <div class="section-title"><h2>👤 Account</h2></div>  
+  <div class="builder">  
+    <div id="authStatus" class="note">សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។</div>  
+    <div id="authForms">  
+      <div class="row">  
+        <div>  
+          <label>Email</label>  
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">  
+        </div>  
+        <div>  
+          <label>Password</label>  
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="យ៉ាងតិច 8 តួអក្សរ">  
+        </div>  
+      </div>  
+      <div class="actions">  
+        <button class="primary" id="loginBtn">🔐 Login</button>  
+        <button class="small" id="registerBtn">＋ Register</button>  
+      </div>  
+    </div>  
+    <div id="signedInBox" class="result">  
+      <div class="result-title">បាន Login រួចហើយ</div>  
+      <p id="signedInEmail" class="note"></p>  
+      <p id="signedInRole" class="note"></p>  
+      <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>  
+      <button class="small" id="logoutBtn">Logout</button>  
+    </div>  
+  </div>    <div id="adminDashboard" class="result" style="margin-top:16px">  
+    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
+
+<button class="small" id="loadAdminOverview" type="button">  
+  🔄 Load Dashboard  
+</button>  
+
+<div id="adminOverviewStatus" class="note">  
+  ចុច Load Dashboard ដើម្បីទាញយកទិន្នន័យ។  
+</div>  
+
+<div id="adminOverviewData"></div>
+
+<div id="adminUsersData"></div>  
+  </div>  
+  <hr style="margin:18px 0;border-color:#334155">  
+  <div class="cards" style="margin-top:16px">  
+    <div class="card"><h3>🔒 Account Security</h3><p>Password ត្រូវបានគ្រប់គ្រងដោយ Supabase Auth។ កុំចែករំលែក Password ជាមួយអ្នកណា។</p></div>  
+    <div class="card"><h3>🌐 Language</h3><p>Khmer និង English UI។ ភាសា UI មិនកំណត់ភាសា Lyrics ទេ។</p></div>  
+    <div class="card"><h3>🛡️ Privacy</h3><p>អ្នកប្រើប្រាស់នីមួយៗប្រើគណនីផ្ទាល់ខ្លួន។</p></div>  
+  </div>  
+</section>  
+</main>  <div class="footer">SAMBATH AI MUSIC • Create Your Music. Tell Your Story.</div>  
+<div id="miniPlayer" aria-label="Music player">  
+  <div class="mini-player-top">  <!-- Song Artwork -->  
+<div class="mini-player-cover">  
+  <img  
+    id="miniPlayerArtwork"  
+    src=""  
+    alt="Song Album Artwork"  
+    hidden  
+  >  
+  <span id="miniPlayerArtworkFallback">♫</span>  
+</div>  
+
+<!-- Song Information -->  
+<div class="mini-player-info">  
+  <div id="miniPlayerTitle">No song selected</div>  
+  <div id="miniPlayerArtist">SAMBATH AI MUSIC</div>  
+</div>  
+
+<!-- Player Controls -->  
+<div class="mini-player-controls">  
+  <button  
+    id="miniPlayerFavorite"  
+    class="mini-player-btn"  
+    type="button"  
+    aria-label="Favorite"  
+  >♡</button>  
+
+  <button  
+    id="miniPlayerPlayPause"  
+    class="mini-player-btn"  
+    type="button"  
+    aria-label="Play or Pause"  
+  >▶</button>  
+
+  <button  
+    id="miniPlayerClose"  
+    type="button"  
+    aria-label="Close player"  
+  >×</button>  
+</div>
+
+  </div>    <!-- Playback Progress -->  <input
+id="miniPlayerProgress"
+type="range"
+min="0"
+max="100"
+value="0"
+aria-label="Playback progress"
+
+> 
+
+  <div class="mini-player-time">  
+    <span id="miniPlayerCurrentTime">0:00</span>  
+    <span id="miniPlayerDuration">0:00</span>  
+  </div>  
+</div>  <!-- SAMBATH AI MUSIC - FULL PLAYER -->  <div id="fullPlayer" class="full-player" aria-hidden="true">    <div class="full-player-header">  
+    <button id="fullPlayerClose" type="button" aria-label="Close player">⌄</button>  
+    <div>  
+      <span class="full-player-label">NOW PLAYING</span>  
+      <div class="full-player-subtitle">SAMBATH AI MUSIC</div>  
+    </div>  
+    <button id="fullPlayerMore" type="button" aria-label="More options">•••</button>  
+  </div>    <div class="full-player-song">  
+    <div class="full-player-cover" aria-label="Album artwork">  
+      <span>♫</span>  
+    </div>  <div class="full-player-song-info">  
+  <h2 id="fullPlayerTitle">No song selected</h2>  
+  <p id="fullPlayerArtist">SAMBATH AI MUSIC</p>  
+</div>  
+
+<button id="fullPlayerFavorite" type="button" aria-label="Favorite">♡</button>
+
+  </div>    <div class="full-player-lyrics">  
+    <div class="full-player-section-title">  
+      <span>LYRICS</span>  
+      <span id="fullPlayerLanguage">AUTO</span>  
+    </div>  <div id="fullPlayerLyricsContent">  
+  <p class="lyrics-placeholder">  
+    Lyrics will appear here when available.  
+  </p>  
+</div>
+
+  </div>    <div class="full-player-bottom">  
+    <input id="fullPlayerProgress" type="range"  
+      min="0" max="100" value="0">  <div class="full-player-time">  
+  <span id="fullPlayerCurrentTime">0:00</span>  
+  <span id="fullPlayerDuration">0:00</span>  
+</div>  
+
+<div class="full-player-controls">  
+  <button id="fullPlayerShuffle" type="button">🔀</button>  
+  <button id="fullPlayerPrevious" type="button">⏮</button>  
+  <button id="fullPlayerPlayPause" type="button">▶</button>  
+  <button id="fullPlayerNext" type="button">⏭</button>  
+  <button id="fullPlayerRepeat" type="button">🔁</button>  
+</div>  
+
+<div class="full-player-extra">  
+  <button id="fullPlayerQueue" type="button">☷ Queue</button>  
+  <button id="fullPlayerSpeed" type="button">1× Speed</button>  
+</div>
+
+  </div>  </div>  
+<!-- END FULL PLAYER -->  <!-- ========================================== -->  <!-- SAMBATH AI MUSIC - SONG MENU -->  <!-- ========================================== -->  <div id="songMenu" class="song-menu" aria-hidden="true">    <div class="song-menu-header">  
+    <h3>SONG MENU</h3>  
+    <button id="songMenuClose" type="button">✕</button>  
+  </div>    <button id="songMenuFavorite" type="button">  
+    ♡ Favorite  
+  </button>    <button id="songMenuShare" type="button">  
+    ↗ Share  
+  </button>    <button id="songMenuPlayNext" type="button">  
+    ⏭ Play Next  
+  </button>    <button id="songMenuAddToQueue" type="button">  
+    ☷ Add to Queue  
+  </button>    <button id="songMenuDetails" type="button">  
+    ⓘ Song Details  
+  </button>  </div>  <!-- ========================================== -->  <!-- SAMBATH AI MUSIC - PLAYING QUEUE -->  <!-- ========================================== -->  <div id="playingQueue" class="playing-queue" aria-hidden="true">    <div class="playing-queue-header">  
+    <h3>PLAYING QUEUE</h3>  
+    <button id="playingQueueClose" type="button">✕</button>  
+  </div>    <div class="playing-queue-summary">  
+    <span>Up Next</span>  
+    <span id="playingQueueCount">0 Songs</span>  
+  </div>    <div class="queue-auto-next">  
+    <label>  
+      <input type="checkbox" id="queueAutoNext" checked>  
+      Auto Next  
+    </label>  
+  </div>    <div id="playingQueueList" class="playing-queue-list">  
+    <p class="queue-empty">  
+      Your queue is empty.  
+    </p>  
+  </div>    <div class="playing-queue-footer">  
+    <button id="playingQueueClear" type="button">  
+      Clear Queue  
+    </button>  
+  </div>  </div>  <!-- ========================================== -->  <!-- END SONG MENU AND PLAYING QUEUE -->  <!-- ========================================== -->  <script>  
+// 1) Public frontend configuration.  
+// The publishable key is designed for browser use. NEVER put a Supabase secret/service-role key here.  
+const SUPABASE_URL = "https://ogmbgoqukzingsmeuwjb.supabase.co";  
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MMtfT6fIeMETq-b_mUnX4g_o6QXQTSZ";  
+const BACKEND_URL = "https://sambath-ai-music-backend.onrender.com";  
+  
+let supabaseClient = null;  
+if (window.supabase && SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE") {  
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);  
+}  
+  
+// Existing navigation.  
+document.querySelectorAll('[data-view]').forEach(btn=>{  
+  btn.addEventListener('click',()=>{  
+    const id=btn.dataset.view;  
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));  
+    document.getElementById(id)?.classList.add('active');  
+    document.querySelectorAll('.navlinks button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));  
+    window.scrollTo({top:0,behavior:'smooth'});  
+  
+    if(id === 'create' && typeof updateCreateStatus === 'function'){  
+      updateCreateStatus();  
+    }  
+    if (id === 'songs' && typeof loadSongs === 'function') {  
+  loadSongs();  
+    }  
+  });  
+});  
+document.querySelectorAll('.choice').forEach(group=>{  
+  group.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{  
+    group.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));  
+    btn.classList.add('selected');  
+  }));  
+});  
+function getSelected(id){  
+  const el=document.querySelector('#'+id+' .selected');  
+  return el ? el.textContent.trim() : '';  
+}  
+    
+function selectCreation(type) {  
+  const chooser = document.getElementById('chooseCreation');  
+  const hero = document.querySelector('#create .hero');  
+  const cards = document.querySelector('#create > .cards');  
+  const builder = document.getElementById('builder');  
+  const status = document.getElementById('status');  
+  
+  if (type === 'story' || type === 'ai') {  
+    alert(  
+      type === 'story'  
+        ? 'មុខងារ I Have a Story កំពុងរៀបចំ។ យើងនឹងបង្កើត Story Intelligence ជាបន្តបន្ទាប់។'  
+        : 'មុខងារ AI Help Me Choose កំពុងរៀបចំ។'  
+    );  
+    return;  
+  }  
+  
+  if (!chooser || !builder) return;  
+  
+  chooser.style.display = 'none';  
+  if (hero) hero.style.display = 'none';  
+  if (cards) cards.style.display = 'none';  
+  builder.style.display = 'block';  
+  
+  if (type === 'lyrics') {  
+    status.textContent =  
+      'អ្នកបានជ្រើសរើស I Already Have Lyrics។ សូមបញ្ចូល Lyrics របស់អ្នក។';  
+    document.getElementById('lyrics').focus();  
+  } else {  
+    status.textContent =  
+      'អ្នកបានជ្រើសរើស Create Manually។ អ្នកអាចកំណត់ជម្រើសដោយខ្លួនឯង។';  
+    document.getElementById('title').focus();  
+  }  
+  
+  builder.scrollIntoView({  
+    behavior: 'smooth',  
+    block: 'start'  
+  });  
+}  
+  
+function backToCreationChoices() {  
+  const chooser = document.getElementById('chooseCreation');  
+  const hero = document.querySelector('#create .hero');  
+  const cards = document.querySelector('#create > .cards');  
+  const builder = document.getElementById('builder');  
+  
+  if (!chooser || !builder) return;  
+  
+  chooser.style.display = 'block';  
+  if (hero) hero.style.display = 'none';  
+  if (cards) cards.style.display = 'none';  
+  builder.style.display = 'none';  
+  
+  chooser.scrollIntoView({  
+    behavior: 'smooth',  
+    block: 'start'  
+  });  
+}  
+  
+// Prepare the initial Create Studio screen.  
+const creationChooser = document.getElementById('chooseCreation');  
+const creationHero = document.querySelector('#create .hero');  
+const creationCards = document.querySelector('#create > .cards');  
+const creationBuilder = document.getElementById('builder');  
+  
+if (creationChooser && creationBuilder) {  
+  if (creationHero) creationHero.style.display = 'none';  
+  if (creationCards) creationCards.style.display = 'none';  
+  creationBuilder.style.display = 'none';  
+}  
+    
+async function generateDemo(){  
+  const title=document.getElementById('title').value.trim();  
+  const lyrics=document.getElementById('lyrics').value.trim();  
+  const songDescription=document.getElementById('songDescription').value.trim();  
+  const result=document.getElementById('result');  
+  const requestBox=document.getElementById('requestBox');  
+  const status=document.getElementById('status');  
+  const button=document.getElementById('generateBtn');  
+  if(!title || !lyrics){alert('សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។');return;}  
+  if(!supabaseClient){status.textContent='មិនទាន់ភ្ជាប់ Supabase Key ទេ។';return;}  
+  const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();  
+  if(sessionError || !session){  
+    status.textContent = sessionError  
+      ? 'បញ្ហា Login Session: ' + sessionError.message  
+      : 'មិនមាន Login Session នៅក្នុង Create Song ទេ។ សូម Logout ហើយ Login ម្តងទៀត។';  
+    return;  
+}  
+  const tempoChoice=document.getElementById('tempo').value;  
+  const tempo=tempoChoice.startsWith('Slow') ? 65 : tempoChoice.startsWith('Medium') ? 90 : 120;  
+  const vocal=getSelected('vocal').replace(/^🎤\s*/, '');  
+  const instrumental=getSelected('instrumental').includes('Instrumental Only');  
+  const payload={  
+    title,  
+    lyrics,  
+    song_description: songDescription,  
+    vocal,  
+    mood:document.getElementById('mood').value,  
+    music_style:document.getElementById('style').value,  
+    tempo,  
+    instrumental  
+  };  
+  document.getElementById('requestPreview').textContent=JSON.stringify(payload,null,2);  
+  requestBox.classList.add('show');  
+  document.getElementById('backendResponse').textContent='';  
+  document.getElementById('resultTitle').textContent='⏳ កំពុងផ្ញើសំណើទៅ Backend...';  
+  result.classList.add('show');  
+  status.textContent='កំពុងពិនិត្យ Session និងភ្ជាប់ Backend...';  
+  button.disabled=true;  
+  button.textContent='⏳ Please wait...';  
+  try {  
+    const response=await fetch(`${BACKEND_URL}/api/v1/music/generate`,{  
+      method:'POST',  
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`},  
+      body:JSON.stringify(payload)  
+    });  
+    const data=await response.json().catch(()=>({ok:false,error:'Backend បានឆ្លើយតបជាទម្រង់ដែលមិនអាចអានបាន។'}));  
+    document.getElementById('backendResponse').textContent=JSON.stringify(data,null,2);  
+    if(!response.ok){  
+      document.getElementById('resultTitle').textContent='⚠️ Backend មិនអាចបំពេញសំណើបាន';  
+      status.textContent=`សំណើត្រូវបានបដិសេធ (${response.status})។ សូមផ្ញើសារកំហុសមកខ្ញុំ ដើម្បីពិនិត្យ។`;  
+    } else {  
+      document.getElementById('resultTitle').textContent='✅ Backend បានទទួលសំណើ';  
+      status.textContent='Backend បានទទួលសំណើហើយ។ នេះមិនទាន់មានន័យថាបទចម្រៀងបានបង្កើតចប់ទេ។';  
+    }  
+    result.scrollIntoView({behavior:'smooth',block:'center'});  
+  } catch (error) {  
+    document.getElementById('resultTitle').textContent='❌ មិនអាចភ្ជាប់ Backend';  
+    document.getElementById('backendResponse').textContent=String(error.message || error);  
+    status.textContent='មិនអាចភ្ជាប់ទៅ Backend បានទេ។ សូមពិនិត្យ Internet ឬផ្ញើសារកំហុសមកខ្ញុំ។';  
+  } finally {  
+    button.disabled=false;  
+    button.textContent='✨ Generate Music';  
+  }  
+}  
+  
+// Supabase Auth UI.  
+function setAuthMessage(message, kind="") {  
+  const el = document.getElementById("authStatus");  
+  el.textContent = message;  
+  el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");  
+}  
+function showSignedOut() {  
+  document.getElementById("authForms").style.display = "block";  
+  document.getElementById("signedInBox").classList.remove("show");  
+  document.getElementById("adminDashboard").classList.remove("show");  
+}  
+async function refreshAuthState() {  
+  if (!supabaseClient) {  
+    setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");  
+    showSignedOut();  
+    return;  
+  }  
+  const { data: { session }, error } = await supabaseClient.auth.getSession();  
+  if (error) {  
+    setAuthMessage("មិនអាចពិនិត្យ Login Session បានទេ: " + error.message, "error");  
+    return;  
+  }  
+  if (!session) {  
+    showSignedOut();  
+    setAuthMessage("សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។");  
+    return;  
+  }  
+  document.getElementById("authForms").style.display = "none";  
+  document.getElementById("signedInBox").classList.add("show");  
+  document.getElementById("signedInEmail").textContent = "Email: " + (session.user.email || "");  
+  let roleText = "Role: user";  
+  const { data: profile } = await supabaseClient  
+    .from("profiles").select("role, credits").eq("id", session.user.id).maybeSingle();  
+      const adminDashboard = document.getElementById("adminDashboard");  
+  if (adminDashboard) {  
+    adminDashboard.classList.toggle("show", profile?.role === "admin");  
+  }  
+  if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;  
+  const backendTestButton = document.getElementById("checkBackendBtn");  
+if (backendTestButton) {  
+  backendTestButton.style.display =  
+    profile?.role === "admin" ? "inline-block" : "none";  
+}  
+  document.getElementById("signedInRole").textContent = roleText;  
+  setAuthMessage("បាន Login ជោគជ័យ។", "ok");  
+}  
+document.getElementById("loginBtn").addEventListener("click", async () => {  
+  if (!supabaseClient) return setAuthMessage("មិនទាន់កំណត់ Supabase Publishable Key ទេ។", "error");  
+  const email = document.getElementById("authEmail").value.trim();  
+  const password = document.getElementById("authPassword").value;  
+  if (!email || !password) return setAuthMessage("សូមបញ្ចូល Email និង Password។", "error");  
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });  
+  if (error) return setAuthMessage(error.message, "error");  
+  await refreshAuthState();  
+});  
+document.getElementById("registerBtn").addEventListener("click", async () => {  
+  if (!supabaseClient) return setAuthMessage("មិនទាន់កំណត់ Supabase Publishable Key ទេ។", "error");  
+  const email = document.getElementById("authEmail").value.trim();  
+  const password = document.getElementById("authPassword").value;  
+  if (!email || !password) return setAuthMessage("សូមបញ្ចូល Email និង Password។", "error");  
+  if (password.length < 8) return setAuthMessage("Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។", "error");  
+  const { data, error } = await supabaseClient.auth.signUp({  
+  email,  
+  password,  
+  options: {  
+    emailRedirectTo: window.location.origin + window.location.pathname  
+  }  
+});  
+  if (error) return setAuthMessage(error.message, "error");  
+  if (data.session) {  
+    await refreshAuthState();  
+  } else {  
+    setAuthMessage("បានចុះឈ្មោះហើយ។ សូមពិនិត្យ Email ដើម្បី Confirm គណនី មុន Login។", "ok");  
+  }  
+});  
+document.getElementById("logoutBtn").addEventListener("click", async () => {  
+  if (!supabaseClient) return;  
+  const { error } = await supabaseClient.auth.signOut();  
+  if (error) return setAuthMessage(error.message, "error");  
+  showSignedOut();  
+  setAuthMessage("បាន Logout ជោគជ័យ។", "ok");  
+});  
+  
+// Safe backend authentication check. This route does NOT generate music or use GPU.  
+document.getElementById("checkBackendBtn").addEventListener("click", async () => {  
+  const button = document.getElementById("checkBackendBtn");  
+  if (!supabaseClient) return setAuthMessage("មិនទាន់ភ្ជាប់ Supabase ទេ។", "error");  
+  button.disabled = true;  
+  button.textContent = "⏳ កំពុងពិនិត្យ Backend...";  
+  try {  
+    const { data: { session }, error } = await supabaseClient.auth.getSession();  
+    if (error || !session) {  
+      setAuthMessage("សូម Login ជាមុនសិន រួចសាកល្បងម្តងទៀត។", "error");  
+      return;  
+    }  
+    const response = await fetch(`${BACKEND_URL}/api/v1/auth/check`, {  
+      method: "GET",  
+      headers: { "Authorization": `Bearer ${session.access_token}` }  
+    });  
+    const result = await response.json().catch(() => ({}));  
+    if (response.ok && result.authenticated) {  
+      const who = result.user && result.user.email ? " (" + result.user.email + ")" : "";  
+      setAuthMessage("ជោគជ័យ! Backend បានទទួល Login Token" + who + "។ មិនបានបង្កើតចម្រៀងទេ។", "ok");  
+    } else {  
+      setAuthMessage("Backend ឆ្លើយតប ប៉ុន្តែការផ្ទៀងផ្ទាត់មិនជោគជ័យ: " + (result.error || response.status), "error");  
+    }  
+  } catch (error) {  
+    setAuthMessage("មិនអាចភ្ជាប់ Backend បានទេ: " + (error.message || error), "error");  
+  } finally {  
+    button.disabled = false;  
+    button.textContent = "🔌 សាកល្បង Backend Login";  
+  }  
+});  
+if (supabaseClient) {  
+    
+  supabaseClient.auth.onAuthStateChange(() => {  
+    // Defer the profile query to avoid running Supabase calls inside the auth callback.  
+    setTimeout(() => refreshAuthState(), 0);  
+  });  
+}  
+  
+// SAMBATH AI MUSIC - Global Mini Player  
+const miniAudio = new Audio();  
+let miniAudioObjectUrl = null;  
+let currentMiniJob = null;  
+let miniIsSeeking = false;  
+  
+function formatMiniTime(seconds) {  
+  const safeSeconds = Number.isFinite(seconds)  
+    ? Math.max(0, Math.floor(seconds))  
+    : 0;  
+  
+  const minutes = Math.floor(safeSeconds / 60);  
+  const remainingSeconds = String(safeSeconds % 60).padStart(2, "0");  
+  
+  return `${minutes}:${remainingSeconds}`;  
+}  
+  
+function showMiniPlayer(job) {  
+  const player = document.getElementById("miniPlayer");  
+  const title = document.getElementById("miniPlayerTitle");  
+  const artwork = document.getElementById("miniPlayerArtwork");  
+  const artworkFallback =  
+    document.getElementById("miniPlayerArtworkFallback");  
+  
+  if (!player || !title || !job) return;  
+  
+  currentMiniJob = job;  
+  
+  title.textContent = job.title || "Untitled Song";  
+  
+  // Reset Artwork until a valid image source is available  
+  if (artwork) {  
+    artwork.hidden = true;  
+    artwork.removeAttribute("src");  
+  }  
+  
+  if (artworkFallback) {  
+    artworkFallback.style.display = "block";  
+  }  
+  
+  player.classList.add("active");  
+    updateMiniPlayerFavoriteButton(false);  
+  loadMiniPlayerFavoriteStatus(job);  
+  updateFullPlayerInfo();  
+}  
+  
+function updateMiniPlayerProgress() {  
+  const progress = document.getElementById("miniPlayerProgress");  
+  const currentTime = document.getElementById("miniPlayerCurrentTime");  
+  const duration = document.getElementById("miniPlayerDuration");  
+  
+  if (!progress || !currentTime || !duration) return;  
+  
+  const total = Number.isFinite(miniAudio.duration)  
+    ? miniAudio.duration  
+    : 0;  
+  
+  currentTime.textContent = formatMiniTime(miniAudio.currentTime);  
+  duration.textContent = formatMiniTime(total);  
+  
+  if (total <= 0) {  
+    progress.value = "0";  
+    return;  
+  }  
+  
+  if (!miniIsSeeking) {  
+    progress.value = String(  
+      (miniAudio.currentTime / total) * 100  
+    );  
+  }  
+}  
+    
+miniAudio.addEventListener("timeupdate", updateMiniPlayerProgress);  
+miniAudio.addEventListener("durationchange", updateMiniPlayerProgress);  
+    
+const miniPlayPauseButton =  
+  document.getElementById("miniPlayerPlayPause");  
+  
+miniAudio.addEventListener("play", () => {  
+  if (miniPlayPauseButton) {  
+    miniPlayPauseButton.textContent = "Ⅱ";  
+  }  
+});  
+  var fullPlayerFavoriteButton =  
+  document.getElementById("fullPlayerFavorite");  
+  
+var songMenuFavoriteButton =  
+  document.getElementById("songMenuFavorite");  
+    
+// ==========================================  
+// SAMBATH AI MUSIC - MINI PLAYER FAVORITE  
+// ==========================================  
+  
+const miniPlayerFavoriteButton =  
+  document.getElementById("miniPlayerFavorite");  
+  
+let miniPlayerFavoriteLoading = false;  
+  
+function updateMiniPlayerFavoriteButton(isFavorite) {  
+  updateBothFavoriteButtons(isFavorite);  
+}  
+  
+async function loadMiniPlayerFavoriteStatus(job) {  
+  if (!job || !job.task_id) return;  
+  
+  try {  
+    const {  
+      data: { session },  
+      error: sessionError  
+    } = await supabaseClient.auth.getSession();  
+  
+    if (sessionError) throw sessionError;  
+    if (!session) return;  
+  
+    const response = await fetch(  
+      `${BACKEND_URL}/api/v1/music/library/favorites`,  
+      {  
+        headers: {  
+          "Authorization": `Bearer ${session.access_token}`  
+        }  
+      }  
+    );  
+  
+    if (!response.ok) {  
+      throw new Error("Could not load favorite status.");  
+    }  
+  
+    const result = await response.json();  
+  
+    const isFavorite = (result.favorites || []).some(  
+      item => String(item.task_id) === String(job.task_id)  
+    );  
+  
+    if (  
+      currentMiniJob &&  
+      String(currentMiniJob.task_id) === String(job.task_id)  
+    ) {  
+      updateMiniPlayerFavoriteButton(isFavorite);  
+    }  
+  
+  } catch (error) {  
+    console.warn("Favorite status error:", error);  
+  }  
+}  
+  
+async function toggleCurrentSongFavorite(button) {  
+  if (!currentMiniJob || !currentMiniJob.task_id) return;  
+  if (miniPlayerFavoriteLoading) return;  
+  
+  miniPlayerFavoriteLoading = true;  
+  
+  if (miniPlayerFavoriteButton) {  
+    miniPlayerFavoriteButton.disabled = true;  
+  }  
+  
+  if (fullPlayerFavoriteButton) {  
+    fullPlayerFavoriteButton.disabled = true;  
+  }  
+  
+  if (songMenuFavoriteButton) {  
+    songMenuFavoriteButton.disabled = true;  
+  }  
+  
+  try {  
+    const {  
+      data: { session },  
+      error: sessionError  
+    } = await supabaseClient.auth.getSession();  
+  
+    if (sessionError) throw sessionError;  
+  
+    if (!session) {  
+      throw new Error("សូម Login ម្ដងទៀត។");  
+    }  
+  
+    const isFavorite =  
+      button.getAttribute("aria-pressed") === "true";  
+  
+    const response = await fetch(  
+      `${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(currentMiniJob.task_id)}/favorite`,  
+      {  
+        method: "PATCH",  
+        headers: {  
+          "Authorization": `Bearer ${session.access_token}`,  
+          "Content-Type": "application/json"  
+        },  
+        body: JSON.stringify({  
+          is_favorite: !isFavorite  
+        })  
+      }  
+    );  
+  
+    const result = await response.json();  
+  
+    if (!response.ok) {  
+      throw new Error(result.error || "Favorite update failed.");  
+    }  
+  
+    updateBothFavoriteButtons(  
+      result.favorite.is_favorite  
+    );  
+  
+  } catch (error) {  
+    alert(error.message);  
+  
+  } finally {  
+    miniPlayerFavoriteLoading = false;  
+  
+    if (miniPlayerFavoriteButton) {  
+      miniPlayerFavoriteButton.disabled = false;  
+    }  
+  
+    if (fullPlayerFavoriteButton) {  
+      fullPlayerFavoriteButton.disabled = false;  
+    }  
+  
+    if (songMenuFavoriteButton) {  
+      songMenuFavoriteButton.disabled = false;  
+    }  
+  }  
+}  
+  
+if (miniPlayerFavoriteButton) {  
+  miniPlayerFavoriteButton.addEventListener("click", () => {  
+    toggleCurrentSongFavorite(miniPlayerFavoriteButton);  
+  });  
+}  
+  
+// ==========================================  
+// END MINI PLAYER FAVORITE  
+// ==========================================  
+    
+miniAudio.addEventListener("pause", () => {  
+  if (miniPlayPauseButton) {  
+    miniPlayPauseButton.textContent = "▶";  
+  }  
+});  
+  miniAudio.addEventListener("ended", () => {  
+  if (miniPlayPauseButton) {  
+    miniPlayPauseButton.textContent = "▶";  
+  }  
+  
+  miniIsSeeking = false;  
+  updateMiniPlayerProgress();  
+  
+  // SAMBATH AI MUSIC - AUTO NEXT  
+  playNextQueuedSong();  
+});  
+  
+const miniPlayerCloseButton =  
+  document.getElementById("miniPlayerClose");  
+  
+if (miniPlayerCloseButton) {  
+  miniPlayerCloseButton.addEventListener("click", () => {  
+    miniAudio.pause();  
+    miniAudio.removeAttribute("src");  
+    miniAudio.load();  
+  
+    if (miniAudioObjectUrl) {  
+      URL.revokeObjectURL(miniAudioObjectUrl);  
+      miniAudioObjectUrl = null;  
+    }  
+  
+    currentMiniJob = null;  
+    miniIsSeeking = false;  
+  
+    const player = document.getElementById("miniPlayer");  
+    const progress = document.getElementById("miniPlayerProgress");  
+    const currentTime =  
+      document.getElementById("miniPlayerCurrentTime");  
+    const duration =  
+      document.getElementById("miniPlayerDuration");  
+  
+    if (progress) progress.value = "0";  
+    if (currentTime) currentTime.textContent = "0:00";  
+    if (duration) duration.textContent = "0:00";  
+  
+    if (miniPlayPauseButton) {  
+      miniPlayPauseButton.textContent = "▶";  
+    }  
+  
+    if (player) {  
+      player.classList.remove("active");  
+    }  
+  });  
+}  
+  
+const miniProgress = document.getElementById("miniPlayerProgress");  
+  
+if (miniProgress) {  
+  miniProgress.addEventListener("input", () => {  
+    miniIsSeeking = true;  
+  
+    const total = Number.isFinite(miniAudio.duration)  
+      ? miniAudio.duration  
+      : 0;  
+  
+    if (total > 0) {  
+      const previewTime =  
+        (Number(miniProgress.value) / 100) * total;  
+  
+      const currentTime =  
+        document.getElementById("miniPlayerCurrentTime");  
+  
+      if (currentTime) {  
+        currentTime.textContent = formatMiniTime(previewTime);  
+      }  
+    }  
+  });  
+  
+  miniProgress.addEventListener("change", () => {  
+    const total = Number.isFinite(miniAudio.duration)  
+      ? miniAudio.duration  
+      : 0;  
+  
+    if (total > 0) {  
+      miniAudio.currentTime =  
+        (Number(miniProgress.value) / 100) * total;  
+    }  
+  
+    miniIsSeeking = false;  
+    updateMiniPlayerProgress();  
+  });  
+}  
+    
+async function loadSongs() {  
+  const status = document.getElementById("songsStatus");  
+  const list = document.getElementById("songsList");  
+  
+  if (!status || !list) return;  
+  
+  status.textContent = "កំពុងទាញយកបញ្ជីចម្រៀង...";  
+  
+  try {  
+    if (!supabaseClient) {  
+      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");  
+    }  
+  
+    const { data: { session }, error: sessionError } =  
+      await supabaseClient.auth.getSession();  
+  
+    if (sessionError) throw sessionError;  
+  
+    if (!session) {  
+      status.textContent = "សូម Login ដើម្បីមើលចម្រៀង។";  
+      list.innerHTML = '<div class="empty">សូម Login ជាមុនសិន។</div>';  
+      return;  
+    }  
+  
+    const response = await fetch(  
+      `${BACKEND_URL}/api/v1/music/jobs`,  
+      {  
+        method: "GET",  
+        headers: {  
+          "Authorization": `Bearer ${session.access_token}`  
+        }  
+      }  
+    );  
+  
+    const result = await response.json();  
+  
+    if (!response.ok || !result.ok) {  
+      throw new Error(  
+        result.error || "មិនអាចទាញយកចម្រៀងបានទេ។"  
+      );  
+    }  
+  
+    const jobs = Array.isArray(result.jobs)  
+      ? result.jobs  
+      : [];  
+  
+    if (jobs.length === 0) {  
+      list.innerHTML = `  
+        <div class="empty">  
+          មិនទាន់មានបទចម្រៀងទេ។<br>  
+          បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។  
+        </div>  
+      `;  
+      status.textContent = "មិនទាន់មានចម្រៀងក្នុងគណនីនេះទេ។";  
+      return;  
+    }  
+  
+    const safe = value => String(value || "").replace(  
+      /[&<>"']/g,  
+      char => ({  
+        "&": "&amp;",  
+        "<": "&lt;",  
+        ">": "&gt;",  
+        '"': "&quot;",  
+        "'": "&#39;"  
+      }[char])  
+    );  
+  
+    const jobsByTaskId = new Map();  
+  
+    jobs.forEach(job => {  
+      if (job.task_id) {  
+        jobsByTaskId.set(String(job.task_id), job);  
+      }  
+    });  
+    
+ function addPlayButton(card, job) {  
+  if (!job.audio_url) return;  
+  
+  let button = card.querySelector("[data-play-job]");  
+  
+  if (!button) {  
+    button = document.createElement("button");  
+    button.type = "button";  
+    button.setAttribute("data-play-job", job.task_id);  
+    button.textContent = "▶ Play MP3";  
+    card.appendChild(button);  
+  }  
+  
+  button.onclick = async () => {  
+    const currentJob = jobsByTaskId.get(  
+      String(button.dataset.playJob)  
+    );  
+  
+    if (!currentJob || !currentJob.audio_url) return;  
+  
+    button.disabled = true;  
+    button.textContent = "កំពុងទាញយក MP3...";  
+  
+    try {  
+      const {  
+        data: { session: freshSession },  
+        error: sessionError  
+      } = await supabaseClient.auth.getSession();  
+  
+      if (sessionError) throw sessionError;  
+  
+      if (!freshSession) {  
+        throw new Error("សូម Login ម្ដងទៀត។");  
+      }  
+  
+      const audioResponse = await fetch(  
+        `${BACKEND_URL}${currentJob.audio_url}`,  
+        {  
+          headers: {  
+            "Authorization":  
+              `Bearer ${freshSession.access_token}`  
+          }  
+        }  
+      );  
+  
+      if (!audioResponse.ok) {  
+        throw new Error("មិនអាចទាញយក MP3 បានទេ។");  
+      }  
+  
+      const audioBlob = await audioResponse.blob();  
+  
+      if (miniAudioObjectUrl) {  
+        miniAudio.pause();  
+        miniAudio.removeAttribute("src");  
+        miniAudio.load();  
+  
+        URL.revokeObjectURL(miniAudioObjectUrl);  
+        miniAudioObjectUrl = null;  
+      }  
+  
+      miniAudioObjectUrl =  
+        URL.createObjectURL(audioBlob);  
+  
+      currentMiniJob = currentJob;  
+      miniAudio.src = miniAudioObjectUrl;  
+  
+      showMiniPlayer(currentJob);  
+  
+      await miniAudio.play();  
+  
+    } catch (error) {  
+      alert(error.message);  
+    } finally {  
+      button.disabled = false;  
+      button.textContent = "▶ Play MP3";  
+    }  
+  };  
+}  
+  
+    // បង្ហាញបញ្ជីចម្រៀងភ្លាមៗ។  
+    list.innerHTML = jobs.map(job => {  
+      const taskId = safe(job.task_id);  
+      const title = safe(job.title || "Untitled Song");  
+      const songStatus = safe(job.status || "unknown");  
+  
+      const audioStatus = job.audio_url  
+        ? "រកឃើញទីតាំង MP3"  
+        : "កំពុងពិនិត្យទីតាំង MP3...";  
+  
+      const created = job.created_at  
+        ? safe(new Date(job.created_at).toLocaleString())  
+        : "";  
+  
+      return `  
+        <div class="card"  
+             style="margin-bottom:12px;"  
+             data-job-card="${taskId}">  
+          <h3>🎵 ${title}</h3>  
+          <p>Status: <span data-job-status>${songStatus}</span></p>  
+          <p>Audio: <span data-audio-status>${audioStatus}</span></p>  
+          <p class="note">${created}</p>  
+        </div>  
+      `;  
+    }).join("");  
+  
+    // បន្ថែមប៊ូតុង Play សម្រាប់បទដែលមាន MP3 រួចហើយ។  
+    jobs.forEach(job => {  
+      if (!job.audio_url || !job.task_id) return;  
+  
+      const card = Array.from(  
+        list.querySelectorAll("[data-job-card]")  
+      ).find(item =>  
+        item.dataset.jobCard === String(job.task_id)  
+      );  
+  
+      if (card) addPlayButton(card, job);  
+    });  
+  
+    status.textContent =  
+      `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;  
+  
+    // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។  
+    // មិនរារាំងការបង្ហាញបញ្ជីចម្រៀងទេ។  
+    Promise.all(jobs.map(async job => {  
+      if (!job.task_id) return;  
+  
+      if (  
+        String(job.status).toLowerCase() === "failed"  
+      ) {  
+        return;  
+      }  
+  
+      if (  
+        String(job.status).toLowerCase() === "completed" &&  
+        job.audio_url  
+      ) {  
+        return;  
+      }  
+  
+      try {  
+        const checkResponse = await fetch(  
+          `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(job.task_id)}`,  
+          {  
+            method: "GET",  
+            headers: {  
+              "Authorization": `Bearer ${session.access_token}`  
+            }  
+          }  
+        );  
+  
+        const checkResult = await checkResponse.json();  
+  
+        if (!checkResponse.ok || !checkResult.ok) {  
+          console.warn(  
+            "Music job status check failed:",  
+            checkResult.error || checkResponse.status  
+          );  
+          return;  
+        }  
+  
+        const updatedJob = {  
+          ...job,  
+          status: checkResult.status || job.status,  
+          audio_url: checkResult.audio_url || job.audio_url || null  
+        };  
+  
+        jobsByTaskId.set(String(job.task_id), updatedJob);  
+  
+        const card = Array.from(  
+          list.querySelectorAll("[data-job-card]")  
+        ).find(item =>  
+          item.dataset.jobCard === String(job.task_id)  
+        );  
+  
+        if (!card) return;  
+  
+        const statusElement =  
+          card.querySelector("[data-job-status]");  
+  
+        const audioElement =  
+          card.querySelector("[data-audio-status]");  
+  
+        if (statusElement) {  
+          statusElement.textContent =  
+            updatedJob.status || "unknown";  
+        }  
+  
+        if (audioElement) {  
+          audioElement.textContent = updatedJob.audio_url  
+            ? "រកឃើញទីតាំង MP3"  
+            : "មិនទាន់រកឃើញទីតាំង MP3";  
+        }  
+  
+        if (updatedJob.audio_url) {  
+          addPlayButton(card, updatedJob);  
+        }  
+  
+      } catch (checkError) {  
+        console.warn(  
+          "Music job status check error:",  
+          checkError  
+        );  
+      }  
+    }));  
+  
+  } catch (error) {  
+    status.textContent =  
+      "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;  
+  }  
+}  
+    
+async function updateCreateStatus() {  
+  const status = document.getElementById("status");  
+  
+  if (!supabaseClient) {  
+    status.textContent = "មិនទាន់ភ្ជាប់ Supabase ទេ។";  
+    return;  
+  }  
+  
+  const { data: { session }, error } =  
+    await supabaseClient.auth.getSession();  
+  
+  if (error) {  
+    status.textContent = "បញ្ហា Login Session: " + error.message;  
+  } else if (session) {  
+    status.textContent = "បាន Login ជោគជ័យ។ អាចរៀបចំចម្រៀងបាន។";  
+  } else {  
+    status.textContent = "សូម Login មុនពេលបង្កើតចម្រៀង។";  
+  }  
+}  
+  
+document.querySelectorAll('[data-view="create"]').forEach(btn => {  
+  btn.addEventListener("click", updateCreateStatus);  
+});  
+  
+// Admin Dashboard — Safe read-only overview.  
+document.getElementById("loadAdminOverview").addEventListener("click", async () => {  
+  const button = document.getElementById("loadAdminOverview");  
+  const status = document.getElementById("adminOverviewStatus");  
+  const dataBox = document.getElementById("adminOverviewData");  
+  
+  button.disabled = true;  
+  status.textContent = "កំពុងទាញយកទិន្នន័យ Admin...";  
+  
+  try {  
+    const { data: { session }, error } =  
+      await supabaseClient.auth.getSession();  
+  
+    if (error) throw error;  
+    if (!session) throw new Error("សូម Login ជាមុនសិន។");  
+  
+    const response = await fetch(  
+      `${BACKEND_URL}/api/v1/admin/overview`,  
+      {  
+        method: "GET",  
+        headers: {  
+          "Authorization": `Bearer ${session.access_token}`  
+        }  
+      }  
+    );  
+  
+    const result = await response.json();  
+  
+    if (!response.ok) {  
+      throw new Error(result.error || "មិនអាចចូល Admin Dashboard បានទេ។");  
+    }  
+dataBox.innerHTML = `  
+  <div class="cards" style="margin-top:14px">  
+    <div class="card">  
+      <h3>👥 Total Users</h3>  
+      <p>${Number(result.overview?.total_users ?? 0).toLocaleString()}</p>  
+    </div>  
+    <div class="card">  
+      <h3>🎵 Total Jobs</h3>  
+      <p>${Number(result.overview?.total_songs ?? 0).toLocaleString()}</p>  
+    </div>  
+    <div class="card">  
+      <h3>💳 Total Credits</h3>  
+      <p>${Number(result.overview?.total_credits ?? 0).toLocaleString()}</p>  
+    </div>  
+  </div>  
+`;  
+    status.textContent = "បានទាញយកទិន្នន័យ Admin ជោគជ័យ។";  
+      } catch (error) {  
+    status.textContent = "បញ្ហា Admin: " + error.message;  
+    dataBox.innerHTML = "";  
+  } finally {  
+    button.disabled = false;  
+  }  
+});  
+// Admin User Management — Add and Subtract Credits.  
+const loadAdminUsersButton =  
+  document.getElementById("loadAdminUsers");  
+  
+if (loadAdminUsersButton) {  
+  loadAdminUsersButton.addEventListener("click", async () => {  
+  const button = document.getElementById("loadAdminUsers");  
+  const status = document.getElementById("adminUsersStatus");  
+  const dataBox = document.getElementById("adminUsersData");  
+  button.disabled = true;  
+  status.textContent = "កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...";  
+  
+  try {  
+    if (!supabaseClient) {  
+      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");  
+    }  
+  
+    const { data: { session }, error } =  
+      await supabaseClient.auth.getSession();  
+  
+    if (error) throw error;  
+    if (!session) throw new Error("សូម Login ជាមុនសិន។");  
+  
+    const response = await fetch(  
+      `${BACKEND_URL}/api/v1/admin/users`,  
+      {  
+        method: "GET",  
+        headers: {  
+          "Authorization": `Bearer ${session.access_token}`  
+        }  
+      }  
+    );  
+  
+    const result = await response.json();  
+  
+    if (!response.ok || !result.ok) {  
+      throw new Error(result.error || "មិនអាចទាញយកបញ្ជីអ្នកប្រើប្រាស់បានទេ។");  
+    }  
+  
+    const users = Array.isArray(result.users) ? result.users : [];  
+  
+    dataBox.innerHTML = "";  
+  
+    if (users.length === 0) {  
+      status.textContent = "មិនទាន់មានអ្នកប្រើប្រាស់ទេ។";  
+      return;  
+    }  
+    const tableWrapper = document.createElement("div");  
+tableWrapper.style.width = "100%";  
+tableWrapper.style.overflowX = "auto";  
+tableWrapper.style.overflowY = "hidden";  
+tableWrapper.style.webkitOverflowScrolling = "touch";  
+tableWrapper.style.marginTop = "14px";  
+  
+const table = document.createElement("table");  
+table.style.width = "100%";  
+table.style.minWidth = "650px";  
+table.style.borderCollapse = "collapse";  
+  
+    const header = document.createElement("tr");  
+  
+    ["Email", "Role", "Credits", "Manage"].forEach(label => {  
+      const th = document.createElement("th");  
+      th.textContent = label;  
+      header.appendChild(th);  
+    });  
+  
+    table.appendChild(header);  
+  
+    users.forEach(user => {  
+      const row = document.createElement("tr");  
+  
+      [user.email || "-", user.role || "-", user.credits ?? 0]  
+        .forEach(value => {  
+          const cell = document.createElement("td");  
+          cell.textContent = String(value);  
+          cell.style.padding = "10px 6px";  
+          row.appendChild(cell);  
+        });  
+  
+      const actionCell = document.createElement("td");  
+      actionCell.style.padding = "10px 6px";  
+  
+      const amountInput = document.createElement("input");  
+      amountInput.type = "number";  
+      amountInput.min = "1";  
+      amountInput.step = "1";  
+      amountInput.placeholder = "ចំនួន";  
+      amountInput.style.width = "85px";  
+  
+      const addButton = document.createElement("button");  
+      addButton.type = "button";  
+      addButton.textContent = "➕ Add";  
+      addButton.className = "small";  
+  
+      const subtractButton = document.createElement("button");  
+      subtractButton.type = "button";  
+      subtractButton.textContent = "➖ Subtract";  
+      subtractButton.className = "small";  
+        
+      const pendingCreditStorageKey =  
+  `sambath_pending_credit_${session.user.id}_${user.id}`;  
+  
+let pendingCreditOperation = null;  
+  
+try {  
+  const savedOperation =  
+    localStorage.getItem(pendingCreditStorageKey);  
+  
+  if (savedOperation) {  
+    const parsedOperation = JSON.parse(savedOperation);  
+  
+    const validOperation =  
+      parsedOperation &&  
+      Number.isSafeInteger(parsedOperation.amount) &&  
+      parsedOperation.amount > 0 &&  
+      parsedOperation.amount <= 2147483647 &&  
+      ["add", "subtract"].includes(parsedOperation.action) &&  
+      typeof parsedOperation.id === "string" &&  
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsedOperation.id);  
+  
+    if (validOperation) {  
+      pendingCreditOperation = parsedOperation;  
+    } else {  
+      localStorage.removeItem(pendingCreditStorageKey);  
+    }  
+  }  
+} catch (error) {  
+  console.error("Could not restore pending credit operation:", error);  
+}  
+  
+async function changeCredits(action) {  
+        const amount = Number(amountInput.value);  
+  
+        if (  
+          !Number.isSafeInteger(amount) ||  
+          amount <= 0 ||  
+          amount > 2147483647  
+        ) {  
+          alert("សូមបញ្ចូលចំនួន Credit ជាចំនួនគត់ធំជាង 0។");  
+          return;  
+        }  
+  
+        if (!confirm(  
+          `${action === "add" ? "បន្ថែម" : "ដក"} ${amount} Credits សម្រាប់ ${user.email} មែនទេ?`  
+        )) return;  
+  
+        if (pendingCreditOperation) {  
+          if (  
+            pendingCreditOperation.amount !== amount ||  
+            pendingCreditOperation.action !== action  
+          ) {  
+            alert(  
+              "សូមសាកល្បងប្រតិបត្តិការចាស់ម្តងទៀត ដោយប្រើចំនួន Credit និងសកម្មភាពដដែលសិន។"  
+            );  
+            return;  
+          }  
+        } else {  
+  pendingCreditOperation = {  
+    amount,  
+    action,  
+    id: crypto.randomUUID()  
+  };  
+  
+  try {  
+    localStorage.setItem(  
+      pendingCreditStorageKey,  
+      JSON.stringify(pendingCreditOperation)  
+    );  
+  } catch (error) {  
+    pendingCreditOperation = null;  
+    alert("មិនអាចរក្សាទុកប្រតិបត្តិការ Credit បានទេ។ សូមពិនិត្យ Browser Storage។");  
+    return;  
+  }  
+        }  
+  
+        addButton.disabled = true;  
+        subtractButton.disabled = true;  
+        try {  
+          const updateResponse = await fetch(  
+            `${BACKEND_URL}/api/v1/admin/users/${encodeURIComponent(user.id)}/credits`,  
+            {  
+              method: "PATCH",  
+              headers: {  
+                "Content-Type": "application/json",  
+                "Authorization": `Bearer ${session.access_token}`,  
+                "Idempotency-Key": pendingCreditOperation.id  
+              },  
+              body: JSON.stringify({ amount, action })  
+            }  
+          );  
+  
+          const updateResult = await updateResponse.json();  
+  
+          if (!updateResponse.ok || !updateResult.ok) {  
+            throw new Error(updateResult.error || "មិនអាចកែ Credit បានទេ។");  
+          }  
+  
+          pendingCreditOperation = null;  
+          try {  
+  localStorage.removeItem(pendingCreditStorageKey);  
+} catch (error) {  
+  console.error("Could not clear pending credit operation:", error);  
+          }  
+  
+          status.textContent =  
+            `បានកែ Credit របស់ ${user.email} ជោគជ័យ។`;  
+  
+          amountInput.value = "";  
+          document.getElementById("loadAdminUsers").click();  
+  
+        } catch (error) {  
+          alert("បញ្ហា Credit: " + error.message);  
+        } finally {  
+          addButton.disabled = false;  
+          subtractButton.disabled = false;  
+        }  
+      }  
+  
+      addButton.addEventListener("click", () => changeCredits("add"));  
+      subtractButton.addEventListener("click", () => changeCredits("subtract"));  
+  
+      actionCell.appendChild(amountInput);  
+      actionCell.appendChild(document.createElement("br"));  
+      actionCell.appendChild(addButton);  
+      actionCell.appendChild(subtractButton);  
+  
+      row.appendChild(actionCell);  
+      table.appendChild(row);  
+    });  
+  
+    tableWrapper.appendChild(table);  
+dataBox.appendChild(tableWrapper);  
+  
+status.textContent = `បានរកឃើញអ្នកប្រើប្រាស់ ${users.length} នាក់។`;  
+  
+  } catch (error) {  
+    status.textContent = "បញ្ហា User Management: " + error.message;  
+    dataBox.innerHTML = "";  
+  } finally {  
+    button.disabled = false;  
+  }  
+});  
+}  
+    
+// ==========================================  
+// SAMBATH AI MUSIC - FULL PLAYER CONNECTION  
+// ==========================================  
+  
+const fullPlayer = document.getElementById("fullPlayer");  
+const miniPlayer = document.getElementById("miniPlayer");  
+  
+const fullPlayerCloseButton =  
+  document.getElementById("fullPlayerClose");  
+  
+// Update Full Player information  
+  
+function updateFullPlayerInfo() {  
+  if (!currentMiniJob) return;  
+  
+  const title = document.getElementById("fullPlayerTitle");  
+  const artist = document.getElementById("fullPlayerArtist");  
+  const lyrics = document.getElementById("fullPlayerLyricsContent");  
+  
+  if (title) {  
+    title.textContent = currentMiniJob.title || "Untitled Song";  
+  }  
+  
+  if (artist) {  
+    artist.textContent = "SAMBATH AI MUSIC";  
+  }  
+  
+  if (lyrics) {  
+    lyrics.textContent =  
+      currentMiniJob.lyrics || "Lyrics will appear here when available.";  
+  }  
+}  
+  const fullPlayerPlayPauseButton =  
+  document.getElementById("fullPlayerPlayPause");  
+  
+const fullPlayerProgress =  
+  document.getElementById("fullPlayerProgress");  
+  
+const fullPlayerCurrentTime =  
+  document.getElementById("fullPlayerCurrentTime");  
+  
+const fullPlayerDuration =  
+  document.getElementById("fullPlayerDuration");  
+  
+const fullPlayerTitle =  
+  document.getElementById("fullPlayerTitle");  
+  
+const fullPlayerLyricsContent =  
+  document.getElementById("fullPlayerLyricsContent");  
+  
+let fullPlayerIsSeeking = false;  
+  
+// Update Full Player playback controls  
+function updateFullPlayerProgress() {  
+  if (!fullPlayerProgress ||  
+      !fullPlayerCurrentTime ||  
+      !fullPlayerDuration) return;  
+  
+  const total = Number.isFinite(miniAudio.duration)  
+    ? miniAudio.duration  
+    : 0;  
+  
+  fullPlayerCurrentTime.textContent =  
+    formatMiniTime(miniAudio.currentTime);  
+  
+  fullPlayerDuration.textContent =  
+    formatMiniTime(total);  
+  
+  if (total <= 0) {  
+    fullPlayerProgress.value = "0";  
+    return;  
+  }  
+  
+  if (!fullPlayerIsSeeking) {  
+    fullPlayerProgress.value = String(  
+      (miniAudio.currentTime / total) * 100  
+    );  
+  }  
+}  
+  
+// Open Full Player  
+function openFullPlayer() {  
+  if (!fullPlayer || !currentMiniJob) return;  
+  
+  updateFullPlayerInfo();  
+  updateFullPlayerProgress();  
+  
+  fullPlayer.classList.add("active");  
+  fullPlayer.setAttribute("aria-hidden", "false");  
+}  
+  
+// Close Full Player without stopping music  
+function closeFullPlayer() {  
+  if (!fullPlayer) return;  
+  
+  fullPlayer.classList.remove("active");  
+  fullPlayer.setAttribute("aria-hidden", "true");  
+}  
+  
+// Tap Mini Player to open Full Player  
+if (miniPlayer) {  
+  miniPlayer.addEventListener("click", (event) => {  
+    if (event.target.closest("button, input")) return;  
+  
+    openFullPlayer();  
+  });  
+}  
+  
+// Close Full Player  
+if (fullPlayerCloseButton) {  
+  fullPlayerCloseButton.addEventListener(  
+    "click",  
+    closeFullPlayer  
+  );  
+}  
+  
+// Play / Pause using the SAME miniAudio  
+if (fullPlayerPlayPauseButton) {  
+  fullPlayerPlayPauseButton.addEventListener(  
+    "click",  
+    async () => {  
+      if (miniAudio.paused) {  
+        try {  
+          await miniAudio.play();  
+        } catch (error) {  
+          console.warn(  
+            "Full Player playback error:",  
+            error  
+          );  
+        }  
+      } else {  
+        miniAudio.pause();  
+      }  
+    }  
+  );  
+}  
+    
+  // Mini Player Play / Pause  
+const miniPlayerPlayPauseButton =  
+  document.getElementById("miniPlayerPlayPause");  
+  
+if (miniPlayerPlayPauseButton) {  
+  miniPlayerPlayPauseButton.addEventListener("click", async () => {  
+    if (!currentMiniJob) return;  
+  
+    if (miniAudio.paused) {  
+      try {  
+        await miniAudio.play();  
+      } catch (error) {  
+        console.warn("Mini Player playback error:", error);  
+      }  
+    } else {  
+      miniAudio.pause();  
+    }  
+  });  
+}  
+  
+// Synchronize both player buttons  
+function updatePlayerPlayButtons() {  
+  const isPlaying = !miniAudio.paused;  
+  
+  if (fullPlayerPlayPauseButton) {  
+    fullPlayerPlayPauseButton.textContent =  
+      isPlaying ? "Ⅱ" : "▶";  
+  }  
+  
+  const miniButton =  
+    document.getElementById("miniPlayerPlayPause");  
+  
+  if (miniButton) {  
+    miniButton.textContent =  
+      isPlaying ? "Ⅱ" : "▶";  
+  }  
+}  
+  
+miniAudio.addEventListener("play", () => {  
+  updatePlayerPlayButtons();  
+});  
+  
+miniAudio.addEventListener("pause", () => {  
+  updatePlayerPlayButtons();  
+});  
+  
+miniAudio.addEventListener("ended", () => {  
+  updatePlayerPlayButtons();  
+  updateFullPlayerProgress();  
+});  
+    
+// ==========================================  
+// MINI PLAYER <-> FULL PLAYER FAVORITE SYNC  
+// ==========================================  
+  
+function updateBothFavoriteButtons(isFavorite) {  
+  const buttons = [  
+    miniPlayerFavoriteButton,  
+    fullPlayerFavoriteButton,  
+    songMenuFavoriteButton  
+  ];  
+  
+  buttons.forEach(button => {  
+    if (!button) return;  
+  
+    button.classList.toggle("active", isFavorite);  
+  
+    if (button === songMenuFavoriteButton) {  
+      button.textContent = isFavorite  
+        ? "♥ Favorite"  
+        : "♡ Favorite";  
+    } else {  
+      button.textContent = isFavorite ? "♥" : "♡";  
+    }  
+  
+    button.setAttribute(  
+      "aria-pressed",  
+      String(isFavorite)  
+    );  
+  });  
+}  
+  
+if (fullPlayerFavoriteButton) {  
+  fullPlayerFavoriteButton.addEventListener("click", () => {  
+    toggleCurrentSongFavorite(fullPlayerFavoriteButton);  
+  });  
+}  
+  
+// Song Menu Favorite  
+if (songMenuFavoriteButton) {  
+  songMenuFavoriteButton.addEventListener("click", () => {  
+    toggleCurrentSongFavorite(songMenuFavoriteButton);  
+  });  
+}  
+  
+// ==========================================  
+// END FAVORITE SYNC  
+// ==========================================  
+    
+// Synchronize playback time  
+miniAudio.addEventListener("timeupdate", () => {  
+  updateFullPlayerProgress();  
+});  
+  
+miniAudio.addEventListener("durationchange", () => {  
+  updateFullPlayerProgress();  
+});  
+  
+// Preview Full Player seeking  
+if (fullPlayerProgress) {  
+  fullPlayerProgress.addEventListener("input", () => {  
+    fullPlayerIsSeeking = true;  
+  
+    const total = Number.isFinite(miniAudio.duration)  
+      ? miniAudio.duration  
+      : 0;  
+  
+    if (total > 0 && fullPlayerCurrentTime) {  
+      const previewTime =  
+        (Number(fullPlayerProgress.value) / 100) * total;  
+  
+      fullPlayerCurrentTime.textContent =  
+        formatMiniTime(previewTime);  
+    }  
+  });  
+  
+  // Seek the SAME audio  
+  fullPlayerProgress.addEventListener("change", () => {  
+    const total = Number.isFinite(miniAudio.duration)  
+      ? miniAudio.duration  
+      : 0;  
+  
+    if (total > 0) {  
+      miniAudio.currentTime =  
+        (Number(fullPlayerProgress.value) / 100) * total;  
+    }  
+  
+    fullPlayerIsSeeking = false;  
+    updateFullPlayerProgress();  
+  });  
+}  
+  
+// If Mini Player is closed, close Full Player too  
+const miniCloseForFullPlayer =  
+  document.getElementById("miniPlayerClose");  
+  
+if (miniCloseForFullPlayer) {  
+  miniCloseForFullPlayer.addEventListener(  
+    "click",  
+    closeFullPlayer  
+  );  
+}  
+  
+// Initial synchronization  
+updatePlayerPlayButtons();  
+updateFullPlayerProgress();  
+    
+// ==========================================  
+// SAMBATH AI MUSIC - FULL PLAYER REPEAT & SPEED  
+// ==========================================  
+  
+// REPEAT CONTROL  
+const fullPlayerRepeatButton =  
+  document.getElementById("fullPlayerRepeat");  
+  
+if (fullPlayerRepeatButton) {  
+  fullPlayerRepeatButton.addEventListener("click", () => {  
+    miniAudio.loop = !miniAudio.loop;  
+  
+    fullPlayerRepeatButton.classList.toggle(  
+      "active",  
+      miniAudio.loop  
+    );  
+  
+    fullPlayerRepeatButton.setAttribute(  
+      "aria-pressed",  
+      String(miniAudio.loop)  
+    );  
+  
+    fullPlayerRepeatButton.textContent =  
+      miniAudio.loop ? "🔂" : "🔁";  
+  });  
+}  
+  
+// PLAYBACK SPEED CONTROL  
+const fullPlayerSpeedButton =  
+  document.getElementById("fullPlayerSpeed");  
+  
+const playbackSpeeds = [1, 1.25, 1.5, 2, 0.75];  
+let playbackSpeedIndex = 0;  
+  
+if (fullPlayerSpeedButton) {  
+  fullPlayerSpeedButton.addEventListener("click", () => {  
+    playbackSpeedIndex =  
+      (playbackSpeedIndex + 1) % playbackSpeeds.length;  
+  
+    const newSpeed = playbackSpeeds[playbackSpeedIndex];  
+  
+    miniAudio.playbackRate = newSpeed;  
+  
+    fullPlayerSpeedButton.textContent =  
+      `${newSpeed}× Speed`;  
+  });  
+}  
+  
+// ==========================================  
+// END REPEAT & SPEED CONTROLS  
+// ==========================================  
+    
+// ==========================================  
+// FULL PLAYER - SHUFFLE & NEXT CONTROLS  
+// ==========================================  
+  // Store previously played songs  
+const fullPlayerPlaybackHistory = [];  
+  
+let fullPlayerShuffleEnabled = false;  
+  
+const fullPlayerShuffleButton =  
+  document.getElementById("fullPlayerShuffle");  
+  
+const fullPlayerNextButton =  
+  document.getElementById("fullPlayerNext");  
+  
+// SHUFFLE ON / OFF  
+if (fullPlayerShuffleButton) {  
+  fullPlayerShuffleButton.addEventListener("click", () => {  
+    fullPlayerShuffleEnabled =  
+      !fullPlayerShuffleEnabled;  
+  
+    fullPlayerShuffleButton.classList.toggle(  
+      "active",  
+      fullPlayerShuffleEnabled  
+    );  
+  
+    fullPlayerShuffleButton.setAttribute(  
+      "aria-pressed",  
+      String(fullPlayerShuffleEnabled)  
+    );  
+  });  
+}  
+// NEXT SONG  
+if (fullPlayerNextButton) {  
+  fullPlayerNextButton.addEventListener("click", async () => {  
+    if (fullPlayerShuffleEnabled) {  
+      // Shuffle the existing queue  
+      for (let i = sambathQueue.length - 1; i > 0; i--) {  
+        const j = Math.floor(Math.random() * (i + 1));  
+  
+        [sambathQueue[i], sambathQueue[j]] =  
+          [sambathQueue[j], sambathQueue[i]];  
+      }  
+  
+      await saveSambathQueue();  
+      renderSambathQueue();  
+    }  
+  
+    await playNextQueuedSong(true);  
+  });  
+}  
+  
+// PREVIOUS SONG  
+const fullPlayerPreviousButton =  
+  document.getElementById("fullPlayerPrevious");  
+  
+if (fullPlayerPreviousButton) {  
+  fullPlayerPreviousButton.addEventListener("click", async () => {  
+    if (fullPlayerPlaybackHistory.length === 0) {  
+      alert("មិនមានបទមុនក្នុងប្រវត្តិទេ។");  
+      return;  
+    }  
+  
+    const previousSong =  
+      fullPlayerPlaybackHistory.pop();  
+  
+    try {  
+      const {  
+        data: { session },  
+        error  
+      } = await supabaseClient.auth.getSession();  
+  
+      if (error) throw error;  
+      if (!session) throw new Error("សូម Login ម្ដងទៀត។");  
+  
+      const audioResponse = await fetch(  
+        `${BACKEND_URL}${previousSong.audio_url}`,  
+        {  
+          headers: {  
+            "Authorization": `Bearer ${session.access_token}`  
+          }  
+        }  
+      );  
+  
+      if (!audioResponse.ok) {  
+        throw new Error("មិនអាចទាញយកបទមុនបានទេ។");  
+      }  
+  
+      const audioBlob = await audioResponse.blob();  
+  
+      if (miniAudioObjectUrl) {  
+        miniAudio.pause();  
+        miniAudio.removeAttribute("src");  
+        miniAudio.load();  
+  
+        URL.revokeObjectURL(miniAudioObjectUrl);  
+        miniAudioObjectUrl = null;  
+      }  
+  
+      miniAudioObjectUrl =  
+        URL.createObjectURL(audioBlob);  
+  
+      miniAudio.src = miniAudioObjectUrl;  
+  
+      showMiniPlayer(previousSong);  
+  
+      await miniAudio.play();  
+  
+    } catch (error) {  
+      console.error("Previous song error:", error);  
+  
+      // Restore failed song to history  
+      fullPlayerPlaybackHistory.push(previousSong);  
+  
+      alert(error.message);  
+    }  
+  });  
+}  
+    
+// ==========================================  
+// END SHUFFLE & NEXT CONTROLS  
+// ==========================================  
+    
+// ==========================================  
+// END FULL PLAYER CONNECTION  
+// ==========================================  
+    
+// ==========================================  
+// SAMBATH AI MUSIC - PLAYING QUEUE ENGINE  
+// ==========================================  
+  
+let sambathQueue = [];  
+let sambathQueueUserId = null;  
+let sambathSelectedSong = null;  
+  
+const queueListElement =  
+  document.getElementById("playingQueueList");  
+  
+const queueCountElement =  
+  document.getElementById("playingQueueCount");  
+  
+const queueAutoNextElement =  
+  document.getElementById("queueAutoNext");  
+  
+const songMenuElement =  
+  document.getElementById("songMenu");  
+  
+const playingQueueElement =  
+  document.getElementById("playingQueue");  
+  
+// Get storage key for each user  
+async function getSambathQueueStorageKey() {  
+  const { data: { session }, error } =  
+    await supabaseClient.auth.getSession();  
+  
+  if (error) throw error;  
+  if (!session) return null;  
+  
+  sambathQueueUserId = session.user.id;  
+  
+  return `sambath_music_queue_${session.user.id}`;  
+}  
+  
+// Save queue  
+async function saveSambathQueue() {  
+  const key = await getSambathQueueStorageKey();  
+  
+  if (!key) return;  
+  
+  localStorage.setItem(  
+    key,  
+    JSON.stringify(sambathQueue)  
+  );  
+}  
+  
+// Load queue  
+async function loadSambathQueue() {  
+  try {  
+    const key = await getSambathQueueStorageKey();  
+  
+    if (!key) {  
+      sambathQueue = [];  
+      renderSambathQueue();  
+      return;  
+    }  
+  
+    const saved = localStorage.getItem(key);  
+  
+    sambathQueue = saved  
+      ? JSON.parse(saved)  
+      : [];  
+  
+    if (!Array.isArray(sambathQueue)) {  
+      sambathQueue = [];  
+    }  
+  
+    renderSambathQueue();  
+  
+  } catch (error) {  
+    console.error("Queue loading error:", error);  
+  }  
+}  
+  
+// Add song to queue  
+async function addSongToQueue(job) {  
+  if (!job || !job.task_id || !job.audio_url) {  
+    alert("បទនេះមិនទាន់មាន MP3 ទេ។");  
+    return;  
+  }  
+  
+  await getSambathQueueStorageKey();  
+  
+  const exists = sambathQueue.some(  
+    item => String(item.task_id) === String(job.task_id)  
+  );  
+  
+  if (exists) {  
+    alert("បទនេះមានក្នុង Queue រួចហើយ។");  
+    return;  
+  }  
+  
+  sambathQueue.push({  
+  ...job,  
+  task_id: String(job.task_id),  
+  title: job.title || "Untitled Song",  
+  audio_url: job.audio_url,  
+  status: job.status || "completed"  
+});  
+    
+  await saveSambathQueue();  
+  renderSambathQueue();  
+}  
+  
+// Play Next  
+async function playSongNext(job) {  
+  if (!job || !job.task_id || !job.audio_url) {  
+    alert("បទនេះមិនទាន់មាន MP3 ទេ។");  
+    return;  
+  }  
+  
+  await getSambathQueueStorageKey();  
+  
+  sambathQueue = sambathQueue.filter(  
+    item => String(item.task_id) !== String(job.task_id)  
+  );  
+  
+  sambathQueue.unshift({  
+  ...job,  
+  task_id: String(job.task_id),  
+  title: job.title || "Untitled Song",  
+  audio_url: job.audio_url,  
+  status: job.status || "completed"  
+});  
+  
+  await saveSambathQueue();  
+  renderSambathQueue();  
+}  
+  
+// Remove song  
+async function removeSongFromQueue(taskId) {  
+  sambathQueue = sambathQueue.filter(  
+    item => String(item.task_id) !== String(taskId)  
+  );  
+  
+  await saveSambathQueue();  
+  renderSambathQueue();  
+}  
+  
+// Move song up or down  
+async function moveQueueSong(index, direction) {  
+  const newIndex = index + direction;  
+  
+  if (  
+    newIndex < 0 ||  
+    newIndex >= sambathQueue.length  
+  ) {  
+    return;  
+  }  
+  
+  const temp = sambathQueue[index];  
+  
+  sambathQueue[index] = sambathQueue[newIndex];  
+  sambathQueue[newIndex] = temp;  
+  
+  await saveSambathQueue();  
+  renderSambathQueue();  
+}  
+// Song Menu open / close  
+function openSongMenu() {  
+  if (!currentMiniJob) {  
+    alert("សូមចាក់បទចម្រៀងមួយជាមុនសិន។");  
+    return;  
+  }  
+  
+  sambathSelectedSong = currentMiniJob;  
+  
+  if (songMenuElement) {  
+    songMenuElement.classList.add("active");  
+    songMenuElement.setAttribute("aria-hidden", "false");  
+  }  
+}  
+  
+// ==========================================  
+// SAMBATH AI MUSIC - AUTO NEXT PREFERENCE  
+// ==========================================  
+  
+function getAutoNextStorageKey() {  
+  if (!sambathQueueUserId) return null;  
+  
+  return `sambath_music_auto_next_${sambathQueueUserId}`;  
+}  
+  
+async function loadAutoNextPreference() {  
+  if (!queueAutoNextElement) return;  
+  
+  try {  
+    await getSambathQueueStorageKey();  
+  
+    const key = getAutoNextStorageKey();  
+  
+    if (!key) {  
+      queueAutoNextElement.checked = true;  
+      return;  
+    }  
+  
+    const saved = localStorage.getItem(key);  
+  
+    queueAutoNextElement.checked =  
+      saved === null ? true : saved === "true";  
+  
+  } catch (error) {  
+    console.error("Auto Next preference error:", error);  
+  }  
+}  
+  
+if (queueAutoNextElement) {  
+  queueAutoNextElement.addEventListener("change", () => {  
+    const key = getAutoNextStorageKey();  
+  
+    if (!key) return;  
+  
+    localStorage.setItem(  
+      key,  
+      String(queueAutoNextElement.checked)  
+    );  
+  });  
+}  
+  
+loadAutoNextPreference();  
+  
+// ==========================================  
+// END AUTO NEXT PREFERENCE  
+// ==========================================  
+  
+// Connect Full Player buttons  
+document.getElementById("fullPlayerMore")  
+  ?.addEventListener("click", openSongMenu);  
+  
+document.getElementById("fullPlayerQueue")  
+  ?.addEventListener("click", openPlayingQueue);  
+  
+// Load saved queue  
+loadSambathQueue();  
+  
+// ==========================================  
+// END PLAYING QUEUE ENGINE  
+// ==========================================  
+    
+refreshAuthState();  
+updateCreateStatus();  
+</script>  </body>  
+</html>  
