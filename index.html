@@ -1643,6 +1643,11 @@ miniAudio.addEventListener("play", () => {
     miniPlayPauseButton.textContent = "Ⅱ";
   }
 });
+  const fullPlayerFavoriteButton =
+  document.getElementById("fullPlayerFavorite");
+
+const songMenuFavoriteButton =
+  document.getElementById("songMenuFavorite");
   
 // ==========================================
 // SAMBATH AI MUSIC - MINI PLAYER FAVORITE
@@ -2678,12 +2683,6 @@ miniAudio.addEventListener("ended", () => {
 // ==========================================
 // MINI PLAYER <-> FULL PLAYER FAVORITE SYNC
 // ==========================================
-
-const fullPlayerFavoriteButton =
-  document.getElementById("fullPlayerFavorite");
-
-const songMenuFavoriteButton =
-  document.getElementById("songMenuFavorite");
 
 function updateBothFavoriteButtons(isFavorite) {
   const buttons = [
