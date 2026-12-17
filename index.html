@@ -374,12 +374,14 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .full-player-cover {
   grid-area: cover;
 
-  width: min(58vw, 230px);
-  aspect-ratio: 1 / 1;
-  height: auto;
-  justify-self: center;
+  width: 100%;
+  height: min(58vw, 230px);
+  aspect-ratio: auto;
+  box-sizing: border-box;
+  justify-self: stretch;
 
   border-radius: 20px;
+  overflow: hidden;
 
   background:
     radial-gradient(circle at 30% 25%, #d8bd8a, transparent 55%),
@@ -411,6 +413,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   line-height: 1.5;
   margin: 0 0 6px;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 #fullPlayerArtist {
@@ -418,6 +421,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
   font-size: 12px;
   letter-spacing: 1px;
   margin: 0;
+  text-align: center;
 }
 
 #fullPlayerFavorite {
@@ -574,9 +578,11 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
     margin-bottom: 12px;
   }
 
-  .full-player-cover {
-    width: min(42vw, 150px);
-    border-radius: 15px;
+.full-player-cover {
+  width: 100%;
+  height: min(42vw, 150px);
+  aspect-ratio: auto;
+  border-radius: 15px;
   }
 
   .full-player-song {
