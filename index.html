@@ -1265,60 +1265,6 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 <!-- ========================================== -->
   
 <script>
-(function () {
-  function showDebugMessage(message) {
-    let box = document.getElementById("sambathDebugBox");
-
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "sambathDebugBox";
-
-      box.style.cssText =
-        "position:fixed;top:10px;left:10px;right:10px;" +
-        "z-index:999999;background:#240d0d;color:#fff;" +
-        "padding:12px;border:2px solid #ff5555;" +
-        "border-radius:8px;font-size:13px;" +
-        "white-space:pre-wrap;max-height:35vh;" +
-        "overflow:auto;";
-
-      document.body.appendChild(box);
-    }
-
-    box.textContent = message;
-  }
-
-  window.addEventListener("error", function (event) {
-    showDebugMessage(
-      "JAVASCRIPT ERROR:\n" +
-      (event.message || "Unknown error") +
-      "\nLine: " + (event.lineno || "Unknown") +
-      "\nFile: " + (event.filename || "Unknown")
-    );
-  });
-
-  window.addEventListener("unhandledrejection", function (event) {
-    showDebugMessage(
-      "PROMISE ERROR:\n" +
-      String(event.reason)
-    );
-  });
-
-  document.addEventListener("click", function (event) {
-    const target = event.target.closest(
-      "#miniPlayerPlayPause, #miniPlayer, #fullPlayerClose"
-    );
-
-    if (target) {
-      showDebugMessage(
-        "CLICK DETECTED:\n" +
-        "Element: " + target.id +
-        "\nClick event reached the document."
-      );
-    }
-  }, true);
-})();
-</script>
-<script>
 // 1) Public frontend configuration.
 // The publishable key is designed for browser use. NEVER put a Supabase secret/service-role key here.
 const SUPABASE_URL = "https://ogmbgoqukzingsmeuwjb.supabase.co";
