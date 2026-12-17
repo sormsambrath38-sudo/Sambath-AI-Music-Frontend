@@ -2732,7 +2732,6 @@ if (songMenuFavoriteButton) {
 // END FAVORITE SYNC
 // ==========================================
   
-  
 // Synchronize playback time
 miniAudio.addEventListener("timeupdate", () => {
   updateFullPlayerProgress();
@@ -2790,6 +2789,58 @@ if (miniCloseForFullPlayer) {
 // Initial synchronization
 updatePlayerPlayButtons();
 updateFullPlayerProgress();
+  
+// ==========================================
+// SAMBATH AI MUSIC - FULL PLAYER REPEAT & SPEED
+// ==========================================
+
+// REPEAT CONTROL
+const fullPlayerRepeatButton =
+  document.getElementById("fullPlayerRepeat");
+
+if (fullPlayerRepeatButton) {
+  fullPlayerRepeatButton.addEventListener("click", () => {
+    miniAudio.loop = !miniAudio.loop;
+
+    fullPlayerRepeatButton.classList.toggle(
+      "active",
+      miniAudio.loop
+    );
+
+    fullPlayerRepeatButton.setAttribute(
+      "aria-pressed",
+      String(miniAudio.loop)
+    );
+
+    fullPlayerRepeatButton.textContent =
+      miniAudio.loop ? "🔂" : "🔁";
+  });
+}
+
+// PLAYBACK SPEED CONTROL
+const fullPlayerSpeedButton =
+  document.getElementById("fullPlayerSpeed");
+
+const playbackSpeeds = [1, 1.25, 1.5, 2, 0.75];
+let playbackSpeedIndex = 0;
+
+if (fullPlayerSpeedButton) {
+  fullPlayerSpeedButton.addEventListener("click", () => {
+    playbackSpeedIndex =
+      (playbackSpeedIndex + 1) % playbackSpeeds.length;
+
+    const newSpeed = playbackSpeeds[playbackSpeedIndex];
+
+    miniAudio.playbackRate = newSpeed;
+
+    fullPlayerSpeedButton.textContent =
+      `${newSpeed}× Speed`;
+  });
+}
+
+// ==========================================
+// END REPEAT & SPEED CONTROLS
+// ==========================================
   
 // ==========================================
 // END FULL PLAYER CONNECTION
