@@ -3848,9 +3848,164 @@ document.getElementById("songMenuDownload")
       button.textContent = "↓ Download MP3";
     }
   });
+    
+// ==========================================
+// SONG VERSION HISTORY
+// ==========================================
+
+const songVersionHistory =
+  document.getElementById("songVersionHistory");
+
+const songVersionHistoryContent =
+  document.getElementById("songVersionHistoryContent");
+
+function closeSongVersionHistory() {
+  if (!songVersionHistory) return;
+
+  songVersionHistory.style.display = "none";
+  songVersionHistory.setAttribute("aria-hidden", "true");
+}
+
+async function openSongVersionHistory() {
+  try {
+    if (!currentMiniJob?.task_id) {
+      throw new Error("មិនមានព័ត៌មានបទចម្រៀងទេ។");
+    }
+
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+    if (!session) {
+      throw new Error("សូម Login ម្ដងទៀត។");
+    }
+
+    closeSongMenuPanel();
+
+    songVersionHistoryContent.textContent =
+      "⏳ កំពុងទាញយក Version History...";
+
+    songVersionHistory.style.display = "block";
+    songVersionHistory.setAttribute("aria-hidden", "false");
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/versions`,
+      {
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(
+        result.error || "មិនអាចទាញយក Version History បានទេ។"
+      );
+    }
+
+    const versions = Array.isArray(result.versions)
+      ? result.versions
+      : [];
+
+    songVersionHistoryContent.replaceChildren();
+
+    if (versions.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.className = "note";
+      emptyMessage.textContent =
+        "មិនទាន់មាន Version History ទេ។";
+
+      songVersionHistoryContent.appendChild(emptyMessage);
+      return;
+    }
+
+    versions.forEach((version) => {
+      const card = document.createElement("div");
+      card.className = "song-version-item";
+
+      const heading = document.createElement("h4");
+      heading.textContent =
+        `Version ${version.version_number}` +
+        (Number(version.version_number) === 1
+          ? " — Original Version"
+          : "");
+
+      const date = document.createElement("p");
+      date.className = "note";
+
+      const dateValue =
+        version.edited_at || version.created_at;
+
+      date.textContent = dateValue
+        ? `Date: ${new Date(dateValue).toLocaleString()}`
+        : "Date: Unknown";
+
+      const lyricsTitle = document.createElement("strong");
+      lyricsTitle.textContent = "Lyrics";
+
+      const lyrics = document.createElement("details");
+      const lyricsSummary = document.createElement("summary");
+      lyricsSummary.textContent = "View Lyrics";
+
+      const lyricsContent = document.createElement("p");
+      lyricsContent.textContent =
+        version.lyrics || "No lyrics";
+
+      lyrics.append(lyricsSummary, lyricsContent);
+
+      const descriptionTitle = document.createElement("strong");
+      descriptionTitle.textContent = "Song Description";
+
+      const description = document.createElement("details");
+      const descriptionSummary = document.createElement("summary");
+      descriptionSummary.textContent = "View Song Description";
+
+      const descriptionContent = document.createElement("p");
+      descriptionContent.textContent =
+        version.song_description || "No Song Description";
+
+      description.append(
+        descriptionSummary,
+        descriptionContent
+      );
+
+      card.append(
+        heading,
+        date,
+        lyricsTitle,
+        lyrics,
+        descriptionTitle,
+        description
+      );
+
+      songVersionHistoryContent.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("[SONG VERSION HISTORY]", error);
+
+    songVersionHistoryContent.textContent =
+      error.message || "មានបញ្ហាក្នុងការទាញយក Version History។";
+  }
+}
+
+// Open Version History
+document.getElementById("songMenuVersionHistory")
+  ?.addEventListener("click", openSongVersionHistory);
+
+// Close Version History
+document.getElementById("songVersionHistoryClose")
+  ?.addEventListener("click", closeSongVersionHistory);
+
+// ==========================================
+// END SONG VERSION HISTORY
+// ==========================================
 
 // ==========================================
 // END SONG MENU ACTIONS
 // ==========================================
-</script>  </body>  
+</script>  
+</body>  
 </html>  
