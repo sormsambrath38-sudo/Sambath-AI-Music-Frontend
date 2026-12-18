@@ -3313,7 +3313,34 @@ if (songMenuCloseButton) {
     closeSongMenu
   );
 }
+    
+// ==========================================
+// SONG MENU ACTIONS
+// ==========================================
 
+const songMenuPlayNextButton =
+  document.getElementById("songMenuPlayNext");
+
+const songMenuAddToQueueButton =
+  document.getElementById("songMenuAddToQueue");
+
+if (songMenuPlayNextButton) {
+  songMenuPlayNextButton.addEventListener("click", async () => {
+    if (!sambathSelectedSong) return;
+
+    await playSongNext(sambathSelectedSong);
+    closeSongMenu();
+  });
+}
+
+if (songMenuAddToQueueButton) {
+  songMenuAddToQueueButton.addEventListener("click", async () => {
+    if (!sambathSelectedSong) return;
+
+    await addSongToQueue(sambathSelectedSong);
+    closeSongMenu();
+  });
+}
 
 // ==========================================
 // AUTO NEXT PREFERENCE
