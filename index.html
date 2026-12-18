@@ -3576,5 +3576,281 @@ loadSambathQueue();
     
 refreshAuthState();  
 updateCreateStatus();  
+    
+// ==========================================
+// SAMBATH AI MUSIC - SONG MENU ACTIONS
+// DOWNLOAD MP3 + EDIT SONG METADATA
+// ==========================================
+
+let songMetadataEditField = null;
+
+const songMetadataEditor = document.getElementById("songMetadataEditor");
+const songMetadataEditorTitle = document.getElementById("songMetadataEditorTitle");
+const songMetadataEditorLabel = document.getElementById("songMetadataEditorLabel");
+const songMetadataEditorInput = document.getElementById("songMetadataEditorInput");
+const songMetadataEditorStatus = document.getElementById("songMetadataEditorStatus");
+
+function closeSongMetadataEditor() {
+  if (!songMetadataEditor) return;
+
+  songMetadataEditor.style.display = "none";
+  songMetadataEditor.setAttribute("aria-hidden", "true");
+  songMetadataEditField = null;
+}
+
+function closeSongMenuPanel() {
+  const menu = document.getElementById("songMenu");
+
+  if (menu) {
+    menu.style.display = "none";
+    menu.setAttribute("aria-hidden", "true");
+  }
+}
+
+async function getSongDetailsForMenu() {
+  if (!supabaseClient) {
+    throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
+  }
+
+  if (!currentMiniJob || !currentMiniJob.task_id) {
+    throw new Error("សូមចាក់បទចម្រៀងមួយជាមុនសិន។");
+  }
+
+  const { data: { session }, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+  if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+
+  const response = await fetch(
+    `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/details`,
+    {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${session.access_token}`
+      }
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.ok || !result.song) {
+    throw new Error(result.error || "មិនអាចទាញយក Song Details បានទេ។");
+  }
+
+  return {
+    session,
+    song: result.song
+  };
+}
+
+async function openSongMetadataEditor(field) {
+  if (!["lyrics", "song_description"].includes(field)) return;
+
+  try {
+    if (songMetadataEditorStatus) {
+      songMetadataEditorStatus.textContent = "កំពុងទាញយកទិន្នន័យ...";
+    }
+
+    const { song } = await getSongDetailsForMenu();
+
+    songMetadataEditField = field;
+
+    if (field === "lyrics") {
+      songMetadataEditorTitle.textContent = "EDIT LYRICS";
+      songMetadataEditorLabel.textContent = "Lyrics";
+      songMetadataEditorInput.placeholder = "Edit your lyrics...";
+      songMetadataEditorInput.value = song.lyrics || "";
+    } else {
+      songMetadataEditorTitle.textContent = "EDIT SONG DESCRIPTION";
+      songMetadataEditorLabel.textContent = "Song Description";
+      songMetadataEditorInput.placeholder = "Edit your song description...";
+      songMetadataEditorInput.value = song.song_description || "";
+    }
+
+    songMetadataEditorStatus.textContent =
+      "ការកែនេះប៉ះពាល់តែ Metadata ប៉ុណ្ណោះ មិនប្ដូរ Original MP3 ទេ។";
+
+    songMetadataEditor.style.display = "block";
+    songMetadataEditor.setAttribute("aria-hidden", "false");
+    songMetadataEditorInput.focus();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function saveSongMetadataChanges() {
+  if (!songMetadataEditField || !currentMiniJob?.task_id) {
+    alert("មិនមានបទចម្រៀងសម្រាប់កែទេ។");
+    return;
+  }
+
+  const saveButton =
+    document.getElementById("songMetadataEditorSave");
+
+  const value = songMetadataEditorInput.value;
+
+  if (!value.trim()) {
+    alert("សូមបញ្ចូលទិន្នន័យជាមុនសិន។");
+    return;
+  }
+
+  saveButton.disabled = true;
+  songMetadataEditorStatus.textContent = "កំពុងរក្សាទុក...";
+
+  try {
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+
+    const payload = {
+      [songMetadataEditField]: value
+    };
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/metadata`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok || !result.metadata) {
+      throw new Error(result.error || "មិនអាចរក្សាទុក Metadata បានទេ។");
+    }
+
+    currentMiniJob.lyrics = result.metadata.lyrics;
+    currentMiniJob.song_description =
+      result.metadata.song_description;
+
+    currentMiniJob.current_version_number =
+      result.metadata.current_version_number;
+
+    songMetadataEditorStatus.textContent =
+      `បានរក្សាទុកជោគជ័យ! Version ${result.metadata.current_version_number}`;
+
+    alert(
+      `បានរក្សាទុកជោគជ័យ! Version ${result.metadata.current_version_number}`
+    );
+
+    closeSongMetadataEditor();
+
+    if (typeof updateFullPlayerInfo === "function") {
+      updateFullPlayerInfo();
+    }
+
+  } catch (error) {
+    songMetadataEditorStatus.textContent =
+      "បញ្ហាក្នុងការរក្សាទុក: " + error.message;
+
+    alert(error.message);
+
+  } finally {
+    saveButton.disabled = false;
+  }
+}
+
+// Edit Lyrics
+document.getElementById("songMenuEditLyrics")
+  ?.addEventListener("click", () => {
+    closeSongMenuPanel();
+    openSongMetadataEditor("lyrics");
+  });
+
+// Edit Song Description
+document.getElementById("songMenuEditDescription")
+  ?.addEventListener("click", () => {
+    closeSongMenuPanel();
+    openSongMetadataEditor("song_description");
+  });
+
+// Save Metadata
+document.getElementById("songMetadataEditorSave")
+  ?.addEventListener("click", saveSongMetadataChanges);
+
+// Close and Cancel Editor
+document.getElementById("songMetadataEditorClose")
+  ?.addEventListener("click", closeSongMetadataEditor);
+
+document.getElementById("songMetadataEditorCancel")
+  ?.addEventListener("click", closeSongMetadataEditor);
+
+// ==========================================
+// DOWNLOAD ORIGINAL MP3
+// ==========================================
+
+document.getElementById("songMenuDownload")
+  ?.addEventListener("click", async () => {
+
+    try {
+      if (!currentMiniJob?.audio_url) {
+        throw new Error("បទចម្រៀងនេះមិនទាន់មាន MP3 ទេ។");
+      }
+
+      const { data: { session }, error } =
+        await supabaseClient.auth.getSession();
+
+      if (error) throw error;
+      if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+
+      const button = document.getElementById("songMenuDownload");
+
+      button.disabled = true;
+      button.textContent = "⏳ Downloading...";
+
+      const response = await fetch(
+        `${BACKEND_URL}${currentMiniJob.audio_url}`,
+        {
+          headers: {
+            "Authorization": `Bearer ${session.access_token}`
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("មិនអាចទាញយក Original MP3 បានទេ។");
+      }
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      const safeTitle = String(
+        currentMiniJob.title || "Sambath-AI-Music"
+      ).replace(/[\\/:*?"<>|]/g, "_");
+
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `${safeTitle}.mp3`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+      button.textContent = "↓ Download MP3";
+      button.disabled = false;
+
+    } catch (error) {
+      alert(error.message);
+
+      const button = document.getElementById("songMenuDownload");
+      button.disabled = false;
+      button.textContent = "↓ Download MP3";
+    }
+  });
+
+// ==========================================
+// END SONG MENU ACTIONS
+// ==========================================
 </script>  </body>  
 </html>  
