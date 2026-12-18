@@ -1189,7 +1189,58 @@ aria-label="Playback progress"
     <button id="playingQueueClear" type="button">  
       Clear Queue  
     </button>  
-  </div>  </div>  <!-- ========================================== -->  <!-- END SONG MENU AND PLAYING QUEUE -->  <!-- ========================================== -->  <script>  
+  </div>  </div>  <!-- ========================================== -->  <!-- END SONG MENU AND PLAYING QUEUE -->  <!-- ========================================== --> 
+<!-- ========================================== -->
+<!-- SAMBATH AI MUSIC - SONG METADATA EDITOR -->
+<!-- ========================================== -->
+<div id="songMetadataEditor" class="song-menu" aria-hidden="true">
+
+  <div class="song-menu-header">
+    <h3 id="songMetadataEditorTitle">EDIT SONG</h3>
+    <button id="songMetadataEditorClose" type="button">✕</button>
+  </div>
+
+  <label for="songMetadataEditorInput" id="songMetadataEditorLabel">
+    Lyrics
+  </label>
+
+  <textarea
+    id="songMetadataEditorInput"
+    rows="12"
+    placeholder="Enter song information..."
+  ></textarea>
+
+  <p id="songMetadataEditorStatus" class="note"></p>
+
+  <div class="song-menu-actions">
+    <button id="songMetadataEditorSave" type="button">
+      💾 Save Changes
+    </button>
+
+    <button id="songMetadataEditorCancel" type="button">
+      Cancel
+    </button>
+  </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- SAMBATH AI MUSIC - SONG VERSION HISTORY -->
+<!-- ========================================== -->
+<div id="songVersionHistory" class="song-menu" aria-hidden="true">
+
+  <div class="song-menu-header">
+    <h3>VERSION HISTORY</h3>
+    <button id="songVersionHistoryClose" type="button">✕</button>
+  </div>
+
+  <div id="songVersionHistoryContent">
+    <p class="note">No version history loaded.</p>
+  </div>
+
+</div>
+<!-- END SONG METADATA EDITOR -->
+  <script>  
 // 1) Public frontend configuration.  
 // The publishable key is designed for browser use. NEVER put a Supabase secret/service-role key here.  
 const SUPABASE_URL = "https://ogmbgoqukzingsmeuwjb.supabase.co";  
