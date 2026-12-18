@@ -3599,12 +3599,7 @@ function closeSongMetadataEditor() {
 }
 
 function closeSongMenuPanel() {
-  const menu = document.getElementById("songMenu");
-
-  if (menu) {
-    menu.style.display = "none";
-    menu.setAttribute("aria-hidden", "true");
-  }
+  closeSongMenu();
 }
 
 async function getSongDetailsForMenu() {
