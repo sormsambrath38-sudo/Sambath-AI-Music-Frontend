@@ -683,6 +683,66 @@ border-radius: 12px;
 background: #29232a;
 }
   
+/* ========================================== */
+/* SONG DETAILS PANEL */
+/* ========================================== */
+
+#songDetailsPanel {
+  max-height: 85vh;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+.song-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#songDetailsTitle {
+  margin: 4px 0 8px;
+  color: #f5f0e6;
+  font-size: 23px;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.song-details-section {
+  padding: 16px;
+  background: #1b1921;
+  border: 1px solid rgba(212, 175, 105, 0.16);
+  border-radius: 14px;
+}
+
+.song-details-section h4 {
+  margin: 0 0 12px;
+  color: #d6b879;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+
+.song-details-section p {
+  margin: 8px 0;
+  color: #f5f0e6;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#songDetailsLyrics {
+  margin: 0;
+  color: #f5f0e6;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#songDetailsDescription {
+  white-space: pre-wrap;
+}
+  
 /* SONG MENU FAVORITE ACTIVE */
 #songMenuFavorite.active {
   color: #ff4d6d;
