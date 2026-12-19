@@ -337,7 +337,6 @@ color: #c6ad83;
 font-size: 25px;
 padding: 8px;
 }
-
 .full-player-label {
 display: block;
 color: #d2b47d;
@@ -369,28 +368,6 @@ margin-top: 4px;
   width: 100%;
 }
 
-.full-player-song-info {
-  grid-area: info;
-  width: 100%;
-  min-width: 0;
-  text-align: center;
-}
-
-#fullPlayerTitle {
-  width: 100%;
-  text-align: center;
-  white-space: normal;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-#fullPlayerFavorite {
-  grid-area: favorite;
-  justify-self: end;
-  align-self: center;
-}
-
 .full-player-cover {
   grid-area: cover;
   width: min(100%, 230px);
@@ -415,6 +392,21 @@ margin-top: 4px;
   box-shadow:
     0 12px 35px rgba(0, 0, 0, 0.55),
     0 0 25px rgba(190, 150, 90, 0.10);
+}
+  .full-player-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
+
+.full-player-cover img[hidden] {
+  display: none;
+}
+
+#fullPlayerArtworkFallback {
+  display: block;
 }
 
 .full-player-song-info {
@@ -1195,8 +1187,13 @@ aria-label="Playback progress"
     </div>  
     <button id="fullPlayerMore" type="button" aria-label="More options">•••</button>  
   </div>    <div class="full-player-song">  
-    <div class="full-player-cover" aria-label="Album artwork">  
-      <span>♫</span>  
+    <div class="full-player-cover" aria-label="Album artwork">
+  <img
+    id="fullPlayerArtwork"
+    alt="Song album artwork"
+    hidden
+  >
+  <span id="fullPlayerArtworkFallback">♫</span>
     </div>  <div class="full-player-song-info">  
   <h2 id="fullPlayerTitle">No song selected</h2>  
   <p id="fullPlayerArtist">SAMBATH AI MUSIC</p>  
