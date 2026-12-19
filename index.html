@@ -4040,7 +4040,7 @@ const songVersionHistoryContent =
 function closeSongVersionHistory() {
   if (!songVersionHistory) return;
 
-  songVersionHistory.style.display = "none";
+  songVersionHistory.classList.remove("active");
   songVersionHistory.setAttribute("aria-hidden", "true");
 }
 
@@ -4063,8 +4063,8 @@ async function openSongVersionHistory() {
     songVersionHistoryContent.textContent =
       "⏳ កំពុងទាញយក Version History...";
 
-    songVersionHistory.style.display = "block";
-    songVersionHistory.setAttribute("aria-hidden", "false");
+    songVersionHistory.classList.add("active");
+songVersionHistory.setAttribute("aria-hidden", "false");
 
     const response = await fetch(
       `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/versions`,
