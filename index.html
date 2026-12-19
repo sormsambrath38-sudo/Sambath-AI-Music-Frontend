@@ -403,60 +403,86 @@ justify-self: stretch;
 border-radius: 20px;
 overflow: hidden;
 
-background:
-radial-gradient(circle at 30% 25%, #d8bd8a, transparent 55%),
-linear-gradient(145deg, #80623b, #30251a 75%);
+/* SONG COVER AND INFORMATION */
 
-border: 1px solid rgba(220, 190, 140, 0.65);
+.full-player-song {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "cover"
+    "info"
+    "favorite";
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  width: 100%;
+}
 
-display: flex;
-align-items: center;
-justify-content: center;
-
-color: #fff2d8;
-font-size: 68px;
-
-box-shadow:
-0 12px 35px rgba(0, 0, 0, 0.55),
-0 0 25px rgba(190, 150, 90, 0.10);
+.full-player-cover {
+  grid-area: cover;
+  width: 100%;
+  height: min(58vw, 230px);
+  box-sizing: border-box;
+  justify-self: stretch;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 25%, #d8bd8a, transparent 55%),
+    linear-gradient(145deg, #80623b, #30251a 75%);
+  border: 1px solid rgba(220, 190, 140, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff2d8;
+  font-size: 68px;
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.55),
+    0 0 25px rgba(190, 150, 90, 0.10);
 }
 
 .full-player-song-info {
-grid-area: info;
-min-width: 0;
+  grid-area: info;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
 }
 
 #fullPlayerTitle {
-color: #f5f0e7;
-font-size: 18px;
-font-weight: 700;
-line-height: 1.5;
-margin: 0 0 6px;
-overflow-wrap: anywhere;
-text-align: center;
+  width: 100%;
+  color: #f5f0e7;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 6px;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: center;
 }
 
 #fullPlayerArtist {
-color: #c3a878;
-font-size: 12px;
-letter-spacing: 1px;
-margin: 0;
-text-align: center;
+  color: #c3a878;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin: 0;
+  text-align: center;
 }
 
 #fullPlayerFavorite {
-grid-area: favorite;
-
-background: transparent;
-border: 0;
-color: #d5b77e;
-font-size: 29px;
-padding: 8px;
+  grid-area: favorite;
+  justify-self: end;
+  align-self: center;
+  background: transparent;
+  border: 0;
+  color: #d5b77e;
+  font-size: 29px;
+  padding: 8px;
 }
 
 #fullPlayer #fullPlayerFavorite.active {
-color: #ff334f !important;
-background: rgba(255, 51, 79, 0.14);
+  color: #ff334f !important;
+  background: rgba(255, 51, 79, 0.14);
 }
 
 /* LYRICS PANEL */
