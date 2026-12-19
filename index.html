@@ -3699,7 +3699,7 @@ const songMetadataEditorStatus = document.getElementById("songMetadataEditorStat
 function closeSongMetadataEditor() {
   if (!songMetadataEditor) return;
 
-  songMetadataEditor.style.display = "none";
+  songMetadataEditor.classList.remove("active");
   songMetadataEditor.setAttribute("aria-hidden", "true");
   songMetadataEditField = null;
 }
