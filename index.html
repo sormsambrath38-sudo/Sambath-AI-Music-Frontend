@@ -357,15 +357,38 @@ margin-top: 4px;
 /* SONG COVER AND INFORMATION */
 
 .full-player-song {
-display: grid;
-grid-template-columns: minmax(0, 1fr) auto;
-grid-template-areas:
-"cover cover"
-"info favorite";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "cover"
+    "info"
+    "favorite";
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  width: 100%;
+}
 
-align-items: center;
-gap: 16px 12px;
-margin-bottom: 22px;
+.full-player-song-info {
+  grid-area: info;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+#fullPlayerTitle {
+  width: 100%;
+  text-align: center;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+#fullPlayerFavorite {
+  grid-area: favorite;
+  justify-self: end;
+  align-self: center;
 }
 
 .full-player-cover {
