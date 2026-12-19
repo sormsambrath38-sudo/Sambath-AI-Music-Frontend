@@ -3849,8 +3849,8 @@ async function openSongMetadataEditor(field) {
     songMetadataEditorStatus.textContent =
       "ការកែនេះប៉ះពាល់តែ Metadata ប៉ុណ្ណោះ មិនប្ដូរ Original MP3 ទេ។";
 
-    songMetadataEditor.style.display = "block";
-    songMetadataEditor.setAttribute("aria-hidden", "false");
+    songMetadataEditor.classList.add("active");
+songMetadataEditor.setAttribute("aria-hidden", "false");
     songMetadataEditorInput.focus();
 
   } catch (error) {
