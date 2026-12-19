@@ -3721,12 +3721,20 @@ if (queueAutoNextElement) {
   });
 }
 
-
 // ==========================================
 // PLAY NEXT QUEUED SONG
 // ==========================================
 
-async function playNextQueuedSong(manual = false) {
+// ==========================================
+// PLAY NEXT QUEUED SONG - SAFE VERSION
+// ==========================================
+
+async function playNextQueuedSong(
+  manual = false,
+  queueIndex = 0
+) {
+  if (isPlayingQueuedSong) return;
+
   if (
     !manual &&
     queueAutoNextElement &&
@@ -3742,7 +3750,23 @@ async function playNextQueuedSong(manual = false) {
     return;
   }
 
-  const nextSong = sambathQueue.shift();
+  const selectedIndex = Number.isInteger(queueIndex)
+    ? queueIndex
+    : 0;
+
+  if (
+    selectedIndex < 0 ||
+    selectedIndex >= sambathQueue.length
+  ) {
+    return;
+  }
+
+  isPlayingQueuedSong = true;
+
+  const nextSong = sambathQueue.splice(
+    selectedIndex,
+    1
+  )[0];
 
   try {
     const {
@@ -3803,7 +3827,11 @@ async function playNextQueuedSong(manual = false) {
   } catch (error) {
     console.error("Next queued song error:", error);
 
-    sambathQueue.unshift(nextSong);
+    sambathQueue.splice(
+      Math.min(selectedIndex, sambathQueue.length),
+      0,
+      nextSong
+    );
 
     await saveSambathQueue();
     renderSambathQueue();
@@ -3811,9 +3839,11 @@ async function playNextQueuedSong(manual = false) {
     if (manual) {
       alert(error.message);
     }
+
+  } finally {
+    isPlayingQueuedSong = false;
   }
 }
-
 
 // ==========================================
 // CONNECT FULL PLAYER BUTTONS
