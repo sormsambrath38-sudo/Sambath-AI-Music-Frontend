@@ -2621,27 +2621,77 @@ const fullPlayerCloseButton =
   
 // Update Full Player information  
   
-function updateFullPlayerInfo() {  
-  if (!currentMiniJob) return;  
-  
-  const title = document.getElementById("fullPlayerTitle");  
-  const artist = document.getElementById("fullPlayerArtist");  
-  const lyrics = document.getElementById("fullPlayerLyricsContent");  
-  
-  if (title) {  
-    title.textContent = currentMiniJob.title || "Untitled Song";  
-  }  
-  
-  if (artist) {  
-    artist.textContent = "SAMBATH AI MUSIC";  
-  }  
-  
-  if (lyrics) {  
-    lyrics.textContent =  
-      currentMiniJob.lyrics || "Lyrics will appear here when available.";  
-  }  
-}  
-  const fullPlayerPlayPauseButton =  
+function updateFullPlayerInfo() {
+  if (!currentMiniJob) return;
+
+  const title = document.getElementById("fullPlayerTitle");
+  const artist = document.getElementById("fullPlayerArtist");
+  const lyrics = document.getElementById("fullPlayerLyricsContent");
+
+  const artwork = document.getElementById("fullPlayerArtwork");
+  const artworkFallback = document.getElementById(
+    "fullPlayerArtworkFallback"
+  );
+
+  if (title) {
+    title.textContent = currentMiniJob.title || "Untitled Song";
+  }
+
+  if (artist) {
+    artist.textContent = "SAMBATH AI MUSIC";
+  }
+
+  if (lyrics) {
+    lyrics.textContent =
+      currentMiniJob.lyrics || "Lyrics will appear here when available.";
+  }
+
+  // Reset artwork before loading another song.
+  if (artwork && artworkFallback) {
+    artwork.hidden = true;
+    artwork.removeAttribute("src");
+
+    artworkFallback.style.display = "block";
+
+    artwork.onload = () => {
+      artwork.hidden = false;
+      artworkFallback.style.display = "none";
+    };
+
+    artwork.onerror = () => {
+      artwork.hidden = true;
+      artworkFallback.style.display = "block";
+      artwork.removeAttribute("src");
+    };
+
+    // Support artwork fields when supplied by the backend.
+    const artworkUrl =
+      currentMiniJob.artwork_url ||
+      currentMiniJob.cover_url ||
+      currentMiniJob.album_art_url ||
+      currentMiniJob.image_url ||
+      "";
+
+    if (typeof artworkUrl === "string" && artworkUrl.trim()) {
+      try {
+        const parsedUrl = new URL(
+          artworkUrl.trim(),
+          window.location.href
+        );
+
+        if (
+          parsedUrl.protocol === "https:" ||
+          parsedUrl.protocol === "http:"
+        ) {
+          artwork.src = parsedUrl.href;
+        }
+      } catch (error) {
+        console.warn("Invalid song artwork URL:", error);
+      }
+    }
+  }
+}
+const fullPlayerPlayPauseButton =  
   document.getElementById("fullPlayerPlayPause");  
   
 const fullPlayerProgress =  
