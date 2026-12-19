@@ -3744,6 +3744,83 @@ async function getSongDetailsForMenu() {
     song: result.song
   };
 }
+    
+// ==========================================
+// SAMBATH AI MUSIC - SONG DETAILS
+// ==========================================
+
+const songDetailsPanel =
+  document.getElementById("songDetailsPanel");
+
+const songDetailsCloseButton =
+  document.getElementById("songDetailsClose");
+
+async function openSongDetailsPanel() {
+  if (!songDetailsPanel) {
+    alert("Song Details Panel មិនទាន់មានក្នុង HTML ទេ។");
+    return;
+  }
+
+  try {
+    const { song } = await getSongDetailsForMenu();
+
+    document.getElementById("songDetailsTitle").textContent =
+      song.title || currentMiniJob.title || "Untitled Song";
+
+    document.getElementById("songDetailsLyrics").textContent =
+      song.lyrics || "No lyrics available.";
+
+    document.getElementById("songDetailsDescription").textContent =
+      song.song_description || "No description available.";
+
+    document.getElementById("songDetailsVocal").textContent =
+      song.vocal || "—";
+
+    document.getElementById("songDetailsMood").textContent =
+      song.mood || "—";
+
+    document.getElementById("songDetailsStyle").textContent =
+      song.music_style || "—";
+
+    document.getElementById("songDetailsTempo").textContent =
+      song.tempo ? `${song.tempo} BPM` : "—";
+
+    document.getElementById("songDetailsOriginalVersion").textContent =
+      song.original_version_number || 1;
+
+    document.getElementById("songDetailsCurrentVersion").textContent =
+      song.current_version_number || 1;
+
+    closeSongMenu();
+
+    songDetailsPanel.classList.add("active");
+    songDetailsPanel.setAttribute("aria-hidden", "false");
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function closeSongDetailsPanel() {
+  if (!songDetailsPanel) return;
+
+  songDetailsPanel.classList.remove("active");
+  songDetailsPanel.setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("songMenuDetails")
+  ?.addEventListener("click", openSongDetailsPanel);
+
+if (songDetailsCloseButton) {
+  songDetailsCloseButton.addEventListener(
+    "click",
+    closeSongDetailsPanel
+  );
+}
+
+// ==========================================
+// END SONG DETAILS
+// ==========================================
 
 async function openSongMetadataEditor(field) {
   if (!["lyrics", "song_description"].includes(field)) return;
