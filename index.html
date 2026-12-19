@@ -3110,25 +3110,27 @@ if (fullPlayerShuffleButton) {
     );  
   });  
 }  
-// NEXT SONG  
-if (fullPlayerNextButton) {  
-  fullPlayerNextButton.addEventListener("click", async () => {  
-    if (fullPlayerShuffleEnabled) {  
-      // Shuffle the existing queue  
-      for (let i = sambathQueue.length - 1; i > 0; i--) {  
-        const j = Math.floor(Math.random() * (i + 1));  
-  
-        [sambathQueue[i], sambathQueue[j]] =  
-          [sambathQueue[j], sambathQueue[i]];  
-      }  
-  
-      await saveSambathQueue();  
-      renderSambathQueue();  
-    }  
-  
-    await playNextQueuedSong(true);  
-  });  
-}  
+// NEXT SONG - SAFE SHUFFLE
+if (fullPlayerNextButton) {
+  fullPlayerNextButton.addEventListener("click", async () => {
+    if (isPlayingQueuedSong) return;
+
+    if (sambathQueue.length === 0) {
+      await playNextQueuedSong(true);
+      return;
+    }
+
+    let selectedIndex = 0;
+
+    if (fullPlayerShuffleEnabled) {
+      selectedIndex = Math.floor(
+        Math.random() * sambathQueue.length
+      );
+    }
+
+    await playNextQueuedSong(true, selectedIndex);
+  });
+}
   
 // PREVIOUS SONG  
 const fullPlayerPreviousButton =  
