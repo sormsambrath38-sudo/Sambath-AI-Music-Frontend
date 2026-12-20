@@ -971,6 +971,39 @@ document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
  status.textContent="បានជ្រើសរើសគម្រោង ប៉ុន្តែ Payment/Subscription API និងតារាងរក្សាទុកសំណើមិនទាន់បានបង្កើត។ មិនមានការកាត់ប្រាក់ ឬ Credit ទេ។";
 });
 
+
+/* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
+let fullPlayerLyricLines=[];
+let activeFullPlayerLyricIndex=-1;
+function renderFullPlayerLyrics(rawLyrics){
+ const container=document.getElementById("fullPlayerLyricsContent");
+ if(!container)return;
+ const text=String(rawLyrics||"").trim();
+ container.replaceChildren();
+ fullPlayerLyricLines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ activeFullPlayerLyricIndex=-1;
+ if(!fullPlayerLyricLines.length){
+  const empty=document.createElement("p");empty.className="lyrics-placeholder";empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);return;
+ }
+ fullPlayerLyricLines.forEach((line,index)=>{
+  const el=document.createElement("span");el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;container.appendChild(el);
+ });
+}
+function updateAutoLyrics(){
+ const container=document.getElementById("fullPlayerLyricsContent");
+ const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
+ if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0)return;
+ const next=Math.min(fullPlayerLyricLines.length-1,Math.floor((time/duration)*fullPlayerLyricLines.length));
+ if(next===activeFullPlayerLyricIndex)return;
+ activeFullPlayerLyricIndex=next;
+ const lines=container.querySelectorAll(".lyric-line");
+ lines.forEach((line,index)=>line.classList.toggle("active",index===next));
+ const active=lines[next];
+ if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
+}
+miniAudio.addEventListener("timeupdate",updateAutoLyrics);
+miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
+
 </script>  
 </head>  
 <body>  <nav class="nav">  
@@ -1529,7 +1562,7 @@ aria-label="Playback progress"
 
   </div>    <div class="full-player-lyrics">  
     <div class="full-player-section-title">  
-      <span>LYRICS</span>  
+      <span>LYRICS · AUTO SCROLL</span>  
       <span id="fullPlayerLanguage">AUTO</span>  
     </div>  <div id="fullPlayerLyricsContent">  
   <p class="lyrics-placeholder">  
@@ -3062,8 +3095,7 @@ function updateFullPlayerInfo() {
   }
 
   if (lyrics) {
-    lyrics.textContent =
-      currentMiniJob.lyrics || "Lyrics will appear here when available.";
+    renderFullPlayerLyrics(currentMiniJob.lyrics || "");
   }
 
   // Reset artwork before loading another song.
