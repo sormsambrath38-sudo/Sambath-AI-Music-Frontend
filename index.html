@@ -1594,17 +1594,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
       <div class="note">Credit នឹងត្រូវប្រើនៅពេលការបង្កើតចម្រៀងបានជោគជ័យប៉ុណ្ណោះ។</div>
     </div>
   </div>
-  <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)">
-    <h3>🛡️ Rights & Originality Policy</h3>
-    <p class="note">SAMBATH AI MUSIC គាំទ្រការបង្កើតស្នាដៃដើម និងការប្រើប្រាស់សម្ភារៈដែលអ្នកមានសិទ្ធិត្រឹមត្រូវ។</p>
-    <ul class="note" style="padding-left:20px;line-height:1.7">
-      <li>អនុញ្ញាតឱ្យបង្កើតបទដើមពី Lyrics និងគំនិតដែលអ្នកនិពន្ធ ឬមានសិទ្ធិប្រើប្រាស់។</li>
-      <li>មិនអនុញ្ញាតឱ្យស្នើ Cover, Karaoke, Remake ឬចម្លង Melody/Recording របស់អ្នកដទៃដោយគ្មានការអនុញ្ញាតទេ។</li>
-      <li>កុំបញ្ចូល Lyrics, Audio ឬឯកសាររបស់អ្នកដទៃ ប្រសិនបើអ្នកមិនមានសិទ្ធិប្រើប្រាស់។</li>
-      <li>ការធីកបញ្ជាក់សិទ្ធិគឺជាការទទួលខុសត្រូវរបស់អ្នកប្រើប្រាស់ មិនមែនជាការបញ្ជាក់សិទ្ធិដោយស្វ័យប្រវត្តិពីប្រព័ន្ធទេ។</li>
-    </ul>
-    <p class="note" style="margin-bottom:0">ចំណាំ៖ ប្រព័ន្ធបច្ចុប្បន្នមានការត្រួតពិនិត្យសំណើ Cover មួយចំនួន ប៉ុន្តែមិនទាន់អាចស្គាល់ការចម្លង Melody ឬ Audio គ្រប់ករណីបានទេ។</p>
-  </div>
+  <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)"><h3>🛡️ Rights & Originality Policy</h3><p class="note" id="rightsPolicyIntro"></p><ul class="note" id="rightsPolicyRules" style="padding-left:20px;line-height:1.7"></ul><p class="note" id="rightsPolicyNote"></p></div>
   <div id="adminDashboard" class="result" style="margin-top:16px">  
     <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
 
@@ -1691,9 +1681,9 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   </div>  
   <hr style="margin:18px 0;border-color:#334155">  
   <div class="cards" style="margin-top:16px">  
-    <div class="card"><h3>🔒 Account Security</h3><p>Password ត្រូវបានគ្រប់គ្រងដោយ Supabase Auth។ កុំចែករំលែក Password ជាមួយអ្នកណា។</p></div>  
-    <div class="card"><h3>🌐 Language</h3><p>Khmer និង English UI។ ភាសា UI មិនកំណត់ភាសា Lyrics ទេ។</p></div>  
-    <div class="card"><h3>🛡️ Privacy</h3><p>អ្នកប្រើប្រាស់នីមួយៗប្រើគណនីផ្ទាល់ខ្លួន។</p></div>  
+    <div class="card" id="accountSecurityCard"><h3>🔒 Account Security</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><div class="actions"><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p></div>
+<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><div class="actions"><button class="small" id="accountLangKm" type="button" onclick="setAppLanguage('km')">🇰🇭 Khmer</button><button class="small" id="accountLangEn" type="button" onclick="setAppLanguage('en')">English</button></div></div>
+<div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
   </div>  
 </section>  
 
@@ -2370,14 +2360,18 @@ function applyAppLanguage(){
  const nav=document.querySelectorAll(".navlinks [data-view]");
  ["home","create","songs","account"].forEach((key,i)=>{const el=nav[i]?.querySelector(".nav-label");if(el)el.textContent=labels[key];});
  const search=document.getElementById("librarySearch");if(search)search.placeholder="🔎 "+labels.search;
- const refresh=document.getElementById("refreshLibraryBtn");if(refresh)refresh.textContent=labels.refresh;
+ document.getElementById("refreshLibraryBtn")?.remove();
  const filter=document.getElementById("libraryStatusFilter");if(filter&&filter.options.length>=4)[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);
  const sort=document.getElementById("librarySort");if(sort&&sort.options.length>=3)[labels.newest,labels.oldest,labels.title].forEach((v,i)=>sort.options[i].textContent=v);
  window.applyCommonAppLanguage?.(language);
  window.applyCreateStudioLanguage?.(language);
 }
 
-// Supabase Auth UI.  
+// Supabase Auth password controls.
+function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
+document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
+document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{const email=document.getElementById("authEmail")?.value.trim()||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(!email)return setAccountSecurityMessage(getAppLanguage()==="en"?"Enter your account email in the Email field above first.":"សូមបញ្ចូល Email គណនីក្នុងប្រអប់ Email ខាងលើជាមុនសិន។",true);try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()==="en"?"If the account exists, reset instructions have been sent.":"ប្រសិនបើគណនីមានក្នុងប្រព័ន្ធ ការណែនាំ Reset Password ត្រូវបានផ្ញើទៅ Email ហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
+ // Supabase Auth UI.  
 function setAuthMessage(message, kind="") {  
   const el = document.getElementById("authStatus");  
   el.textContent = message;  
@@ -2794,8 +2788,8 @@ miniAudio.addEventListener("pause", () => {
   updateMiniPlayerProgress();  
   
   setSambathMediaPlaybackState("paused");
-  // Play the first song in the saved queue when the current track ends.
-  if (sambathQueue.length > 0) playNextQueuedSong(false, 0);
+  // Respect the user's Auto Next preference.
+  if (sambathQueue.length > 0 && (!queueAutoNextElement || queueAutoNextElement.checked)) playNextQueuedSong(false, 0);
 });  
   
 const miniPlayerCloseButton =  
@@ -3800,23 +3794,14 @@ function closeFullPlayer() {
   fullPlayer.setAttribute("aria-hidden", "true");  
 }  
   
-// Tap the Mini Player song area to open Full Player.
+// One keyboard-accessible tap target opens Full Player.
 if (miniPlayer) {
-  miniPlayer.setAttribute("role", "group");
-  const miniPlayerOpenTargets = miniPlayer.querySelectorAll(
-    ".mini-player-cover, .mini-player-info, #miniPlayerTitle, #miniPlayerArtist"
-  );
-  const openFromMiniPlayer = (event) => {
-    if (event.target.closest("button, input")) return;
-    if (!currentMiniJob) return;
-    openFullPlayer();
-  };
-  miniPlayer.addEventListener("click", openFromMiniPlayer);
-  miniPlayerOpenTargets.forEach(target => {
-    target.style.cursor = "pointer";
-    target.setAttribute("title", "Open Full Player");
-    target.addEventListener("click", openFromMiniPlayer);
-  });
+  const top = miniPlayer.querySelector(".mini-player-top");
+  if (top) {
+    top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-label","Open Full Player");
+    top.addEventListener("click",event=>{if(!event.target.closest("button,input,.mini-player-controls")&&currentMiniJob&&miniAudio.src)openFullPlayer();});
+    top.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&currentMiniJob&&miniAudio.src){event.preventDefault();openFullPlayer();}});
+  }
 }
 
 // Close Full Player  
@@ -6231,6 +6216,8 @@ s("#songs .section-title h2","songs");s('#songs .section-title button[data-view=
 s(".full-player-label","now");s(".full-player-section-title > span:first-child","lyrics");s(".lyrics-placeholder","lyricsHint");s("#fullPlayerQueue","queue");s("#fullPlayerSpeed","speed");s("#songMenu .song-menu-header h3","menu");s("#songMenuFavorite","favorite");s("#songMenuShare","share");s("#songMenuPlayNext","next");s("#songMenuAddToQueue","add");s("#songMenuDetails","details");s("#songMenuUploadArtwork","cover");s("#songMenuDownload","download");s("#songMenuEditLyrics","editLyrics");s("#songMenuEditDescription","editDescription");s("#songMenuVersionHistory","history");s("#playingQueue .playing-queue-header h3","playingQueue");s("#playingQueue .playing-queue-summary span:first-child","upNext");const autoNextLabel=document.querySelector("#playingQueue .queue-auto-next label");if(autoNextLabel&&d.autoNext){const textNode=Array.from(autoNextLabel.childNodes).find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());if(textNode)textNode.textContent=" "+d.autoNext;}s("#playingQueue .queue-empty","empty");s("#playingQueueClear","clear");
 p("#librarySearch","search");a("#librarySearch","search");a("#libraryStatusFilter","filter");a("#librarySort","sort");a("#miniPlayer","progress");a("#miniPlayerClose","close");a("#miniPlayerProgress","progress");a("#fullPlayerClose","close");a("#fullPlayerMore","more");a("#fullPlayerProgress","progress");
 }
+const accountCopy={en:{security:"Manage your password securely through Supabase Auth.",newPassword:"New password",placeholder:"At least 8 characters",change:"Update Password",reset:"Send Password Reset Email",language:"Choose the interface language. This does not change lyrics or singing language.",privacy:"Your account and personal music library are associated with your signed-in account. Keep login details private.",privacyLimit:"Privacy controls and account-data deletion are not available here yet.",intro:"SAMBATH AI MUSIC supports original works and materials that users have the legal right to use.",rules:["Create original songs from lyrics and ideas you wrote or have permission to use.","Cover, Karaoke, Remake, or copying another person's melody or recording without authorization is not permitted.","Do not upload another person's lyrics, audio, or files unless you have rights or permission.","Users are responsible for confirming their rights. The system does not automatically verify ownership or permissions."],note:"Note: The current system checks some Cover requests, but cannot detect every instance of copied melodies or audio."},km:{security:"គ្រប់គ្រង Password តាម Supabase Auth។",newPassword:"Password ថ្មី",placeholder:"យ៉ាងតិច 8 តួអក្សរ",change:"ប្ដូរ Password",reset:"ផ្ញើ Email Reset Password",language:"ជ្រើសភាសា UI។ វាមិនប្ដូរភាសា Lyrics ឬភាសាច្រៀងទេ។",privacy:"គណនី និងបណ្ណាល័យចម្រៀងផ្ទាល់ខ្លួនភ្ជាប់ជាមួយគណនីដែលអ្នកបាន Login។",privacyLimit:"មុខងារកំណត់ Privacy និងលុបទិន្នន័យគណនីមិនទាន់មាននៅទីនេះទេ។",intro:"SAMBATH AI MUSIC គាំទ្រការបង្កើតស្នាដៃដើម និងការប្រើប្រាស់សម្ភារៈដែលអ្នកមានសិទ្ធិត្រឹមត្រូវ។",rules:["អនុញ្ញាតឱ្យបង្កើតបទដើមពី Lyrics និងគំនិតដែលអ្នកនិពន្ធ ឬមានសិទ្ធិប្រើប្រាស់។","មិនអនុញ្ញាតឱ្យស្នើ Cover, Karaoke, Remake ឬចម្លង Melody/Recording របស់អ្នកដទៃដោយគ្មានការអនុញ្ញាតទេ។","កុំបញ្ចូល Lyrics, Audio ឬឯកសាររបស់អ្នកដទៃ ប្រសិនបើអ្នកមិនមានសិទ្ធិប្រើប្រាស់។","ការបញ្ជាក់សិទ្ធិជាការទទួលខុសត្រូវរបស់អ្នកប្រើប្រាស់។ ប្រព័ន្ធមិនផ្ទៀងផ្ទាត់ម្ចាស់សិទ្ធិដោយស្វ័យប្រវត្តិទេ។"],note:"ចំណាំ៖ ប្រព័ន្ធមានការត្រួតពិនិត្យ Cover មួយចំនួន ប៉ុន្តែមិនទាន់អាចស្គាល់ការចម្លង Melody ឬ Audio គ្រប់ករណីបានទេ។"}};
+const oldApply=apply;apply=function(lang){oldApply(lang);const d=accountCopy[lang]||accountCopy.en;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set("accountSecurityHelp",d.security);set("accountNewPasswordLabel",d.newPassword);set("accountChangePassword",d.change);set("accountResetPassword",d.reset);set("accountLanguageHelp",d.language);set("accountPrivacyHelp",d.privacy);set("accountPrivacyLimit",d.privacyLimit);set("rightsPolicyIntro",d.intro);set("rightsPolicyNote",d.note);const i=document.getElementById("accountNewPassword");if(i)i.placeholder=d.placeholder;const list=document.getElementById("rightsPolicyRules");if(list)list.replaceChildren(...d.rules.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));document.getElementById("accountLangKm")?.classList.toggle("active",lang==="km");document.getElementById("accountLangEn")?.classList.toggle("active",lang==="en");};
 window.applyCommonAppLanguage=apply;
 document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
 })();
