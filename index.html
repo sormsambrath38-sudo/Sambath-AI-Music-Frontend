@@ -1077,7 +1077,11 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
 
 <div class="field">  
   <label>Lyrics</label>  
-  <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>  
+  <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>
+  <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
+  <div id="vocalFlowPreview" class="note" aria-live="polite" style="margin-top:8px">
+    AI Emotion Match នឹងប្រើរចនាសម្ព័ន្ធ Lyrics ដើម្បីណែនាំការច្រៀងតាមផ្នែក។ សូមបញ្ចូល Lyrics រួចចុច Analyze។
+  </div>
 </div>  
 
 <div class="field">  
@@ -1632,6 +1636,31 @@ if (creationChooser && creationBuilder) {
   creationBuilder.style.display = 'none';  
 }  
     
+function analyzeVocalFlowPreview() {
+  const lyrics = document.getElementById("lyrics")?.value || "";
+  const preview = document.getElementById("vocalFlowPreview");
+  if (!preview) return;
+  if (!lyrics.trim()) { preview.textContent = "សូមបញ្ចូល Lyrics ជាមុនសិន។"; return; }
+  const headings = lyrics.split(/\\r?\\n/).map(line => line.trim())
+    .filter(line => /^\\[.*\\]$/.test(line))
+    .map(line => line.replace(/^\\[|\\]$/g, "").trim());
+  const guideFor = (heading) => {
+    const key = heading.toLowerCase();
+    if (/pre.?chorus|build|ឡើង/.test(key)) return "Pre-Chorus: បង្កើនថាមពលបន្តិចម្តងៗ មុនចូល Chorus។";
+    if (/chorus|hook|បន្ទរ/.test(key)) return "Chorus: បើកសំឡេងឱ្យទូលាយ ច្បាស់ និងបង្ហាញអារម្មណ៍សំខាន់របស់បទ។";
+    if (/bridge|ស្ពាន/.test(key)) return "Bridge: ប្តូរពណ៌អារម្មណ៍ ឬ dynamics ដើម្បីឱ្យខុសពី Chorus។";
+    if (/outro|ending|ចប់/.test(key)) return "Outro: បន្ថយថាមពលដោយធម្មជាតិ និងបញ្ចប់ឱ្យសមស្រប។";
+    if (/intro|opening|ផ្តើម/.test(key)) return "Intro: ចាប់ផ្តើមទន់ភ្លន់ និងបង្កើតបរិយាកាស។";
+    if (/verse|វគ្គ/.test(key)) return "Verse: ច្រៀងបែប storytelling ឱ្យពាក្យច្បាស់ និងរក្សា dynamics។";
+    return heading + ": រក្សាការច្រៀងឱ្យសមនឹងអត្ថន័យ និងការវិវត្តរបស់បទ។";
+  };
+  preview.textContent = headings.length
+    ? "Vocal Flow Guide (ផ្អែកលើឈ្មោះ Section):\\n" + headings.map(guideFor).join("\\n")
+    : "មិនឃើញ Section labels ដូចជា [Verse], [Chorus], [Bridge] ទេ។ ការណែនាំតាមផ្នែកអាចមានកម្រិត។";
+}
+document.getElementById("analyzeVocalFlowBtn")
+  ?.addEventListener("click", analyzeVocalFlowPreview);
+
 async function generateDemo(){  
   const title=document.getElementById('title').value.trim();  
   const lyrics=document.getElementById('lyrics').value.trim();  
