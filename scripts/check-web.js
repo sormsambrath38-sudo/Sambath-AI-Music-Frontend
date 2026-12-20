@@ -74,6 +74,10 @@ const checks = [
   [html.includes("window.renderFullPlayerLyrics = renderFullPlayerLyrics") && html.includes("window.renderFullPlayerLyrics(currentMiniJob.lyrics || \"\")"), "Full Player lyrics renderer is exposed safely across script scopes"],
   [!html.includes("Payment/Subscription API និងតារាងរក្សាទុកសំណើមិនទាន់បានបង្កើត") && !html.includes("profiles.credits •") && !html.includes("Supabase Auth metadata"), "hide internal implementation details from ordinary account UI"],
   [html.includes("សេវាសមាជិកភាពមិនទាន់បើកដំណើរការទេ") && html.includes("មិនអាចរក្សាទុក Profile បានទេ។ សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិត"), "friendly account plan and profile feedback"],
+  [html.includes('id="refreshLibraryBtn"') && !html.includes('id="refreshLibraryBtn" type="button" onclick="loadSongs()">↻ Refresh') && !html.includes('refresh:"↻ Refresh"'), "My Songs refresh control uses icon only without visible label"],
+  [html.includes('Audio is ready. Tap the play button below to listen.') && html.includes('playError?.name !== "NotAllowedError"') && !html.includes('alert(error.message)'), "mobile autoplay rejection no longer interrupts users with a blocking alert"],
+  [html.includes('miniPlayerOpenTargets') && html.includes('".mini-player-cover, .mini-player-info, #miniPlayerTitle, #miniPlayerArtist"') && html.includes('miniPlayer.addEventListener("click", openFromMiniPlayer)'), "Mini Player artwork and song information open Full Player"],
+  [html.includes('event.stopPropagation();') && html.includes('if (!currentMiniJob || !miniAudio.src) return;'), "Mini Player playback control remains independent from opening Full Player"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
