@@ -27,7 +27,7 @@ const checks = [
   [html.includes("const SUPPORTED_APP_LANGUAGES = [") && html.includes('localStorage.setItem(APP_LANGUAGE_KEY,language)'), "manual language selection persists and auto-detects supported device locale"],
   [html.includes('supabaseClient.storage.from("account-media").upload') && html.includes('avatar_url:avatarUrl,cover_url:coverUrl'), "Account avatar and cover are uploaded and persisted in Supabase Storage"],
 
- [sw.includes("sambath-ai-music-v4"), "refresh cached app after localization update"],
+ [sw.includes("sambath-ai-music-v5"), "refresh cached app after localization update"],
  [html.includes("Some song details need attention") && !html.includes("message=data.error||generationLanguage"), "hide raw generation validation errors"],
  [html.includes("window.applyCommonAppLanguage=apply") && html.includes('s("#fullPlayerQueue","queue")') && html.includes('s("#songMenuVersionHistory","history")'), "Home, Community, Account and Player translations"],
  [html.includes("window.applyCommonAppLanguage?.(language)") && html.includes("navigator.languages"), "app-wide language application and device locale detection"],
@@ -91,6 +91,12 @@ const checks = [
   [html.includes('miniAudio.addEventListener("play"') && html.includes('miniAudio.addEventListener("pause"') && html.includes('navigator.mediaSession.setPositionState'), "notification playback state and seek position stay synchronized"],
   [html.includes('id="accountChangePassword"') && html.includes('supabaseClient.auth.updateUser({password})') && html.includes('supabaseClient.auth.resetPasswordForEmail'), "Account password update and reset use Supabase Auth"],
   [html.includes('id="accountLanguageSelect"') && html.includes('id="rightsPolicyRules"') && html.includes('const accountCopy='), "Account and Rights Policy support the language selector"],
+  [html.includes('auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }'), "Supabase auth session persists and restores on app launch"],
+  [html.includes('await refreshAuthState();') && html.includes('if (session) await loadSongs();'), "My Songs reloads after authentication state is restored or changed"],
+  [html.includes('refreshAuthState().then(() => loadSongs())'), "My Songs loads automatically during app startup"],
+  [html.includes('function syncLibraryPlaybackButtons()') && html.includes('button.setAttribute("aria-pressed",String(playing))'), "My Songs playback buttons reflect the active song and play state"],
+  [html.includes('library-song-card.is-playing') && html.includes('NOW PLAYING'), "My Songs highlights the currently playing track"],
+
   [html.includes('id="accountPrivacyLimit"') && html.includes('Privacy controls and account-data deletion are not available here yet.'), "Privacy UI does not claim unimplemented controls"],
   [html.includes('document.getElementById("refreshLibraryBtn")?.remove()'), "My Songs refresh button is removed"],
   [html.includes('const top = miniPlayer.querySelector(".mini-player-top")') && html.includes('openFullPlayer();') && html.includes('event.key==="Enter"'), "Mini Player song area opens Full Player by tap or keyboard"],
