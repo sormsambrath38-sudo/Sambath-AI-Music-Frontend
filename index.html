@@ -3797,60 +3797,7 @@ if (songMenuCloseButton) {
   );
 }
 
- // ==========================================
- // SONG MENU - SHARE MP3
- // ==========================================
-
-const songMenuShareButton =
-  document.getElementById("songMenuShare");
-
-if (songMenuShareButton) {
-  songMenuShareButton.addEventListener("click", async () => {
-    const song = sambathSelectedSong || currentMiniJob;
-
-    if (!song) {
-      alert("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
-      return;
-    }
-
-    const title = song.title || "Untitled Song";
-    const artist = song.artist || "SAMBATH AI MUSIC";
-    const audioUrl = song.audio_url || currentMiniJob?.audio_url;
-
-    const shareText =
-      `🎵 ${title}\n` +
-      `Artist: ${artist}\n` +
-      `Created with SAMBATH AI MUSIC\n` +
-      `Your Story. Your Emotion. Your Music.`;
-
-    try {
-      if (!audioUrl) {
-        throw new Error("បទចម្រៀងនេះមិនទាន់មាន MP3 ទេ។");
-      }
-
-      const {
-        data: { session },
-        error
-      } = await supabaseClient.auth.getSession();
-
-      if (error) throw error;
-
-      if (!session) {
-        throw new Error("សូម Login ម្ដងទៀត។");
-      }
-
-      songMenuShareButton.disabled = true;
-      songMenuShareButton.textContent = "⏳ Preparing MP3...";
-
-      const response = await fetch(
-        `${BACKEND_URL}${audioUrl}`,
-        {
-
-// ==========================================
-// SONG MENU - SHARE MP3 (TWO STEP FIX)
-// ==========================================
-
-const songMenuShareButton =
+    const songMenuShareButton =
   document.getElementById("songMenuShare");
 
 let preparedShareFile = null;
