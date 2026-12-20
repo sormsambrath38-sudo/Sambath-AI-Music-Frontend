@@ -1049,6 +1049,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <script>
+document.addEventListener("DOMContentLoaded",()=>{
 // Account profile editor and safe local image previews.
 function previewAccountImage(inputId,imageId,containerId){
  const input=document.getElementById(inputId);
@@ -1213,6 +1214,8 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
  });
 })();
 
+
+});
 </script>  
 </head>  
 <body>  <nav class="nav">  
