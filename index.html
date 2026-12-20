@@ -304,6 +304,26 @@ line-height: 1.4;
 
 /* ==========================================
 SAMBATH AI MUSIC - FULL PLAYER
+/* Premium My Songs cards */
+.library-song-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:13px;align-items:center;padding:13px;margin:0 0 12px;border:1px solid rgba(205,174,122,.22);border-radius:19px;background:linear-gradient(145deg,rgba(36,32,26,.96),rgba(18,16,13,.98));box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.library-song-cover{width:92px;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 25% 20%,#9d7545,transparent 56%),linear-gradient(145deg,#3b2e20,#17130f);border:1px solid rgba(222,190,137,.28);color:#e4c58f;font-size:38px}
+.library-song-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.library-song-content{min-width:0}
+.library-song-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.library-song-heading h3{margin:0;color:#f2e8d6;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.library-favorite-button,.library-more-button{flex:0 0 auto;border:0;background:transparent;color:#d6b982;font-size:24px;line-height:1;padding:4px 7px}
+.library-favorite-button.active{color:#ef6680}
+.library-song-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;color:#b9ad9b;font-size:11px}
+.library-status-pill{border-radius:20px;padding:4px 8px;background:rgba(198,163,108,.12);color:#ddc18e}
+.library-status-pill.completed{color:#b9d8b6;background:rgba(105,160,105,.12)}
+.library-status-pill.failed{color:#f0a0a0;background:rgba(190,75,75,.12)}
+.library-song-date{margin:6px 0 8px;color:#948979;font-size:10px}
+.library-song-actions{display:flex;align-items:center;gap:8px}
+.library-play-slot{display:inline-flex}
+.library-song-actions .library-play-button{border:0;border-radius:12px;padding:9px 13px;background:linear-gradient(145deg,#e3c994,#b38c53);color:#1b160f;font-weight:800;font-size:12px}
+.library-more-button{margin-left:auto;font-size:20px;letter-spacing:2px}
+@media(max-width:380px){.library-song-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}.library-song-cover{width:76px}.library-song-heading h3{font-size:13px}}
+
 DARK PREMIUM + CHAMPAGNE GOLD
 ========================================== */
 
@@ -1693,6 +1713,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
   <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()" aria-label="Refresh songs" title="Refresh songs">↻</button>
   <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="applyLibraryFilters()" style="grid-column:1/-1">
     <option value="all">គ្រប់ស្ថានភាព</option>
+    <option value="favorites">♥ Favorites · ចម្រៀងចូលចិត្ត</option>
     <option value="completed">Completed · រួចរាល់</option>
     <option value="processing">Processing · កំពុងដំណើរការ</option>
     <option value="failed">Failed · បរាជ័យ</option>
@@ -3223,21 +3244,21 @@ function applyLibraryFilters() {
   const statusFilter = document.getElementById("libraryStatusFilter")?.value || "all";
   const sortMode = document.getElementById("librarySort")?.value || "newest";
   const cards = Array.from(list.querySelectorAll("[data-job-card]"));
-  cards.sort((a, b) => {
+  cards.sort((a,b) => {
     if (sortMode === "title") return (a.dataset.libraryTitle || "").localeCompare(b.dataset.libraryTitle || "");
-    const av = Number(a.dataset.libraryCreated || 0), bv = Number(b.dataset.libraryCreated || 0);
-    return sortMode === "oldest" ? av - bv : bv - av;
+    const av=Number(a.dataset.libraryCreated||0), bv=Number(b.dataset.libraryCreated||0);
+    return sortMode==="oldest" ? av-bv : bv-av;
   });
   cards.forEach(card => {
-    const titleMatch = (card.dataset.libraryTitle || "").includes(search);
-    const rawStatus = String(card.dataset.libraryStatus || "").toLowerCase();
-    const normalized = /complete|success|done/.test(rawStatus) ? "completed"
-      : /fail|error|cancel/.test(rawStatus) ? "failed" : "processing";
-    card.hidden = !titleMatch || (statusFilter !== "all" && normalized !== statusFilter);
+    const titleMatch=(card.dataset.libraryTitle||"").includes(search);
+    const raw=String(card.dataset.libraryStatus||"").toLowerCase();
+    const normalized=/complete|success|done/.test(raw)?"completed":/fail|error|cancel/.test(raw)?"failed":"processing";
+    const statusMatch=statusFilter==="all"||statusFilter==="favorites"||normalized===statusFilter;
+    const favoriteMatch=statusFilter!=="favorites"||card.dataset.libraryFavorite==="true";
+    card.hidden=!titleMatch||!statusMatch||!favoriteMatch;
     list.appendChild(card);
   });
-  const visible = cards.filter(card => !card.hidden).length;
-  updateLibraryCount(visible,cards.length);
+  updateLibraryCount(cards.filter(card=>!card.hidden).length,cards.length);
 }
 
 async function loadSongs() {  
@@ -3323,12 +3344,13 @@ async function loadSongs() {
   
   let button = card.querySelector("[data-play-job]");  
   
-  if (!button) {  
-    button = document.createElement("button");  
-    button.type = "button";  
-    button.setAttribute("data-play-job", job.task_id);  
+  if (!button) {
+    button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("data-play-job", job.task_id);
     button.className = "library-play-button";
-    card.appendChild(button);  
+    const slot=card.querySelector(".library-play-slot")||card.querySelector(".library-song-actions")||card;
+    slot.appendChild(button);
   }  
   
   const syncButton = () => {
@@ -3426,33 +3448,45 @@ async function loadSongs() {
   };
 }  
   
-    // បង្ហាញបញ្ជីចម្រៀងភ្លាមៗ។  
-    list.innerHTML = jobs.map(job => {  
-      const taskId = safe(job.task_id);  
-      const title = safe(job.title || "Untitled Song");  
-      const songStatus = safe(job.status || "unknown");  
-  
-      const audioStatus = job.audio_url
-        ? (getAppLanguage() === "en" ? "MP3 ready" : "MP3 រួចរាល់")
-        : (getAppLanguage() === "en" ? "MP3 not ready yet" : "MP3 មិនទាន់រួចរាល់");  
-  
-      const created = job.created_at  
-        ? safe(new Date(job.created_at).toLocaleString())  
-        : "";  
-  
-      return `  
-        <div class="card library-song-card"  
-             style="margin-bottom:12px;"  
-             data-job-card="${taskId}"
-             data-library-title="${title.toLowerCase()}"
-             data-library-status="${songStatus.toLowerCase()}"
-             data-library-created="${job.created_at ? new Date(job.created_at).getTime() : 0}">  
-          <h3>🎵 ${title}</h3>  
-          <p>Status: <span data-job-status>${songStatus}</span></p>  
-          <p>Audio: <span data-audio-status>${audioStatus}</span></p>  
-          <p class="note">${created}</p>  
-        </div>  
-      `;  
+    let favoriteTaskIds = new Set();
+    try {
+      const favoritesResponse = await fetch(`${BACKEND_URL}/api/v1/music/library/favorites`, {
+        headers: { Authorization: `Bearer ${session.access_token}` }
+      });
+      if (favoritesResponse.ok) {
+        const favoritesResult = await favoritesResponse.json();
+        favoriteTaskIds = new Set((favoritesResult.favorites || []).map(item => String(item.task_id)));
+      }
+    } catch (favoriteError) {
+      console.warn("[SAMBATH LIBRARY] Favorites unavailable:", favoriteError);
+    }
+
+    list.innerHTML = jobs.map(job => {
+      const taskId=safe(job.task_id), title=safe(job.title||"Untitled Song"), songStatus=safe(job.status||"unknown");
+      const isFavorite=favoriteTaskIds.has(String(job.task_id));
+      const created=job.created_at?safe(new Date(job.created_at).toLocaleString()):"";
+      const artworkUrl=[job.artwork_url,job.cover_url,job.album_art_url,job.image_url].find(value=>typeof value==="string" && /^https?:\/\//i.test(value))||"";
+      const cover=artworkUrl?`<img src="${safe(artworkUrl)}" alt="" loading="lazy">`:`<span aria-hidden="true">♫</span>`;
+      const audioStatus=job.audio_url?(getAppLanguage()==="en"?"MP3 ready":"MP3 រួចរាល់"):(getAppLanguage()==="en"?"Preparing audio":"កំពុងរៀបចំសំឡេង");
+      const statusLabel=/complete|success|done/i.test(songStatus)?(getAppLanguage()==="en"?"Completed":"រួចរាល់"):/fail|error|cancel/i.test(songStatus)?(getAppLanguage()==="en"?"Failed":"បរាជ័យ"):(getAppLanguage()==="en"?"Processing":"កំពុងដំណើរការ");
+      const statusClass=/complete|success|done/i.test(songStatus)?"completed":/fail|error|cancel/i.test(songStatus)?"failed":"processing";
+      return `
+        <article class="library-song-card" data-job-card="${taskId}"
+          data-library-title="${title.toLowerCase()}" data-library-status="${songStatus.toLowerCase()}"
+          data-library-favorite="${isFavorite?"true":"false"}"
+          data-library-created="${job.created_at?new Date(job.created_at).getTime():0}">
+          <div class="library-song-cover">${cover}</div>
+          <div class="library-song-content">
+            <div class="library-song-heading"><h3>${title}</h3>
+              <button class="library-favorite-button ${isFavorite?"active":""}" type="button" data-favorite-job="${taskId}" aria-pressed="${String(isFavorite)}" aria-label="Toggle favorite">${isFavorite?"♥":"♡"}</button>
+            </div>
+            <div class="library-song-meta"><span class="library-status-pill ${statusClass}">${statusLabel}</span><span data-audio-status>${audioStatus}</span></div>
+            <p class="library-song-date">${created}</p>
+            <div class="library-song-actions"><span class="library-play-slot"></span>
+              <button class="library-more-button" type="button" data-song-menu-job="${taskId}" aria-label="Song options">•••</button>
+            </div>
+          </div>
+        </article>`;
     }).join("");  
   
     // បន្ថែមប៊ូតុង Play សម្រាប់បទដែលមាន MP3 រួចហើយ។  
@@ -3472,6 +3506,22 @@ async function loadSongs() {
       `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
     applyLibraryFilters();  
   
+    jobs.forEach(job => {
+      const card=Array.from(list.querySelectorAll("[data-job-card]")).find(item=>item.dataset.jobCard===String(job.task_id));
+      if(!card)return;
+      card.querySelector("[data-favorite-job]")?.addEventListener("click",async event=>{
+        const button=event.currentTarget;button.disabled=true;
+        try{
+          const {data:{session:freshSession},error}=await supabaseClient.auth.getSession();if(error)throw error;if(!freshSession)throw new Error("សូម Login ម្ដងទៀត។");
+          const next=button.getAttribute("aria-pressed")!=="true";
+          const response=await fetch(`${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(job.task_id)}/favorite`,{method:"PATCH",headers:{Authorization:`Bearer ${freshSession.access_token}`,"Content-Type":"application/json"},body:JSON.stringify({is_favorite:next})});
+          const result=await response.json();if(!response.ok||!result.favorite)throw new Error(result.error||"Favorite update failed.");
+          const value=!!result.favorite.is_favorite;button.setAttribute("aria-pressed",String(value));button.textContent=value?"♥":"♡";button.classList.toggle("active",value);card.dataset.libraryFavorite=String(value);applyLibraryFilters();
+        }catch(error){alert(error.message);}finally{button.disabled=false;}
+      });
+      card.querySelector("[data-song-menu-job]")?.addEventListener("click",()=>openSongMenu(job));
+    });
+
     // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។  
     // មិនរារាំងការបង្ហាញបញ្ជីចម្រៀងទេ។  
     Promise.all(jobs.map(async job => {  
