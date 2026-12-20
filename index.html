@@ -6623,6 +6623,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const coverInput=document.getElementById("accountCoverFile"),avatarInput=document.getElementById("accountAvatarFile");
  function bindPicker(surface,input){
   if(!surface||!input)return;
+  input.addEventListener("click",event=>event.stopPropagation());
   const open=()=>{openEditor();input.click();};
   surface.addEventListener("click",open);
   surface.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
