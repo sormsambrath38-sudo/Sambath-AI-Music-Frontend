@@ -1,4 +1,4 @@
-const CACHE_NAME = "sambath-ai-music-v1";
+const CACHE_NAME = "sambath-ai-music-v2";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/app-icon.svg"];
 
 self.addEventListener("install", (event) => {
