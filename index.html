@@ -2967,6 +2967,150 @@ if (fullPlayerFavoriteButton) {
     toggleCurrentSongFavorite(fullPlayerFavoriteButton);  
   });  
 }  
+// ==========================================
+// SAMBATH AI MUSIC - SONG COVER ARTWORK
+// ==========================================
+
+async function loadCurrentSongArtwork() {
+  if (!currentMiniJob?.task_id || !supabaseClient) return;
+
+  const requestedTaskId = String(currentMiniJob.task_id);
+
+  try {
+    const {
+      data: { session },
+      error
+    } = await supabaseClient.auth.getSession();
+
+    if (error || !session) return;
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(requestedTaskId)}/artwork`,
+      {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    if (!response.ok) return;
+
+    const result = await response.json();
+
+    if (
+      !result.artwork_url ||
+      !currentMiniJob ||
+      String(currentMiniJob.task_id) !== requestedTaskId
+    ) return;
+
+    ["miniPlayerArtwork", "fullPlayerArtwork"].forEach(id => {
+      const image = document.getElementById(id);
+      const fallback = document.getElementById(id + "Fallback");
+
+      if (!image) return;
+
+      image.onload = () => {
+        image.hidden = false;
+        if (fallback) fallback.style.display = "none";
+      };
+
+      image.onerror = () => {
+        image.hidden = true;
+        if (fallback) fallback.style.display = "block";
+      };
+
+      image.src = result.artwork_url;
+    });
+
+  } catch (error) {
+    console.warn("Song artwork load failed:", error);
+  }
+}
+
+const songArtworkUploadButton =
+  document.getElementById("songMenuUploadArtwork");
+
+const songArtworkFileInput =
+  document.getElementById("songArtworkFile");
+
+if (songArtworkUploadButton && songArtworkFileInput) {
+
+  songArtworkUploadButton.addEventListener("click", () => {
+    if (!currentMiniJob?.task_id) {
+      alert("សូមជ្រើសបទចម្រៀងមួយជាមុនសិន។");
+      return;
+    }
+
+    songArtworkFileInput.click();
+  });
+
+  songArtworkFileInput.addEventListener("change", async () => {
+
+    const imageFile = songArtworkFileInput.files?.[0];
+
+    songArtworkFileInput.value = "";
+
+    if (!imageFile) return;
+
+    if (
+      !["image/jpeg", "image/png"].includes(imageFile.type) ||
+      imageFile.size > 4 * 1024 * 1024
+    ) {
+      alert("សូមជ្រើសរូបភាព JPG ឬ PNG ដែលមានទំហំមិនលើស 4 MB។");
+      return;
+    }
+
+    try {
+
+      const {
+        data: { session },
+        error
+      } = await supabaseClient.auth.getSession();
+
+      if (error || !session) {
+        throw new Error("សូម Login ម្ដងទៀត។");
+      }
+
+      const response = await fetch(
+        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/artwork`,
+        {
+          method: "PUT",
+
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            "Content-Type": imageFile.type
+          },
+
+          body: imageFile
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        throw new Error(
+          result.error || "មិនអាចរក្សាទុករូបភាពបានទេ។"
+        );
+      }
+
+      await loadCurrentSongArtwork();
+
+      alert("បានរក្សាទុក Cover Artwork រួចរាល់។");
+
+    } catch (error) {
+
+      console.error("Cover artwork upload failed:", error);
+
+      alert(
+        error.message || "មានបញ្ហាក្នុងការបញ្ចូលរូបភាព។"
+      );
+    }
+  });
+}
+
+// ==========================================
+// END SONG COVER ARTWORK
+// ==========================================
   
 // Song Menu Favorite  
 if (songMenuFavoriteButton) {  
