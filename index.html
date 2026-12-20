@@ -1555,6 +1555,9 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
     <div style="display:flex;align-items:end"><button class="small" id="loadAdminFinance" type="button">🔄 Load Finance</button></div>
   </div>
   <div id="adminFinanceStatus" class="note" aria-live="polite">Finance records មិនទាន់បានទាញយក។</div>
+  <button class="small" id="runAdminFinanceAI" type="button" style="margin-top:10px">🧠 AI វិភាគចំណេញ/ខាត</button>
+  <div id="adminFinanceAIStatus" class="note" aria-live="polite">AI នឹងវិភាគតែ Finance records ដែលបានកត់ត្រា។</div>
+  <div id="adminFinanceAIResult" class="card" style="margin-top:10px;white-space:pre-wrap"></div>
   <div id="adminFinanceSummary" class="cards" style="margin:12px 0"></div>
   <div id="adminFinanceEntries" style="overflow-x:auto"></div>
   <hr style="border-color:#334155;margin:18px 0">
@@ -3001,6 +3004,20 @@ if(financeLoadButton) financeLoadButton.addEventListener("click",async()=>{
   status.textContent="បានទាញយក "+result.totals.entries+" records។";
  }catch(e){status.textContent="Finance: "+e.message;summary.textContent="";entries.textContent="";}
  finally{financeLoadButton.disabled=false;}
+});
+const financeAIButton=document.getElementById("runAdminFinanceAI");
+if(financeAIButton) financeAIButton.addEventListener("click",async()=>{
+ const status=document.getElementById("adminFinanceAIStatus"),box=document.getElementById("adminFinanceAIResult");
+ financeAIButton.disabled=true;status.textContent="AI កំពុងវិភាគទិន្នន័យ Finance ដែលបានកត់ត្រា...";
+ box.textContent="";
+ try{
+  const period=document.getElementById("adminFinancePeriod").value;
+  const result=await adminApi("/api/v1/admin/finance/insights",{method:"POST",body:JSON.stringify({period})});
+  const d=result.finance_data||{};
+  box.textContent=result.answer+"\\n\\n---\\nទិន្នន័យដែលបានផ្ដល់ឱ្យ AI៖ "+d.records_analyzed+" records · ចំណូល "+Number(d.recorded_revenue_usd||0).toFixed(2)+" USD · ចំណាយ "+Number(d.recorded_expenses_usd||0).toFixed(2)+" USD · Net "+Number(d.recorded_net_usd||0).toFixed(2)+" USD"+(d.possibly_truncated?"\\n⚠️ ទិន្នន័យអាចមានលើស 1,000 records; លទ្ធផលមិនពេញលេញទេ.":"");
+  status.textContent="AI analysis completed. សូមពិនិត្យការព្រមាន និងទិន្នន័យមូលដ្ឋាន។";
+ }catch(e){status.textContent="AI Finance: "+e.message;box.textContent="";}
+ finally{financeAIButton.disabled=false;}
 });
 const financeSaveButton=document.getElementById("saveAdminFinance");
 if(financeSaveButton) financeSaveButton.addEventListener("click",async()=>{
