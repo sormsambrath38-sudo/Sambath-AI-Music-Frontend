@@ -32,8 +32,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.field{margin-top:15px}  
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
-.result{display:none;margin-top:16px;border:1px dashed #443850;border-radius:15px;padding:16px;background:#0d0b12}.result.show{display:block}  
-.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
+.result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
 .empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}  
 .auth-error{color:#ff9a9a}.auth-ok{color:#9ee6b0}  
 .account{display:grid;grid-template-columns:1fr 1fr;gap:14px}.account .card{min-height:110px}  
@@ -1440,14 +1439,21 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   </label>
 </div>
 <button type="button" class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>  
-<div id="status" class="note">បានភ្ជាប់ផ្លូវ Backend។ សូម Login មុនពេល Generate។</div>  
-<div id="requestBox" class="result">  
-  <div class="result-title">🔌 Backend Request Preview</div>  
-  <pre id="requestPreview" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>  
-</div>  
-<div id="result" class="result">  
-  <div class="result-title" id="resultTitle">Backend response</div>  
-  <pre id="backendResponse" style="white-space:pre-wrap;word-break:break-word;color:#bfb8ca;font-size:12px;line-height:1.6;margin:10px 0 0"></pre>  
+<div id="status" class="generation-status" role="status" aria-live="polite">បានភ្ជាប់ប្រព័ន្ធ។ សូមពិនិត្យបទចម្រៀងរបស់អ្នក មុនពេល Generate។</div>
+<div id="result" class="result" aria-live="polite">
+  <div class="generation-card-head">
+    <div class="generation-art" aria-hidden="true">♫</div>
+    <div>
+      <div class="generation-kicker">SAMBATH MUSIC STUDIO</div>
+      <div class="generation-title" id="resultTitle">កំពុងរៀបចំបទចម្រៀង</div>
+    </div>
+  </div>
+  <p class="generation-message" id="generationMessage">សំណើរបស់អ្នកនឹងបង្ហាញស្ថានភាពនៅទីនេះ។</p>
+  <div class="generation-progress" id="generationProgress"><span></span></div>
+  <div class="generation-step" id="generationStep">ត្រៀមរួចរាល់</div>
+  <div class="generation-actions">
+    <button type="button" id="viewSongsBtn" hidden>🎼 មើល My Songs</button>
+  </div>
 </div>
 
   </div>  
@@ -2130,97 +2136,191 @@ function analyzeVocalFlowPreview() {
 document.getElementById("analyzeVocalFlowBtn")
   ?.addEventListener("click", analyzeVocalFlowPreview);
 
-async function generateDemo(){  
-  const title=document.getElementById('title').value.trim();  
-  const lyrics=document.getElementById('lyrics').value.trim();  
-  const songDescription=document.getElementById('songDescription').value.trim();  
-  const result=document.getElementById('result');  
-  const requestBox=document.getElementById('requestBox');  
-  const status=document.getElementById('status');  
-  const button=document.getElementById('generateBtn');  
-  if(!title || !lyrics){alert('សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។');return;}
-  const rightsConfirmed = document.getElementById('rightsConfirmed')?.checked === true;
-  if (!rightsConfirmed) {
-    alert('សូមអាន និងធីកការបញ្ជាក់សិទ្ធិអ្នកនិពន្ធ មុនពេល Generate។');
-    document.getElementById('rightsDeclaration')?.scrollIntoView({behavior:'smooth',block:'center'});
+function setGenerationCard(state,title,message,step){
+  const card=document.getElementById("result");
+  const titleEl=document.getElementById("resultTitle");
+  const messageEl=document.getElementById("generationMessage");
+  const progress=document.getElementById("generationProgress");
+  const stepEl=document.getElementById("generationStep");
+  const viewButton=document.getElementById("viewSongsBtn");
+  if(!card)return;
+  card.classList.add("show");
+  if(titleEl)titleEl.textContent=title;
+  if(messageEl)messageEl.textContent=message;
+  if(stepEl)stepEl.textContent=step||"";
+  if(progress)progress.className="generation-progress"+(state==="active"?" is-active":state==="complete"?" is-complete":state==="failed"?" is-failed":"");
+  if(viewButton)viewButton.hidden=state!=="complete"&&state!=="queued";
+}
+function generationLanguage(km,en){return getAppLanguage()==="en"?en:km;}
+async function readApiResponse(response){
+  const raw=await response.text();
+  let data=null;
+  try{data=raw?JSON.parse(raw):null;}catch{}
+  if(!data||typeof data!=="object"){
+    const error=new Error("សេវាកម្មមិនបានឆ្លើយតបត្រឹមត្រូវ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។");
+    error.status=response.status;
+    throw error;
+  }
+  return data;
+}
+async function monitorGeneratedSong(jobId,accessToken){
+  const maxChecks=36;
+  for(let attempt=0;attempt<maxChecks;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,8000));
+    try{
+      const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(jobId)}`,{
+        headers:{"Authorization":`Bearer ${accessToken}`}
+      });
+      const data=await readApiResponse(response);
+      if(!response.ok||data.ok!==true)throw new Error(data.error||"មិនអាចពិនិត្យស្ថានភាពបទចម្រៀងបានទេ។");
+      if(data.status==="completed"&&data.audio_url){
+        setGenerationCard(
+          "complete",
+          generationLanguage("✓ បទចម្រៀងរបស់អ្នករួចរាល់ហើយ","✓ Your song is ready"),
+          generationLanguage("ចម្រៀងត្រូវបានបង្កើត និងរក្សាទុករួចរាល់។ អ្នកអាចចូល My Songs ដើម្បីស្តាប់ និងគ្រប់គ្រងបទចម្រៀងរបស់អ្នក។","Your song has been generated and saved. Open My Songs to listen and manage it."),
+          generationLanguage("រួចរាល់ • Saved to My Songs","Complete • Saved to My Songs")
+        );
+        document.getElementById("status").textContent=generationLanguage("✓ បង្កើតចម្រៀងបានជោគជ័យ។","✓ Song generation completed successfully.");
+        if(typeof loadSongs==="function")await loadSongs();
+        return;
+      }
+      if(data.status==="failed"){
+        setGenerationCard(
+          "failed",
+          generationLanguage("ការបង្កើតចម្រៀងមិនបានជោគជ័យ","Song generation failed"),
+          generationLanguage("សេវាកម្មបង្កើតតន្ត្រីមិនអាចបញ្ចប់បទនេះបានទេ។ សូមពិនិត្យ My Songs មុនពេលសាកល្បងម្ដងទៀត។","The music service could not complete this song. Check My Songs before trying again."),
+          generationLanguage("មិនបានបញ្ចប់","Not completed")
+        );
+        document.getElementById("status").textContent=generationLanguage("សូមពិនិត្យស្ថានភាពក្នុង My Songs។","Please check the status in My Songs.");
+        if(typeof loadSongs==="function")await loadSongs();
+        return;
+      }
+      setGenerationCard(
+        "active",
+        generationLanguage("កំពុងបង្កើតតន្ត្រីរបស់អ្នក","Creating your music"),
+        generationLanguage("AI កំពុងរៀបចំ Melody, Vocal និង Arrangement។ អ្នកអាចទុកឱ្យប្រព័ន្ធដំណើរការបន្តបាន។","AI is preparing the melody, vocals and arrangement. You can leave this screen while it continues."),
+        generationLanguage("កំពុងដំណើរការ • សូមរង់ចាំ","In progress • Please wait")
+      );
+    }catch(error){
+      console.warn("[SAMBATH GENERATION] Status check:",error.message);
+    }
+  }
+  setGenerationCard(
+    "queued",
+    generationLanguage("សំណើត្រូវបានទទួលហើយ","Your request has been received"),
+    generationLanguage("បទចម្រៀងនៅតែអាចកំពុងដំណើរការនៅខាងក្រោយ។ សូមចូល My Songs ដើម្បី Refresh និងពិនិត្យស្ថានភាព។","Your song may still be processing in the background. Open My Songs and refresh to check its status."),
+    generationLanguage("កំពុងរង់ចាំលទ្ធផលពី Music Engine","Waiting for the music engine")
+  );
+  document.getElementById("status").textContent=generationLanguage("ការតាមដានស្វ័យប្រវត្តិបានឈប់។ សំណើរបស់អ្នកមិនត្រូវបានលុបទេ។","Automatic status checks have stopped. Your request has not been cancelled.");
+  if(typeof loadSongs==="function")await loadSongs();
+}
+async function generateDemo(){
+  const title=document.getElementById("title").value.trim();
+  const lyrics=document.getElementById("lyrics").value.trim();
+  const songDescription=document.getElementById("songDescription").value.trim();
+  const status=document.getElementById("status");
+  const button=document.getElementById("generateBtn");
+  if(!title||(!lyrics&&!document.getElementById("instrumentalOnly")?.classList.contains("selected"))){
+    status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
     return;
-  }  
-  if(!supabaseClient){status.textContent='មិនទាន់ភ្ជាប់ Supabase Key ទេ។';return;}  
-  const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();  
-  if(sessionError || !session){  
-    status.textContent = sessionError  
-      ? 'បញ្ហា Login Session: ' + sessionError.message  
-      : 'មិនមាន Login Session នៅក្នុង Create Song ទេ។ សូម Logout ហើយ Login ម្តងទៀត។';  
-    return;  
-}  
-  const tempoChoice=document.getElementById('tempo').value;  
-  const tempo=tempoChoice.startsWith('Slow') ? 65 : tempoChoice.startsWith('Medium') ? 90 : 120;  
-  const vocal=getSelected('vocal').replace(/^🎤\s*/, '');  
-  const instrumental=getSelected('instrumental').includes('Instrumental Only');
-  let languageChoice=document.getElementById('vocalLanguage').value;
+  }
+  const rightsConfirmed=document.getElementById("rightsConfirmed")?.checked===true;
+  if(!rightsConfirmed){
+    status.textContent=generationLanguage("សូមបញ្ជាក់សិទ្ធិប្រើប្រាស់ Lyrics មុនពេល Generate។","Please confirm that you have the rights to use the supplied lyrics.");
+    document.getElementById("rightsDeclaration")?.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  if(!supabaseClient){
+    status.textContent=generationLanguage("មិនទាន់ភ្ជាប់ Login ប្រព័ន្ធទេ។","Account connection is not ready.");
+    return;
+  }
+  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError||!session){
+    status.textContent=generationLanguage("សូម Login ម្តងទៀត មុនពេលបង្កើតចម្រៀង។","Please sign in again before generating music.");
+    return;
+  }
+  const tempoChoice=document.getElementById("tempo").value;
+  const tempo=tempoChoice.startsWith("Slow")?65:tempoChoice.startsWith("Medium")?90:120;
+  const vocal=getSelected("vocal").replace(/^🎤\\s*/,"");
+  const instrumental=getSelected("instrumental").includes("Instrumental Only");
+  let languageChoice=document.getElementById("vocalLanguage").value;
   if(languageChoice==="auto"){
     const detected=detectCreateLanguage(lyrics);
     const codes={Khmer:"km",English:"en",Thai:"th",Chinese:"zh",Japanese:"ja",Korean:"ko",Vietnamese:"vi",Spanish:"es",French:"fr",Portuguese:"pt",Indonesian:"id",Hindi:"hi",Arabic:"ar",German:"de",Italian:"it"};
     languageChoice=codes[detected]||"auto";
-    document.getElementById('vocalLanguage').value=languageChoice;
+    document.getElementById("vocalLanguage").value=languageChoice;
   }
-  const vocal_language=languageChoice;
-  const durationChoice=Number(document.getElementById('songDuration').value);
-  const lyricLines=lyrics.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
-  const duration_seconds=durationChoice || Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
-  const payload={  
-    title,  
-    lyrics,  
-    song_description: songDescription,  
-    vocal,  
-    mood:document.getElementById('mood').value,
-    music_style:document.getElementById('style').value,
-    vocal_language,  
-    tempo,
-    duration_seconds,
-    instrumental,
-    rights_confirmed: rightsConfirmed
-  };  
-  document.getElementById('requestPreview').textContent=JSON.stringify(payload,null,2);  
-  requestBox.classList.add('show');  
-  document.getElementById('backendResponse').textContent='';  
-  document.getElementById('resultTitle').textContent='⏳ កំពុងផ្ញើសំណើទៅ Backend...';  
-  result.classList.add('show');  
-  status.textContent='កំពុងពិនិត្យ Session និងភ្ជាប់ Backend...';  
-  button.disabled=true;  
-  button.textContent='⏳ Please wait...';  
-  try {  
-    const response=await fetch(`${BACKEND_URL}/api/v1/music/generate`,{  
-      method:'POST',  
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`},  
-      body:JSON.stringify(payload)  
-    });  
-    const data=await response.json().catch(()=>({ok:false,error:'Backend បានឆ្លើយតបជាទម្រង់ដែលមិនអាចអានបាន។'}));  
-    document.getElementById('backendResponse').textContent=JSON.stringify(data,null,2);  
-    if(!response.ok){  
-      document.getElementById('resultTitle').textContent='⚠️ Backend មិនអាចបំពេញសំណើបាន';  
-      if (response.status === 403) {
-        status.textContent='សំណើត្រូវបានបដិសេធ៖ ត្រូវបញ្ជាក់សិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈជាមុនសិន។';
-      } else if (response.status === 400 && /cover|copyright|ចម្លង|សិទ្ធិ/i.test(String(data.error || ''))) {
-        status.textContent='សំណើនេះអាចពាក់ព័ន្ធនឹង Cover ឬការចម្លងស្នាដៃដែលមានសិទ្ធិ។ សូមកែសំណើឱ្យក្លាយជាបទដើមដែលអ្នកមានសិទ្ធិប្រើប្រាស់។';
-      } else {
-        status.textContent=`សំណើត្រូវបានបដិសេធ (${response.status})។ សូមពិនិត្យព័ត៌មានលម្អិតខាងក្រោម។`;
+  const durationChoice=Number(document.getElementById("songDuration").value);
+  const lyricLines=lyrics.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean).length;
+  const duration_seconds=durationChoice||Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
+  const payload={
+    title,lyrics,song_description:songDescription,vocal,
+    mood:document.getElementById("mood").value,
+    music_style:document.getElementById("style").value,
+    vocal_language:languageChoice,tempo,duration_seconds,
+    instrumental,rights_confirmed:rightsConfirmed
+  };
+  document.getElementById("result").classList.add("show");
+  setGenerationCard(
+    "active",
+    generationLanguage("កំពុងរៀបចំបទចម្រៀងរបស់អ្នក","Preparing your song"),
+    generationLanguage("SAMBATH AI MUSIC កំពុងផ្ញើសំណើទៅ Music Engine។ សូមកុំបិទទំព័រនេះក្នុងពេលកំពុងភ្ជាប់។","SAMBATH AI MUSIC is sending your request to the music engine."),
+    generationLanguage("ជំហានទី ១ • ភ្ជាប់ Music Engine","Step 1 • Connecting to music engine")
+  );
+  status.textContent=generationLanguage("កំពុងផ្ញើសំណើ...","Sending your request...");
+  button.disabled=true;
+  const originalButtonText=button.textContent;
+  button.textContent=generationLanguage("⏳ កំពុងបង្កើត...","⏳ Creating...");
+  try{
+    const response=await fetch(`${BACKEND_URL}/api/v1/music/generate`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`},
+      body:JSON.stringify(payload)
+    });
+    const data=await readApiResponse(response);
+    if(!response.ok||data.ok!==true){
+      console.error("[SAMBATH GENERATION] Request rejected:",{status:response.status,code:data.code,error:data.error});
+      let message=generationLanguage("មិនអាចចាប់ផ្តើមបង្កើតចម្រៀងបានទេ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។","We could not start generating your song. Please try again later.");
+      if(response.status===403){
+        message=generationLanguage("សំណើត្រូវបានបដិសេធ ព្រោះមិនទាន់បញ្ជាក់សិទ្ធិប្រើប្រាស់សម្ភារៈ។","The request was rejected because usage rights were not confirmed.");
+      }else if(response.status===400){
+        message=data.error||generationLanguage("ព័ត៌មានចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវ។ សូមពិនិត្យឡើងវិញ។","Some song details are invalid. Please review them.");
+      }else if(data.code==="ACE_STEP_ENDPOINT_NOT_FOUND"){
+        message=generationLanguage("ប្រព័ន្ធបង្កើតតន្ត្រីកំពុងមានបញ្ហាភ្ជាប់។ សំណើរបស់អ្នកមិនទាន់បានចាប់ផ្តើមទេ។ សូមសាកល្បងម្ដងទៀតក្រោយពេលប្រព័ន្ធត្រូវបានជួសជុល។","The music service is temporarily unavailable. Your song has not started generating. Please try again later.");
+      }else if(data.code==="ACE_STEP_NOT_CONFIGURED"){
+        message=generationLanguage("ប្រព័ន្ធបង្កើតតន្ត្រីមិនទាន់បានកំណត់រួចរាល់នៅ Server ទេ។","The music generation service is not configured on the server yet.");
       }
-    } else {  
-      document.getElementById('resultTitle').textContent='✅ Backend បានទទួលសំណើ';  
-      status.textContent='Backend បានទទួលសំណើហើយ។ នេះមិនទាន់មានន័យថាបទចម្រៀងបានបង្កើតចប់ទេ។';  
-    }  
-    result.scrollIntoView({behavior:'smooth',block:'center'});  
-  } catch (error) {  
-    document.getElementById('resultTitle').textContent='❌ មិនអាចភ្ជាប់ Backend';  
-    document.getElementById('backendResponse').textContent=String(error.message || error);  
-    status.textContent='មិនអាចភ្ជាប់ទៅ Backend បានទេ។ សូមពិនិត្យ Internet ឬផ្ញើសារកំហុសមកខ្ញុំ។';  
-  } finally {  
-    button.disabled=false;  
-    button.textContent='✨ Generate Music';  
-  }  
-}  
-  
+      setGenerationCard("failed",generationLanguage("មិនអាចចាប់ផ្តើមបង្កើតបាន","Could not start generation"),message,generationLanguage("សំណើមិនទាន់បានចូលដំណើរការ","Request not started"));
+      status.textContent=message;
+      return;
+    }
+    if(!data.job_id){
+      setGenerationCard("failed",generationLanguage("មិនទាន់ទទួលបានលេខសម្គាល់បទចម្រៀង","No song job ID received"),generationLanguage("Server បានទទួលការឆ្លើយតប ប៉ុន្តែមិនបានផ្ដល់ Job ID។ សូមពិនិត្យ My Songs មុនពេលសាកម្ដងទៀត។","The server responded without a song job ID. Check My Songs before retrying."),"សូមពិនិត្យ My Songs");
+      return;
+    }
+    setGenerationCard(
+      "active",
+      generationLanguage("បានទទួលសំណើហើយ","Request accepted"),
+      generationLanguage("បទចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត។ យើងនឹងធ្វើបច្ចុប្បន្នភាពស្ថានភាពដោយស្វ័យប្រវត្តិ។","Your song is being generated. We will update its status automatically."),
+      generationLanguage("ជំហានទី ២ • កំពុងបង្កើត Melody និង Vocal","Step 2 • Generating melody and vocals")
+    );
+    status.textContent=generationLanguage("សំណើបានចូលដំណើរការ។","Your request is now processing.");
+    await monitorGeneratedSong(data.job_id,session.access_token);
+  }catch(error){
+    console.error("[SAMBATH GENERATION] Network or response error:",error);
+    const message=generationLanguage("មិនអាចភ្ជាប់ប្រព័ន្ធបង្កើតតន្ត្រីបានទេ។ សូមពិនិត្យ Internet ហើយសាកល្បងម្ដងទៀត។","Could not connect to the music generation service. Check your internet connection and try again.");
+    setGenerationCard("failed",generationLanguage("ការភ្ជាប់មិនបានជោគជ័យ","Connection failed"),message,generationLanguage("សូមព្យាយាមម្ដងទៀត","Please try again"));
+    status.textContent=message;
+  }finally{
+    button.disabled=false;
+    button.textContent=originalButtonText;
+  }
+}
+document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
+  document.querySelector('.navlinks [data-view="songs"]')?.click();
+  if(typeof loadSongs==="function")loadSongs();
+});
+
 // App language: auto-detect browser language, with a manual Khmer/English override.
 const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
 function getAppLanguage() {
