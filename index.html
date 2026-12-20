@@ -1078,7 +1078,19 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
 <div class="field">  
   <label>Lyrics</label>  
   <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>
-  <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
+  <button type="button" class="small" <div class="card" id="lyricsAssistant" style="margin-top:10px">
+<h3>✍️ Lyrics Writing Assistant</h3>
+<p class="note">ជំនួយរៀបចំគំនិត និងរចនាសម្ព័ន្ធ Lyrics។ អ្នកអាចកែគ្រប់ពាក្យបាន។</p>
+<label for="lyricsIdea">រឿងរ៉ាវ ឬសារសំខាន់</label>
+<textarea id="lyricsIdea" rows="2" placeholder="ឧ. ស្រឡាញ់គ្នា តែត្រូវបែកគ្នាដោយសារចម្ងាយ..."></textarea>
+<div class="row">
+<div><label for="lyricsLanguage">ភាសា Lyrics</label><select id="lyricsLanguage"><option>Khmer</option><option>English</option><option>Khmer-English</option><option>Other / Multilingual</option></select></div>
+<div><label for="lyricsStructure">រចនាសម្ព័ន្ធ</label><select id="lyricsStructure"><option value="standard">Verse 1 → Pre-Chorus → Chorus → Verse 2 → Chorus → Bridge → Final Chorus → Outro</option><option value="short">Verse 1 → Chorus → Verse 2 → Chorus → Outro</option><option value="story">Intro → Verse 1 → Verse 2 → Bridge → Final Chorus → Outro</option></select></div>
+</div>
+<div class="actions"><button type="button" class="small" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
+<div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
+</div>
+id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
   <div id="vocalFlowPreview" class="note" aria-live="polite" style="margin-top:8px">
     AI Emotion Match នឹងប្រើរចនាសម្ព័ន្ធ Lyrics ដើម្បីណែនាំការច្រៀងតាមផ្នែក។ សូមបញ្ចូល Lyrics រួចចុច Analyze។
   </div>
@@ -1091,7 +1103,16 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
     rows="5"  
     placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន..."  
   ></textarea>  
-  <small class="note">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>  
+  <small class="note">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
+<div class="card" style="margin-top:10px">
+<h3>🎼 Song Description Builder</h3>
+<p class="note">ជ្រើសអារម្មណ៍ និងសំឡេង ដើម្បីបង្កើតសេចក្តីពិពណ៌នាគំរូដែលអាចកែបាន។</p>
+<div class="row">
+<div><label for="descFeeling">អារម្មណ៍</label><select id="descFeeling"><option value="sad and heartfelt">Sad / Heartbroken</option><option value="warm and romantic">Romantic</option><option value="hopeful and uplifting">Hopeful</option><option value="joyful and energetic">Joyful</option><option value="nostalgic and longing">Nostalgic</option><option value="dark and mysterious">Dark</option></select></div>
+<div><label for="descSound">សំឡេង និងឧបករណ៍</label><select id="descSound"><option value="gentle piano, expressive guitar, warm strings and restrained drums">Piano + Guitar + Strings</option><option value="acoustic guitar, soft piano and organic percussion">Acoustic</option><option value="modern synths, punchy drums and deep bass">Modern Pop / EDM</option><option value="blues guitar, mellow piano and slow soulful drums">Rainy Bar / Blues</option><option value="cinematic strings, piano and gradual orchestral build">Cinematic</option><option value="traditional folk instruments blended with modern production">Traditional Fusion</option></select></div>
+</div>
+<button type="button" class="small" onclick="buildSongDescription()">✨ បង្កើត Description គំរូ</button>
+</div>  
 </div>  
 
 <div class="row">  
@@ -4860,6 +4881,29 @@ document.getElementById("songVersionHistoryClose")
 // ==========================================
 // END SONG MENU ACTIONS
 // ==========================================
+
+function buildLyricsGuide(){
+ const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
+ if(!idea){out.textContent="សូមសរសេររឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
+ const structures={
+ standard:["[Verse 1] — ណែនាំតួអង្គ ទីកន្លែង និងហេតុការណ៍។","[Pre-Chorus] — បង្កើនអារម្មណ៍ និងនាំទៅសារសំខាន់។","[Chorus] — ដាក់ Hook ខ្លី ចាំងាយ និងបង្ហាញចំណងជើង។","[Verse 2] — បន្ថែមព័ត៌មាន ឬការផ្លាស់ប្តូរ។","[Chorus] — ពង្រឹងសារសំខាន់។","[Bridge] — បង្ហាញទស្សនៈថ្មី ឬចំណុចកំពូល។","[Final Chorus] — បញ្ចេញអារម្មណ៍ខ្លាំងជាងមុន។","[Outro] — បញ្ចប់ដោយឃ្លាដែលនៅជាប់ចិត្ត។"],
+ short:["[Verse 1] — ណែនាំរឿងរ៉ាវ។","[Chorus] — បង្ហាញ Hook និងសារសំខាន់។","[Verse 2] — បន្តរឿង និងបន្ថែមអត្ថន័យ។","[Chorus] — ពង្រឹង Hook។","[Outro] — បញ្ចប់សាមញ្ញ។"],
+ story:["[Intro] — បង្កើតបរិយាកាស។","[Verse 1] — ចាប់ផ្តើមរឿង។","[Verse 2] — បង្ហាញការប្រែប្រួល។","[Bridge] — ចំណុចសម្រេចចិត្ត ឬការយល់ឃើញថ្មី។","[Final Chorus] — សារចុងក្រោយ។","[Outro] — បិទរឿង។"]};
+ out.textContent="LYRICS BLUEPRINT\nភាសា៖ "+document.getElementById("lyricsLanguage").value+"\nគំនិត៖ "+idea+"\n\n"+structures[document.getElementById("lyricsStructure").value].join("\n")+"\n\nគន្លឹះ៖ ប្រើពាក្យធម្មជាតិ កុំបង្ខំ rhyme រហូតបាត់អត្ថន័យ។ Chorus គួរមាន Hook ងាយចងចាំ។";
+}
+function insertLyricsStructure(){
+ const target=document.getElementById("lyrics"),kind=document.getElementById("lyricsStructure").value;
+ const maps={standard:"[Verse 1]\n\n[Pre-Chorus]\n\n[Chorus]\n\n[Verse 2]\n\n[Chorus]\n\n[Bridge]\n\n[Final Chorus]\n\n[Outro]",short:"[Verse 1]\n\n[Chorus]\n\n[Verse 2]\n\n[Chorus]\n\n[Outro]",story:"[Intro]\n\n[Verse 1]\n\n[Verse 2]\n\n[Bridge]\n\n[Final Chorus]\n\n[Outro]"};
+ if(target.value.trim()&&!confirm("ជំនួស Lyrics ដែលមានស្រាប់ដោយ Structure ថ្មីឬទេ? ចុច Cancel ដើម្បីរក្សា Lyrics ចាស់។"))return;
+ target.value=maps[kind];target.focus();
+}
+function buildSongDescription(){
+ const feeling=document.getElementById("descFeeling").value,sound=document.getElementById("descSound").value;
+ const style=document.getElementById("style").selectedOptions[0]?.text||"Original Pop";
+ const vocal=getSelected("vocal").replace(/^🎤\\s*/,"");
+ document.getElementById("songDescription").value="Create an original "+style+" song with a "+feeling+" emotional atmosphere. Use "+sound+". Feature "+vocal+" vocals with natural phrasing, clear pronunciation, expressive dynamics and a memorable chorus. Let the arrangement build naturally with the lyrics. Keep the melody and arrangement original; do not imitate existing songs or artists.";
+ document.getElementById("songDescription").focus();
+}
 </script>  
 </body>  
 </html>  
