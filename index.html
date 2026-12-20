@@ -5043,12 +5043,25 @@ async function buildSongDescription(){
  const feeling=document.getElementById("descFeeling").selectedOptions[0]?.text||"Sad / Heartbroken";
  const sound=document.getElementById("descSound").value;
  const target=document.getElementById("songDescription");
+ const previous=target.value;
+ if(previous.trim()&&!confirm("Song Description មានស្រាប់។ តើអ្នកចង់បង្កើត Draft ថ្មី ហើយជំនួសអត្ថបទចាស់ក្រោយពេលពិនិត្យឬទេ?"))return;
+ target.value=previous;
+ const out=document.getElementById("lyricsGuideOutput");
+ out.textContent="⏳ Sambath AI កំពុងវិភាគ Lyrics, Story, Mood និងឧបករណ៍ ដើម្បីរៀបចំ Song Description...";
  try {
-  target.value="⏳ AI កំពុងរៀបចំ Song Description...";
-  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story:document.getElementById("lyricsIdea").value.trim(),song_description:""});
-  target.value=answer; target.dispatchEvent(new Event("input",{bubbles:true}));
+  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story:document.getElementById("lyricsIdea").value.trim()});
+  if(!answer||!answer.trim())throw new Error("AI បានត្រឡប់មកវិញដោយគ្មាន Description។");
+  if(confirm("AI Description Draft រួចរាល់។ ចុច OK ដើម្បីដាក់ Draft ក្នុង Song Description Editor។")){
+   target.value=answer.trim();
+   target.dispatchEvent(new Event("input",{bubbles:true}));
+   out.textContent="✓ Song Description Draft ត្រូវបានដាក់ក្នុង Editor។ សូមអាន និងកែសម្រួលមុន Generate។";
+  }else{
+   target.value=previous;
+   out.textContent="បានរក្សា Song Description ចាស់ដដែល។ Draft ថ្មីមិនបានជំនួសទេ។";
+  }
  } catch(error) {
-  target.value="AI Description មិនទាន់អាចប្រើបាន៖ "+error.message+"\n\nសូមពិនិត្យ AI Provider Configuration នៅ Backend។";
+  target.value=previous;
+  out.textContent="⚠️ AI Description មិនទាន់អាចប្រើបាន៖ "+error.message+"\n\nអត្ថបទ Description ចាស់ត្រូវបានរក្សាទុក។";
  }
  target.focus();
 }
@@ -5160,7 +5173,7 @@ function runSongDoctorLocal(){
  ];
  out.textContent=linesReport.join("\n");
 }
-async async function runSongDoctor(){
+async function runSongDoctor(){
  const lyrics=document.getElementById("doctorLyrics").value.trim();
  const out=document.getElementById("doctorOutput");
  if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics ពេញលេញជាមុនសិន។";return;}
