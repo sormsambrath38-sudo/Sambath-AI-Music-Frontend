@@ -602,6 +602,58 @@ padding: 10px 17px;
 font-size: 12px;
 }
 
+/* Timed lyric synchronization controls */
+.full-player-sync-tools {
+  margin: -6px 0 14px;
+  padding: 11px 12px;
+  border: 1px solid rgba(195,160,105,.22);
+  border-radius: 13px;
+  background: rgba(10,9,8,.38);
+}
+#fullPlayerSyncHint {
+  margin: 0 0 9px;
+  color: #b9aa90;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.full-player-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.full-player-sync-actions button {
+  border: 1px solid rgba(195,160,105,.35);
+  border-radius: 18px;
+  padding: 8px 12px;
+  background: #28231b;
+  color: #ead8b5;
+  font-size: 11px;
+  font-weight: 700;
+}
+.full-player-sync-actions button:disabled { opacity: .45; }
+#fullPlayerSyncFinish { background: linear-gradient(145deg,#e2c895,#ad8952); color:#17130d; }
+#fullPlayerLyricsContent .lyric-line {
+  display: block;
+  padding: 5px 3px;
+  border-radius: 8px;
+  color: #aaa092;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+#fullPlayerLyricsContent .lyric-line.active {
+  color: #f2d69e;
+  background: rgba(198,163,108,.13);
+  font-weight: 800;
+  transform: scale(1.015);
+}
+#fullPlayerLyricsContent .lyric-line.sync-target {
+  color: #fff0c9;
+  outline: 1px dashed #c6a36c;
+  background: rgba(198,163,108,.16);
+}
+#fullPlayerLanguage.sync-ready { color: #e6c88f; }
+#fullPlayerLanguage.sync-needed { color: #b7a68a; }
+
 /* SMALL SCREEN SUPPORT */
 
 @media (max-height: 650px) {
@@ -1939,10 +1991,20 @@ aria-label="Playback progress"
 <button id="fullPlayerFavorite" type="button" aria-label="Favorite">♡</button>
 
   </div>    <div class="full-player-lyrics">  
-    <div class="full-player-section-title">  
-      <span>LYRICS · AUTO SCROLL</span>  
-      <span id="fullPlayerLanguage">AUTO</span>  
-    </div>  <div id="fullPlayerLyricsContent">  
+    <div class="full-player-section-title">
+      <span>LYRICS · SYNCED TO AUDIO</span>
+      <span id="fullPlayerLanguage">SYNC NEEDED</span>
+    </div>
+    <div class="full-player-sync-tools" id="fullPlayerSyncTools">
+      <p id="fullPlayerSyncHint" aria-live="polite">Sync lyrics once to make each line follow the actual song playback.</p>
+      <div class="full-player-sync-actions">
+        <button id="fullPlayerSyncStart" type="button">♫ Sync Lyrics</button>
+        <button id="fullPlayerSyncMark" type="button" hidden>Mark Next Line</button>
+        <button id="fullPlayerSyncFinish" type="button" hidden>Save Sync</button>
+        <button id="fullPlayerSyncCancel" type="button" hidden>Cancel</button>
+      </div>
+    </div>
+    <div id="fullPlayerLyricsContent">  
   <p class="lyrics-placeholder">  
     Lyrics will appear here when available.  
   </p>  
@@ -4080,14 +4142,13 @@ function updateFullPlayerProgress() {
 }  
   
 // Open Full Player  
-function openFullPlayer() {  
-  if (!fullPlayer || !currentMiniJob) return;  
-  
-  updateFullPlayerInfo();  
-  updateFullPlayerProgress();  
-  
-  fullPlayer.classList.add("active");  
-  fullPlayer.setAttribute("aria-hidden", "false");  
+function openFullPlayer() {
+  if (!fullPlayer || !currentMiniJob) return;
+  updateFullPlayerInfo();
+  updateFullPlayerProgress();
+  fullPlayer.classList.add("active");
+  fullPlayer.setAttribute("aria-hidden", "false");
+  loadFullPlayerLyricsData();
 }  
   
 // Close Full Player without stopping music  
@@ -6760,33 +6821,175 @@ document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
 /* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
 let fullPlayerLyricLines=[];
 let activeFullPlayerLyricIndex=-1;
+let fullPlayerLyricTimings = [];
+let fullPlayerSyncDraft = [];
+let fullPlayerSyncCursor = 0;
+let fullPlayerSyncMode = false;
+let fullPlayerLyricsLoadTask = "";
+
+function updateFullPlayerSyncStatus(message) {
+ const label=document.getElementById("fullPlayerLanguage");
+ const hint=document.getElementById("fullPlayerSyncHint");
+ const start=document.getElementById("fullPlayerSyncStart");
+ const mark=document.getElementById("fullPlayerSyncMark");
+ const finish=document.getElementById("fullPlayerSyncFinish");
+ const cancel=document.getElementById("fullPlayerSyncCancel");
+ const ready=fullPlayerLyricTimings.length>0 && !fullPlayerSyncMode;
+ if(label){
+  label.textContent=fullPlayerSyncMode
+   ? "SYNCING "+Math.min(fullPlayerSyncCursor+1,fullPlayerLyricLines.length)+" / "+fullPlayerLyricLines.length
+   : ready ? "AUTO SYNC" : "SYNC NEEDED";
+  label.classList.toggle("sync-ready",ready);
+  label.classList.toggle("sync-needed",!ready);
+ }
+ if(hint && message)hint.textContent=message;
+ if(start)start.hidden=fullPlayerSyncMode;
+ if(mark)mark.hidden=!fullPlayerSyncMode;
+ if(finish)finish.hidden=!fullPlayerSyncMode;
+ if(cancel)cancel.hidden=!fullPlayerSyncMode;
+ if(mark)mark.disabled=!fullPlayerSyncMode || fullPlayerSyncCursor>=fullPlayerLyricLines.length;
+ if(finish)finish.disabled=!fullPlayerSyncMode || fullPlayerSyncDraft.length===0;
+}
+
 function renderFullPlayerLyrics(rawLyrics){
  const container=document.getElementById("fullPlayerLyricsContent");
  if(!container)return;
- const text=String(rawLyrics||"").trim();
  container.replaceChildren();
- fullPlayerLyricLines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ fullPlayerLyricLines=String(rawLyrics||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  activeFullPlayerLyricIndex=-1;
  if(!fullPlayerLyricLines.length){
-  const empty=document.createElement("p");empty.className="lyrics-placeholder";empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);return;
+  const empty=document.createElement("p");empty.className="lyrics-placeholder";
+  empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);
+  fullPlayerLyricTimings=[];updateFullPlayerSyncStatus("This song has no saved lyrics to synchronize.");return;
  }
  fullPlayerLyricLines.forEach((line,index)=>{
-  const el=document.createElement("span");el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;container.appendChild(el);
+  const el=document.createElement("span");
+  el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;
+  el.title="Tap to jump to this line after synchronization";
+  el.addEventListener("click",()=>{
+   const timing=fullPlayerLyricTimings.find(item=>Number(item.line_index)===index);
+   if(timing && Number.isFinite(Number(timing.start_seconds)))miniAudio.currentTime=Number(timing.start_seconds);
+  });
+  container.appendChild(el);
  });
+ updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
+  ? "Lyrics are synchronized. The highlighted line follows the saved audio timestamps."
+  : "Sync lyrics once: play the song and tap “Mark Next Line” as each sung line begins.");
 }
 window.renderFullPlayerLyrics = renderFullPlayerLyrics;
+
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
- const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
- if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0)return;
- const next=Math.min(fullPlayerLyricLines.length-1,Math.floor((time/duration)*fullPlayerLyricLines.length));
+ if(!container||!fullPlayerLyricLines.length||!fullPlayerLyricTimings.length||fullPlayerSyncMode)return;
+ const time=Number(miniAudio.currentTime);
+ if(!Number.isFinite(time))return;
+ let next=-1;
+ for(const item of fullPlayerLyricTimings){
+  if(Number(item.start_seconds)<=time)next=Number(item.line_index);
+  else break;
+ }
  if(next===activeFullPlayerLyricIndex)return;
  activeFullPlayerLyricIndex=next;
  const lines=container.querySelectorAll(".lyric-line");
  lines.forEach((line,index)=>line.classList.toggle("active",index===next));
- const active=lines[next];
+ const active=next>=0?lines[next]:null;
  if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
 }
+
+async function loadFullPlayerLyricsData(){
+ const song=currentMiniJob;
+ if(!song?.task_id || !supabaseClient)return;
+ const taskId=String(song.task_id);
+ fullPlayerLyricsLoadTask=taskId;
+ try{
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+  const headers={Authorization:"Bearer "+session.access_token};
+  const [detailsResponse,timingResponse]=await Promise.all([
+   fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/details`,{headers}),
+   fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/lyrics-timing`,{headers})
+  ]);
+  const details=await detailsResponse.json();
+  const timing=await timingResponse.json();
+  if(String(currentMiniJob?.task_id)!==taskId || fullPlayerLyricsLoadTask!==taskId)return;
+  if(detailsResponse.ok && details.ok && details.song){
+   currentMiniJob.lyrics=details.song.lyrics||"";
+   renderFullPlayerLyrics(currentMiniJob.lyrics);
+  }else{
+   renderFullPlayerLyrics("");
+   updateFullPlayerSyncStatus("Could not load the saved lyrics for this song.");
+  }
+  if(timingResponse.ok && timing.ok && Array.isArray(timing.timings)){
+   fullPlayerLyricTimings=timing.timings.slice().sort((a,b)=>Number(a.line_index)-Number(b.line_index));
+   updateAutoLyrics();
+   updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
+    ? "Saved synchronization loaded. Lyrics follow the song as it plays."
+    : "No timing saved yet. Use Sync Lyrics to mark each line while listening.");
+  }else{
+   fullPlayerLyricTimings=[];
+   updateFullPlayerSyncStatus("Lyric sync storage is not ready yet. The backend migration must be applied first.");
+  }
+ }catch(error){
+  console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
+  updateFullPlayerSyncStatus("Could not load synchronized lyrics. Please refresh or try again.");
+ }
+}
+
+document.getElementById("fullPlayerSyncStart")?.addEventListener("click",async()=>{
+ if(!currentMiniJob?.task_id || !fullPlayerLyricLines.length){alert("សូមបើកបទដែលមាន Lyrics ជាមុនសិន។");return;}
+ if(fullPlayerLyricTimings.length && !confirm("ចាប់ផ្ដើម Sync ថ្មីនឹងជំនួសពេលវេលាចាស់។ បន្តទេ?"))return;
+ fullPlayerSyncMode=true;fullPlayerSyncDraft=[];fullPlayerSyncCursor=0;
+ miniAudio.currentTime=0;
+ updateFullPlayerSyncStatus("ចាក់បទចម្រៀង ហើយចុច Mark Next Line រាល់ពេលចាប់ផ្ដើមបន្ទាត់ថ្មី។");
+ try{await miniAudio.play();}catch(error){updateFullPlayerSyncStatus("ចុច Play ដើម្បីចាប់ផ្ដើមសំឡេង រួចសម្គាល់បន្ទាត់តាមពេលច្រៀង។");}
+ updateFullPlayerSyncStatus("កំពុង Sync៖ ស្តាប់ ហើយចុច Mark Next Line នៅពេលចាប់ផ្ដើមបន្ទាត់ទី 1។");
+});
+
+document.getElementById("fullPlayerSyncMark")?.addEventListener("click",()=>{
+ if(!fullPlayerSyncMode || fullPlayerSyncCursor>=fullPlayerLyricLines.length)return;
+ const seconds=Math.max(0,Number(miniAudio.currentTime)||0);
+ const previous=fullPlayerSyncDraft[fullPlayerSyncDraft.length-1];
+ if(previous && seconds<previous.start_seconds){alert("ពេលវេលាត្រូវតែទៅមុខតាមលំដាប់ Lyrics។");return;}
+ fullPlayerSyncDraft.push({line_index:fullPlayerSyncCursor,start_seconds:Math.round(seconds*100)/100});
+ fullPlayerSyncCursor++;
+ const container=document.getElementById("fullPlayerLyricsContent");
+ container?.querySelectorAll(".lyric-line").forEach((line,index)=>{
+  line.classList.toggle("sync-target",index===fullPlayerSyncCursor);
+  if(index===fullPlayerSyncCursor)line.scrollIntoView({behavior:"smooth",block:"center"});
+ });
+ updateFullPlayerSyncStatus(fullPlayerSyncCursor>=fullPlayerLyricLines.length
+  ? "សម្គាល់គ្រប់បន្ទាត់ហើយ។ ចុច Save Sync ដើម្បីរក្សាទុក។"
+  : "បានសម្គាល់ "+fullPlayerSyncCursor+" / "+fullPlayerLyricLines.length+" បន្ទាត់។ បន្តចុច Mark Next Line នៅពេលបន្ទាត់បន្ទាប់ចាប់ផ្ដើម។");
+});
+
+document.getElementById("fullPlayerSyncFinish")?.addEventListener("click",async()=>{
+ if(!fullPlayerSyncMode || !fullPlayerSyncDraft.length || !currentMiniJob?.task_id)return;
+ const button=document.getElementById("fullPlayerSyncFinish");
+ button.disabled=true;button.textContent="Saving...";
+ try{
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+  const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/lyrics-timing`,{
+   method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+   body:JSON.stringify({timings:fullPlayerSyncDraft})
+  });
+  const result=await response.json();
+  if(!response.ok || !result.ok)throw new Error(result.error||"Could not save lyric timing.");
+  fullPlayerLyricTimings=result.timings||fullPlayerSyncDraft;
+  fullPlayerSyncMode=false;fullPlayerSyncDraft=[];fullPlayerSyncCursor=0;
+  document.getElementById("fullPlayerLyricsContent")?.querySelectorAll(".lyric-line").forEach(line=>line.classList.remove("sync-target"));
+  updateAutoLyrics();
+  updateFullPlayerSyncStatus("បានរក្សាទុក Sync រួចរាល់។ ពេលចាក់បទនេះម្ដងទៀត Lyrics នឹងរត់តាមសំឡេង។");
+ }catch(error){alert(error.message);updateFullPlayerSyncStatus("Save failed. Your sync marks are still available; try Save Sync again.");}
+ finally{button.disabled=false;button.textContent="Save Sync";}
+});
+
+document.getElementById("fullPlayerSyncCancel")?.addEventListener("click",()=>{
+ fullPlayerSyncMode=false;fullPlayerSyncDraft=[];fullPlayerSyncCursor=0;
+ document.getElementById("fullPlayerLyricsContent")?.querySelectorAll(".lyric-line").forEach(line=>line.classList.remove("sync-target"));
+ updateFullPlayerSyncStatus("Sync cancelled. Previously saved timing remains unchanged.");
+});
 miniAudio.addEventListener("timeupdate",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata", () => {
