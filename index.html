@@ -2626,6 +2626,28 @@ function applyAppLanguage(){
 }
 
 document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
+// Membership selection is local-only until official prices and payment processing are enabled.
+(function initMembershipSelection(){
+ const grid=document.getElementById("accountPlanGrid");
+ const submit=document.getElementById("submitPlanRequest");
+ const status=document.getElementById("accountPlanStatus");
+ const selectedText=document.getElementById("membershipSelection");
+ if(!grid||!submit)return;
+ const labels={monthly:"ប្រចាំខែ · 1 ខែ",quarterly:"3 ខែ",half_year:"6 ខែ",yearly:"ប្រចាំឆ្នាំ · 12 ខែ"};
+ let selected="";
+ grid.querySelectorAll("[data-plan]").forEach(card=>card.addEventListener("click",()=>{
+  selected=card.dataset.plan||"";
+  grid.querySelectorAll("[data-plan]").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));});
+  submit.disabled=!selected;
+  if(selectedText)selectedText.textContent="អ្នកបានជ្រើសរើស៖ "+(labels[selected]||selected)+". តម្លៃ និង Credit នឹងបង្ហាញពេលគម្រោងត្រូវបានកំណត់ជាផ្លូវការ។";
+  if(status)status.textContent="គម្រោងត្រូវបានជ្រើសរើសនៅលើទំព័រនេះប៉ុណ្ណោះ។ មិនទាន់មានការបញ្ជាទិញ ឬការទូទាត់ទេ។";
+ }));
+ submit.addEventListener("click",()=>{
+  if(!selected)return;
+  if(!window.supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
+  if(status)status.textContent="បានជ្រើសរើស "+(labels[selected]||selected)+"។ ប្រព័ន្ធទូទាត់មិនទាន់បើកទេ ដូច្នេះមិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+ });
+})();
 // Supabase Auth password controls.
 function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
 document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";const confirm=document.getElementById("accountConfirmPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);if(password!==confirm)return setAccountSecurityMessage(getAppLanguage()==="en"?"The passwords do not match.":"Password ទាំងពីរមិនដូចគ្នាទេ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";document.getElementById("accountConfirmPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
