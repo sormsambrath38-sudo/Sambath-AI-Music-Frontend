@@ -1428,32 +1428,32 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
     <div class="card"><div class="icon">🎤</div><h3>Vocal</h3><p>ជ្រើស Male, Female ឬ Duet តាមបទដែលអ្នកចង់បាន។</p></div>  
     <div class="card"><div class="icon">🎚️</div><h3>Style</h3><p>កំណត់ Mood, Music Style និង Tempo មុនពេល Generate។</p></div>  
   </div>    <div id="builder" class="builder">  <button type="button" class="small"  
-  onclick="backToCreationChoices()">  
+  id="createBackButton" onclick="backToCreationChoices()">  
   ← ត្រឡប់ទៅជ្រើសរើស  
 </button>  
 
 <div class="section-title">  
-  <h2>🎼 បង្កើតចម្រៀង</h2>  
+  <h2 id="createHeading">🎼 បង្កើតចម្រៀង</h2>  
 </div>  
 
 <div class="field">  
-  <label>ចំណងជើងបទចម្រៀង</label>  
+  <label id="createTitleLabel">ចំណងជើងបទចម្រៀង</label>  
   <input id="title" placeholder="ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន">  
 </div>  
 
 <div class="field">  
-  <label>Lyrics</label>  
+  <label id="createLyricsLabel">Lyrics</label>  
   <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>
   <div class="card" id="lyricsAssistant" style="margin-top:10px">
 <h3>✍️ Lyrics Writing Assistant</h3>
 <p class="note">ជំនួយរៀបចំគំនិត និងរចនាសម្ព័ន្ធ Lyrics។ អ្នកអាចកែគ្រប់ពាក្យបាន។</p>
-<label for="lyricsIdea">រឿងរ៉ាវ ឬសារសំខាន់</label>
+<label id="lyricsIdeaLabel" for="lyricsIdea">រឿងរ៉ាវ ឬសារសំខាន់</label>
 <textarea id="lyricsIdea" rows="2" placeholder="ឧ. ស្រឡាញ់គ្នា តែត្រូវបែកគ្នាដោយសារចម្ងាយ..."></textarea>
 <div class="row">
-<div><label for="lyricsLanguage">ភាសា Lyrics</label><select id="lyricsLanguage"><option>Khmer</option><option>English</option><option>Khmer-English</option><option>Other / Multilingual</option></select></div>
-<div><label for="lyricsStructure">រចនាសម្ព័ន្ធ</label><select id="lyricsStructure"><option value="standard">Verse 1 → Pre-Chorus → Chorus → Verse 2 → Chorus → Bridge → Final Chorus → Outro</option><option value="short">Verse 1 → Chorus → Verse 2 → Chorus → Outro</option><option value="story">Intro → Verse 1 → Verse 2 → Bridge → Final Chorus → Outro</option></select></div>
+<div><label id="lyricsLanguageLabel" for="lyricsLanguage">ភាសា Lyrics</label><select id="lyricsLanguage"><option>Khmer</option><option>English</option><option>Khmer-English</option><option>Other / Multilingual</option></select></div>
+<div><label id="lyricsStructureLabel" for="lyricsStructure">រចនាសម្ព័ន្ធ</label><select id="lyricsStructure"><option value="standard">Verse 1 → Pre-Chorus → Chorus → Verse 2 → Chorus → Bridge → Final Chorus → Outro</option><option value="short">Verse 1 → Chorus → Verse 2 → Chorus → Outro</option><option value="story">Intro → Verse 1 → Verse 2 → Bridge → Final Chorus → Outro</option></select></div>
 </div>
-<div class="actions"><button type="button" class="small" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
+<div class="actions"><button type="button" class="small" id="lyricsGuideButton" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" id="lyricsDraftButton" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" id="lyricsInsertButton" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
 </div>
   <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
@@ -1463,34 +1463,34 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 </div>  
 
 <div class="field">  
-  <label>🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង</label>  
+  <label id="songDescriptionLabel">🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង</label>  
   <textarea  
     id="songDescription"  
     rows="5"  
     placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន..."  
   ></textarea>  
-  <small class="note">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
-<div class="card" style="margin-top:10px">
+  <small class="note" id="songDescriptionHint">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
+<div class="card" id="songDescriptionBuilder" style="margin-top:10px">
 <h3>🎼 Song Description Builder</h3>
 <p class="note">ជ្រើសអារម្មណ៍ និងសំឡេង ដើម្បីបង្កើតសេចក្តីពិពណ៌នាគំរូដែលអាចកែបាន។</p>
 <div class="row">
-<div><label for="descFeeling">អារម្មណ៍</label><select id="descFeeling"><option value="sad and heartfelt">Sad / Heartbroken</option><option value="warm and romantic">Romantic</option><option value="hopeful and uplifting">Hopeful</option><option value="joyful and energetic">Joyful</option><option value="nostalgic and longing">Nostalgic</option><option value="dark and mysterious">Dark</option></select></div>
-<div><label for="descSound">សំឡេង និងឧបករណ៍</label><select id="descSound"><option value="gentle piano, expressive guitar, warm strings and restrained drums">Piano + Guitar + Strings</option><option value="acoustic guitar, soft piano and organic percussion">Acoustic</option><option value="modern synths, punchy drums and deep bass">Modern Pop / EDM</option><option value="blues guitar, mellow piano and slow soulful drums">Rainy Bar / Blues</option><option value="cinematic strings, piano and gradual orchestral build">Cinematic</option><option value="traditional folk instruments blended with modern production">Traditional Fusion</option></select></div>
+<div><label id="descFeelingLabel" for="descFeeling">អារម្មណ៍</label><select id="descFeeling"><option value="sad and heartfelt">Sad / Heartbroken</option><option value="warm and romantic">Romantic</option><option value="hopeful and uplifting">Hopeful</option><option value="joyful and energetic">Joyful</option><option value="nostalgic and longing">Nostalgic</option><option value="dark and mysterious">Dark</option></select></div>
+<div><label id="descSoundLabel" for="descSound">សំឡេង និងឧបករណ៍</label><select id="descSound"><option value="gentle piano, expressive guitar, warm strings and restrained drums">Piano + Guitar + Strings</option><option value="acoustic guitar, soft piano and organic percussion">Acoustic</option><option value="modern synths, punchy drums and deep bass">Modern Pop / EDM</option><option value="blues guitar, mellow piano and slow soulful drums">Rainy Bar / Blues</option><option value="cinematic strings, piano and gradual orchestral build">Cinematic</option><option value="traditional folk instruments blended with modern production">Traditional Fusion</option></select></div>
 </div>
-<button type="button" class="small" onclick="buildSongDescription()">✨ បង្កើត Description គំរូ</button>
+<button type="button" class="small" id="buildDescriptionButton" onclick="buildSongDescription()">✨ បង្កើត Description គំរូ</button>
 </div>  
 </div>  
 
 <div class="row">  
   <div>  
-    <label>Vocal</label>  
+    <label id="vocalLabel">Vocal</label>  
     <div class="choice" id="vocal">  
       <button class="selected">🎤 Male</button><button>🎤 Female</button><button>🎤 Duet</button>  
     </div>  
   </div>  
 
   <div>  
-    <label>Mood</label>  
+    <label id="moodLabel">Mood</label>  
     <select id="mood">  
       <option value="auto">AI Emotion Match — match the lyrics</option>
       <option value="joyful">Joyful / Happy</option>
@@ -1508,7 +1508,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
   
 <div class="row">  
   <div>  
-    <label>Music Style</label>  
+    <label id="musicStyleLabel">Music Style</label>  
     <select id="style">  
       <option value="Khmer Emotional Pop">Khmer Emotional Pop</option>
       <option value="Dance Pop / EDM">Dance Pop / EDM</option>
@@ -1529,7 +1529,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
   </div>  
 
   <div>  
-    <label>Tempo</label>  
+    <label id="tempoLabel">Tempo</label>  
     <select id="tempo">  
       <option>Slow • 60–70 BPM</option>  
       <option>Medium • 80–100 BPM</option>  
@@ -1539,7 +1539,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 </div>
 
 <div class="field">
-  <label for="vocalLanguage">Singing Language / ភាសាច្រៀង</label>
+  <label id="vocalLanguageLabel" for="vocalLanguage">Singing Language / ភាសាច្រៀង</label>
   <select id="vocalLanguage">
     <option value="auto">Auto-detect from Lyrics</option>
     <option value="km">Khmer / ភាសាខ្មែរ</option>
@@ -1552,11 +1552,11 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
     <option value="es">Spanish</option>
     <option value="fr">French</option>
   </select>
-  <small style="display:block;margin-top:6px;color:var(--muted)">ជ្រើសភាសាដែលត្រូវច្រៀង។ Auto-detect ជួយកំណត់តាមអក្សរ Lyrics ប៉ុន្តែមិនធានាការបញ្ចេញសំឡេងត្រឹមត្រូវគ្រប់ភាសាទេ។</small>
+  <small id="vocalLanguageHint" style="display:block;margin-top:6px;color:var(--muted)">ជ្រើសភាសាដែលត្រូវច្រៀង។ Auto-detect ជួយកំណត់តាមអក្សរ Lyrics ប៉ុន្តែមិនធានាការបញ្ចេញសំឡេងត្រឹមត្រូវគ្រប់ភាសាទេ។</small>
 </div>
 
 <div class="field">
-  <label for="songDuration">Song Duration</label>
+  <label id="songDurationLabel" for="songDuration">Song Duration</label>
   <select id="songDuration">
     <option value="0">AI Auto (based on lyrics)</option>
     <option value="120">2 minutes</option><option value="180">3 minutes</option>
@@ -1569,7 +1569,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 </div>
 
 <div class="field">  
-  <label>Instrumental</label>  
+  <label id="instrumentalLabel">Instrumental</label>  
   <div class="choice" id="instrumental">  
     <button class="selected">🎤 Vocal Song</button>  
     <button>🎹 Instrumental Only</button>  
@@ -1578,10 +1578,10 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
       
 <div class="field" id="rightsDeclaration" style="margin:16px 0;padding:14px;border:1px solid var(--accent);border-radius:12px">
   <strong>🛡️ Originality & Copyright Protection</strong>
-  <p class="note" style="margin:8px 0">SAMBATH AI MUSIC មិនអនុញ្ញាតឱ្យបង្កើត Cover ឬចម្លងបទចម្រៀងដែលមានសិទ្ធិអ្នកដទៃទេ។ សូមប្រើតែ Lyrics និងសម្ភារៈដែលអ្នកជាម្ចាស់ ឬមានការអនុញ្ញាតត្រឹមត្រូវ។</p>
+  <p class="note" id="rightsDeclarationText" style="margin:8px 0">SAMBATH AI MUSIC មិនអនុញ្ញាតឱ្យបង្កើត Cover ឬចម្លងបទចម្រៀងដែលមានសិទ្ធិអ្នកដទៃទេ។ សូមប្រើតែ Lyrics និងសម្ភារៈដែលអ្នកជាម្ចាស់ ឬមានការអនុញ្ញាតត្រឹមត្រូវ។</p>
   <label style="display:flex;gap:10px;align-items:flex-start">
     <input type="checkbox" id="rightsConfirmed" style="margin-top:4px">
-    <span>ខ្ញុំបញ្ជាក់ថា ខ្ញុំមានសិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈដែលបានផ្ដល់ ហើយសំណើនេះមិនមែនជា Cover ឬការចម្លងបទដែលមានសិទ្ធិអ្នកដទៃទេ។</span>
+    <span id="rightsConfirmText">ខ្ញុំបញ្ជាក់ថា ខ្ញុំមានសិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈដែលបានផ្ដល់ ហើយសំណើនេះមិនមែនជា Cover ឬការចម្លងបទដែលមានសិទ្ធិអ្នកដទៃទេ។</span>
   </label>
 </div>
 <button type="button" class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>  
