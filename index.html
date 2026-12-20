@@ -913,8 +913,65 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .home-tool label{display:block;margin:12px 0 6px;font-weight:700}
 #doctorOutput{padding:14px;border:1px solid rgba(212,175,115,.35);border-radius:12px;background:rgba(255,255,255,.035);line-height:1.7;overflow-wrap:anywhere}
 #creationAssistPanel[hidden],.home-tool[hidden]{display:none!important}
+
+/* ACCOUNT PLANS + PROFILE COVER */
+.account-cover{position:relative;min-height:168px;border:1px solid rgba(212,175,115,.5);border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#3a2c1b,#15120e);margin:14px 0 18px;display:flex;align-items:flex-end}
+.account-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.account-cover.has-image img{display:block}
+.account-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090806d9,transparent 75%)}
+.account-cover-content{position:relative;z-index:1;padding:16px;width:100%}
+.account-cover-content strong{display:block;font-size:18px;color:#f2dfb8}
+.account-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.account-plan{background:#17140f;border:1px solid #5b4930;border-radius:14px;padding:14px;color:#f5f0e7;text-align:left}
+.account-plan:focus,.account-plan.selected{border-color:#e0c28b;box-shadow:0 0 0 1px #e0c28b inset}
+.account-plan b{display:block;color:#e6ce9d;margin-bottom:6px}
+.account-plan span{font-size:12px;color:#b8ad9a;line-height:1.5}
+.account-credit-box{margin-top:14px;padding:14px;border:1px solid #5b4930;border-radius:14px;background:#17140f}
+.account-credit-box strong{color:#e6ce9d}
+.account-status{font-size:12px;line-height:1.6;color:#c6a36c;margin-top:9px}
+@media(max-width:520px){.account-plan-grid{grid-template-columns:1fr}.account-cover{min-height:145px}}
+/* Keep mini player above the persistent four-tab bar */
+@media(max-width:720px){
+ #miniPlayer{bottom:calc(82px + env(safe-area-inset-bottom));left:8px;right:8px;padding:8px 10px 5px}
+ #miniPlayerProgress{margin:3px 0 0;height:13px}
+ .mini-player-time{font-size:9px}
+ main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+}
+/* Full-player artwork and lyrics use matching content width */
+.full-player-song{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
+.full-player-cover{width:100%;max-width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px}
+#fullPlayerArtwork{width:100%;height:100%;object-fit:cover}
+.full-player-lyrics{width:100%;max-width:100%;min-width:0}
+#fullPlayerLyricsContent .lyric-line{display:block;padding:3px 4px;color:#bdb4a4;transition:color .2s,transform .2s}
+#fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;transform:scale(1.025);text-shadow:0 0 16px #d6b87955}
+
 </style>  
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// Account cover preview (local preview only; server persistence requires profile storage setup).
+const accountCoverInput=document.getElementById("accountCoverFile");
+if(accountCoverInput){
+ accountCoverInput.addEventListener("change",()=>{
+  const file=accountCoverInput.files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){alert("សូមប្រើ JPG, PNG ឬ WEBP ទំហំមិនលើស 5MB។");accountCoverInput.value="";return;}
+  const reader=new FileReader();
+  reader.onload=()=>{const image=document.getElementById("accountCoverImage"),cover=document.getElementById("accountCover");image.src=reader.result;cover.classList.add("has-image");};
+  reader.readAsDataURL(file);
+ });
+}
+let selectedAccountPlan="";
+document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
+ selectedAccountPlan=button.dataset.plan||"";
+ document.querySelectorAll(".account-plan").forEach(item=>item.classList.toggle("selected",item===button));
+ document.getElementById("accountPlanStatus").textContent="បានជ្រើសរើសគម្រោង។ ចុច Submit ដើម្បីបញ្ជូនសំណើប៉ុណ្ណោះ—មិនទាន់មានការទូទាត់ ឬកាត់ Credit ទេ។";
+}));
+document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
+ const status=document.getElementById("accountPlanStatus");
+ if(!selectedAccountPlan){status.textContent="សូមជ្រើសរើសគម្រោងមួយជាមុនសិន។";return;}
+ if(!supabaseClient){status.textContent="Supabase មិនទាន់ភ្ជាប់។ សំណើមិនត្រូវបានរក្សាទុកទេ។";return;}
+ status.textContent="បានជ្រើសរើសគម្រោង ប៉ុន្តែ Payment/Subscription API និងតារាងរក្សាទុកសំណើមិនទាន់បានបង្កើត។ មិនមានការកាត់ប្រាក់ ឬ Credit ទេ។";
+});
+
+</script>  
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>  
@@ -1306,7 +1363,16 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   </div>  
 </section>  <section id="account" class="view">  
   <div class="section-title"><h2>👤 Account</h2></div>  
-  <div class="builder">  
+  <div class="builder">
+    <div class="account-cover" id="accountCover">
+      <img id="accountCoverImage" alt="Account cover image">
+      <div class="account-cover-content">
+        <strong id="accountDisplayName">SAMBATH AI MUSIC MEMBER</strong>
+        <label for="accountCoverFile" style="margin:8px 0 0;display:inline-block;cursor:pointer">📷 ជ្រើសរូប Cover</label>
+        <input id="accountCoverFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="note">រូបភាពបង្ហាញជាមុនក្នុងឧបករណ៍នេះ។ ការរក្សាទុកលើ Server ត្រូវការការភ្ជាប់ Storage Profile Cover។</div>
+      </div>
+    </div>
     <div id="authStatus" class="note">សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។</div>  
     <div id="authForms">  
       <div class="row">  
@@ -1331,6 +1397,24 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
       <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>  
       <button class="small" id="logoutBtn">Logout</button>  
     </div>  
+  </div>
+  <div class="builder" style="margin-top:16px">
+    <h3 style="margin:0;color:#e6ce9d">💳 Membership & Credit Plans</h3>
+    <p class="note">ជ្រើសរើសរយៈពេលគម្រោង។ តម្លៃ និងការទូទាត់នឹងបង្ហាញតែពេល Owner កំណត់ផែនការ និង Payment Gateway ជាផ្លូវការ។ មិនមានការកាត់ប្រាក់ ឬ Credit ពេលចុចជ្រើសរើសទេ។</p>
+    <div class="account-plan-grid" id="accountPlanGrid">
+      <button type="button" class="account-plan" data-plan="monthly"><b>ប្រចាំខែ · 1 Month</b><span>បន្តសេវាកម្មរៀងរាល់ខែ</span></button>
+      <button type="button" class="account-plan" data-plan="quarterly"><b>3 Months</b><span>គម្រោងរយៈពេល 3 ខែ</span></button>
+      <button type="button" class="account-plan" data-plan="half_year"><b>6 Months</b><span>គម្រោងរយៈពេលកន្លះឆ្នាំ</span></button>
+      <button type="button" class="account-plan" data-plan="yearly"><b>1 Year</b><span>គម្រោងរយៈពេលមួយឆ្នាំ</span></button>
+    </div>
+    <button class="primary" id="submitPlanRequest" type="button" style="margin-top:14px;width:100%">បញ្ជូនសំណើគម្រោង (Submit)</button>
+    <div id="accountPlanStatus" class="account-status" aria-live="polite">សូម Login រួចជ្រើសរើសគម្រោង។ ការបញ្ជូនសំណើនឹងមិនកាត់ Credit ឬប្រាក់ទេ។</div>
+    <div class="account-credit-box">
+      <strong>🪙 Credit Wallet</strong>
+      <div id="accountCreditBalance" style="font-size:22px;margin-top:5px">— Credits</div>
+      <div id="accountCreditStatus" class="note">Login ដើម្បីមើល Credit balance។</div>
+      <div class="note">Credit ត្រូវកាត់តែពេល Generation ត្រូវបានបញ្ជាក់ និង Backend អនុម័ត transaction ប៉ុណ្ណោះ។ ការបរាជ័យត្រូវមាន refund/ledger entry មិនត្រូវកាត់ពី Browser ដោយផ្ទាល់។</div>
+    </div>
   </div>
   <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)">
     <h3>🛡️ Rights & Originality Policy</h3>
