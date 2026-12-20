@@ -1867,7 +1867,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
     </div>  
   </div>  
 </section>  <section id="account" class="view">  
-  <div class="section-title"><h2>👤 Account</h2></div>  
+  <div class="section-title"><h2>👤 Account</h2><button class="small" id="toggleAccountSettings" type="button" aria-controls="accountSettingsPanel" aria-expanded="false" disabled>⚙️ Settings</button></div>  
   <div class="builder">
     <div class="account-profile-shell">
       <div class="account-cover account-image-picker" id="accountCover" role="button" tabindex="0" aria-label="Choose profile cover photo">
@@ -2944,6 +2944,17 @@ document.getElementById('accountLanguageSelect')?.addEventListener('change',even
   }
  });
 })();
+// Keep Account Settings in one dedicated gear-menu panel; do not expand it automatically on every login.
+document.getElementById("toggleAccountSettings")?.addEventListener("click",()=>{
+ const panel=document.getElementById("accountSettingsPanel");
+ const button=document.getElementById("toggleAccountSettings");
+ if(!panel||!button||button.disabled)return;
+ const opening=panel.hidden;
+ panel.hidden=!opening;
+ button.setAttribute("aria-expanded",String(opening));
+ button.textContent=opening?"✕ Close Settings":"⚙️ Settings";
+ if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
 // Supabase Auth password controls.
 function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
 document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";const confirm=document.getElementById("accountConfirmPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);if(password!==confirm)return setAccountSecurityMessage(getAppLanguage()==="en"?"The passwords do not match.":"Password ទាំងពីរមិនដូចគ្នាទេ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";document.getElementById("accountConfirmPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
@@ -2956,7 +2967,7 @@ function setAuthMessage(message, kind="") {
   el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");  
 }  
 function showSignedOut() {
-  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;  
+  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=true;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}  
   document.getElementById("authForms").style.display = "block";
   document.getElementById("signedInBox").classList.remove("show");
   document.getElementById("adminDashboard").classList.remove("show");
@@ -3077,7 +3088,7 @@ async function refreshAuthState() {
     return;  
   }  
   document.getElementById("authForms").style.display = "none";
-  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=false;
+  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=false;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}
   const settingsEmail=document.getElementById("accountSettingsEmail");if(settingsEmail)settingsEmail.textContent=session.user.email||"—";
   const settingsCreated=document.getElementById("accountSettingsCreated");if(settingsCreated){const created=session.user.created_at?new Date(session.user.created_at):null;settingsCreated.textContent=created&&!Number.isNaN(created.getTime())?created.toLocaleDateString(getAppLanguage()==="km"?"km-KH":"en-US",{year:"numeric",month:"short",day:"numeric"}):"—";}
   document.getElementById("signedInBox").classList.add("show");
