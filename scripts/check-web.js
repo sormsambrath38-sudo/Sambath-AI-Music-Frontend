@@ -29,6 +29,11 @@ const checks = [
   [html.includes('id="accountAvatarFile"'), "account profile photo upload control"],
   [html.includes('id="accountProfileEditor"'), "account profile editor"],
   [html.includes('id="saveAccountProfile"'), "account profile save action"],
+  [html.includes('id="createBackButton"'), "localized Create Studio back button"],
+  [html.includes('id="vocalLanguage"'), "song vocal language selector"],
+  [html.includes('SAMBATH AI MUSIC — Create Studio bilingual UI'), "Create Studio bilingual localization"],
+  [html.includes('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>'), "Supabase client loaded as external script"],
+
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
