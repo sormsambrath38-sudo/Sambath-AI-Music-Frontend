@@ -898,6 +898,15 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .cf-compose textarea{min-height:95px}
 .cf-primary:disabled,.cf-file:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:700px){.nav{height:60px;padding:0 12px}.navlinks button{font-size:11px;padding:9px 1px}.lang{display:flex;gap:2px}.logo{font-size:13px}.cards{grid-template-columns:1fr}.home-tool{padding:14px}}
+
+/* Fixed four-tab mobile navigation with safe-area support */
+@media(max-width:720px){
+  .nav{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 10px 0}
+  .navlinks{position:fixed;left:0;right:0;bottom:0;z-index:1500;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(12,11,10,.97);border-top:1px solid rgba(212,175,115,.35);backdrop-filter:blur(14px)}
+  .navlinks button{min-width:0;padding:9px 2px;font-size:11px;white-space:nowrap}
+  main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
+  .footer{margin-bottom:calc(78px + env(safe-area-inset-bottom))}
+}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 </head>  
@@ -1070,6 +1079,22 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   </button>  
 
 </div>
+<div id="creationAssistPanel" class="card" hidden style="max-width:760px;margin:0 auto 24px">
+  <h3 id="creationAssistTitle">💭 Story Assistant</h3>
+  <p id="creationAssistHelp" class="note"></p>
+  <label for="creationAssistStory">រឿងរ៉ាវ / គំនិត / អារម្មណ៍</label>
+  <textarea id="creationAssistStory" rows="4" placeholder="សរសេរអ្វីដែលអ្នកចង់ប្រាប់តាមរយៈបទចម្រៀង..."></textarea>
+  <div class="row">
+    <div><label for="creationAssistLanguage">ភាសា Lyrics</label><select id="creationAssistLanguage"><option>Khmer</option><option>English</option><option>Khmer-English</option><option>Other / Multilingual</option></select></div>
+    <div><label for="creationAssistMood">អារម្មណ៍សំខាន់</label><select id="creationAssistMood"><option value="sad">Sad / Heartbroken</option><option value="romantic">Romantic</option><option value="hopeful">Hopeful</option><option value="joyful">Joyful</option><option value="nostalgic">Nostalgic</option><option value="dark">Dark</option></select></div>
+  </div>
+  <div id="creationAssistOutput" class="note" aria-live="polite"></div>
+  <div class="actions">
+    <button type="button" class="primary" id="creationAssistAction" onclick="applyCreationAssist()">បន្ត →</button>
+    <button type="button" class="small" onclick="document.getElementById('creationAssistPanel').hidden=true">បិទ</button>
+  </div>
+  <p class="note">ចំណាំ៖ នេះជាឧបករណ៍រៀបចំគំនិតក្នុងកម្មវិធី មិនមែនការបង្កើត Lyrics ដោយ AI Model ទេ។</p>
+</div>
 
   </div>    <!-- ===== END CHOOSE CREATION ===== -->    <div class="hero">  
     <div class="badge">SAMBATH AI MUSIC • V1</div>  
@@ -1097,7 +1122,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="field">  
   <label>Lyrics</label>  
   <textarea id="lyrics" placeholder="Paste Lyrics របស់អ្នកនៅទីនេះ..."></textarea>
-  <button type="button" class="small" <div class="card" id="lyricsAssistant" style="margin-top:10px">
+  <div class="card" id="lyricsAssistant" style="margin-top:10px">
 <h3>✍️ Lyrics Writing Assistant</h3>
 <p class="note">ជំនួយរៀបចំគំនិត និងរចនាសម្ព័ន្ធ Lyrics។ អ្នកអាចកែគ្រប់ពាក្យបាន។</p>
 <label for="lyricsIdea">រឿងរ៉ាវ ឬសារសំខាន់</label>
@@ -1109,7 +1134,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="actions"><button type="button" class="small" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
 </div>
-id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
+  <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
   <div id="vocalFlowPreview" class="note" aria-live="polite" style="margin-top:8px">
     AI Emotion Match នឹងប្រើរចនាសម្ព័ន្ធ Lyrics ដើម្បីណែនាំការច្រៀងតាមផ្នែក។ សូមបញ្ចូល Lyrics រួចចុច Analyze។
   </div>
@@ -1633,16 +1658,27 @@ function selectCreation(type) {
   const builder = document.getElementById('builder');  
   const status = document.getElementById('status');  
   
-  if (type === 'story' || type === 'ai') {  
-    alert(  
-      type === 'story'  
-        ? 'មុខងារ I Have a Story កំពុងរៀបចំ។ យើងនឹងបង្កើត Story Intelligence ជាបន្តបន្ទាប់។'  
-        : 'មុខងារ AI Help Me Choose កំពុងរៀបចំ។'  
-    );  
-    return;  
-  }  
-  
-  if (!chooser || !builder) return;  
+  if (!chooser || !builder) return;
+
+  if (type === 'story' || type === 'ai') {
+    const panel = document.getElementById('creationAssistPanel');
+    const heading = document.getElementById('creationAssistTitle');
+    const help = document.getElementById('creationAssistHelp');
+    const action = document.getElementById('creationAssistAction');
+    if (!panel) return;
+    panel.dataset.mode = type;
+    heading.textContent = type === 'story' ? '💭 រៀបចំរឿងរ៉ាវរបស់អ្នក' : '🤖 ជំនួយជ្រើសរើសទិសដៅចម្រៀង';
+    help.textContent = type === 'story'
+      ? 'សរសេររឿងពិត ឬអារម្មណ៍ដែលអ្នកចង់បម្លែងជាបទចម្រៀង។ ឧបករណ៍នេះនឹងរៀបចំគំនិត ហើយបញ្ជូនទៅ Lyrics Assistant។'
+      : 'សរសេរគំនិត ហើយជ្រើសអ្វីដែលសំខាន់បំផុត។ ប្រព័ន្ធនឹងផ្តល់ទិសដៅជាគំរូ ដើម្បីអ្នកពិនិត្យ និងកែសម្រួល។';
+    action.textContent = type === 'story' ? 'រៀបចំ Story និងបន្ត →' : 'ណែនាំទិសដៅ និងបន្ត →';
+    panel.hidden = false;
+    panel.scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('creationAssistStory')?.focus();
+    return;
+  }
+  const panel = document.getElementById('creationAssistPanel');
+  if (panel) panel.hidden = true;  
   
   chooser.style.display = 'none';  
   if (hero) hero.style.display = 'none';  
@@ -1665,6 +1701,34 @@ function selectCreation(type) {
   });  
 }  
   
+function applyCreationAssist() {
+  const story = document.getElementById('creationAssistStory').value.trim();
+  const mode = document.getElementById('creationAssistPanel').dataset.mode;
+  const output = document.getElementById('creationAssistOutput');
+  if (!story) { output.textContent = 'សូមសរសេររឿងរ៉ាវ ឬគំនិតជាមុនសិន។'; return; }
+  const mood = document.getElementById('creationAssistMood').value;
+  const language = document.getElementById('creationAssistLanguage').value;
+  const moodMap = {
+    sad: 'Sad / Heartbroken', romantic: 'Romantic / Tender Love',
+    hopeful: 'Hopeful / Inspirational', joyful: 'Joyful / Happy',
+    nostalgic: 'Nostalgic / Longing', dark: 'Dark / Mysterious'
+  };
+  document.getElementById('lyricsIdea').value = story;
+  document.getElementById('lyricsLanguage').value = language;
+  document.getElementById('mood').value = mood;
+  document.getElementById('lyricsGuideOutput').textContent =
+    'STORY NOTES\\nCore idea: ' + story + '\\nMood: ' + moodMap[mood] +
+    '\\nLanguage: ' + language +
+    '\\n\\nSuggested direction: បើកបទដោយរូបភាព ឬហេតុការណ៍ជាក់លាក់ បន្តបង្ហាញអារម្មណ៍នៅ Verse ហើយដាក់សារសំខាន់ក្នុង Chorus។';
+  document.getElementById('creationAssistPanel').hidden = true;
+  document.getElementById('chooseCreation').style.display = 'none';
+  document.getElementById('builder').style.display = 'block';
+  document.getElementById('status').textContent = mode === 'story'
+    ? 'Story ត្រូវបានបញ្ជូនទៅ Lyrics Assistant។ សូមបង្កើត Lyrics ដោយខ្លួនឯង និងពិនិត្យមុន Generate។'
+    : 'បានរៀបចំទិសដៅដំបូង។ សូមពិនិត្យ Mood, Language, Lyrics និង Music Style មុន Generate។';
+  document.getElementById('lyricsIdea').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
 function backToCreationChoices() {  
   const chooser = document.getElementById('chooseCreation');  
   const hero = document.querySelector('#create .hero');  
