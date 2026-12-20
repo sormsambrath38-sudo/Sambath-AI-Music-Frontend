@@ -96,6 +96,9 @@ const checks = [
  [html.includes('body.sambath-keyboard-open #appBottomNavigation') && html.includes('body.sambath-keyboard-open #miniPlayer'), "bottom navigation and Mini Player hide while mobile keyboard is open"],
  [html.includes('window.visualViewport') && html.includes('installMobileKeyboardLayout'), "mobile keyboard visibility is detected using the visual viewport"],
  [html.includes('AI Assistant API route /api/v1/assistant') && html.includes('Render បាន Deploy Backend branch'), "AI Assistant HTTP 404 explains the required Render backend deployment check"],
+  [html.includes('id="accountCreditPolicy"') && html.includes('creditPolicy:"Credits are only deducted after a generation is confirmed') && html.includes('planSubmit:"Submit Plan Request"'), "Credit wallet and plan request messages have Khmer/English translations"],
+  [html.includes('Your request has NOT been sent. No payment or credits were taken.') && html.includes('Plan selected. Press Submit to send a request only.'), "Membership UI clearly states that no request, payment or credit deduction is processed"],
+  [html.includes('s(".home-action-card:nth-child(3) p","doctorCard")') && html.includes('doctorOpen:"Review Lyrics →"') && html.includes('.home-action-card h3{display:block;width:100%'), "Home feature cards use bilingual descriptions and clearer title hierarchy"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
