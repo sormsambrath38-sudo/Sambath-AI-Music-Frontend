@@ -5985,7 +5985,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 <script>
 /* SAMBATH AI MUSIC — Create Studio bilingual UI (Khmer / English) */
 (function(){
- const KEY="sambath_ai_music_ui_language";
  const dictionaries={
   en:{
    navHome:"Home",navCreate:"Create",navSongs:"My Songs",navAccount:"Account",
@@ -6065,11 +6064,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   }
  };
  function currentLanguage(){return window.getAppLanguage?window.getAppLanguage():"en";}
- function setAppLanguage(language){
-  if(!dictionaries[language])return;
-  localStorage.setItem(KEY,language);
-  applyAppLanguage();
- }
  function text(selector,value){const el=document.querySelector(selector);if(el)el.textContent=value;}
  function applyAppLanguage(){
   const lang=currentLanguage(),d=dictionaries[lang];
