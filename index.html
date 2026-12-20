@@ -1487,7 +1487,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   </div>  
 <div class="library-toolbar" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0;">
   <input id="librarySearch" type="search" placeholder="🔎 ស្វែងរកចំណងជើងបទចម្រៀង..." aria-label="Search songs" oninput="applyLibraryFilters()">
-  <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()">↻ Refresh</button>
+  <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()" aria-label="Refresh songs" title="Refresh songs">↻</button>
   <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="applyLibraryFilters()" style="grid-column:1/-1">
     <option value="all">គ្រប់ស្ថានភាព</option>
     <option value="completed">Completed · រួចរាល់</option>
@@ -2365,8 +2365,8 @@ function applyAppLanguage(){
  document.getElementById("appLangKm")?.setAttribute("aria-pressed",String(language==="km"));
  document.getElementById("appLangEn")?.setAttribute("aria-pressed",String(language==="en"));
  const labels=language==="en"
- ?{home:"Home",create:"Create",songs:"My Songs",account:"Account",search:"Search song titles...",refresh:"↻ Refresh",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
- :{home:"Home",create:"បង្កើត",songs:"ចម្រៀងខ្ញុំ",account:"គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",refresh:"↻ Refresh",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
+ ?{home:"Home",create:"Create",songs:"My Songs",account:"Account",search:"Search song titles...",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
+ :{home:"Home",create:"បង្កើត",songs:"ចម្រៀងខ្ញុំ",account:"គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
  const nav=document.querySelectorAll(".navlinks [data-view]");
  ["home","create","songs","account"].forEach((key,i)=>{const el=nav[i]?.querySelector(".nav-label");if(el)el.textContent=labels[key];});
  const search=document.getElementById("librarySearch");if(search)search.placeholder="🔎 "+labels.search;
@@ -3007,12 +3007,24 @@ async function loadSongs() {
       currentMiniJob = currentJob;  
       miniAudio.src = miniAudioObjectUrl;  
   
-      showMiniPlayer(currentJob);  
-  
-      await miniAudio.play();  
-  
-    } catch (error) {  
-      alert(error.message);  
+      showMiniPlayer(currentJob);
+      button.title = getAppLanguage() === "en"
+        ? "Audio is ready. Tap the play button below to listen."
+        : "សំឡេងរួចរាល់។ សូមចុចប៊ូតុង Play នៅខាងក្រោមដើម្បីស្តាប់។";
+      try {
+        await miniAudio.play();
+      } catch (playError) {
+        // Mobile browsers can block playback after authenticated audio downloads.
+        // The audio remains loaded for the user's next tap on the player.
+        if (playError?.name !== "NotAllowedError" && playError?.name !== "AbortError") {
+          console.warn("[SAMBATH PLAYER] Playback requires a user tap:", playError);
+        }
+      }
+    } catch (error) {
+      console.error("[SAMBATH PLAYER] Could not load audio:", error);
+      button.title = getAppLanguage() === "en"
+        ? "Could not load this song. Please try again."
+        : "មិនអាចបើកបទចម្រៀងនេះបានទេ។ សូមព្យាយាមម្ដងទៀត។";
     } finally {  
       button.disabled = false;  
       button.textContent = getAppLanguage() === "en" ? "▶ Play MP3" : "▶ ចាក់ MP3";  
@@ -3754,15 +3766,25 @@ function closeFullPlayer() {
   fullPlayer.setAttribute("aria-hidden", "true");  
 }  
   
-// Tap Mini Player to open Full Player  
-if (miniPlayer) {  
-  miniPlayer.addEventListener("click", (event) => {  
-    if (event.target.closest("button, input")) return;  
-  
-    openFullPlayer();  
-  });  
-}  
-  
+// Tap the Mini Player song area to open Full Player.
+if (miniPlayer) {
+  miniPlayer.setAttribute("role", "group");
+  const miniPlayerOpenTargets = miniPlayer.querySelectorAll(
+    ".mini-player-cover, .mini-player-info, #miniPlayerTitle, #miniPlayerArtist"
+  );
+  const openFromMiniPlayer = (event) => {
+    if (event.target.closest("button, input")) return;
+    if (!currentMiniJob) return;
+    openFullPlayer();
+  };
+  miniPlayer.addEventListener("click", openFromMiniPlayer);
+  miniPlayerOpenTargets.forEach(target => {
+    target.style.cursor = "pointer";
+    target.setAttribute("title", "Open Full Player");
+    target.addEventListener("click", openFromMiniPlayer);
+  });
+}
+
 // Close Full Player  
 if (fullPlayerCloseButton) {  
   fullPlayerCloseButton.addEventListener(  
@@ -3796,20 +3818,23 @@ if (fullPlayerPlayPauseButton) {
 const miniPlayerPlayPauseButton =  
   document.getElementById("miniPlayerPlayPause");  
   
-if (miniPlayerPlayPauseButton) {  
-  miniPlayerPlayPauseButton.addEventListener("click", async () => {  
-    if (!currentMiniJob) return;  
-  
-    if (miniAudio.paused) {  
-      try {  
-        await miniAudio.play();  
-      } catch (error) {  
-        console.warn("Mini Player playback error:", error);  
-      }  
-    } else {  
-      miniAudio.pause();  
-    }  
-  });  
+if (miniPlayerPlayPauseButton) {
+  miniPlayerPlayPauseButton.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    if (!currentMiniJob || !miniAudio.src) return;
+    if (miniAudio.paused) {
+      try {
+        await miniAudio.play();
+      } catch (error) {
+        console.warn("[SAMBATH PLAYER] Tap-to-play was blocked:", error);
+        miniPlayerPlayPauseButton.title = getAppLanguage() === "en"
+          ? "Tap again to play this song."
+          : "សូមចុចម្ដងទៀតដើម្បីចាក់ចម្រៀង។";
+      }
+    } else {
+      miniAudio.pause();
+    }
+  });
 }  
   
 // Synchronize both player buttons  
