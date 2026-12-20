@@ -1148,7 +1148,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <div><label for="lyricsLanguage">ភាសា Lyrics</label><select id="lyricsLanguage"><option>Khmer</option><option>English</option><option>Khmer-English</option><option>Other / Multilingual</option></select></div>
 <div><label for="lyricsStructure">រចនាសម្ព័ន្ធ</label><select id="lyricsStructure"><option value="standard">Verse 1 → Pre-Chorus → Chorus → Verse 2 → Chorus → Bridge → Final Chorus → Outro</option><option value="short">Verse 1 → Chorus → Verse 2 → Chorus → Outro</option><option value="story">Intro → Verse 1 → Verse 2 → Bridge → Final Chorus → Outro</option></select></div>
 </div>
-<div class="actions"><button type="button" class="small" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
+<div class="actions"><button type="button" class="small" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
 </div>
   <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
@@ -4982,14 +4982,56 @@ document.getElementById("songVersionHistoryClose")
 // END SONG MENU ACTIONS
 // ==========================================
 
-function buildLyricsGuide(){
+async function callSambathAI(action, extra = {}) {
+ const output = extra.output || document.getElementById("lyricsGuideOutput");
+ if (!supabaseClient) throw new Error("Supabase login is not ready. Please sign in again.");
+ const {data:{session},error} = await supabaseClient.auth.getSession();
+ if (error || !session) throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Assistant។");
+ const response = await fetch(BACKEND_URL + "/api/v1/assistant", {
+  method:"POST",
+  headers:{"Content-Type":"application/json","Authorization:"Bearer " + session.access_token},
+  body:JSON.stringify({
+   action,
+   story:extra.story ?? document.getElementById("lyricsIdea")?.value ?? "",
+   lyrics:extra.lyrics ?? document.getElementById("lyrics")?.value ?? "",
+   song_description:extra.song_description ?? document.getElementById("songDescription")?.value ?? "",
+   language:extra.language ?? document.getElementById("lyricsLanguage")?.value ?? "Khmer",
+   structure:extra.structure ?? document.getElementById("lyricsStructure")?.value ?? "standard",
+   mood:extra.mood ?? document.getElementById("mood")?.selectedOptions?.[0]?.text ?? "",
+   music_style:extra.music_style ?? document.getElementById("style")?.selectedOptions?.[0]?.text ?? "",
+   vocal:extra.vocal ?? getSelected("vocal"),
+   instruments:extra.instruments ?? document.getElementById("descSound")?.selectedOptions?.[0]?.text ?? "",
+   goal:extra.goal ?? document.getElementById("doctorGoal")?.value ?? "balanced",
+   title:extra.title ?? document.getElementById("title")?.value ?? ""
+  })
+ });
+ const data=await response.json().catch(()=>({ok:false,error:"Backend returned an unreadable response."}));
+ if(!response.ok || !data.ok) {
+  const err=new Error(data.error || "AI Assistant request failed.");
+  err.status=response.status; err.code=data.code; throw err;
+ }
+ return data.answer;
+}
+async function buildLyricsGuide(){
  const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
  if(!idea){out.textContent="សូមសរសេររឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
- const structures={
- standard:["[Verse 1] — ណែនាំតួអង្គ ទីកន្លែង និងហេតុការណ៍។","[Pre-Chorus] — បង្កើនអារម្មណ៍ និងនាំទៅសារសំខាន់។","[Chorus] — ដាក់ Hook ខ្លី ចាំងាយ និងបង្ហាញចំណងជើង។","[Verse 2] — បន្ថែមព័ត៌មាន ឬការផ្លាស់ប្តូរ។","[Chorus] — ពង្រឹងសារសំខាន់។","[Bridge] — បង្ហាញទស្សនៈថ្មី ឬចំណុចកំពូល។","[Final Chorus] — បញ្ចេញអារម្មណ៍ខ្លាំងជាងមុន។","[Outro] — បញ្ចប់ដោយឃ្លាដែលនៅជាប់ចិត្ត។"],
- short:["[Verse 1] — ណែនាំរឿងរ៉ាវ។","[Chorus] — បង្ហាញ Hook និងសារសំខាន់។","[Verse 2] — បន្តរឿង និងបន្ថែមអត្ថន័យ។","[Chorus] — ពង្រឹង Hook។","[Outro] — បញ្ចប់សាមញ្ញ។"],
- story:["[Intro] — បង្កើតបរិយាកាស។","[Verse 1] — ចាប់ផ្តើមរឿង។","[Verse 2] — បង្ហាញការប្រែប្រួល។","[Bridge] — ចំណុចសម្រេចចិត្ត ឬការយល់ឃើញថ្មី។","[Final Chorus] — សារចុងក្រោយ។","[Outro] — បិទរឿង។"]};
- out.textContent="LYRICS BLUEPRINT\nភាសា៖ "+document.getElementById("lyricsLanguage").value+"\nគំនិត៖ "+idea+"\n\n"+structures[document.getElementById("lyricsStructure").value].join("\n")+"\n\nគន្លឹះ៖ ប្រើពាក្យធម្មជាតិ កុំបង្ខំ rhyme រហូតបាត់អត្ថន័យ។ Chorus គួរមាន Hook ងាយចងចាំ។";
+ out.textContent="⏳ Sambath AI កំពុងវិភាគរឿងរ៉ាវ និងរៀបចំ Lyrics Blueprint...";
+ try { out.textContent=await callSambathAI("lyrics_guide",{story:idea,output:out}); }
+ catch(error){out.textContent=(error.status===503?"⚙️ AI Model មិនទាន់បានកំណត់នៅ Backend ទេ។ ":"មិនអាចទទួលចម្លើយ AI បានទេ។ ")+error.message+"\n\nសូមរក្សាគំនិតរបស់អ្នក។ មិនមាន Lyrics ណាមួយត្រូវបានជំនួសទេ។";}
+}
+async function generateLyricsWithAI(){
+ const idea=document.getElementById("lyricsIdea").value.trim(),target=document.getElementById("lyrics"),out=document.getElementById("lyricsGuideOutput");
+ if(!idea){out.textContent="សូមបញ្ចូលរឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
+ if(target.value.trim()&&!confirm("Lyrics មានស្រាប់។ តើបងចង់ឱ្យ AI បង្កើត Draft ថ្មី ហើយបង្ហាញសម្រាប់ពិនិត្យ មិនទាន់ជំនួស Lyrics ចាស់ទេឬ?"))return;
+ out.textContent="⏳ AI កំពុងសរសេរ Lyrics Draft...";
+ try {
+  const answer=await callSambathAI("generate_lyrics",{story:idea});
+  const split=answer.split(/\nWriter's Notes\s*\n/i);
+  const draft=split[0].trim();
+  if(!draft){out.textContent="AI មិនបានបង្កើត Lyrics ត្រឹមត្រូវទេ។";return;}
+  if(confirm("AI បានបង្កើត Draft រួច។ ចុច OK ដើម្បីដាក់ Draft ក្នុង Lyrics Editor។ Lyrics ចាស់នឹងត្រូវជំនួសតែបន្ទាប់ពីការយល់ព្រមនេះ។")){target.value=draft;target.dispatchEvent(new Event("input",{bubbles:true}));}
+  out.textContent=answer;
+ } catch(error){out.textContent="AI មិនទាន់អាចសរសេរ Lyrics បានទេ៖ "+error.message;}
 }
 function insertLyricsStructure(){
  const target=document.getElementById("lyrics"),kind=document.getElementById("lyricsStructure").value;
@@ -4997,12 +5039,18 @@ function insertLyricsStructure(){
  if(target.value.trim()&&!confirm("ជំនួស Lyrics ដែលមានស្រាប់ដោយ Structure ថ្មីឬទេ? ចុច Cancel ដើម្បីរក្សា Lyrics ចាស់។"))return;
  target.value=maps[kind];target.focus();
 }
-function buildSongDescription(){
- const feeling=document.getElementById("descFeeling").value,sound=document.getElementById("descSound").value;
- const style=document.getElementById("style").selectedOptions[0]?.text||"Original Pop";
- const vocal=getSelected("vocal").replace(/^🎤\\s*/,"");
- document.getElementById("songDescription").value="Create an original "+style+" song with a "+feeling+" emotional atmosphere. Use "+sound+". Feature "+vocal+" vocals with natural phrasing, clear pronunciation, expressive dynamics and a memorable chorus. Let the arrangement build naturally with the lyrics. Keep the melody and arrangement original; do not imitate existing songs or artists.";
- document.getElementById("songDescription").focus();
+async function buildSongDescription(){
+ const feeling=document.getElementById("descFeeling").selectedOptions[0]?.text||"Sad / Heartbroken";
+ const sound=document.getElementById("descSound").value;
+ const target=document.getElementById("songDescription");
+ try {
+  target.value="⏳ AI កំពុងរៀបចំ Song Description...";
+  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story:document.getElementById("lyricsIdea").value.trim(),song_description:""});
+  target.value=answer; target.dispatchEvent(new Event("input",{bubbles:true}));
+ } catch(error) {
+  target.value="AI Description មិនទាន់អាចប្រើបាន៖ "+error.message+"\n\nសូមពិនិត្យ AI Provider Configuration នៅ Backend។";
+ }
+ target.focus();
 }
 
 function openHomeTool(which){
@@ -5039,7 +5087,7 @@ function copyCreateToDoctor(){
  document.getElementById("doctorDescription").value=desc;
  document.getElementById("doctorOutput").textContent=lyrics.trim()?"បានយក Lyrics និង Description ពី Create។ ចុច ពិនិត្យគុណភាព Lyrics ដើម្បីទទួលរបាយការណ៍។":"មិនទាន់មាន Lyrics នៅ Create ទេ។";
 }
-function runSongDoctor(){
+function runSongDoctorLocal(){
  const lyrics=document.getElementById("doctorLyrics").value.trim();
  const desc=document.getElementById("doctorDescription").value.trim();
  const goal=document.getElementById("doctorGoal").value;
@@ -5111,6 +5159,19 @@ function runSongDoctor(){
  "ដែនកំណត់៖ មិនបានស្តាប់ MP3 ហើយមិនអាចផ្តល់ពិន្ទុ Melody, Khmer pronunciation, vocal performance, tuning, mixing ឬ mastering បានទេ។ ពិន្ទុមិនមែនជាគុណភាពសិល្បៈដែលបានបញ្ជាក់ដោយអ្នកជំនាញ។"
  ];
  out.textContent=linesReport.join("\n");
+}
+async function runSongDoctor(){
+ const lyrics=document.getElementById("doctorLyrics").value.trim();
+ const out=document.getElementById("doctorOutput");
+ if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics ពេញលេញជាមុនសិន។";return;}
+ out.textContent="⏳ Sambath Song Doctor កំពុងអានអត្ថន័យ រចនាសម្ព័ន្ធ អារម្មណ៍ និង Music Direction...";
+ try {
+  const answer=await callSambathAI("review_lyrics",{lyrics, song_description:document.getElementById("doctorDescription").value, goal:document.getElementById("doctorGoal").value, output:out});
+  out.textContent="SAMBATH SONG DOCTOR — AI SEMANTIC REVIEW\n\n"+answer+"\n\nចំណាំ៖ ការវិភាគនេះផ្អែកលើអត្ថបទ មិនមែនការស្តាប់ MP3 ឬការធានាគុណភាពការច្រៀងទេ។";
+ } catch(error) {
+  out.textContent="⚠️ មិនអាចប្រើ AI Semantic Review បានទេ៖ "+error.message+"\n\nបង្ហាញការត្រួតពិនិត្យបឋម (Heuristic) ជំនួស។\n\n";
+  runSongDoctorLocal();
+ }
 }
 function previewCommunityPost(){
  const text=document.getElementById("cfPostText").value.trim(),visibility=document.getElementById("cfVisibility").value,preview=document.getElementById("cfPreview"),status=document.getElementById("cfStatus");
