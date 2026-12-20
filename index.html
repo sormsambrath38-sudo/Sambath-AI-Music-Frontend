@@ -2922,6 +2922,7 @@ async function loadSongs() {
         if (statusElement) {  
           statusElement.textContent =  
             updatedJob.status || "unknown";  
+          card.dataset.libraryStatus = String(updatedJob.status || "unknown").toLowerCase();
         }  
   
         if (audioElement) {  
@@ -2932,7 +2933,8 @@ async function loadSongs() {
   
         if (updatedJob.audio_url) {  
           addPlayButton(card, updatedJob);  
-        }  
+        }
+        applyLibraryFilters();  
   
       } catch (checkError) {  
         console.warn(  
