@@ -39,7 +39,19 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.field{margin-top:15px}  
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
-.result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
+.result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}
+/* Account settings layout: compact cards, readable on small screens. */
+.account-settings-heading{margin-top:22px;padding:0 2px}
+.account-settings-heading h3{margin:0;color:#e6ce9d;font-size:19px}
+.account-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-settings-grid>.card{min-width:0;margin:0;padding:16px;border:1px solid rgba(212,175,115,.25);border-radius:16px;background:linear-gradient(145deg,#17130f,#0d0b09)}
+.account-info-row{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid rgba(212,175,115,.14);overflow-wrap:anywhere}
+.account-info-row span{font-size:12px;color:#a99c88}
+.account-info-row strong{font-size:14px;color:#f1e4ca;font-weight:650}
+#accountSettingsPanel[hidden]{display:none!important}
+@media(max-width:600px){.account-settings-grid{grid-template-columns:1fr}.account-settings-grid>.card{padding:14px}}
+/* The signed-in placeholder had no visible account details; keep its JS hooks but remove the empty card. */
+#signedInBox.show{display:none!important}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
 .empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}
 .library-song-card{position:relative;transition:border-color .2s,background .2s,box-shadow .2s}
 .library-song-card.is-playing{border-color:#d6b879!important;background:linear-gradient(145deg,#282116,#15120e)!important;box-shadow:0 0 0 1px rgba(214,184,121,.22),0 12px 28px rgba(0,0,0,.22)}
@@ -1009,6 +1021,52 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #doctorOutput{padding:14px;border:1px solid rgba(212,175,115,.35);border-radius:12px;background:rgba(255,255,255,.035);line-height:1.7;overflow-wrap:anywhere}
 #creationAssistPanel[hidden],.home-tool[hidden]{display:none!important}
 
+/* Modern subscription cards — clear hierarchy, responsive and accessible. */
+.membership-section{margin-top:16px;padding:20px;border:1px solid rgba(214,184,121,.28);border-radius:24px;background:radial-gradient(ellipse at 90% 0%,rgba(170,128,65,.13),transparent 38%),linear-gradient(160deg,#19160f,#0e0d0b 72%);box-shadow:0 18px 45px #0005}
+.membership-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.membership-eyebrow{font-size:10px;letter-spacing:2.2px;color:#c7a66d;font-weight:800}
+.membership-heading h3{margin:5px 0;color:#f2dfb8;font-size:21px}
+.membership-heading p,.membership-section-title p{margin:0;color:#a99d8b;font-size:12px;line-height:1.6}
+.membership-mark{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;border:1px solid #8b7047;background:linear-gradient(145deg,#3c2e1b,#17130d);color:#f0d49c;font-size:27px}
+.membership-current{display:flex;align-items:center;gap:12px;margin:20px 0;padding:14px;border:1px solid rgba(214,184,121,.2);border-radius:16px;background:rgba(255,255,255,.035)}
+.membership-current-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#302519;color:#e8ca8d;font-size:20px}
+.membership-current>div:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.membership-current span{font-size:9px;letter-spacing:1.3px;color:#b79a68;font-weight:800}
+.membership-current strong{font-size:14px;color:#f3e6cf;overflow-wrap:anywhere}
+.membership-current small{font-size:11px;color:#a99d8b}
+.membership-current-arrow{font-size:25px;color:#9b835e}
+.membership-section-title{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:20px 0 10px}
+.membership-section-title h4{margin:0 0 3px;color:#f0e4cf;font-size:16px}
+.membership-safe-note{font-size:9px;color:#cdb37f;border:1px solid #655235;border-radius:30px;padding:5px 8px;white-space:nowrap}
+.modern-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.modern-plan{position:relative;display:flex;min-height:158px;flex-direction:column;gap:7px;padding:14px;border:1px solid #4c402d;border-radius:17px;background:linear-gradient(145deg,#211d16,#14120e);transition:border-color .18s,transform .18s,background .18s;cursor:pointer}
+.modern-plan:active{transform:scale(.985)}
+.modern-plan:focus-visible{outline:2px solid #e7c987;outline-offset:3px}
+.modern-plan.selected{border-color:#e5c786;background:linear-gradient(145deg,#342818,#19150f);box-shadow:0 0 0 1px #e5c78644,0 10px 24px #0005}
+.plan-topline{display:flex;align-items:center;justify-content:space-between}
+.plan-period{font-size:9px;letter-spacing:1.4px;color:#b99a68;font-weight:800}
+.plan-symbol{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#332818;color:#e8ca8d}
+.modern-plan>b{font-size:17px;color:#f3e2c1}
+.plan-description{font-size:11px;line-height:1.55;color:#a99d8b;flex:1}
+.plan-footer{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid #ffffff12}
+.plan-footer>strong{font-size:12px;color:#e4c88f}
+.plan-footer>span{font-size:10px;color:#cdb37f}
+.membership-selection{margin-top:13px;padding:11px 13px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;color:#c4b69e;font-size:12px;line-height:1.6}
+.membership-submit{width:100%;margin-top:12px;min-height:49px;border-radius:14px;font-weight:800}
+.membership-submit:disabled{opacity:.45;filter:saturate(.5);cursor:not-allowed}
+.membership-disclaimer{font-size:10px;line-height:1.7;color:#968b79;margin:10px 2px 0}
+.modern-credit-box{margin-top:18px;padding:16px;border-radius:17px;background:linear-gradient(145deg,#292216,#15120d);border:1px solid #665334}
+.credit-box-heading{display:flex;align-items:center;gap:10px}
+.credit-coin{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:#45351c;color:#f1d49a;font-size:22px}
+.credit-box-heading>div{display:flex;flex:1;flex-direction:column;gap:3px}
+.credit-box-heading strong{color:#f0d9ac;font-size:14px}
+.credit-box-heading small{color:#a99b84;font-size:10px}
+.credit-live-label{font-size:9px;letter-spacing:1px;color:#cdb37f}
+.credit-balance{margin:13px 0 4px;font-size:29px;font-weight:850;letter-spacing:-.5px;color:#f5e7cb}
+.credit-balance span{font-size:12px;color:#b9a98e;font-weight:500}
+.modern-credit-box .note{font-size:11px;line-height:1.6}
+#accountPlanStatus{margin-top:12px}
+@media(max-width:420px){.membership-section{padding:15px;border-radius:19px}.membership-heading h3{font-size:18px}.modern-plan-grid{gap:8px}.modern-plan{min-height:158px;padding:11px}.modern-plan>b{font-size:15px}.membership-section-title{align-items:flex-start;flex-direction:column}}
 /* ACCOUNT PLANS + PROFILE COVER */
 .account-cover{position:relative;min-height:168px;border:1px solid rgba(212,175,115,.5);border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#3a2c1b,#15120e);margin:14px 0 18px;display:flex;align-items:flex-end}
 .account-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
@@ -1272,6 +1330,66 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
  .nav-label{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
+
+<style id="sambath-stable-bottom-navigation-v1">
+/* Keep the four main tabs visually stable while the page is being swiped. */
+#appBottomNavigation{
+  position:fixed!important;
+  inset-inline:0!important;
+  inset-block-end:0!important;
+  inset-block-start:auto!important;
+  width:100%!important;
+  max-width:760px!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+  transform:translate3d(0,0,0)!important;
+  -webkit-transform:translate3d(0,0,0)!important;
+  will-change:transform;
+  contain:layout paint;
+  isolation:isolate;
+  transition:none!important;
+  touch-action:pan-y;
+}
+#appBottomNavigation button,
+#appBottomNavigation button:active,
+#appBottomNavigation button:focus{
+  transform:none!important;
+  -webkit-transform:none!important;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#appBottomNavigation button:active{
+  background:rgba(214,184,121,.12)!important;
+  box-shadow:inset 0 0 0 1px rgba(214,184,121,.2)!important;
+}
+#appBottomNavigation button .nav-icon,
+#appBottomNavigation button .nav-label{
+  pointer-events:none;
+}
+@media(max-width:720px){
+  #appBottomNavigation{
+    left:0!important;
+    right:0!important;
+    max-width:none!important;
+    min-height:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    border-radius:16px 16px 0 0!important;
+  }
+}
+@media(min-width:721px){
+  #appBottomNavigation{
+    left:50%!important;
+    right:auto!important;
+    width:min(100%,760px)!important;
+    transform:translate3d(-50%,0,0)!important;
+    -webkit-transform:translate3d(-50%,0,0)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #appBottomNavigation,#appBottomNavigation button{transition:none!important;animation:none!important}
+}
 </style>
 
 </head>  
@@ -1798,35 +1916,69 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
         <button class="small" id="registerBtn">＋ Register</button>  
       </div>  
     </div>  
-    <div id="signedInBox" class="result">  
-      <div class="result-title">Account Overview · ព័ត៌មានគណនី</div>
-      <p id="signedInEmail" class="note"></p>  
-      <p id="signedInRole" class="note"></p>  
-      <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>  
-  
+    <div id="signedInBox" class="result" aria-hidden="true">
+      <p id="signedInEmail" class="note" hidden></p>
+      <p id="signedInRole" class="note" hidden></p>
+      <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>
     </div>  
   </div>
-  <div class="builder" style="margin-top:16px">
-    <h3 style="margin:0;color:#e6ce9d">💳 Membership & Credit Plans</h3>
-    <p class="note">ជ្រើសរើសរយៈពេលគម្រោង។ តម្លៃ និងការទូទាត់នឹងបង្ហាញតែពេល Owner កំណត់ផែនការ និង Payment Gateway ជាផ្លូវការ។ មិនមានការកាត់ប្រាក់ ឬ Credit ពេលចុចជ្រើសរើសទេ។</p>
-    <div class="account-plan-grid" id="accountPlanGrid">
-      <button type="button" class="account-plan" data-plan="monthly"><b>ប្រចាំខែ · 1 Month</b><span>បន្តសេវាកម្មរៀងរាល់ខែ</span></button>
-      <button type="button" class="account-plan" data-plan="quarterly"><b>3 Months</b><span>គម្រោងរយៈពេល 3 ខែ</span></button>
-      <button type="button" class="account-plan" data-plan="half_year"><b>6 Months</b><span>គម្រោងរយៈពេលកន្លះឆ្នាំ</span></button>
-      <button type="button" class="account-plan" data-plan="yearly"><b>1 Year</b><span>គម្រោងរយៈពេលមួយឆ្នាំ</span></button>
+  <section class="membership-section" aria-labelledby="membershipTitle">
+    <div class="membership-heading">
+      <div><span class="membership-eyebrow">SAMBATH MEMBERSHIP</span><h3 id="membershipTitle">💳 គម្រោងសមាជិកភាព</h3><p>ជ្រើសរើសរយៈពេលដែលសមស្របនឹងការបង្កើតតន្ត្រីរបស់អ្នក។</p></div>
+      <span class="membership-mark">♫</span>
     </div>
-    <button class="primary" id="submitPlanRequest" type="button" style="margin-top:14px;width:100%">Submit Plan Request</button>
-    <div id="accountPlanStatus" class="account-status" aria-live="polite">Please sign in and select a plan. This button does not charge money or deduct credits.</div>
-    <div class="account-credit-box">
-      <strong id="accountCreditWalletTitle">🪙 Credit Wallet</strong>
-      <div id="accountCreditBalance" style="font-size:22px;margin-top:5px">— Credits</div>
-      <div id="accountCreditStatus" class="note">Sign in to view your credit balance.</div>
-      <div id="accountCreditPolicy" class="note">Credits are only deducted after a generation is confirmed and approved by the backend. Failed jobs must be refunded through a backend ledger transaction.</div>
+    <div class="membership-current" id="membershipCurrent">
+      <div class="membership-current-icon">✦</div><div><span>YOUR MEMBERSHIP</span><strong id="membershipCurrentName">សូម Login ដើម្បីមើលស្ថានភាព</strong><small id="membershipCurrentMeta">Membership status will appear here.</small></div>
+      <div class="membership-current-arrow">›</div>
     </div>
-  </div>
+    <div class="membership-section-title"><div><h4>ជ្រើសរើសគម្រោង</h4><p>Plan options · រយៈពេលសមាជិកភាព</p></div><span class="membership-safe-note">មិនទាន់មានការទូទាត់</span></div>
+    <div class="account-plan-grid modern-plan-grid" id="accountPlanGrid" role="group" aria-label="Membership plans">
+      <button type="button" class="account-plan modern-plan" data-plan="monthly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">01 MONTH</span><span class="plan-symbol">♫</span></span><b>ប្រចាំខែ</b><span class="plan-description">សាកល្បង និងប្រើប្រាស់ជាប្រចាំខែ</span><span class="plan-footer"><strong>1 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+      <button type="button" class="account-plan modern-plan" data-plan="quarterly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">03 MONTHS</span><span class="plan-symbol">♫</span></span><b>3 ខែ</b><span class="plan-description">សម្រាប់អ្នកបង្កើតចម្រៀងជាបន្តបន្ទាប់</span><span class="plan-footer"><strong>3 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+      <button type="button" class="account-plan modern-plan" data-plan="half_year" aria-pressed="false"><span class="plan-topline"><span class="plan-period">06 MONTHS</span><span class="plan-symbol">♫</span></span><b>6 ខែ</b><span class="plan-description">សម្រាប់ការប្រើប្រាស់រយៈពេលវែង</span><span class="plan-footer"><strong>6 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+      <button type="button" class="account-plan modern-plan" data-plan="yearly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">12 MONTHS</span><span class="plan-symbol">♫</span></span><b>ប្រចាំឆ្នាំ</b><span class="plan-description">សម្រាប់អ្នកប្រើប្រាស់ជាប្រចាំ</span><span class="plan-footer"><strong>12 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+    </div>
+    <div class="membership-selection" id="membershipSelection" aria-live="polite">សូមជ្រើសរើសគម្រោងមួយ ដើម្បីមើលជម្រើសដែលអ្នកបានជ្រើសរើស។</div>
+    <button class="primary membership-submit" id="submitPlanRequest" type="button" disabled>បន្តជាមួយគម្រោងនេះ <span aria-hidden="true">→</span></button>
+    <p class="membership-disclaimer">តម្លៃ និង Credit នឹងបង្ហាញនៅពេល Owner កំណត់គម្រោងជាផ្លូវការ។ ការជ្រើសរើសនៅទីនេះមិនមែនជាការទិញ និងមិនកាត់ប្រាក់ ឬ Credit ទេ។</p>
+    <div class="account-credit-box modern-credit-box">
+      <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
+      <div id="accountCreditBalance" class="credit-balance">— <span>Credits</span></div>
+      <div id="accountCreditBreakdown" class="note" aria-live="polite">Wallet balances will load after sign-in.</div>
+      <div id="accountCreditStatus" class="note">សូម Login ដើម្បីមើល Credit Balance។</div>
+      <div id="accountCreditPolicy" class="note">Credit ត្រូវកាត់តែពេល Backend បញ្ជាក់ការបង្កើតចម្រៀង។ ការងារដែលបរាជ័យត្រូវមានប្រតិបត្តិការ Refund ត្រឹមត្រូវ។</div>
+    </div>
+    <div id="accountPlanStatus" class="account-status" aria-live="polite">សូម Login និងជ្រើសរើសគម្រោង។ មិនមានការទូទាត់ក្នុងជំហាននេះទេ។</div>
+  </section>
   <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)"><h3>🛡️ Rights & Originality Policy</h3><p class="note" id="rightsPolicyIntro"></p><ul class="note" id="rightsPolicyRules" style="padding-left:20px;line-height:1.7"></ul><p class="note" id="rightsPolicyNote"></p></div>
   <div id="adminDashboard" class="result" style="margin-top:16px">  
-    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
+    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>
+    <section class="card" id="adminCreditCostPanel" style="margin:14px 0;padding:16px;border:1px solid rgba(212,175,115,.3);background:linear-gradient(145deg,#17130f,#0d0b09)">
+      <h3 style="margin:0 0 6px;color:#e6ce9d">🪙 Credit Cost Settings</h3>
+      <p class="note">Owner only · កំណត់ Credit តាមសេវា។ តម្លៃដំបូងមិនត្រូវបានកំណត់ដោយស្វ័យប្រវត្តិទេ។</p>
+      <div id="adminCreditCostFields" style="display:grid;gap:10px">
+        <div data-credit-cost="generation" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">Song Generation</strong>
+          <input id="adminCostGeneration" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostGenerationEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('generation')">Save</button>
+        </div>
+        <div data-credit-cost="download" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">MP3 Download</strong>
+          <input id="adminCostDownload" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostDownloadEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('download')">Save</button>
+        </div>
+        <div data-credit-cost="song_doctor" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">Song Doctor</strong>
+          <input id="adminCostDoctor" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostDoctorEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('song_doctor')">Save</button>
+        </div>
+      </div>
+      <button type="button" class="small" id="loadAdminCreditCosts" style="margin-top:10px">↻ Refresh Credit Costs</button>
+      <p id="adminCreditCostStatus" class="note" aria-live="polite">Login as Owner/Admin to load cost settings.</p>
+    </section>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
 
 <button class="small" id="loadAdminOverview" type="button">  
   🔄 Load Dashboard  
@@ -1910,11 +2062,23 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 <div id="adminUsersData"></div>  
   </div>  
   <hr style="margin:18px 0;border-color:#334155">  
-  <div class="cards" style="margin-top:16px">  
-    <div class="card" id="accountSecurityCard"><h3>🔒 Account Security</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><div class="actions"><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p></div>
+  <div id="accountSettingsPanel" hidden>
+    <div class="account-settings-heading">
+      <h3>⚙️ Account Settings · ការកំណត់គណនី</h3>
+      <p class="note">គ្រប់គ្រងព័ត៌មាន និងសុវត្ថិភាពគណនីរបស់អ្នកនៅទីនេះ។</p>
+    </div>
+    <div class="cards account-settings-grid" style="margin-top:16px">
+    <div class="card" id="accountInformationCard">
+      <h3>👤 Account Information · ព័ត៌មានគណនី</h3>
+      <div class="account-info-row"><span>Email</span><strong id="accountSettingsEmail">—</strong></div>
+      <div class="account-info-row"><span>Member since · ចូលរួមតាំងពី</span><strong id="accountSettingsCreated">—</strong></div>
+      <p class="note">Email ជាអត្តសញ្ញាណ Login របស់អ្នក។ កុំចែករំលែក Password ឬលេខកូដផ្ទៀងផ្ទាត់ជាមួយអ្នកដទៃ។</p>
+    </div>
+    <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
 <div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文（简体）</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ar">🇸🇦 العربية</option></select><p id="accountLanguageStatus" class="note">Auto detect uses your device language. Some sections may currently fall back to English while translations are being completed.</p></div>
 <div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
-  </div>  
+    </div>
+  </div>
 <div id="accountLogoutArea" class="account-logout-area" hidden>
     <div class="account-logout-divider"></div>
     <button class="account-logout-button" id="accountLogoutButton" type="button">↪ Logout</button>
@@ -2730,23 +2894,156 @@ function applyAppLanguage(){
 }
 
 document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
+// Membership selection is local-only until official prices and payment processing are enabled.
+(function initMembershipSelection(){
+ const grid=document.getElementById("accountPlanGrid");
+ const submit=document.getElementById("submitPlanRequest");
+ const status=document.getElementById("accountPlanStatus");
+ const selectedText=document.getElementById("membershipSelection");
+ if(!grid||!submit)return;
+ const labels={monthly:"ប្រចាំខែ · 1 ខែ",quarterly:"3 ខែ",half_year:"6 ខែ",yearly:"ប្រចាំឆ្នាំ · 12 ខែ"};
+ let selected="";
+ grid.querySelectorAll("[data-plan]").forEach(card=>card.addEventListener("click",()=>{
+  selected=card.dataset.plan||"";
+  grid.querySelectorAll("[data-plan]").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));});
+  submit.disabled=!selected;
+  if(selectedText)selectedText.textContent="អ្នកបានជ្រើសរើស៖ "+(labels[selected]||selected)+". តម្លៃ និង Credit នឹងបង្ហាញពេលគម្រោងត្រូវបានកំណត់ជាផ្លូវការ។";
+  if(status)status.textContent="គម្រោងត្រូវបានជ្រើសរើសនៅលើទំព័រនេះប៉ុណ្ណោះ។ មិនទាន់មានការបញ្ជាទិញ ឬការទូទាត់ទេ។";
+ }));
+ submit.addEventListener("click",async()=>{
+  if(!selected)return;
+  if(typeof supabaseClient==="undefined"||!supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
+  submit.disabled=true;
+  submit.textContent="កំពុងពិនិត្យគណនី...";
+  try{
+   const {data,error}=await supabaseClient.auth.getSession();
+   if(error)throw error;
+   if(!data?.session?.user){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
+   if(status)status.textContent="អ្នកបានជ្រើសរើស "+(labels[selected]||selected)+"។ ការជ្រើសរើសនេះមិនទាន់បានផ្ញើជាសំណើទិញទេ ព្រោះ Payment Gateway មិនទាន់បើក។ មិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+  }catch(error){
+   if(status)status.textContent="មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }finally{
+   submit.disabled=!selected;
+   submit.textContent="បន្តជាមួយគម្រោងនេះ →";
+  }
+ });
+})();
 // Supabase Auth password controls.
 function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
-document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
-document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{const email=document.getElementById("authEmail")?.value.trim()||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(!email)return setAccountSecurityMessage(getAppLanguage()==="en"?"Enter your account email in the Email field above first.":"សូមបញ្ចូល Email គណនីក្នុងប្រអប់ Email ខាងលើជាមុនសិន។",true);try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()==="en"?"If the account exists, reset instructions have been sent.":"ប្រសិនបើគណនីមានក្នុងប្រព័ន្ធ ការណែនាំ Reset Password ត្រូវបានផ្ញើទៅ Email ហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
+document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";const confirm=document.getElementById("accountConfirmPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);if(password!==confirm)return setAccountSecurityMessage(getAppLanguage()==="en"?"The passwords do not match.":"Password ទាំងពីរមិនដូចគ្នាទេ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";document.getElementById("accountConfirmPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
+document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);try{const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!session?.user?.email)throw new Error(getAppLanguage()==="en"?"Please log in again before requesting a reset email.":"សូម Login ម្តងទៀត មុនស្នើសុំ Reset Password។");const {error}=await supabaseClient.auth.resetPasswordForEmail(session.user.email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()==="en"?"Password reset instructions were sent to your account email.":"បានផ្ញើការណែនាំ Reset Password ទៅ Email គណនីរបស់អ្នកហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
+document.getElementById("accountTogglePassword")?.addEventListener("click",()=>{const fields=["accountNewPassword","accountConfirmPassword"].map(id=>document.getElementById(id)).filter(Boolean);const show=fields.some(field=>field.type==="password");fields.forEach(field=>field.type=show?"text":"password");const button=document.getElementById("accountTogglePassword");if(button){button.textContent=show?"🙈 Hide":"👁️ Show";button.setAttribute("aria-pressed",String(show));}});
  // Supabase Auth UI.  
 function setAuthMessage(message, kind="") {  
   const el = document.getElementById("authStatus");  
   el.textContent = message;  
   el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");  
 }  
-function showSignedOut() {  
+function showSignedOut() {
+  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;  
   document.getElementById("authForms").style.display = "block";
   document.getElementById("signedInBox").classList.remove("show");
   document.getElementById("adminDashboard").classList.remove("show");
   const authStatus=document.getElementById("authStatus");if(authStatus)authStatus.hidden=false;
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=true;  
 }  
+async function loadAdminCreditCosts(sessionOverride) {
+  const status=document.getElementById("adminCreditCostStatus");
+  if(status)status.textContent="Loading owner credit settings...";
+  try{
+    let session=sessionOverride;
+    if(!session){const result=await supabaseClient.auth.getSession();session=result.data?.session;}
+    if(!session?.access_token)throw new Error("Please sign in again.");
+    const response=await fetch(BACKEND_URL+"/api/v1/admin/credit-costs",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await response.json();
+    if(!response.ok||data.ok!==true)throw new Error(data.error||"Could not load credit costs.");
+    const fields={
+      generation:["adminCostGeneration","adminCostGenerationEnabled"],
+      download:["adminCostDownload","adminCostDownloadEnabled"],
+      song_doctor:["adminCostDoctor","adminCostDoctorEnabled"]
+    };
+    Object.entries(fields).forEach(([type,ids])=>{
+      const item=(data.costs||[]).find(cost=>cost.credit_type===type);
+      const input=document.getElementById(ids[0]),toggle=document.getElementById(ids[1]);
+      if(input)input.value=item?String(item.credits_per_unit):"";
+      if(toggle)toggle.checked=item?.is_enabled===true;
+    });
+    if(status)status.textContent=data.note||"Credit costs loaded. No value is configured unless shown above.";
+  }catch(error){if(status)status.textContent=error.message||"Credit settings are not available yet.";}
+}
+async function saveAdminCreditCost(type) {
+  const config={
+    generation:["adminCostGeneration","adminCostGenerationEnabled"],
+    download:["adminCostDownload","adminCostDownloadEnabled"],
+    song_doctor:["adminCostDoctor","adminCostDoctorEnabled"]
+  }[type];
+  const status=document.getElementById("adminCreditCostStatus");
+  if(!config)return;
+  const credits=Number(document.getElementById(config[0])?.value);
+  const enabled=document.getElementById(config[1])?.checked===true;
+  if(!Number.isSafeInteger(credits)||credits<1){if(status)status.textContent="Enter a positive whole-number Credit cost first.";return;}
+  if(!confirm("Save "+type+" cost as "+credits+" credits per operation?"))return;
+  try{
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error||!session)throw new Error("Please sign in again.");
+    const response=await fetch(BACKEND_URL+"/api/v1/admin/credit-costs/"+encodeURIComponent(type),{
+      method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({credits_per_unit:credits,is_enabled:enabled})
+    });
+    const result=await response.json();
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"Could not save the credit cost.");
+    if(status)status.textContent="Saved "+type+" cost. Enable status: "+(enabled?"ON":"OFF")+".";
+  }catch(error){if(status)status.textContent=error.message||"Could not save the credit cost.";}
+}
+document.getElementById("loadAdminCreditCosts")?.addEventListener("click",()=>loadAdminCreditCosts());
+async function loadAccountCreditWallet(session) {
+  const balance=document.getElementById("accountCreditBalance");
+  const status=document.getElementById("accountCreditStatus");
+  const breakdown=document.getElementById("accountCreditBreakdown");
+  if(!session?.access_token){if(status)status.textContent="សូម Login ដើម្បីមើល Credit Wallet។";return;}
+  if(status)status.textContent="កំពុងផ្ទុក Credit Wallet...";
+  if(breakdown)breakdown.textContent="";
+  try{
+    const response=await fetch(BACKEND_URL+"/api/v1/account/credits",{
+      headers:{Authorization:"Bearer "+session.access_token}
+    });
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok||data.ok!==true){
+      if(balance)balance.textContent="— Credits";
+      if(status)status.textContent=response.status===503
+        ?"Credit Wallet កំពុងរង់ចាំការរៀបចំ Database។ មិនទាន់មានការកាត់ Credit ទេ។"
+        :(data.error||"មិនអាចផ្ទុក Credit Wallet បានទេ។");
+      return;
+    }
+    const types=[
+      ["generation","បង្កើតចម្រៀង","Song Generation"],
+      ["download","ទាញយក MP3","Downloads"],
+      ["song_doctor","Song Doctor","Song Doctor"]
+    ];
+    const wallets=new Map((Array.isArray(data.wallets)?data.wallets:[]).map(item=>[item.credit_type,item]));
+    const total=types.reduce((sum,[key])=>{
+      const item=wallets.get(key);return sum+(item?Number(item.available_plan_balance||0)+Number(item.available_purchased_balance||0):0);
+    },0);
+    if(balance)balance.textContent=total.toLocaleString()+" Credits";
+    if(status)status.textContent="សមតុល្យខាងក្រោមបង្ហាញតាមប្រភេទសេវាដាច់ដោយឡែក។";
+    if(breakdown){
+      breakdown.replaceChildren(...types.map(([key,km,en])=>{
+        const item=wallets.get(key)||{};
+        const plan=Number(item.available_plan_balance||0);
+        const purchased=Number(item.available_purchased_balance||0);
+        const line=document.createElement("div");
+        line.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(212,175,115,.12)";
+        const label=document.createElement("span");label.textContent=getAppLanguage()==="en"?en:km;
+        const value=document.createElement("strong");value.textContent=(plan+purchased).toLocaleString()+" · Plan "+plan.toLocaleString()+" / Top-up "+purchased.toLocaleString();
+        line.append(label,value);return line;
+      }));
+    }
+  }catch(error){
+    console.warn("[ACCOUNT WALLET]",error);
+    if(status)status.textContent="មិនអាចភ្ជាប់ Credit Wallet បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }
+}
+
 async function refreshAuthState() {  
   if (!supabaseClient) {  
     setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");  
@@ -2764,6 +3061,9 @@ async function refreshAuthState() {
     return;  
   }  
   document.getElementById("authForms").style.display = "none";
+  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=false;
+  const settingsEmail=document.getElementById("accountSettingsEmail");if(settingsEmail)settingsEmail.textContent=session.user.email||"—";
+  const settingsCreated=document.getElementById("accountSettingsCreated");if(settingsCreated){const created=session.user.created_at?new Date(session.user.created_at):null;settingsCreated.textContent=created&&!Number.isNaN(created.getTime())?created.toLocaleDateString(getAppLanguage()==="km"?"km-KH":"en-US",{year:"numeric",month:"short",day:"numeric"}):"—";}
   document.getElementById("signedInBox").classList.add("show");
   const authStatus=document.getElementById("authStatus");if(authStatus){authStatus.hidden=true;authStatus.textContent="";}
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=false;
@@ -2773,13 +3073,15 @@ async function refreshAuthState() {
     .from("profiles").select("role, credits").eq("id", session.user.id).maybeSingle();  
       const adminDashboard = document.getElementById("adminDashboard");  
   if (adminDashboard) {  
-    adminDashboard.classList.toggle("show", profile?.role === "admin");  
+    adminDashboard.classList.toggle("show", profile?.role === "admin");
+    if(profile?.role==="admin")loadAdminCreditCosts(session);  
   }  
   if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;
   const creditBalanceElement = document.getElementById("accountCreditBalance");
   const creditStatusElement = document.getElementById("accountCreditStatus");
   if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
-  if (creditStatusElement) creditStatusElement.textContent = "Credit ដែលអ្នកអាចប្រើសម្រាប់បង្កើតចម្រៀង។";
+  if (creditStatusElement) creditStatusElement.textContent = "កំពុងពិនិត្យសមតុល្យពី Credit Wallet របស់ Backend...";
+  await loadAccountCreditWallet(session);
   const accountNameElement = document.getElementById("accountDisplayName");
   const profileName = session.user.user_metadata?.full_name || "SAMBATH AI MUSIC MEMBER";
   const profileBio = session.user.user_metadata?.bio || "Your Story. Your Emotion. Your Music.";
