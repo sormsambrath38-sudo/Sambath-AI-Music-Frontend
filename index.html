@@ -2642,10 +2642,22 @@ document.getElementById('accountLanguageSelect')?.addEventListener('change',even
   if(selectedText)selectedText.textContent="អ្នកបានជ្រើសរើស៖ "+(labels[selected]||selected)+". តម្លៃ និង Credit នឹងបង្ហាញពេលគម្រោងត្រូវបានកំណត់ជាផ្លូវការ។";
   if(status)status.textContent="គម្រោងត្រូវបានជ្រើសរើសនៅលើទំព័រនេះប៉ុណ្ណោះ។ មិនទាន់មានការបញ្ជាទិញ ឬការទូទាត់ទេ។";
  }));
- submit.addEventListener("click",()=>{
+ submit.addEventListener("click",async()=>{
   if(!selected)return;
   if(typeof supabaseClient==="undefined"||!supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
-  if(status)status.textContent="បានជ្រើសរើស "+(labels[selected]||selected)+"។ ប្រព័ន្ធទូទាត់មិនទាន់បើកទេ ដូច្នេះមិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+  submit.disabled=true;
+  submit.textContent="កំពុងពិនិត្យគណនី...";
+  try{
+   const {data,error}=await supabaseClient.auth.getSession();
+   if(error)throw error;
+   if(!data?.session?.user){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
+   if(status)status.textContent="អ្នកបានជ្រើសរើស "+(labels[selected]||selected)+"។ ការជ្រើសរើសនេះមិនទាន់បានផ្ញើជាសំណើទិញទេ ព្រោះ Payment Gateway មិនទាន់បើក។ មិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+  }catch(error){
+   if(status)status.textContent="មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }finally{
+   submit.disabled=!selected;
+   submit.textContent="បន្តជាមួយគម្រោងនេះ →";
+  }
  });
 })();
 // Supabase Auth password controls.
