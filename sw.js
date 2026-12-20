@@ -40,13 +40,11 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy))
-            );
-          }
-          return response;
+          if (!response.ok) return response;
+          const copy = response.clone();
+          return caches.open(CACHE_NAME)
+            .then((cache) => cache.put("./index.html", copy))
+            .then(() => response);
         })
         .catch(() => caches.match("./index.html"))
     );
