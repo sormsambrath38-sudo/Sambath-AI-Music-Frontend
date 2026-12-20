@@ -5172,6 +5172,16 @@ if (songMenuCloseButton) {
     const songMenuShareButton =
   document.getElementById("songMenuShare");
 
+async function resolveSelectedSongAudioUrl(song, session) {
+  if (!song?.task_id || !session?.access_token) throw new Error("សូម Login និងជ្រើសបទចម្រៀងជាមុនសិន។");
+  if (song.audio_url) return song.audio_url;
+  const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}`,{headers:{Authorization:`Bearer ${session.access_token}`}});
+  const result=await response.json();
+  if(!response.ok || !result.ok || !result.audio_url)throw new Error(result.error||"បទនេះមិនទាន់មាន MP3 រួចរាល់ទេ។");
+  song.audio_url=result.audio_url;
+  return result.audio_url;
+}
+
 let preparedShareFile = null;
 let preparedShareSongKey = "";
 let preparedShareTitle = "";
@@ -5190,11 +5200,14 @@ if (songMenuShareButton) {
 
     const title = song.title || "Untitled Song";
     const artist = song.artist || "SAMBATH AI MUSIC";
-    const audioUrl = song.audio_url || currentMiniJob?.audio_url;
-
+    let audioUrl = song.audio_url || "";
     if (!audioUrl) {
-      alert("បទចម្រៀងនេះមិនទាន់មាន MP3 ទេ។");
-      return;
+      try {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+        audioUrl = await resolveSelectedSongAudioUrl(song, session);
+      } catch (error) { alert(error.message); return; }
     }
 
     const songKey = String(
@@ -5900,16 +5913,11 @@ document.getElementById("songMenuDownload")
 
     try {
       const selectedDownloadSong = sambathSelectedSong || currentMiniJob;
-      const selectedDownloadUrl = selectedDownloadSong?.audio_url || currentMiniJob?.audio_url;
-      if (!selectedDownloadSong || !selectedDownloadUrl) {
-        throw new Error("សូមជ្រើសរើសបទចម្រៀងដែលមាន MP3 ជាមុនសិន។");
-      }
-
-      const { data: { session }, error } =
-        await supabaseClient.auth.getSession();
-
+      if (!selectedDownloadSong) throw new Error("សូមជ្រើសរើសបទចម្រៀងជាមុនសិន។");
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
       if (error) throw error;
       if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+      const selectedDownloadUrl = await resolveSelectedSongAudioUrl(selectedDownloadSong, session);
 
       const button = document.getElementById("songMenuDownload");
 
@@ -5980,7 +5988,8 @@ function closeSongVersionHistory() {
 
 async function openSongVersionHistory() {
   try {
-    if (!currentMiniJob?.task_id) {
+    const selectedVersionSong = sambathSelectedSong || currentMiniJob;
+    if (!selectedVersionSong?.task_id) {
       throw new Error("មិនមានព័ត៌មានបទចម្រៀងទេ។");
     }
 
@@ -6001,7 +6010,7 @@ async function openSongVersionHistory() {
 songVersionHistory.setAttribute("aria-hidden", "false");
 
     const response = await fetch(
-      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/versions`,
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(selectedVersionSong.task_id)}/versions`,
       {
         headers: {
           "Authorization": `Bearer ${session.access_token}`
