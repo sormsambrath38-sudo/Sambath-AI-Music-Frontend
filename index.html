@@ -884,6 +884,20 @@ button:focus-visible{outline:2px solid #e6ce9d;outline-offset:3px}
 main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
 #miniPlayer{bottom:calc(68px + env(safe-area-inset-bottom))}
 }
+
+/* Persistent bottom navigation */
+.nav{position:relative;top:auto;z-index:20}
+.navlinks{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(10,9,14,.96);border-top:1px solid #3b3345;backdrop-filter:blur(16px);box-shadow:0 -8px 28px #0008}
+.navlinks button{min-width:0;padding:10px 3px;font-size:12px;white-space:nowrap}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.home-action-card{cursor:pointer;transition:transform .18s,border-color .18s}
+.home-action-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.home-tool{margin:0 0 18px;background:#111018e8;border:1px solid var(--border);border-radius:18px;padding:18px}
+.home-tool[hidden]{display:none}
+.cf-tag{font-size:11px}
+.cf-compose textarea{min-height:95px}
+.cf-primary:disabled,.cf-file:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.nav{height:60px;padding:0 12px}.navlinks button{font-size:11px;padding:9px 1px}.lang{display:flex;gap:2px}.logo{font-size:13px}.cards{grid-template-columns:1fr}.home-tool{padding:14px}}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 </head>  
@@ -915,25 +929,31 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
   🎵 Start Creating  
 </button>
 
-  </div>    <div class="cards">  <div class="card">  
-  <div class="icon">💭</div>  
-  <h3>AI Companion</h3>  
-  <p>កន្លែងចែករំលែករឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។</p>  
-</div>  
-
-<div class="card">  
-  <div class="icon">🎼</div>  
-  <h3>Song Blueprint</h3>  
-  <p>រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។</p>  
-</div>  
-
-<div class="card">  
-  <div class="icon">🩺</div>  
-  <h3>Song Doctor</h3>  
-  <p>ជួយពិនិត្យ និងកែលម្អគុណភាពបទចម្រៀង។</p>  
-</div>
-
-  </div>  
+  </div>
+  <div class="cards">
+    <button type="button" class="card home-action-card" onclick="openHomeTool('companion')"><div class="icon">💭</div><h3>AI Companion</h3><p>កន្លែងរៀបចំរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។</p><span class="note">Open Companion →</span></button>
+    <button type="button" class="card home-action-card" onclick="openHomeTool('blueprint')"><div class="icon">🎼</div><h3>Song Blueprint</h3><p>រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។</p><span class="note">Build Blueprint →</span></button>
+    <button type="button" class="card home-action-card" onclick="openHomeTool('doctor')"><div class="icon">🩺</div><h3>Song Doctor</h3><p>ពិនិត្យ Lyrics និង Song Description ជាមួយការណែនាំ។</p><span class="note">Review Lyrics →</span></button>
+  </div>
+  <section class="home-tool" id="homeCompanion" hidden>
+    <h2>💭 AI Companion</h2><p class="note">សរសេរគំនិត ឬរឿងរ៉ាវរបស់អ្នក។ ឧបករណ៍នេះជួយរៀបចំចំណុចសំខាន់ៗ មិនទាន់ជាការឆ្លើយតបពី AI Model ទេ។</p>
+    <label for="companionStory">រឿងរ៉ាវ / អារម្មណ៍</label><textarea id="companionStory" rows="3" placeholder="ថ្ងៃមួយ ខ្ញុំបាន... ខ្ញុំមានអារម្មណ៍ថា..."></textarea>
+    <button class="small" type="button" onclick="prepareCompanionStory()">រៀបចំគំនិត</button><div id="companionOutput" class="note" aria-live="polite"></div>
+    <button class="small" type="button" onclick="sendCompanionToCreate()">បន្តទៅ Create Song →</button>
+  </section>
+  <section class="home-tool" id="homeBlueprint" hidden>
+    <h2>🎼 Song Blueprint</h2><p class="note">កំណត់គ្រោងបទចម្រៀងមុនពេលសរសេរ Lyrics។</p>
+    <label for="blueprintTheme">ប្រធានបទ</label><input id="blueprintTheme" placeholder="ឧ. ស្នេហាចាស់ និងការចងចាំ">
+    <div class="row"><div><label for="blueprintMood">អារម្មណ៍</label><select id="blueprintMood"><option>Sad / Heartbroken</option><option>Romantic</option><option>Hopeful</option><option>Joyful</option><option>Nostalgic</option></select></div><div><label for="blueprintGenre">Music Style</label><select id="blueprintGenre"><option>Khmer Emotional Pop</option><option>Acoustic Ballad</option><option>Rainy Bar / Blues</option><option>Pop Rock</option><option>Cinematic</option></select></div></div>
+    <button class="small" type="button" onclick="prepareSongBlueprint()">Create Blueprint</button><div id="blueprintOutput" class="note" aria-live="polite"></div>
+    <button class="small" type="button" onclick="sendBlueprintToCreate()">Use Blueprint in Create →</button>
+  </section>
+  <section class="home-tool" id="homeDoctor" hidden>
+    <h2>🩺 Song Doctor</h2><p class="note">ពិនិត្យបឋមតាមចំនួនបន្ទាត់ និង Section labels។ នេះមិនមែនជាការវិភាគសំឡេង ឬ AI review ពេញលេញទេ។</p>
+    <label for="doctorLyrics">Paste Lyrics</label><textarea id="doctorLyrics" rows="5" placeholder="បញ្ចូល Lyrics..."></textarea>
+    <label for="doctorDescription">Song Description (optional)</label><textarea id="doctorDescription" rows="2" placeholder="បញ្ចូល Song Description..."></textarea>
+    <button class="small" type="button" onclick="runSongDoctor()">Review Lyrics</button><div id="doctorOutput" class="note" aria-live="polite"></div>
+  </section>  
 
 <!-- ===== COMMUNITY FEED — HOME ===== -->
 <section class="community-feed" id="communityFeed">
@@ -944,7 +964,7 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
       <h2>Community Feed</h2>
       <p>ចែករំលែកតន្ត្រី និងអារម្មណ៍របស់អ្នក។</p>
     </div>
-    <span class="cf-tag">COMING SOON</span>
+    <span class="cf-tag">POST PREVIEW</span>
   </div>
 
   <div class="cf-compose">
@@ -953,34 +973,33 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
     <textarea
       id="cfPostText"
       placeholder="តើអ្នកចង់ចែករំលែកអ្វីជាមួយសហគមន៍?"
-      disabled
     ></textarea>
 
     <div class="cf-compose-row">
       <div>
-        <button class="cf-file" type="button" disabled>
+        <button class="cf-file" type="button" onclick="shareSongFromCommunity()">
           🎵 Share My Song
         </button>
 
-        <button class="cf-file" type="button" disabled>
+        <button class="cf-file" type="button" onclick="communityPhotoNotice()">
           📷 Photo / Video
         </button>
       </div>
 
       <div>
-        <select id="cfVisibility" disabled>
+        <select id="cfVisibility">
           <option value="public">🌍 Public</option>
           <option value="private">🔒 Private</option>
         </select>
 
-        <button class="cf-primary" type="button" disabled>
+        <button class="cf-primary" type="button" onclick="previewCommunityPost()">
           Publish Post
         </button>
       </div>
     </div>
 
     <p id="cfStatus">
-      Community posting នឹងដំណើរការបន្ទាប់ពីភ្ជាប់ Backend។
+      អាចសាកល្បង Post Preview នៅលើឧបករណ៍នេះ។ មិនទាន់ផ្សព្វផ្សាយជាសាធារណៈទេ។
     </p>
   </div>
 
@@ -989,10 +1008,10 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
     <span class="cf-tag">COMMUNITY</span>
   </div>
 
-  <div class="cf-empty">
+  <div class="cf-empty" id="cfPreview" aria-live="polite">
     🎼
 
-    <p>Community Feed កំពុងរៀបចំ។</p>
+    <p>Post Preview នឹងបង្ហាញនៅទីនេះ។</p>
 
     <p>
       នៅពេលភ្ជាប់ប្រព័ន្ធរួច អ្នកអាចស្វែងរកបទចម្រៀង
@@ -4904,6 +4923,60 @@ function buildSongDescription(){
  document.getElementById("songDescription").value="Create an original "+style+" song with a "+feeling+" emotional atmosphere. Use "+sound+". Feature "+vocal+" vocals with natural phrasing, clear pronunciation, expressive dynamics and a memorable chorus. Let the arrangement build naturally with the lyrics. Keep the melody and arrangement original; do not imitate existing songs or artists.";
  document.getElementById("songDescription").focus();
 }
+
+function openHomeTool(which){
+ ["companion","blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
+ document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function prepareCompanionStory(){
+ const v=document.getElementById("companionStory").value.trim(),o=document.getElementById("companionOutput");
+ if(!v){o.textContent="សូមសរសេររឿងរ៉ាវ ឬអារម្មណ៍ជាមុនសិន។";return;}
+ o.textContent="គំនិតស្នូល៖ "+v+"\nសំណួរជួយគិត៖ តើអ្នកណាជាតួអង្គ? តើមានអ្វីកើតឡើង? តើអារម្មណ៍ផ្លាស់ប្តូរយ៉ាងដូចម្តេច? តើអ្នកចង់ឱ្យអ្នកស្តាប់ចងចាំសារអ្វី?";
+}
+function sendCompanionToCreate(){
+ const v=document.getElementById("companionStory").value.trim();if(!v){prepareCompanionStory();return;}
+ document.querySelector('[data-view="create"]')?.click();
+ document.getElementById("lyricsIdea").value=v;
+ document.getElementById("lyricsIdea").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function prepareSongBlueprint(){
+ const theme=document.getElementById("blueprintTheme").value.trim(),mood=document.getElementById("blueprintMood").value,genre=document.getElementById("blueprintGenre").value,o=document.getElementById("blueprintOutput");
+ if(!theme){o.textContent="សូមបញ្ចូលប្រធានបទជាមុនសិន។";return;}
+ o.textContent="SONG BLUEPRINT\nTheme: "+theme+"\nMood: "+mood+"\nStyle: "+genre+"\n\n[Verse 1] បង្ហាញរឿងដើម និងរូបភាពសំខាន់។\n[Pre-Chorus] បង្កើនអារម្មណ៍។\n[Chorus] បង្ហាញសារសំខាន់ និង Hook។\n[Verse 2] បន្ថែមហេតុការណ៍ ឬទស្សនៈថ្មី។\n[Bridge] បង្ហាញចំណុចកំពូល។\n[Final Chorus] បញ្ចប់សារដោយអារម្មណ៍ខ្លាំង។";
+}
+function sendBlueprintToCreate(){
+ const theme=document.getElementById("blueprintTheme").value.trim();if(!theme){prepareSongBlueprint();return;}
+ document.querySelector('[data-view="create"]')?.click();
+ document.getElementById("lyricsIdea").value=theme;
+ const mood=document.getElementById("blueprintMood").value,genre=document.getElementById("blueprintGenre").value;
+ document.getElementById("songDescription").value="Create an original "+genre+" song about "+theme+". Emotional direction: "+mood+". Use expressive, natural vocals, a memorable chorus and an arrangement that develops with the story. Do not imitate existing songs or artists.";
+ document.getElementById("lyricsIdea").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function runSongDoctor(){
+ const lyrics=document.getElementById("doctorLyrics").value.trim(),desc=document.getElementById("doctorDescription").value.trim(),o=document.getElementById("doctorOutput");
+ if(!lyrics){o.textContent="សូមបញ្ចូល Lyrics ជាមុនសិន។";return;}
+ const lines=lyrics.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),sections=lines.filter(x=>/^\[.+\]$/.test(x));
+ const notes=[];
+ notes.push("បន្ទាត់ដែលមាន៖ "+lines.length);
+ notes.push("Section labels៖ "+sections.length);
+ if(lines.length<8)notes.push("គួរពិចារណាបន្ថែម Verse ឬ Chorus ដើម្បីឱ្យបទមានការអភិវឌ្ឍ។");
+ if(!sections.some(x=>/chorus|hook|បន្ទរ/i.test(x)))notes.push("មិនឃើញ [Chorus] ឬ [Hook] — ពិចារណាបន្ថែមឃ្លាគន្លឹះដែលងាយចងចាំ។");
+ if(!sections.some(x=>/verse/i.test(x)))notes.push("មិនឃើញ [Verse] — អាចបែងចែករឿងរ៉ាវជាវគ្គៗ។");
+ if(desc.length<30)notes.push("Song Description ខ្លី ឬមិនទាន់មាន — បញ្ជាក់ Mood, genre, instruments និង vocal delivery។");
+ notes.push("សូមពិនិត្យអត្ថន័យ ភាពធម្មជាតិនៃភាសា ចង្វាក់ពាក្យ និង rhyme ដោយអានឮៗ។");
+ o.textContent="PRELIMINARY REVIEW\n"+notes.join("\n");
+}
+function previewCommunityPost(){
+ const text=document.getElementById("cfPostText").value.trim(),visibility=document.getElementById("cfVisibility").value,preview=document.getElementById("cfPreview"),status=document.getElementById("cfStatus");
+ if(!text){status.textContent="សូមសរសេរអ្វីមួយមុន Preview។";return;}
+ preview.innerHTML="";
+ const heading=document.createElement("strong");heading.textContent="Post Preview · "+(visibility==="public"?"Public (preview only)":"Private (preview only)");
+ const body=document.createElement("p");body.textContent=text;
+ const note=document.createElement("p");note.className="note";note.textContent="នេះគ្រាន់តែជា Preview ក្នុង Browser ប៉ុណ្ណោះ។ មិនទាន់បានរក្សាទុក ឬផ្សព្វផ្សាយទៅអ្នកប្រើប្រាស់ផ្សេងទេ។";
+ preview.append(heading,body,note);status.textContent="Preview បានបង្កើត។ Community Backend មិនទាន់ភ្ជាប់ទេ។";
+}
+function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});}
+function communityPhotoNotice(){document.getElementById("cfStatus").textContent="ការបង្ហោះរូបភាព/វីដេអូ នឹងត្រូវការការភ្ជាប់ Storage និងការកំណត់សុវត្ថិភាពជាមុនសិន។";}
 </script>  
 </body>  
 </html>  
