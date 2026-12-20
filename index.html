@@ -1397,15 +1397,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   <label id="vocalLanguageLabel" for="vocalLanguage">Singing Language / ភាសាច្រៀង</label>
   <select id="vocalLanguage">
     <option value="auto">Auto-detect from Lyrics</option>
-    <option value="km">Khmer / ភាសាខ្មែរ</option>
-    <option value="en">English</option>
-    <option value="th">Thai</option>
-    <option value="zh">Chinese</option>
-    <option value="ja">Japanese</option>
-    <option value="ko">Korean</option>
-    <option value="vi">Vietnamese</option>
-    <option value="es">Spanish</option>
-    <option value="fr">French</option>
+    <option value="km">Khmer / ភាសាខ្មែរ</option><option value="en">English</option>
+    <option value="th">Thai</option><option value="zh">Chinese</option><option value="ja">Japanese</option>
+    <option value="ko">Korean</option><option value="vi">Vietnamese</option><option value="es">Spanish</option>
+    <option value="fr">French</option><option value="pt">Portuguese</option><option value="id">Indonesian</option>
+    <option value="hi">Hindi</option><option value="ar">Arabic</option><option value="de">German</option><option value="it">Italian</option>
   </select>
   <small id="vocalLanguageHint" style="display:block;margin-top:6px;color:var(--muted)">ជ្រើសភាសាដែលត្រូវច្រៀង។ Auto-detect ជួយកំណត់តាមអក្សរ Lyrics ប៉ុន្តែមិនធានាការបញ្ចេញសំឡេងត្រឹមត្រូវគ្រប់ភាសាទេ។</small>
 </div>
@@ -2150,8 +2146,10 @@ async function generateDemo(){
   const instrumental=getSelected('instrumental').includes('Instrumental Only');
   let languageChoice=document.getElementById('vocalLanguage').value;
   if(languageChoice==="auto"){
-    languageChoice=detectCreateLanguage(lyrics);
-    document.getElementById('vocalLanguage').value=languageChoice==="Khmer"?"km":languageChoice==="English"?"en":languageChoice==="Thai"?"th":languageChoice==="Chinese"?"zh":languageChoice==="Japanese"?"ja":languageChoice==="Korean"?"ko":languageChoice==="Vietnamese"?"vi":languageChoice==="Spanish"?"es":languageChoice==="French"?"fr":"auto";
+    const detected=detectCreateLanguage(lyrics);
+    const codes={Khmer:"km",English:"en",Thai:"th",Chinese:"zh",Japanese:"ja",Korean:"ko",Vietnamese:"vi",Spanish:"es",French:"fr",Portuguese:"pt",Indonesian:"id",Hindi:"hi",Arabic:"ar",German:"de",Italian:"it"};
+    languageChoice=codes[detected]||"auto";
+    document.getElementById('vocalLanguage').value=languageChoice;
   }
   const vocal_language=languageChoice;
   const durationChoice=Number(document.getElementById('songDuration').value);
@@ -5543,15 +5541,15 @@ async function callSambathAI(action, extra = {}) {
 }
 function detectCreateLanguage(text){
  const value=String(text||"");
- if(/[\\u1780-\\u17FF]/.test(value))return "Khmer";
- if(/[\\u0E00-\\u0E7F]/.test(value))return "Thai";
- if(/[\\u0E80-\\u0EFF]/.test(value))return "Lao";
- if(/[\\u3040-\\u30FF]/.test(value))return "Japanese";
- if(/[\\uAC00-\\uD7AF]/.test(value))return "Korean";
- if(/[\\u0600-\\u06FF]/.test(value))return "Arabic";
- if(/[\\u0900-\\u097F]/.test(value))return "Hindi";
- if(/[\\u4E00-\\u9FFF]/.test(value))return "Chinese";
- if(/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(value))return "Vietnamese";
+ if(/\p{Script=Khmer}/u.test(value))return "Khmer";
+ if(/\p{Script=Thai}/u.test(value))return "Thai";
+ if(/\p{Script=Lao}/u.test(value))return "Lao";
+ if(/[\u3040-\u30FF]/u.test(value))return "Japanese";
+ if(/\p{Script=Hangul}/u.test(value))return "Korean";
+ if(/\p{Script=Arabic}/u.test(value))return "Arabic";
+ if(/\p{Script=Devanagari}/u.test(value))return "Hindi";
+ if(/\p{Script=Han}/u.test(value))return "Chinese";
+ if(/[ăâđêôơưĂÂĐÊÔƠƯ]/u.test(value))return "Vietnamese";
  const browser=String(navigator.language||"en").toLowerCase().split("-")[0];
  const map={en:"English",es:"Spanish",fr:"French",pt:"Portuguese",id:"Indonesian",de:"German",it:"Italian",vi:"Vietnamese"};
  return map[browser]||"English";
@@ -5560,7 +5558,7 @@ function resolveCreateLanguage(){
  const picker=document.getElementById("lyricsLanguage");
  if(!picker)return "English";
  if(picker.value!=="Auto")return picker.value;
- const source=(document.getElementById("lyrics")?.value||"")+"\\n"+(document.getElementById("lyricsIdea")?.value||"");
+ const source=(document.getElementById("lyrics")?.value||"")+"\n"+(document.getElementById("lyricsIdea")?.value||"");
  const detected=detectCreateLanguage(source);
  picker.value=detected;
  const note=document.getElementById("lyricsLanguageHint");
@@ -5592,16 +5590,16 @@ async function buildLyricsGuide(){
  const language=resolveCreateLanguage();
  out.textContent="⏳ Sambath AI កំពុងវិភាគរឿងរ៉ាវ និងរៀបចំ Lyrics Blueprint...";
  try { out.textContent=await callSambathAI("lyrics_guide",{story:idea,language}); }
- catch(error){out.textContent=(error.status===503?"⚙️ AI Model មិនទាន់បានកំណត់នៅ Backend ទេ។ ":"មិនអាចទទួលចម្លើយ AI បានទេ។ ")+error.message+"\\n\\nសូមរក្សាគំនិតរបស់អ្នក។ មិនមាន Lyrics ណាមួយត្រូវបានជំនួសទេ។";}
+ catch(error){out.textContent=(error.status===503?"⚙️ AI Model មិនទាន់បានកំណត់នៅ Backend ទេ។ ":"មិនអាចទទួលចម្លើយ AI បានទេ។ ")+error.message+"\n\nសូមរក្សាគំនិតរបស់អ្នក។ មិនមាន Lyrics ណាមួយត្រូវបានជំនួសទេ។";}
 }
 async function generateLyricsWithAI(){
- const idea=document.getElementById("lyricsIdea").value.trim(),target=document.getElementById("lyrics"),out=document.getElementById("lyricsGuideOutput");
+ const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
  if(!idea){out.textContent="សូមបញ្ចូលរឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
  const language=resolveCreateLanguage();
  out.textContent="⏳ AI កំពុងសរសេរ Lyrics Draft ជាភាសា "+language+"...";
  try {
   const answer=await callSambathAI("generate_lyrics",{story:idea,language,structure:document.getElementById("lyricsStructure").value});
-  const split=answer.split(/\\nWriter's Notes\\s*\\n/i);
+  const split=answer.split(/\nWriter's Notes\s*\n/i);
   const draft=split[0].trim();
   if(!draft){out.textContent="AI មិនបានបង្កើត Lyrics ត្រឹមត្រូវទេ។";return;}
   pendingLyricsDraft=draft;
@@ -5620,7 +5618,7 @@ async function reviewCurrentLyrics(){
  out.textContent="⏳ Sambath AI កំពុងពិនិត្យអត្ថន័យ រចនាសម្ព័ន្ធ និងភាពងាយស្រួលក្នុងការច្រៀង...";
  try{
   const report=await callSambathAI("review_lyrics",{lyrics,language});
-  out.textContent=report+"\\n\\n✓ Review only: Lyrics របស់អ្នកមិនត្រូវបានកែប្រែទេ។";
+  out.textContent=report+"\n\n✓ Review only: Lyrics របស់អ្នកមិនត្រូវបានកែប្រែទេ។";
  }catch(error){out.textContent="មិនអាចពិនិត្យ Lyrics បានទេ៖ "+error.message;}
 }
 document.getElementById("applyLyricsDraftButton")?.addEventListener("click",applyPendingLyricsDraft);
