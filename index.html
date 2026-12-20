@@ -5777,9 +5777,11 @@ async function callSambathAI(action, extra = {}) {
  try{data=raw?JSON.parse(raw):null;}catch{}
  if(!data||typeof data!=="object"){
   const contentType=response.headers.get("content-type")||"unknown";
-  const detail=contentType.includes("text/html")
-   ?"Backend បានឆ្លើយតបជា HTML មិនមែន JSON ទេ។ សូមពិនិត្យ Render deployment និង API route។"
-   :"Backend បានឆ្លើយតបជាទម្រង់ទទេ ឬមិនមែន JSON។ សូមពិនិត្យ Render Logs និង API route។";
+  const detail=response.status===404
+   ?"AI Assistant API route /api/v1/assistant មិនត្រូវបានរកឃើញនៅ Backend ដែលកំពុងដំណើរការទេ (HTTP 404)។ Source code មាន route នេះរួចហើយ ដូច្នេះត្រូវពិនិត្យថា Render បាន Deploy Backend branch និង commit ត្រឹមត្រូវឬនៅ។"
+   :contentType.includes("text/html")
+    ?"Backend បានឆ្លើយតបជា HTML មិនមែន JSON ទេ។ សូមពិនិត្យ Render deployment និង API route។"
+    :"Backend បានឆ្លើយតបជាទម្រង់ទទេ ឬមិនមែន JSON។ សូមពិនិត្យ Render Logs និង API route។";
   const err=new Error(detail+" (HTTP "+response.status+", Content-Type: "+contentType+").");
   err.status=response.status;throw err;
  }
