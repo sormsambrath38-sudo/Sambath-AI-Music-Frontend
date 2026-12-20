@@ -2220,7 +2220,8 @@ async function generateDemo(){
   const songDescription=document.getElementById("songDescription").value.trim();
   const status=document.getElementById("status");
   const button=document.getElementById("generateBtn");
-  if(!title||(!lyrics&&!document.getElementById("instrumentalOnly")?.classList.contains("selected"))){
+  const instrumental=getSelected("instrumental").includes("Instrumental Only");
+  if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
     return;
   }
@@ -2242,7 +2243,6 @@ async function generateDemo(){
   const tempoChoice=document.getElementById("tempo").value;
   const tempo=tempoChoice.startsWith("Slow")?65:tempoChoice.startsWith("Medium")?90:120;
   const vocal=getSelected("vocal").replace(/^🎤\\s*/,"");
-  const instrumental=getSelected("instrumental").includes("Instrumental Only");
   let languageChoice=document.getElementById("vocalLanguage").value;
   if(languageChoice==="auto"){
     const detected=detectCreateLanguage(lyrics);
