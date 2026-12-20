@@ -2041,7 +2041,13 @@ async function refreshAuthState() {
   if (adminDashboard) {  
     adminDashboard.classList.toggle("show", profile?.role === "admin");  
   }  
-  if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;  
+  if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;
+  const creditBalanceElement = document.getElementById("accountCreditBalance");
+  const creditStatusElement = document.getElementById("accountCreditStatus");
+  if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
+  if (creditStatusElement) creditStatusElement.textContent = "Balance ពី profiles.credits • ការកាត់ Credit ត្រូវធ្វើដោយ Backend transaction មិនមែន Browser។";
+  const accountNameElement = document.getElementById("accountDisplayName");
+  if (accountNameElement) accountNameElement.textContent = session.user.user_metadata?.full_name || session.user.email || "SAMBATH AI MUSIC MEMBER";  
   const backendTestButton = document.getElementById("checkBackendBtn");  
 if (backendTestButton) {  
   backendTestButton.style.display =  
