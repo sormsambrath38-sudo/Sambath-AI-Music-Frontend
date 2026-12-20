@@ -1,0 +1,39 @@
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const required = [
+  "index.html",
+  "manifest.webmanifest",
+  "sw.js",
+  "capacitor.config.json",
+  "icons/app-icon.svg"
+];
+
+const missing = required.filter((file) => !fs.existsSync(path.join(root, file)));
+if (missing.length) {
+  console.error("Missing required app files:", missing.join(", "));
+  process.exit(1);
+}
+
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
+const capacitor = JSON.parse(fs.readFileSync(path.join(root, "capacitor.config.json"), "utf8"));
+
+const checks = [
+  [html.includes('rel="manifest"'), "PWA manifest link"],
+  [html.includes('navigator.serviceWorker.register'), "service worker registration"],
+  [html.includes('id="miniPlayer"'), "mini player markup"],
+  [html.includes('id="fullPlayer"'), "full player markup"],
+  [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
+  [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
+  [capacitor.webDir === "www", "Capacitor web directory"]
+];
+
+const failed = checks.filter(([ok]) => !ok);
+for (const [ok, name] of checks) {
+  console.log((ok ? "PASS " : "FAIL ") + name);
+}
+
+if (failed.length) process.exit(1);
+console.log("SAMBATH AI MUSIC validation passed.");
