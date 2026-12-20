@@ -1578,6 +1578,15 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 
 <div class="field">
+  <label for="musicProvider">Music Engine / ម៉ូដែលបង្កើតចម្រៀង</label>
+  <select id="musicProvider">
+    <option value="ace-step">ACE-Step · Current Engine</option>
+    <option value="heartmula">HeartMuLa · 10 provider credits / song</option>
+  </select>
+  <small id="musicProviderHint" style="display:block;margin-top:6px;color:var(--muted)">HeartMuLa ប្រើ Credit ពីគណនី HeartMuLa ដែលភ្ជាប់ក្នុង Backend (10 credits ក្នុងមួយបទ)។ មិនកាត់ Credit ក្នុង SAMBATH AI MUSIC ទេ។ មិនទាន់គាំទ្រ Instrumental និងបទលើស 6 នាទី។</small>
+</div>
+
+<div class="field">
   <label id="songDurationLabel" for="songDuration">Song Duration</label>
   <select id="songDuration">
     <option value="0">AI Auto (based on lyrics)</option>
