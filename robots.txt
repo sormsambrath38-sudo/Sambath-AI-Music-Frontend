@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sormsambrath38-sudo.github.io/Sambath-AI-Music-Frontend/sitemap.xml
