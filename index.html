@@ -3625,7 +3625,6 @@ function openSongMenu() {
   }
 }
 
-
 function closeSongMenu() {
   if (!songMenuElement) return;
 
@@ -3637,13 +3636,66 @@ function closeSongMenu() {
   );
 }
 
-
 if (songMenuCloseButton) {
   songMenuCloseButton.addEventListener(
     "click",
     closeSongMenu
   );
 }
+    
+// ==========================================
+// SONG MENU - SHARE SONG
+// ==========================================
+
+const songMenuShareButton =
+  document.getElementById("songMenuShare");
+
+if (songMenuShareButton) {
+  songMenuShareButton.addEventListener("click", async () => {
+    const song = sambathSelectedSong || currentMiniJob;
+
+    if (!song) {
+      alert("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
+      return;
+    }
+
+    const title = song.title || "Untitled Song";
+    const artist = song.artist || "SAMBATH AI MUSIC";
+
+    const shareText =
+      `🎵 ${title}\n` +
+      `Artist: ${artist}\n` +
+      `Created with SAMBATH AI MUSIC\n` +
+      `Your Story. Your Emotion. Your Music.`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: title,
+          text: shareText
+        });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        alert("បានចម្លងព័ត៌មានបទចម្រៀងរួចរាល់។");
+      } else {
+        window.prompt(
+          "សូមចម្លងព័ត៌មានបទចម្រៀងនេះ៖",
+          shareText
+        );
+      }
+
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("Song Share Error:", error);
+        alert("មិនអាចចែករំលែកបទចម្រៀងបានទេ។");
+      }
+    }
+  });
+}
+
+// ==========================================
+// END SONG MENU SHARE
+// ==========================================
     
 // ==========================================
 // SONG MENU ACTIONS
