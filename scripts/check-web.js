@@ -25,6 +25,10 @@ const checks = [
   [html.includes('navigator.serviceWorker.register'), "service worker registration"],
   [html.includes('id="miniPlayer"'), "mini player markup"],
   [html.includes('id="fullPlayer"'), "full player markup"],
+  [html.includes('id="accountCoverFile"'), "account cover upload control"],
+  [html.includes('id="accountAvatarFile"'), "account profile photo upload control"],
+  [html.includes('id="accountProfileEditor"'), "account profile editor"],
+  [html.includes('id="saveAccountProfile"'), "account profile save action"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
