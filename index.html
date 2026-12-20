@@ -2479,7 +2479,7 @@ async function generateDemo(){
   try{
     const requestHeaders={"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`};
     if(provider==="heartmula"){
-      const fingerprint=[title,lyrics,songDescription,provider,vocal,languageChoice,String(tempo),String(duration_seconds),String(instrumental)].join("\u001f");
+      const fingerprint=[title,lyrics,songDescription,provider,vocal,languageChoice,document.getElementById("mood").value,document.getElementById("style").value,String(tempo),String(duration_seconds),String(instrumental)].join("\u001f");
       if(!pendingGenerationKey||pendingGenerationFingerprint!==fingerprint){
         pendingGenerationKey=window.crypto?.randomUUID?window.crypto.randomUUID():"sambath-"+Date.now()+"-"+Math.random().toString(36).slice(2);
         pendingGenerationFingerprint=fingerprint;
