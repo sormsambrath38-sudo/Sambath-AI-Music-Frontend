@@ -2434,7 +2434,7 @@ async function generateDemo(){
   const button=document.getElementById("generateBtn");
   const instrumental=getSelected("instrumental").includes("Instrumental Only");
   const provider="heartmula";
-  if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("HeartMuLa មិនទាន់គាំទ្របទ Instrumental ទេ។ សូមជ្រើស Vocal Song ឬប្រើ ACE-Step។","HeartMuLa does not currently support instrumental-only songs. Choose Vocal Song or ACE-Step.");return;}
+  if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("HeartMuLa មិនទាន់គាំទ្របទ Instrumental ទេ។ សូមជ្រើសរើស Vocal Song ដើម្បីបន្ត។","HeartMuLa does not currently support instrumental-only songs. Please choose a vocal song.");return;}
   if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
     return;
