@@ -1,0 +1,1 @@
+SAMBATH AI MUSIC final candidate integration branch. This branch assembles the open reviewed frontend feature pull requests and creates a PWA source ZIP artifact. It is not production deployed. Install/update uses the existing GitHub Pages HTTPS origin after a separately approved merge/deploy.
