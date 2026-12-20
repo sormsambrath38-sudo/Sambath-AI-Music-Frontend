@@ -6,7 +6,7 @@ const androidBuild = fs.readFileSync(path.join(__dirname, "../.github/workflows/
 const checks = [
   [script.includes("ANDROID_KEYSTORE_PASSWORD") && script.includes("ANDROID_KEY_ALIAS") && script.includes("ANDROID_KEY_PASSWORD"), "signing script requires all private key settings"],
   [script.includes("System.getenv(") && !script.includes("storePassword \""), "signing secrets are read from environment, not hardcoded"],
-  [/android\\s*\\{/.test(script) && /buildTypes\\s*\\{/.test(script), "Gradle signing configuration locates Android build blocks"],
+  [script.includes("/android\\s*\\{/") && script.includes("/buildTypes\\s*\\{/"), "Gradle signing configuration locates Android build blocks"],
   [workflow.includes("workflow_dispatch:") && !workflow.includes("push:"), "release signing workflow is manual only"],
   [workflow.includes("apksigner verify --verbose") && workflow.includes("jarsigner -verify -strict"), "release APK and AAB signature verification"],
   [workflow.includes("rm -f android/app/upload-keystore.jks"), "temporary signing keystore is deleted after build"],
