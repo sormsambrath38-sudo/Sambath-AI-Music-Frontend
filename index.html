@@ -1598,6 +1598,16 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
  <p class="note">សំខាន់៖ បញ្ចូលតម្លៃចំណាយ Credit ដែលគិតពីថ្លៃ GPU/API ពិតប្រាកដ។ កុំយកចំនួន Credit ទៅស្មើ USD ដោយផ្ទាល់។ គណនានេះមិនទាន់រាប់ពន្ធ ថ្លៃ Payment Gateway ឬ Refund ប្រសិនបើមិនបានបញ្ចូលក្នុងចំណាយទេ។</p>
 </div>
 <div class="card" style="margin-top:16px">
+  <h3>🔐 Admin Account Security Center</h3>
+  <p class="note">កត់ត្រាការចូលប្រើ Admin API និងការបដិសេធសិទ្ធិ។ ប្រព័ន្ធនេះជួយសម្គាល់សកម្មភាពគួរឱ្យសង្ស័យ ប៉ុន្តែមិនអាចធានាការពារការលួចចូលគ្រប់ប្រភេទបានទេ។</p>
+  <button class="small" id="loadAdminSecurity" type="button">🔎 ពិនិត្យ Admin Security</button>
+  <div id="adminSecurityStatus" class="note" aria-live="polite">ចុចដើម្បីទាញយក Audit Log 30 ថ្ងៃចុងក្រោយ។</div>
+  <div id="adminSecuritySummary" class="cards"></div>
+  <div id="adminSecurityWarnings"></div>
+  <div id="adminSecurityEvents" style="overflow-x:auto"></div>
+  <p class="note">ការណែនាំ៖ បើក MFA/TOTP នៅ Supabase Auth សម្រាប់ Admin។ បន្ទាប់ពីសាកល្បង Login MFA ដោយជោគជ័យ ទើបកំណត់ ADMIN_REQUIRE_MFA=true នៅ Backend Environment។</p>
+</div>
+<div class="card" style="margin-top:16px">
   <h3>🛡️ System Health & Risk Alerts</h3>
   <p class="note">ពិនិត្យការកំណត់ Provider និង Server។ នេះមិនមែនជាប្រព័ន្ធរកឃើញ Hacker ឬការវាយប្រហារពេញលេញទេ។</p>
   <button class="small" id="loadAdminAlerts" type="button">🔎 Check System Alerts</button>
@@ -3069,6 +3079,20 @@ if(businessPlanButton) businessPlanButton.addEventListener("click",()=>{
   "<p>បើមាន "+users.toLocaleString()+" នាក់៖ <strong>"+(monthlyNet>=0?"ចំណេញ ":"ខាត ")+fmt(Math.abs(monthlyNet))+"</strong></p>"+
   "<p>តម្លៃ/អ្នកដែលត្រូវគិត ដើម្បីសម្រេចគោលដៅជាមួយ "+users.toLocaleString()+" នាក់៖ <strong>"+fmt(targetPrice)+" / ខែ</strong></p>"+
   "</div><p class='note'>ការប៉ាន់ស្មាននេះសន្មត់ថាអ្នកបង់ប្រាក់ទាំងអស់បង់ពេញមួយខែ និងប្រើ Credit តាមចំនួនដែលបានបញ្ចូល។ លទ្ធផលមិនមែនការធានាចំណេញទេ។</p>";
+});
+const adminSecurityButton=document.getElementById("loadAdminSecurity");
+if(adminSecurityButton) adminSecurityButton.addEventListener("click",async()=>{
+ const status=document.getElementById("adminSecurityStatus"),summary=document.getElementById("adminSecuritySummary"),warnings=document.getElementById("adminSecurityWarnings"),eventsBox=document.getElementById("adminSecurityEvents");
+ adminSecurityButton.disabled=true;status.textContent="កំពុងពិនិត្យ Admin Security...";
+ try{
+  const result=await adminApi("/api/v1/admin/security");
+  const s=result.summary||{};
+  summary.innerHTML=[["Audit Events",s.total_events||0],["Denied Attempts",s.denied_attempts||0],["Admin API Access",s.granted_admin_requests||0],["Denied IPs",s.unique_denied_ips||0]].map(([label,value])=>'<div class="card"><strong>'+label+'</strong><p>'+Number(value).toLocaleString()+'</p></div>').join("");
+  warnings.innerHTML=(result.warnings||[]).map(x=>'<div class="card" style="margin:8px 0"><strong>⚠️ '+String(x.severity||"notice").toUpperCase()+'</strong><p>'+String(x.message||"")+'</p></div>').join("");
+  eventsBox.innerHTML="<h4>Recent Admin Audit Events</h4>"+(result.events||[]).map(x=>'<div class="card" style="margin:8px 0"><strong>'+String(x.event_type||"")+'</strong><p>'+String(x.actor_email||"Unknown account")+' · '+String(x.route||"")+'</p><p class="note">'+new Date(x.created_at).toLocaleString()+' · IP '+String(x.ip_address||"not recorded")+'</p></div>').join("")||'<p class="note">មិនទាន់មាន Audit Events។</p>';
+  status.textContent="បានទាញយក Audit Log។ ចំនួនទិន្នន័យមានកំណត់ត្រឹម 200 events ថ្មីៗបំផុត។";
+ }catch(e){status.textContent="Admin Security: "+e.message;summary.textContent="";warnings.textContent="";eventsBox.textContent="";}
+ finally{adminSecurityButton.disabled=false;}
 });
 const alertsButton=document.getElementById("loadAdminAlerts");
 if(alertsButton) alertsButton.addEventListener("click",async()=>{
