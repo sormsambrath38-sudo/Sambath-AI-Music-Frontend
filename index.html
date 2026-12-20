@@ -1548,7 +1548,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
           <button class="primary" id="saveAccountProfile" type="button">រក្សាទុក Profile</button>
           <button class="small" id="cancelAccountProfile" type="button">បោះបង់</button>
         </div>
-        <p id="accountProfileStatus" class="note" aria-live="polite">ឈ្មោះ និង Bio អាចរក្សាទុកក្នុង Supabase Auth metadata។ រូប Cover និង Profile Photo ត្រូវការការតភ្ជាប់ Storage មុនពេលរក្សាទុកលើ Server។</p>
+        <p id="accountProfileStatus" class="note" aria-live="polite">កែសម្រួលឈ្មោះ និងព័ត៌មានណែនាំរបស់អ្នក។ អ្នកអាចជ្រើសរើសរូបភាព Profile និង Cover បាន។</p>
       </div>
     </div>
     <div id="authStatus" class="note">សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។</div>  
@@ -1591,7 +1591,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
       <strong>🪙 Credit Wallet</strong>
       <div id="accountCreditBalance" style="font-size:22px;margin-top:5px">— Credits</div>
       <div id="accountCreditStatus" class="note">Login ដើម្បីមើល Credit balance។</div>
-      <div class="note">Credit ត្រូវកាត់តែពេល Generation ត្រូវបានបញ្ជាក់ និង Backend អនុម័ត transaction ប៉ុណ្ណោះ។ ការបរាជ័យត្រូវមាន refund/ledger entry មិនត្រូវកាត់ពី Browser ដោយផ្ទាល់។</div>
+      <div class="note">Credit នឹងត្រូវប្រើនៅពេលការបង្កើតចម្រៀងបានជោគជ័យប៉ុណ្ណោះ។</div>
     </div>
   </div>
   <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)">
@@ -2418,7 +2418,7 @@ async function refreshAuthState() {
   const creditBalanceElement = document.getElementById("accountCreditBalance");
   const creditStatusElement = document.getElementById("accountCreditStatus");
   if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
-  if (creditStatusElement) creditStatusElement.textContent = "Balance ពី profiles.credits • ការកាត់ Credit ត្រូវធ្វើដោយ Backend transaction មិនមែន Browser។";
+  if (creditStatusElement) creditStatusElement.textContent = "Credit ដែលអ្នកអាចប្រើសម្រាប់បង្កើតចម្រៀង។";
   const accountNameElement = document.getElementById("accountDisplayName");
   const profileName = session.user.user_metadata?.full_name || session.user.email || "SAMBATH AI MUSIC MEMBER";
   const profileBio = session.user.user_metadata?.bio || "Your Story. Your Emotion. Your Music.";
@@ -3639,7 +3639,7 @@ function updateFullPlayerInfo() {
   }
 
   if (lyrics) {
-    renderFullPlayerLyrics(currentMiniJob.lyrics || "");
+    if (typeof window.renderFullPlayerLyrics === "function") window.renderFullPlayerLyrics(currentMiniJob.lyrics || "");
   }
 
   // Reset artwork before loading another song.
@@ -6192,7 +6192,7 @@ function previewAccountImage(inputId,imageId,containerId){
    const image=document.getElementById(imageId),container=document.getElementById(containerId);
    if(image&&container){image.src=reader.result;container.classList.add("has-image");}
    const status=document.getElementById("accountProfileStatus");
-   if(status)status.textContent="រូបភាពបង្ហាញជា Preview ក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ មិនទាន់បាន Upload ទៅ Supabase Storage ទេ។";
+   if(status)status.textContent="បានជ្រើសរើសរូបភាព។ សូមចុច រក្សាទុក Profile ដើម្បីរក្សាទុកព័ត៌មានរបស់អ្នក។";
   };
   reader.readAsDataURL(file);
  });
@@ -6212,7 +6212,7 @@ document.getElementById("saveAccountProfile")?.addEventListener("click",async()=
  const name=document.getElementById("accountNameInput")?.value.trim()||"";
  const bio=document.getElementById("accountBioInput")?.value.trim()||"";
  if(!name){if(status)status.textContent="សូមបញ្ចូល Display Name ជាមុនសិន។";return;}
- if(!supabaseClient){if(status)status.textContent="Supabase មិនទាន់ភ្ជាប់ទេ។ មិនអាចរក្សាទុក Profile បានឡើយ។";return;}
+ if(!supabaseClient){if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ។ សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";return;}
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីរក្សាទុក Profile។";return;}
  const button=document.getElementById("saveAccountProfile");
@@ -6223,23 +6223,23 @@ document.getElementById("saveAccountProfile")?.addEventListener("click",async()=
   if(error)throw error;
   document.getElementById("accountDisplayName").textContent=name;
   document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
-  if(status)status.textContent="បានរក្សាទុកឈ្មោះ និង Bio ក្នុង Supabase Auth។ រូបភាព Cover និង Profile Photo នៅតែជា Preview រហូតដល់ Storage ត្រូវបានភ្ជាប់។";
+  if(status)status.textContent="បានរក្សាទុកព័ត៌មាន Profile របស់អ្នក។";
   if(profileEditor)profileEditor.hidden=true;
  }catch(error){
-  if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ៖ "+error.message;
+  if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ។ សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិត ហើយព្យាយាមម្ដងទៀត។";
  }finally{if(button)button.disabled=false;}
 });
 let selectedAccountPlan="";
 document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
  selectedAccountPlan=button.dataset.plan||"";
  document.querySelectorAll(".account-plan").forEach(item=>item.classList.toggle("selected",item===button));
- document.getElementById("accountPlanStatus").textContent="បានជ្រើសរើសគម្រោង។ ចុច Submit ដើម្បីបញ្ជូនសំណើប៉ុណ្ណោះ—មិនទាន់មានការទូទាត់ ឬកាត់ Credit ទេ។";
+ document.getElementById("accountPlanStatus").textContent="បានជ្រើសរើសគម្រោង។ ចុច Submit ដើម្បីបន្ត។ មិនមានការកាត់ប្រាក់នៅជំហាននេះទេ។";
 }));
 document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
  const status=document.getElementById("accountPlanStatus");
  if(!selectedAccountPlan){status.textContent="សូមជ្រើសរើសគម្រោងមួយជាមុនសិន។";return;}
- if(!supabaseClient){status.textContent="Supabase មិនទាន់ភ្ជាប់។ សំណើមិនត្រូវបានរក្សាទុកទេ។";return;}
- status.textContent="បានជ្រើសរើសគម្រោង ប៉ុន្តែ Payment/Subscription API និងតារាងរក្សាទុកសំណើមិនទាន់បានបង្កើត។ មិនមានការកាត់ប្រាក់ ឬ Credit ទេ។";
+ if(!supabaseClient){status.textContent="សេវាគម្រោងមិនទាន់អាចប្រើបានទេ។ សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";return;}
+ status.textContent="សេវាសមាជិកភាពមិនទាន់បើកដំណើរការទេ។ សូមត្រឡប់មកពិនិត្យម្ដងទៀតពេលក្រោយ។ មិនមានការកាត់ប្រាក់ ឬ Credit ទេ។";
 });
 
 
@@ -6260,6 +6260,7 @@ function renderFullPlayerLyrics(rawLyrics){
   const el=document.createElement("span");el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;container.appendChild(el);
  });
 }
+window.renderFullPlayerLyrics = renderFullPlayerLyrics;
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
  const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
