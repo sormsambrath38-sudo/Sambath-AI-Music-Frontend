@@ -92,6 +92,13 @@ const checks = [
   [capacitor.webDir === "www", "Capacitor web directory"]
 ];
 
+checks.push(
+ [html.includes('id="accountChangePassword"') && html.includes('supabaseClient.auth.updateUser({password})') && html.includes('supabaseClient.auth.resetPasswordForEmail'), "Account password update and reset use Supabase Auth"],
+ [html.includes('id="accountLangKm"') && html.includes('id="accountLangEn"') && html.includes('id="rightsPolicyRules"') && html.includes('const accountCopy='), "Account and Rights Policy switch between Khmer and English"],
+ [html.includes('id="accountPrivacyLimit"') && html.includes('Privacy controls and account-data deletion are not available here yet.'), "Privacy UI does not claim unimplemented controls"],
+ [html.includes('const top = miniPlayer.querySelector(".mini-player-top")') && html.includes('event.key==="Enter"'), "Mini Player song area opens Full Player by tap or keyboard"],
+ [html.includes('if (sambathQueue.length > 0 && (!queueAutoNextElement || queueAutoNextElement.checked))'), "Auto Next respects the user's queue preference"]
+);
 const failed = checks.filter(([ok]) => !ok);
 for (const [ok, name] of checks) {
   console.log((ok ? "PASS " : "FAIL ") + name);
