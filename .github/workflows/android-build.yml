@@ -1,0 +1,65 @@
+name: Build SAMBATH AI MUSIC Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - create-studio-development
+    paths:
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "scripts/**"
+      - "icons/**"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Sync Android project
+        run: npx cap sync android
+
+      - name: Build Android packages
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug bundleRelease
+
+      - name: Upload Android build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: sambath-ai-music-android-builds
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
