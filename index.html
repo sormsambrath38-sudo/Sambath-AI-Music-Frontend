@@ -965,8 +965,8 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .full-player-cover{width:100%;max-width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px}
 #fullPlayerArtwork{width:100%;height:100%;object-fit:cover}
 .full-player-lyrics{width:100%;max-width:100%;min-width:0}
-#fullPlayerLyricsContent .lyric-line{display:block;padding:3px 4px;color:#bdb4a4;transition:color .2s,transform .2s}
-#fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;transform:scale(1.025);text-shadow:0 0 16px #d6b87955}
+#fullPlayerLyricsContent .lyric-line{display:block;padding:6px 4px;color:#bdb4a4;transition:color .18s,text-shadow .18s}
+#fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;text-shadow:0 0 16px #d6b87955}
 
 
 /* Sambath Remaster panel */
@@ -6698,8 +6698,11 @@ document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
 });
 
 
-/* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
+/* Auto Lyrics: weighted line-following estimate when the audio has no word/line timestamps.
+   True karaoke-accurate highlighting requires timed lyric metadata from the music provider. */
 let fullPlayerLyricLines=[];
+let fullPlayerLyricWeights=[];
+let fullPlayerLyricWeightTotal=0;
 let activeFullPlayerLyricIndex=-1;
 function renderFullPlayerLyrics(rawLyrics){
  const container=document.getElementById("fullPlayerLyricsContent");
@@ -6707,7 +6710,10 @@ function renderFullPlayerLyrics(rawLyrics){
  const text=String(rawLyrics||"").trim();
  container.replaceChildren();
  fullPlayerLyricLines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ fullPlayerLyricWeights=fullPlayerLyricLines.map(line=>Math.max(1,(line.match(/[\p{L}\p{N}]+/gu)||[]).length));
+ fullPlayerLyricWeightTotal=fullPlayerLyricWeights.reduce((sum,weight)=>sum+weight,0);
  activeFullPlayerLyricIndex=-1;
+ container.scrollTop=0;
  if(!fullPlayerLyricLines.length){
   const empty=document.createElement("p");empty.className="lyrics-placeholder";empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);return;
  }
@@ -6719,17 +6725,25 @@ window.renderFullPlayerLyrics = renderFullPlayerLyrics;
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
  const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
- if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0)return;
- const next=Math.min(fullPlayerLyricLines.length-1,Math.floor((time/duration)*fullPlayerLyricLines.length));
+ if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0||!Number.isFinite(time))return;
+ const progress=Math.max(0,Math.min(1,time/duration));
+ const target=progress*fullPlayerLyricWeightTotal;
+ let accumulated=0,next=fullPlayerLyricWeights.length-1;
+ for(let i=0;i<fullPlayerLyricWeights.length;i++){accumulated+=fullPlayerLyricWeights[i];if(target<accumulated){next=i;break;}}
  if(next===activeFullPlayerLyricIndex)return;
  activeFullPlayerLyricIndex=next;
  const lines=container.querySelectorAll(".lyric-line");
  lines.forEach((line,index)=>line.classList.toggle("active",index===next));
  const active=lines[next];
- if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
+ if(active){
+  const targetTop=active.offsetTop-container.offsetTop-(container.clientHeight-active.offsetHeight)/2;
+  container.scrollTo({top:Math.max(0,targetTop),behavior:"smooth"});
+ }
 }
 miniAudio.addEventListener("timeupdate",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
+miniAudio.addEventListener("seeked",updateAutoLyrics);
+miniAudio.addEventListener("play",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata", () => {
   if ("mediaSession" in navigator && Number.isFinite(miniAudio.duration)) {
     try { navigator.mediaSession.setPositionState({ duration: miniAudio.duration, playbackRate: miniAudio.playbackRate, position: miniAudio.currentTime }); } catch (_) {}
