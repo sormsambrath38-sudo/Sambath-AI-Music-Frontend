@@ -54,7 +54,7 @@ const checks = [
   [html.includes("async function monitorGeneratedSong") && html.includes("/api/v1/music/jobs/"), "automatic music job status monitoring"],
   [html.includes('id="cfComposerAvatar"') && html.includes('id="cfComposerName"'), "Community composer shows account avatar and display name"],
   [html.includes("POST PREVIEW · NOT PUBLISHED") && html.includes("accountAvatar?.classList.contains(\"has-image\")"), "Community preview renders profile avatar safely and clearly remains unpublished"],
-  [html.includes('publish:"Preview Post"'), "Community action is labeled Preview Post until backend publishing exists"],
+  [html.includes("/api/v1/community/posts\", {method:\"POST\"") && html.includes("async function communityRequest("), "Community Publish uses authenticated backend API"],
   [html.includes("ACE_STEP_ENDPOINT_NOT_FOUND"), "friendly ACE-Step unavailable message"],
   [!html.includes('id="requestBox"') && !html.includes('id="requestPreview"') && !html.includes('id="backendResponse"'), "hide developer-only generation JSON panels"],
   [html.includes('const instrumental=getSelected("instrumental").includes("Instrumental Only")'), "instrumental-only generation validation"],
