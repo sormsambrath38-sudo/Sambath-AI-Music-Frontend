@@ -5527,7 +5527,7 @@ async function callSambathAI(action, extra = {}) {
    lyrics:extra.lyrics ?? document.getElementById("lyrics")?.value ?? "",
    song_description:extra.song_description ?? document.getElementById("songDescription")?.value ?? "",
    language:extra.language ?? document.getElementById("lyricsLanguage")?.value ?? "Khmer",
-   singing_language:extra.singing_language ?? document.getElementById("vocalLanguage")?.value ?? "",
+   singing_language:extra.singing_language ?? getSingingLanguageName(),
    tempo:extra.tempo ?? document.getElementById("tempo")?.selectedOptions?.[0]?.text ?? "",
    structure:extra.structure ?? document.getElementById("lyricsStructure")?.value ?? "standard",
    mood:extra.mood ?? document.getElementById("mood")?.selectedOptions?.[0]?.text ?? "",
@@ -5544,6 +5544,15 @@ async function callSambathAI(action, extra = {}) {
   err.status=response.status; err.code=data.code; throw err;
  }
  return data.answer;
+}
+function getSingingLanguageName(){
+ const select=document.getElementById("vocalLanguage");
+ const code=select?.value||"auto";
+ if(code!=="auto"){
+  const option=select.options[select.selectedIndex];
+  return option?.textContent?.trim()||code;
+ }
+ return detectCreateLanguage(document.getElementById("lyrics")?.value||"");
 }
 function detectCreateLanguage(text){
  const value=String(text||"");
