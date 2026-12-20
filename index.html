@@ -2481,6 +2481,12 @@ async function refreshAuthState() {
   const accountBioInput = document.getElementById("accountBioInput");
   if (accountNameInput) accountNameInput.value = profileName;
   if (accountBioInput) accountBioInput.value = profileBio;
+  const avatarUrl=session.user.user_metadata?.avatar_url||"";
+  const coverUrl=session.user.user_metadata?.cover_url||"";
+  const avatarImage=document.getElementById("accountAvatarImage"),avatarWrap=document.getElementById("accountAvatar");
+  const coverImage=document.getElementById("accountCoverImage"),coverWrap=document.getElementById("accountCover");
+  if(avatarImage&&avatarWrap){if(avatarUrl){avatarImage.src=avatarUrl;avatarWrap.classList.add("has-image");}else{avatarImage.removeAttribute("src");avatarWrap.classList.remove("has-image");}}
+  if(coverImage&&coverWrap){if(coverUrl){coverImage.src=coverUrl;coverWrap.classList.add("has-image");}else{coverImage.removeAttribute("src");coverWrap.classList.remove("has-image");}}
   const birthday=session.user.user_metadata?.birthday||"";
   const birthdayInput=document.getElementById("accountBirthdayInput");
   const birthdayVisible=document.getElementById("accountBirthdayVisible");
@@ -6414,7 +6420,21 @@ document.getElementById("saveAccountProfile")?.addEventListener("click",async()=
  if(button)button.disabled=true;
  if(status)status.textContent="កំពុងរក្សាទុក Profile...";
  try{
-  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio,birthday,show_birthday:showBirthday}});
+  const currentMeta=(await supabaseClient.auth.getUser()).data.user?.user_metadata||{};
+  const mediaUpdates={};
+  async function uploadAccountImage(inputId,kind){
+    const file=document.getElementById(inputId)?.files?.[0];
+    if(!file)return currentMeta[kind+"_url"]||"";
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("រូបភាពត្រូវជា JPG/PNG/WEBP និងមិនលើស 5MB។");
+    const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=session.user.id+"/"+kind+"-"+Date.now()+"."+extension;
+    const {error:uploadError}=await supabaseClient.storage.from("account-media").upload(path,file,{upsert:true,contentType:file.type});
+    if(uploadError)throw uploadError;
+    return supabaseClient.storage.from("account-media").getPublicUrl(path).data.publicUrl;
+  }
+  const avatarUrl=await uploadAccountImage("accountAvatarFile","avatar");
+  const coverUrl=await uploadAccountImage("accountCoverFile","cover");
+  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio,birthday,show_birthday:showBirthday,avatar_url:avatarUrl,cover_url:coverUrl}});
   if(error)throw error;
   document.getElementById("accountDisplayName").textContent=name;
   document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
