@@ -17,8 +17,8 @@
 button,input,textarea,select{font:inherit} button{cursor:pointer}  
 .nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1a24;background:rgba(7,6,11,.78);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}  
 .logo{font-weight:900;letter-spacing:.4px}.logo span{color:#b87cff}  
-.navlinks{display:flex;gap:6px}.navlinks button,.lang button{background:transparent;border:0;color:var(--muted);padding:9px 11px;border-radius:9px}.navlinks button.active,.lang button.active{color:#fff;background:#181420}  
-main{max-width:1050px;margin:auto;padding:30px 18px 70px}  
+.navlinks{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);height:calc(72px + env(safe-area-inset-bottom));padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;gap:5px;background:rgba(16,14,12,.97);border:1px solid rgba(212,175,115,.32);border-bottom:0;border-radius:18px 18px 0 0;backdrop-filter:blur(16px);box-shadow:0 -8px 28px rgba(0,0,0,.48);z-index:1200}.navlinks button,.lang button{background:transparent;border:0;color:var(--muted);padding:9px 11px;border-radius:9px}.navlinks button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;font-size:11px}.nav-icon{font-size:20px;line-height:1.1}.nav-label{font-size:11px;line-height:1.2}.navlinks button.active,.lang button.active{color:#f2d7a2;background:rgba(212,175,115,.14)}  
+main{max-width:1050px;margin:auto;padding:30px 18px 125px}  
 .view{display:none}.view.active{display:block}  
 .hero{text-align:center;padding:50px 10px 34px}.badge{display:inline-block;border:1px solid #3c2c54;background:#120d1b;color:#d8c4ef;border-radius:999px;padding:7px 12px;font-size:12px}  
 h1{font-size:clamp(34px,8vw,62px);line-height:1.03;margin:18px 0 12px} h1 span{color:#b87cff}  
@@ -38,7 +38,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .auth-error{color:#ff9a9a}.auth-ok{color:#9ee6b0}  
 .account{display:grid;grid-template-columns:1fr 1fr;gap:14px}.account .card{min-height:110px}  
 .footer{text-align:center;color:#716c79;border-top:1px solid #19161f;padding:25px 10px;font-size:12px;margin-top:45px}  
-@media(max-width:720px){.cards,.row,.account{grid-template-columns:1fr}.nav{padding:0 12px}.navlinks button{padding:8px 7px}.logo{font-size:13px}.hero{padding-top:38px}}  
+@media(max-width:720px){.cards,.row,.account{grid-template-columns:1fr}.nav{padding:0 12px}.navlinks{width:100%;border-radius:16px 16px 0 0}.navlinks button{padding:7px 3px}.nav-label{font-size:10px}.logo{font-size:13px}.hero{padding-top:38px}}  
   /* ===== CREATE STUDIO: CHOOSE CREATION ===== */  .creation-intro{
 text-align:center;
 padding:32px 10px 12px;
@@ -121,7 +121,7 @@ display: none;
 position: fixed;
 left: 12px;
 right: 12px;
-bottom: calc(12px + env(safe-area-inset-bottom));
+bottom: calc(84px + env(safe-area-inset-bottom));
 z-index: 1000;
 
 padding: 12px 13px 8px;
@@ -1087,13 +1087,13 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
     <button type="button" class="card home-action-card" onclick="openHomeTool('doctor')"><div class="icon">🩺</div><h3>Song Doctor</h3><p>ពិនិត្យ Lyrics និង Song Description ជាមួយការណែនាំ។</p><span class="note">Review Lyrics →</span></button>
   </div>
   <section class="home-tool" id="homeCompanion" hidden>
-    <h2>💭 AI Companion</h2><p class="note">សរសេរគំនិត ឬរឿងរ៉ាវរបស់អ្នក។ ឧបករណ៍នេះជួយរៀបចំចំណុចសំខាន់ៗ មិនទាន់ជាការឆ្លើយតបពី AI Model ទេ។</p>
+    <h2>💭 AI Companion</h2><p class="note">សរសេរគំនិត ឬរឿងរ៉ាវរបស់អ្នក ដើម្បីឱ្យ Sambath AI ជួយស្វែងយល់ពីសារសំខាន់ អារម្មណ៍ និងទិសដៅចម្រៀង។</p>
     <label for="companionStory">រឿងរ៉ាវ / អារម្មណ៍</label><textarea id="companionStory" rows="3" placeholder="ថ្ងៃមួយ ខ្ញុំបាន... ខ្ញុំមានអារម្មណ៍ថា..."></textarea>
     <button class="small" type="button" onclick="prepareCompanionStory()">រៀបចំគំនិត</button><div id="companionOutput" class="note" aria-live="polite"></div>
     <button class="small" type="button" onclick="sendCompanionToCreate()">បន្តទៅ Create Song →</button>
   </section>
   <section class="home-tool" id="homeBlueprint" hidden>
-    <h2>🎼 Song Blueprint</h2><p class="note">កំណត់គ្រោងបទចម្រៀងមុនពេលសរសេរ Lyrics។</p>
+    <h2>🎼 Song Blueprint</h2><p class="note">បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីឱ្យ AI រៀបចំ Blueprint សម្រាប់បទចម្រៀង។</p>
     <label for="blueprintTheme">ប្រធានបទ</label><input id="blueprintTheme" placeholder="ឧ. ស្នេហាចាស់ និងការចងចាំ">
     <div class="row"><div><label for="blueprintMood">អារម្មណ៍</label><select id="blueprintMood"><option>Sad / Heartbroken</option><option>Romantic</option><option>Hopeful</option><option>Joyful</option><option>Nostalgic</option></select></div><div><label for="blueprintGenre">Music Style</label><select id="blueprintGenre"><option>Khmer Emotional Pop</option><option>Acoustic Ballad</option><option>Rainy Bar / Blues</option><option>Pop Rock</option><option>Cinematic</option></select></div></div>
     <button class="small" type="button" onclick="prepareSongBlueprint()">Create Blueprint</button><div id="blueprintOutput" class="note" aria-live="polite"></div>
@@ -5538,12 +5538,26 @@ async function callSambathAI(action, extra = {}) {
    title:extra.title ?? document.getElementById("title")?.value ?? ""
   })
  });
- const data=await response.json().catch(()=>({ok:false,error:"Backend returned an unreadable response."}));
- if(!response.ok || !data.ok) {
-  const err=new Error(data.error || "AI Assistant request failed.");
+ const raw=await response.text();
+ let data=null;
+ try{data=raw?JSON.parse(raw):null;}catch{}
+ if(!data||typeof data!=="object"){
+  const contentType=response.headers.get("content-type")||"unknown";
+  const detail=contentType.includes("text/html")
+   ?"Backend បានឆ្លើយតបជា HTML មិនមែន JSON ទេ។ សូមពិនិត្យ Render deployment និង API route។"
+   :"Backend បានឆ្លើយតបជាទម្រង់ទទេ ឬមិនមែន JSON។ សូមពិនិត្យ Render Logs និង API route។";
+  const err=new Error(detail+" (HTTP "+response.status+", Content-Type: "+contentType+").");
+  err.status=response.status;throw err;
+ }
+ if(!response.ok || data.ok!==true) {
+  const err=new Error(data.error || "AI Assistant request failed (HTTP "+response.status+").");
   err.status=response.status; err.code=data.code; throw err;
  }
- return data.answer;
+ if(typeof data.answer!=="string"||!data.answer.trim()){
+  const err=new Error("Backend បានឆ្លើយតប JSON ប៉ុន្តែមិនមាន AI answer ទេ។ សូមពិនិត្យ AI Provider configuration នៅ Render។");
+  err.status=response.status;throw err;
+ }
+ return data.answer.trim();
 }
 function assistantUiText(khmerText,englishText){
  const saved=localStorage.getItem("sambath_ai_music_ui_language");
@@ -5703,10 +5717,14 @@ function openHomeTool(which){
  ["companion","blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
  document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function prepareCompanionStory(){
+async function prepareCompanionStory(){
  const v=document.getElementById("companionStory").value.trim(),o=document.getElementById("companionOutput");
  if(!v){o.textContent="សូមសរសេររឿងរ៉ាវ ឬអារម្មណ៍ជាមុនសិន។";return;}
- o.textContent="គំនិតស្នូល៖ "+v+"\nសំណួរជួយគិត៖ តើអ្នកណាជាតួអង្គ? តើមានអ្វីកើតឡើង? តើអារម្មណ៍ផ្លាស់ប្តូរយ៉ាងដូចម្តេច? តើអ្នកចង់ឱ្យអ្នកស្តាប់ចងចាំសារអ្វី?";
+ o.textContent="⏳ Sambath AI កំពុងស្វែងយល់ពីរឿងរ៉ាវ និងអារម្មណ៍...";
+ try{
+  const language=document.documentElement.lang==="en"?"English":"Khmer";
+  o.textContent=await callSambathAI("companion",{story:v,language,output:o});
+ }catch(error){o.textContent="មិនអាចទទួល AI Companion បានទេ៖ "+error.message+"\n\nសូមពិនិត្យការភ្ជាប់ Backend និង AI Provider។ រឿងរ៉ាវរបស់អ្នកនៅដដែល។";}
 }
 function sendCompanionToCreate(){
  const v=document.getElementById("companionStory").value.trim();if(!v){prepareCompanionStory();return;}
@@ -5714,10 +5732,14 @@ function sendCompanionToCreate(){
  document.getElementById("lyricsIdea").value=v;
  document.getElementById("lyricsIdea").scrollIntoView({behavior:"smooth",block:"center"});
 }
-function prepareSongBlueprint(){
+async function prepareSongBlueprint(){
  const theme=document.getElementById("blueprintTheme").value.trim(),mood=document.getElementById("blueprintMood").value,genre=document.getElementById("blueprintGenre").value,o=document.getElementById("blueprintOutput");
  if(!theme){o.textContent="សូមបញ្ចូលប្រធានបទជាមុនសិន។";return;}
- o.textContent="SONG BLUEPRINT\nTheme: "+theme+"\nMood: "+mood+"\nStyle: "+genre+"\n\n[Verse 1] បង្ហាញរឿងដើម និងរូបភាពសំខាន់។\n[Pre-Chorus] បង្កើនអារម្មណ៍។\n[Chorus] បង្ហាញសារសំខាន់ និង Hook។\n[Verse 2] បន្ថែមហេតុការណ៍ ឬទស្សនៈថ្មី។\n[Bridge] បង្ហាញចំណុចកំពូល។\n[Final Chorus] បញ្ចប់សារដោយអារម្មណ៍ខ្លាំង។";
+ o.textContent="⏳ Sambath AI កំពុងរៀបចំ Song Blueprint...";
+ try{
+  const language=document.documentElement.lang==="en"?"English":"Khmer";
+  o.textContent=await callSambathAI("lyrics_guide",{story:theme,language,mood,music_style:genre,output:o});
+ }catch(error){o.textContent="មិនអាចបង្កើត AI Song Blueprint បានទេ៖ "+error.message+"\n\nប្រធានបទ និងការជ្រើសរើសរបស់អ្នកនៅដដែល។";}
 }
 function sendBlueprintToCreate(){
  const theme=document.getElementById("blueprintTheme").value.trim();if(!theme){prepareSongBlueprint();return;}
