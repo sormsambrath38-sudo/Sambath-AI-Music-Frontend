@@ -67,6 +67,9 @@ const checks = [
   [html.includes('SAMBATH AI MUSIC — Create Studio bilingual UI'), "Create Studio bilingual localization"],
   [html.includes('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>'), "Supabase client loaded as external script"],
 
+  [manifest.theme_color === "#090908" && manifest.background_color === "#090908", "Android and PWA use the approved dark premium background"],
+  [pkg.devDependencies["@capacitor/assets"] === "^4.0.0", "Capacitor native icon and splash asset generator dependency"],
+  [html.includes("radial-gradient(circle at 50% -10%,#342817 0,#090908 48%)"), "Android bundled web UI uses dark premium champagne-gold background"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
