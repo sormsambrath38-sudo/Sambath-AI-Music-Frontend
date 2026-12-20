@@ -1641,9 +1641,9 @@ function analyzeVocalFlowPreview() {
   const preview = document.getElementById("vocalFlowPreview");
   if (!preview) return;
   if (!lyrics.trim()) { preview.textContent = "សូមបញ្ចូល Lyrics ជាមុនសិន។"; return; }
-  const headings = lyrics.split(/\\r?\\n/).map(line => line.trim())
-    .filter(line => /^\\[.*\\]$/.test(line))
-    .map(line => line.replace(/^\\[|\\]$/g, "").trim());
+  const headings = lyrics.split(/\r?\n/).map(line => line.trim())
+    .filter(line => /^\[.*\]$/.test(line))
+    .map(line => line.replace(/^\[|\]$/g, "").trim());
   const guideFor = (heading) => {
     const key = heading.toLowerCase();
     if (/pre.?chorus|build|ឡើង/.test(key)) return "Pre-Chorus: បង្កើនថាមពលបន្តិចម្តងៗ មុនចូល Chorus។";
@@ -1655,7 +1655,7 @@ function analyzeVocalFlowPreview() {
     return heading + ": រក្សាការច្រៀងឱ្យសមនឹងអត្ថន័យ និងការវិវត្តរបស់បទ។";
   };
   preview.textContent = headings.length
-    ? "Vocal Flow Guide (ផ្អែកលើឈ្មោះ Section):\\n" + headings.map(guideFor).join("\\n")
+    ? "Vocal Flow Guide (ផ្អែកលើឈ្មោះ Section):\n" + headings.map(guideFor).join("\n")
     : "មិនឃើញ Section labels ដូចជា [Verse], [Chorus], [Bridge] ទេ។ ការណែនាំតាមផ្នែកអាចមានកម្រិត។";
 }
 document.getElementById("analyzeVocalFlowBtn")
