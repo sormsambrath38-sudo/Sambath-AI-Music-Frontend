@@ -40,6 +40,16 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
 .result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}
+/* Account settings layout: compact cards, readable on small screens. */
+.account-settings-heading{margin-top:22px;padding:0 2px}
+.account-settings-heading h3{margin:0;color:#e6ce9d;font-size:19px}
+.account-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-settings-grid>.card{min-width:0;margin:0;padding:16px;border:1px solid rgba(212,175,115,.25);border-radius:16px;background:linear-gradient(145deg,#17130f,#0d0b09)}
+.account-info-row{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid rgba(212,175,115,.14);overflow-wrap:anywhere}
+.account-info-row span{font-size:12px;color:#a99c88}
+.account-info-row strong{font-size:14px;color:#f1e4ca;font-weight:650}
+#accountSettingsPanel[hidden]{display:none!important}
+@media(max-width:600px){.account-settings-grid{grid-template-columns:1fr}.account-settings-grid>.card{padding:14px}}
 /* The signed-in placeholder had no visible account details; keep its JS hooks but remove the empty card. */
 #signedInBox.show{display:none!important}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
 .empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}
@@ -1831,12 +1841,22 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 <div id="adminUsersData"></div>  
   </div>  
   <hr style="margin:18px 0;border-color:#334155">  
-  <div class="cards" style="margin-top:16px">  
-    <div class="card" id="accountSecurityCard"><h3>🔒 Account Security</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><div class="actions"><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p></div>
+  <div id="accountSettingsPanel" hidden>
+    <div class="account-settings-heading">
+      <h3>⚙️ Account Settings · ការកំណត់គណនី</h3>
+      <p class="note">គ្រប់គ្រងព័ត៌មាន និងសុវត្ថិភាពគណនីរបស់អ្នកនៅទីនេះ។</p>
+    </div>
+    <div class="cards account-settings-grid" style="margin-top:16px">
+    <div class="card" id="accountInformationCard">
+      <h3>👤 Account Information · ព័ត៌មានគណនី</h3>
+      <div class="account-info-row"><span>Email</span><strong id="accountSettingsEmail">—</strong></div>
+      <div class="account-info-row"><span>Member since · ចូលរួមតាំងពី</span><strong id="accountSettingsCreated">—</strong></div>
+      <p class="note">Email ជាអត្តសញ្ញាណ Login របស់អ្នក។ កុំចែករំលែក Password ឬលេខកូដផ្ទៀងផ្ទាត់ជាមួយអ្នកដទៃ។</p>
+    </div>
+    <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
 <div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文（简体）</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ar">🇸🇦 العربية</option></select><p id="accountLanguageStatus" class="note">Auto detect uses your device language. Some sections may currently fall back to English while translations are being completed.</p></div>
 <div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
-  </div>  
-<div id="accountLogoutArea" class="account-logout-area" hidden>
+    </div>\n  </div>\n<div id="accountLogoutArea" class="account-logout-area" hidden>
     <div class="account-logout-divider"></div>
     <button class="account-logout-button" id="accountLogoutButton" type="button">↪ Logout</button>
   </div>
