@@ -39,6 +39,7 @@ const checks = [
   [html.includes('function improveSongHook()'), "AI hook improvement request handler"],
   [html.includes('function buildVocalDirection()'), "AI vocal direction request handler"],
   [html.includes('function getSingingLanguageName()'), "detected singing-language context"],
+  [html.includes('function assistantUiText(khmerText,englishText)'), "Khmer and English AI feedback localization"],
   [html.includes('function detectCreateLanguage(text)'), "script-based multilingual language detection"],
   [html.includes('value="Arabic">العربية'), "expanded international singing-language options"],
   [html.includes('SAMBATH AI MUSIC — Create Studio bilingual UI'), "Create Studio bilingual localization"],
