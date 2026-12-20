@@ -3845,6 +3845,142 @@ if (songMenuShareButton) {
       const response = await fetch(
         `${BACKEND_URL}${audioUrl}`,
         {
+
+// ==========================================
+// SONG MENU - SHARE MP3 (TWO STEP FIX)
+// ==========================================
+
+const songMenuShareButton =
+  document.getElementById("songMenuShare");
+
+let preparedShareFile = null;
+let preparedShareSongKey = "";
+let preparedShareTitle = "";
+let preparedShareText = "";
+
+if (songMenuShareButton) {
+
+  songMenuShareButton.addEventListener("click", async () => {
+
+    const song = sambathSelectedSong || currentMiniJob;
+
+    if (!song) {
+      alert("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
+      return;
+    }
+
+    const title = song.title || "Untitled Song";
+    const artist = song.artist || "SAMBATH AI MUSIC";
+    const audioUrl = song.audio_url || currentMiniJob?.audio_url;
+
+    if (!audioUrl) {
+      alert("បទចម្រៀងនេះមិនទាន់មាន MP3 ទេ។");
+      return;
+    }
+
+    const songKey = String(
+      song.task_id || song.id || audioUrl
+    );
+
+    const shareText =
+      `🎵 ${title}\n` +
+      `Artist: ${artist}\n` +
+      `Created with SAMBATH AI MUSIC\n` +
+      `Your Story. Your Emotion. Your Music.`;
+
+    // STEP 2: Share an already prepared MP3.
+    // IMPORTANT: navigator.share() is called immediately
+    // during this second button click, before any await.
+
+    if (
+      preparedShareFile &&
+      preparedShareSongKey === songKey
+    ) {
+
+      try {
+
+        if (
+          navigator.share &&
+          navigator.canShare &&
+          navigator.canShare({
+            files: [preparedShareFile]
+          })
+        ) {
+
+          const sharePromise = navigator.share({
+            title: preparedShareTitle,
+            text: preparedShareText,
+            files: [preparedShareFile]
+          });
+
+          await sharePromise;
+
+          preparedShareFile = null;
+          preparedShareSongKey = "";
+
+          songMenuShareButton.textContent = "↗ Share";
+
+        } else {
+
+          const downloadUrl = URL.createObjectURL(
+            preparedShareFile
+          );
+
+          const link = document.createElement("a");
+
+          link.href = downloadUrl;
+          link.download = preparedShareFile.name;
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => {
+            URL.revokeObjectURL(downloadUrl);
+          }, 30000);
+
+          alert(
+            "Browser នេះមិនគាំទ្រ Share MP3 ដោយផ្ទាល់ទេ។ MP3 ត្រូវបានទាញយករួចហើយ។"
+          );
+
+        }
+
+      } catch (error) {
+
+        if (error.name !== "AbortError") {
+          console.error("MP3 Share Error:", error);
+
+          alert(
+            error.message || "មិនអាច Share MP3 បានទេ។"
+          );
+        }
+
+      }
+
+      return;
+    }
+
+    // STEP 1: Prepare MP3 before opening Share Sheet.
+
+    try {
+
+      const {
+        data: { session },
+        error
+      } = await supabaseClient.auth.getSession();
+
+      if (error) throw error;
+
+      if (!session) {
+        throw new Error("សូម Login ម្ដងទៀត។");
+      }
+
+      songMenuShareButton.disabled = true;
+      songMenuShareButton.textContent = "⏳ Preparing MP3...";
+
+      const response = await fetch(
+        `${BACKEND_URL}${audioUrl}`,
+        {
           headers: {
             Authorization: `Bearer ${session.access_token}`
           }
@@ -3852,67 +3988,73 @@ if (songMenuShareButton) {
       );
 
       if (!response.ok) {
-        throw new Error("មិនអាចទាញយក MP3 សម្រាប់ Share បានទេ។");
+        throw new Error(
+          "មិនអាចទាញយក MP3 បានទេ។ សូមពិនិត្យ Backend។"
+        );
       }
 
       const audioBlob = await response.blob();
 
+      if (
+        !audioBlob.size ||
+        audioBlob.type.includes("text/html")
+      ) {
+        throw new Error(
+          "Server មិនបានផ្ញើឯកសារ MP3 ត្រឹមត្រូវទេ។"
+        );
+      }
+
       const safeTitle = String(title)
-        .replace(/[\\/:*?"<>|]/g, "_");
+        .replace(/[\\/:*?"<>|]/g, "_")
+        .trim();
 
       const audioFile = new File(
         [audioBlob],
-        `${safeTitle}.mp3`,
+        `${safeTitle || "Sambath-Song"}.mp3`,
         {
-          type: audioBlob.type || "audio/mpeg"
+          type: "audio/mpeg"
         }
       );
 
-      if (
-        navigator.share &&
-        navigator.canShare &&
-        navigator.canShare({ files: [audioFile] })
-      ) {
-        await navigator.share({
-          title: title,
-          text: shareText,
-          files: [audioFile]
-        });
+      preparedShareFile = audioFile;
+      preparedShareSongKey = songKey;
+      preparedShareTitle = title;
+      preparedShareText = shareText;
 
-      } else if (navigator.share) {
-        await navigator.share({
-          text: shareText
-        });
+      songMenuShareButton.textContent =
+        "↗ Tap to Share MP3";
 
-        alert(
-          "កម្មវិធីនេះមិនគាំទ្រ Share MP3 ដោយផ្ទាល់ទេ។"
-        );
-
-      } else {
-        await navigator.clipboard.writeText(shareText);
-
-        alert(
-          "បានចម្លងព័ត៌មានបទចម្រៀង។ Browser នេះមិនគាំទ្រ Share MP3 ទេ។"
-        );
-      }
+      alert(
+        "MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីជ្រើស Telegram។"
+      );
 
     } catch (error) {
-      if (error.name !== "AbortError") {
-        console.error("Song MP3 Share Error:", error);
-        alert(error.message || "មិនអាច Share MP3 បានទេ។");
-      }
+
+      preparedShareFile = null;
+      preparedShareSongKey = "";
+
+      console.error("Prepare MP3 Error:", error);
+
+      alert(
+        error.message || "មានបញ្ហាក្នុងការរៀបចំ MP3។"
+      );
 
     } finally {
+
       songMenuShareButton.disabled = false;
-      songMenuShareButton.textContent = "↗ Share";
+
+      if (!preparedShareFile) {
+        songMenuShareButton.textContent = "↗ Share";
+      }
     }
+
   });
 }
 
 // ==========================================
 // END SONG MENU SHARE
 // ==========================================
-    
+      
 // ==========================================
 // SONG MENU ACTIONS
 // ==========================================
