@@ -9,13 +9,15 @@
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android",
     "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "test": "node scripts/check-web.js && node scripts/check-inline-js.js"
+    "test": "node scripts/check-web.js && node scripts/check-inline-js.js && npm run test:release-security",
+    "test:release-security": "node scripts/check-release-security.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0"
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/assets": "^4.0.0"
   }
 }
