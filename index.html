@@ -2644,7 +2644,7 @@ document.getElementById('accountLanguageSelect')?.addEventListener('change',even
  }));
  submit.addEventListener("click",()=>{
   if(!selected)return;
-  if(!window.supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
+  if(typeof supabaseClient==="undefined"||!supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
   if(status)status.textContent="បានជ្រើសរើស "+(labels[selected]||selected)+"។ ប្រព័ន្ធទូទាត់មិនទាន់បើកទេ ដូច្នេះមិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
  });
 })();
