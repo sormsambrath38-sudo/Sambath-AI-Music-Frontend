@@ -1260,6 +1260,66 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 
+
+<style id="sambath-stable-bottom-navigation-v1">
+/* Keep the four main tabs visually stable while the page is being swiped. */
+#appBottomNavigation{
+  position:fixed!important;
+  inset-inline:0!important;
+  inset-block-end:0!important;
+  inset-block-start:auto!important;
+  width:100%!important;
+  max-width:760px!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+  transform:translate3d(0,0,0)!important;
+  -webkit-transform:translate3d(0,0,0)!important;
+  will-change:transform;
+  contain:layout paint;
+  isolation:isolate;
+  transition:none!important;
+  touch-action:pan-y;
+}
+#appBottomNavigation button,
+#appBottomNavigation button:active,
+#appBottomNavigation button:focus{
+  transform:none!important;
+  -webkit-transform:none!important;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#appBottomNavigation button:active{
+  background:rgba(214,184,121,.12)!important;
+  box-shadow:inset 0 0 0 1px rgba(214,184,121,.2)!important;
+}
+#appBottomNavigation button .nav-icon,
+#appBottomNavigation button .nav-label{
+  pointer-events:none;
+}
+@media(max-width:720px){
+  #appBottomNavigation{
+    left:0!important;
+    right:0!important;
+    max-width:none!important;
+    min-height:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    border-radius:16px 16px 0 0!important;
+  }
+}
+@media(min-width:721px){
+  #appBottomNavigation{
+    left:50%!important;
+    right:auto!important;
+    width:min(100%,760px)!important;
+    transform:translate3d(-50%,0,0)!important;
+    -webkit-transform:translate3d(-50%,0,0)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #appBottomNavigation,#appBottomNavigation button{transition:none!important;animation:none!important}
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
