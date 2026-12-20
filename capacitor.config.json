@@ -1,0 +1,9 @@
+{
+  "appId": "com.sambath.aimusic",
+  "appName": "SAMBATH AI MUSIC",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
