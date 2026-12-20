@@ -8,12 +8,12 @@ The existing `index.html` remains the website entry point. The PWA manifest and 
 
 - Application ID: `com.sambath.aimusic`
 - Display name: `SAMBATH AI MUSIC`
-- Android packaging: Capacitor 7
+- Android packaging: Capacitor 8
 - Web assets are copied into `www/` by the build script.
 
 ### Local Android build
 
-Requirements: Node.js 20+, Java 21, Android Studio and Android SDK.
+Requirements: Node.js 22+, Java 21, Android Studio and Android SDK.
 
 ```bash
 npm install
@@ -36,7 +36,7 @@ Run the **Build SAMBATH AI MUSIC Android** workflow from the Actions tab. It pro
 - a debug APK for installation/testing on a personal Android phone;
 - an unsigned release AAB build artifact for signing and Play Console preparation.
 
-The unsigned AAB is **not ready for Play Store upload**. Before public release, configure a private upload keystore, keep its passwords and alias only in protected GitHub Actions secrets or a secure local environment, sign the release bundle, and test the signed AAB. Never commit keystore files or passwords.
+Capacitor 8 targets Android API 36, matching the current Google Play new-app target requirement. The unsigned AAB is **not ready for Play Store upload**. Before public release, configure a private upload keystore, keep its passwords and alias only in protected GitHub Actions secrets or a secure local environment, sign the release bundle, and test the signed AAB. Never commit keystore files or passwords.
 
 ## Release checklist still required
 
