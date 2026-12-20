@@ -4767,8 +4767,10 @@ document.getElementById("songMenuDownload")
   ?.addEventListener("click", async () => {
 
     try {
-      if (!currentMiniJob?.audio_url) {
-        throw new Error("បទចម្រៀងនេះមិនទាន់មាន MP3 ទេ។");
+      const selectedDownloadSong = sambathSelectedSong || currentMiniJob;
+      const selectedDownloadUrl = selectedDownloadSong?.audio_url || currentMiniJob?.audio_url;
+      if (!selectedDownloadSong || !selectedDownloadUrl) {
+        throw new Error("សូមជ្រើសរើសបទចម្រៀងដែលមាន MP3 ជាមុនសិន។");
       }
 
       const { data: { session }, error } =
@@ -4783,7 +4785,7 @@ document.getElementById("songMenuDownload")
       button.textContent = "⏳ Downloading...";
 
       const response = await fetch(
-        `${BACKEND_URL}${currentMiniJob.audio_url}`,
+        `${BACKEND_URL}${selectedDownloadUrl}`,
         {
           headers: {
             "Authorization": `Bearer ${session.access_token}`
@@ -4796,10 +4798,13 @@ document.getElementById("songMenuDownload")
       }
 
       const blob = await response.blob();
+      if (!blob.size || blob.type.includes("text/html")) {
+        throw new Error("Server មិនបានផ្ញើឯកសារ MP3 ត្រឹមត្រូវទេ។");
+      }
       const objectUrl = URL.createObjectURL(blob);
 
       const safeTitle = String(
-        currentMiniJob.title || "Sambath-AI-Music"
+        selectedDownloadSong.title || "Sambath-AI-Music"
       ).replace(/[\\/:*?"<>|]/g, "_");
 
       const link = document.createElement("a");
