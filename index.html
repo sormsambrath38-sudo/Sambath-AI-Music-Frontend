@@ -6907,7 +6907,7 @@ function updateFullPlayerSyncStatus(message) {
  if(finish)finish.hidden=!fullPlayerSyncMode;
  if(cancel)cancel.hidden=!fullPlayerSyncMode;
  if(mark)mark.disabled=!fullPlayerSyncMode || fullPlayerSyncCursor>=fullPlayerLyricLines.length;
- if(finish)finish.disabled=!fullPlayerSyncMode || fullPlayerSyncDraft.length===0;
+ if(finish)finish.disabled=!fullPlayerSyncMode || fullPlayerSyncCursor<fullPlayerLyricLines.length;
 }
 
 function renderFullPlayerLyrics(rawLyrics){
