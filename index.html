@@ -2284,7 +2284,7 @@ async function generateDemo(){
       if(response.status===403){
         message=generationLanguage("សំណើត្រូវបានបដិសេធ ព្រោះមិនទាន់បញ្ជាក់សិទ្ធិប្រើប្រាស់សម្ភារៈ។","The request was rejected because usage rights were not confirmed.");
       }else if(response.status===400){
-        message=data.error||generationLanguage("ព័ត៌មានចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវ។ សូមពិនិត្យឡើងវិញ។","Some song details are invalid. Please review them.");
+        message=generationLanguage("ព័ត៌មានបទចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យចំណងជើង Lyrics និងជម្រើសរបស់អ្នក។","Some song details need attention. Please review the title, lyrics and selections.");
       }else if(data.code==="ACE_STEP_ENDPOINT_NOT_FOUND"){
         message=generationLanguage("ប្រព័ន្ធបង្កើតតន្ត្រីកំពុងមានបញ្ហាភ្ជាប់។ សំណើរបស់អ្នកមិនទាន់បានចាប់ផ្តើមទេ។ សូមសាកល្បងម្ដងទៀតក្រោយពេលប្រព័ន្ធត្រូវបានជួសជុល។","The music service is temporarily unavailable. Your song has not started generating. Please try again later.");
       }else if(data.code==="ACE_STEP_NOT_CONFIGURED"){
@@ -2321,35 +2321,37 @@ document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
   if(typeof loadSongs==="function")loadSongs();
 });
 
-// App language: auto-detect browser language, with a manual Khmer/English override.
+// One app-wide language controller. App language is separate from singing language.
 const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
 function getAppLanguage() {
-  const saved = localStorage.getItem(APP_LANGUAGE_KEY);
-  if (saved === "km" || saved === "en") return saved;
-  const browserLanguage = String(navigator.language || "en").toLowerCase();
-  return browserLanguage.startsWith("km") ? "km" : "en";
+ const saved=localStorage.getItem(APP_LANGUAGE_KEY);
+ if(saved==="km"||saved==="en")return saved;
+ const locales=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||"en"];
+ return locales.some(value=>String(value).toLowerCase().startsWith("km"))?"km":"en";
 }
-function setAppLanguage(language) {
-  if (!["km", "en"].includes(language)) return;
-  localStorage.setItem(APP_LANGUAGE_KEY, language);
-  applyAppLanguage();
+function setAppLanguage(language){
+ if(!["km","en"].includes(language))return;
+ localStorage.setItem(APP_LANGUAGE_KEY,language);
+ applyAppLanguage();
 }
-function applyAppLanguage() {
-  const language = getAppLanguage();
-  document.documentElement.lang = language;
-  document.getElementById("appLangKm")?.classList.toggle("active", language === "km");
-  document.getElementById("appLangEn")?.classList.toggle("active", language === "en");
-  const labels = language === "en"
-    ? {home:"Home",create:"Create",songs:"My Songs",account:"Account",search:"Search song titles...",refresh:"↻ Refresh",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
-    : {home:"Home",create:"បង្កើត",songs:"ចម្រៀងខ្ញុំ",account:"គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",refresh:"↻ Refresh",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
-  const nav = document.querySelectorAll(".navlinks [data-view]");
-  ["home","create","songs","account"].forEach((key,index)=>{if(nav[index]){const label=nav[index].querySelector(".nav-label");if(label)label.textContent=labels[key];else nav[index].textContent=labels[key];}});
-  const search=document.getElementById("librarySearch"); if(search)search.placeholder="🔎 "+labels.search;
-  const refresh=document.getElementById("refreshLibraryBtn"); if(refresh)refresh.textContent=labels.refresh;
-  const filter=document.getElementById("libraryStatusFilter");
-  if(filter && filter.options.length>=4){[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);}
-  const sort=document.getElementById("librarySort");
-  if(sort && sort.options.length>=3){[labels.newest,labels.oldest,labels.title].forEach((v,i)=>sort.options[i].textContent=v);}
+function applyAppLanguage(){
+ const language=getAppLanguage();
+ document.documentElement.lang=language;
+ document.getElementById("appLangKm")?.classList.toggle("active",language==="km");
+ document.getElementById("appLangEn")?.classList.toggle("active",language==="en");
+ document.getElementById("appLangKm")?.setAttribute("aria-pressed",String(language==="km"));
+ document.getElementById("appLangEn")?.setAttribute("aria-pressed",String(language==="en"));
+ const labels=language==="en"
+ ?{home:"Home",create:"Create",songs:"My Songs",account:"Account",search:"Search song titles...",refresh:"↻ Refresh",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
+ :{home:"Home",create:"បង្កើត",songs:"ចម្រៀងខ្ញុំ",account:"គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",refresh:"↻ Refresh",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
+ const nav=document.querySelectorAll(".navlinks [data-view]");
+ ["home","create","songs","account"].forEach((key,i)=>{const el=nav[i]?.querySelector(".nav-label");if(el)el.textContent=labels[key];});
+ const search=document.getElementById("librarySearch");if(search)search.placeholder="🔎 "+labels.search;
+ const refresh=document.getElementById("refreshLibraryBtn");if(refresh)refresh.textContent=labels.refresh;
+ const filter=document.getElementById("libraryStatusFilter");if(filter&&filter.options.length>=4)[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);
+ const sort=document.getElementById("librarySort");if(sort&&sort.options.length>=3)[labels.newest,labels.oldest,labels.title].forEach((v,i)=>sort.options[i].textContent=v);
+ window.applyCommonAppLanguage?.(language);
+ window.applyCreateStudioLanguage?.(language);
 }
 
 // Supabase Auth UI.  
@@ -6062,12 +6064,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    lyricsLanguageHint:"Auto-detect ប៉ាន់ស្មានភាសាតាម Story និង Lyrics។ អ្នកអាចជ្រើសភាសាដោយដៃបានគ្រប់ពេល។"
   }
  };
- function currentLanguage(){
-  const saved=localStorage.getItem(KEY);
-  if(saved==="km"||saved==="en")return saved;
-  const lang=String(navigator.language||"en").toLowerCase();
-  return lang.startsWith("km")?"km":"en";
- }
+ function currentLanguage(){return window.getAppLanguage?window.getAppLanguage():"en";}
  function setAppLanguage(language){
   if(!dictionaries[language])return;
   localStorage.setItem(KEY,language);
@@ -6112,8 +6109,25 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   document.querySelectorAll("#vocal button").forEach((b,i)=>{b.textContent=[d.male,d.female,d.duet][i]||b.textContent;});
   document.querySelectorAll("#instrumental button").forEach((b,i)=>{b.textContent=[d.vocalSong,d.instrumentalOnly][i]||b.textContent;});
  }
- window.setAppLanguage=setAppLanguage;
- document.addEventListener("DOMContentLoaded",applyAppLanguage);
+ window.applyCreateStudioLanguage=applyAppLanguage;
+})();
+</script>
+<script>
+/* Shared translations for Home, Community, Account and music players. */
+(function(){
+const T={
+en:{home:"Turn your stories and emotions into meaningful songs.",start:"🎵 Start Creating",companion:"Write an idea or story so Sambath AI can help shape its message and musical direction.",story:"Story / Emotion",prepare:"Shape My Idea",continue:"Continue to Create Song →",blueprint:"Add a theme, mood and music style to build a song blueprint.",theme:"Theme",build:"Create Blueprint",use:"Use Blueprint in Create →",doctor:"Review lyrics and song description before generating. This is an assistive text review, not expert judgement or audio analysis.",review:"Review Lyrics",community:"Share your music and emotions.",post:"Create a Post",shareSong:"🎵 Share My Song",photo:"📷 Photo / Video",publish:"Publish Post",discover:"Discover Creators",postHint:"What would you like to share with the community?",postNote:"Share your music. Express your emotion. Connect with creators around the world.",songs:"🎼 My Songs",createSong:"＋ Create Song",account:"👤 Account",edit:"✏️ Edit Profile",editTitle:"Edit Profile",display:"Display Name",bio:"Bio / About me",save:"Save Profile",cancel:"Cancel",login:"Log in or create an account to use SAMBATH AI MUSIC.",membership:"💳 Membership & Credit Plans",wallet:"🪙 Credit Wallet",now:"NOW PLAYING",lyrics:"LYRICS · AUTO SCROLL",lyricsHint:"Lyrics will appear here when available.",queue:"☷ Queue",speed:"1× Speed",menu:"SONG MENU",favorite:"♡ Favorite",share:"↗ Share",next:"⏭ Play Next",add:"☷ Add to Queue",details:"ⓘ Song Details",cover:"🖼 Upload Cover Artwork",download:"↓ Download MP3",editLyrics:"✎ Edit Lyrics",editDescription:"✎ Edit Song Description",history:"◷ Version History",playingQueue:"PLAYING QUEUE",upNext:"Up Next",autoNext:"Auto Next",empty:"Your queue is empty.",clear:"Clear Queue",close:"Close player",more:"More options",progress:"Playback progress",search:"Search songs",filter:"Filter songs by status",sort:"Sort songs"},
+km:{home:"បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក ទៅជាចម្រៀងដែលមានអត្ថន័យ។",start:"🎵 ចាប់ផ្ដើមបង្កើត",companion:"សរសេរគំនិត ឬរឿងរ៉ាវ ដើម្បីឱ្យ Sambath AI ជួយរៀបចំសារ និងទិសដៅចម្រៀង។",story:"រឿងរ៉ាវ / អារម្មណ៍",prepare:"រៀបចំគំនិត",continue:"បន្តទៅ Create Song →",blueprint:"បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីរៀបចំ Blueprint។",theme:"ប្រធានបទ",build:"បង្កើត Blueprint",use:"ប្រើ Blueprint ក្នុង Create →",doctor:"ពិនិត្យ Lyrics និង Song Description មុនពេលបង្កើត។ នេះជាការវិភាគតាមអត្ថបទ មិនមែនការវិនិច្ឆ័យពីអ្នកជំនាញ ឬការវិភាគសំឡេងទេ។",review:"ពិនិត្យ Lyrics",community:"ចែករំលែកតន្ត្រី និងអារម្មណ៍របស់អ្នក។",post:"សរសេរ Post",shareSong:"🎵 ចែករំលែកបទចម្រៀង",photo:"📷 រូបភាព / វីដេអូ",publish:"ផ្សព្វផ្សាយ Post",discover:"ស្វែងរក Creator",postHint:"តើអ្នកចង់ចែករំលែកអ្វីជាមួយសហគមន៍?",postNote:"ចែករំលែកតន្ត្រី បង្ហាញអារម្មណ៍ និងភ្ជាប់ទំនាក់ទំនងជាមួយ Creator ជុំវិញពិភពលោក។",songs:"🎼 ចម្រៀងរបស់ខ្ញុំ",createSong:"＋ បង្កើតចម្រៀង",account:"👤 គណនី",edit:"✏️ កែ Profile",editTitle:"កែសម្រួល Profile",display:"ឈ្មោះបង្ហាញ",bio:"Bio / អំពីខ្ញុំ",save:"រក្សាទុក Profile",cancel:"បោះបង់",login:"សូម Login ឬបង្កើតគណនី ដើម្បីប្រើ SAMBATH AI MUSIC។",membership:"💳 សមាជិកភាព និង Credit",wallet:"🪙 កាបូប Credit",now:"កំពុងចាក់",lyrics:"LYRICS · រំកិលស្វ័យប្រវត្តិ",lyricsHint:"Lyrics នឹងបង្ហាញនៅទីនេះ នៅពេលមានទិន្នន័យ។",queue:"☷ បញ្ជីចាក់",speed:"ល្បឿន 1×",menu:"ម៉ឺនុយបទចម្រៀង",favorite:"♡ ចូលចិត្ត",share:"↗ ចែករំលែក",next:"⏭ ចាក់បន្ទាប់",add:"☷ បន្ថែមក្នុងបញ្ជីចាក់",details:"ⓘ ព័ត៌មានបទចម្រៀង",cover:"🖼 បញ្ចូលរូប Cover",download:"↓ ទាញយក MP3",editLyrics:"✎ កែ Lyrics",editDescription:"✎ កែ Song Description",history:"◷ ប្រវត្តិកំណែ",playingQueue:"បញ្ជីចាក់",upNext:"បទបន្ទាប់",autoNext:"ចាក់បទបន្ទាប់ស្វ័យប្រវត្តិ",empty:"មិនទាន់មានបទក្នុងបញ្ជីចាក់។",clear:"សម្អាតបញ្ជីចាក់",close:"បិទ Player",more:"ជម្រើសបន្ថែម",progress:"វឌ្ឍនភាពការចាក់",search:"ស្វែងរកបទចម្រៀង",filter:"ត្រងតាមស្ថានភាព",sort:"តម្រៀបបទចម្រៀង"}
+};
+function apply(lang){const d=T[lang]||T.en;const s=(q,k)=>{const e=document.querySelector(q);if(e&&d[k])e.textContent=d[k]};const p=(q,k)=>{const e=document.querySelector(q);if(e&&d[k])e.placeholder=d[k]};const a=(q,k)=>{const e=document.querySelector(q);if(e&&d[k])e.setAttribute("aria-label",d[k])};
+s(".hero > p","home");s('.hero button[data-view="create"]',"start");s("#homeCompanion > p.note","companion");s('label[for="companionStory"]',"story");s('#homeCompanion button[onclick="prepareCompanionStory()"]',"prepare");s('#homeCompanion button[onclick="sendCompanionToCreate()"]',"continue");s("#homeBlueprint > p.note","blueprint");s('label[for="blueprintTheme"]',"theme");s('#homeBlueprint button[onclick="prepareSongBlueprint()"]',"build");s('#homeBlueprint button[onclick="sendBlueprintToCreate()"]',"use");s("#homeDoctor > p.note","doctor");s('#homeDoctor button[onclick="runSongDoctor()"]',"review");
+s('#communityFeed .cf-head > div > p:not(.cf-kicker)',"community");s('label[for="cfPostText"]',"post");s('#communityFeed button[onclick="shareSongFromCommunity()"]',"shareSong");s('#communityFeed button[onclick="communityPhotoNotice()"]',"photo");s('#communityFeed button[onclick="previewCommunityPost()"]',"publish");s("#communityFeed .cf-toolbar h3","discover");s("#communityFeed .cf-note","postNote");p("#cfPostText","postHint");
+s("#songs .section-title h2","songs");s('#songs .section-title button[data-view="create"]',"createSong");s("#account .section-title h2","account");s("#toggleProfileEditor","edit");s("#accountProfileEditor h3","editTitle");s('label[for="accountNameInput"]',"display");s('label[for="accountBioInput"]',"bio");s("#saveAccountProfile","save");s("#cancelAccountProfile","cancel");s("#authStatus","login");s("#account .builder h3","membership");s("#account .account-credit-box > strong","wallet");
+s(".full-player-label","now");s(".full-player-section-title > span:first-child","lyrics");s(".lyrics-placeholder","lyricsHint");s("#fullPlayerQueue","queue");s("#fullPlayerSpeed","speed");s("#songMenu .song-menu-header h3","menu");s("#songMenuFavorite","favorite");s("#songMenuShare","share");s("#songMenuPlayNext","next");s("#songMenuAddToQueue","add");s("#songMenuDetails","details");s("#songMenuUploadArtwork","cover");s("#songMenuDownload","download");s("#songMenuEditLyrics","editLyrics");s("#songMenuEditDescription","editDescription");s("#songMenuVersionHistory","history");s("#playingQueue .playing-queue-header h3","playingQueue");s("#playingQueue .playing-queue-summary span:first-child","upNext");s("#playingQueue .queue-auto-next label","autoNext");s("#playingQueue .queue-empty","empty");s("#playingQueueClear","clear");
+p("#librarySearch","search");a("#librarySearch","search");a("#libraryStatusFilter","filter");a("#librarySort","sort");a("#miniPlayer","progress");a("#miniPlayerClose","close");a("#miniPlayerProgress","progress");a("#fullPlayerClose","close");a("#fullPlayerMore","more");a("#fullPlayerProgress","progress");
+}
+window.applyCommonAppLanguage=apply;
+document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
 })();
 </script>
 <script>
