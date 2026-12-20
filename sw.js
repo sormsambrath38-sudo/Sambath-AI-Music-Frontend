@@ -1,4 +1,4 @@
-const CACHE_NAME = "sambath-ai-music-shell-v2";
+const CACHE_NAME = "sambath-ai-music-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,10 +8,7 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
-  // Activate the new worker promptly; the page decides when it is safe to reload.
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
   self.skipWaiting();
 });
 
@@ -20,7 +17,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith("sambath-ai-music-shell-") && key !== CACHE_NAME)
+          .filter((key) => key.startsWith("sambath-ai-music-") && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -30,10 +27,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
-
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  // Never cache API calls, authentication data, or dynamic user content.
+  // Never cache backend APIs, authenticated responses, or user-specific data.
   if (url.pathname.includes("/api/")) return;
 
   if (request.mode === "navigate") {
@@ -42,9 +37,7 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (!response.ok) return response;
           const copy = response.clone();
-          return caches.open(CACHE_NAME)
-            .then((cache) => cache.put("./index.html", copy))
-            .then(() => response);
+          return caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)).then(() => response);
         })
         .catch(() => caches.match("./index.html"))
     );
@@ -52,9 +45,6 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request);
-    })
+    caches.match(request).then((cached) => cached || fetch(request))
   );
 });
