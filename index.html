@@ -907,6 +907,12 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
   .footer{margin-bottom:calc(78px + env(safe-area-inset-bottom))}
 }
+
+/* Clear guidance and readable diagnostic report */
+.home-tool{line-height:1.65}
+.home-tool label{display:block;margin:12px 0 6px;font-weight:700}
+#doctorOutput{padding:14px;border:1px solid rgba(212,175,115,.35);border-radius:12px;background:rgba(255,255,255,.035);line-height:1.7;overflow-wrap:anywhere}
+#creationAssistPanel[hidden],.home-tool[hidden]{display:none!important}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 </head>  
@@ -958,10 +964,21 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     <button class="small" type="button" onclick="sendBlueprintToCreate()">Use Blueprint in Create →</button>
   </section>
   <section class="home-tool" id="homeDoctor" hidden>
-    <h2>🩺 Song Doctor</h2><p class="note">ពិនិត្យបឋមតាមចំនួនបន្ទាត់ និង Section labels។ នេះមិនមែនជាការវិភាគសំឡេង ឬ AI review ពេញលេញទេ។</p>
-    <label for="doctorLyrics">Paste Lyrics</label><textarea id="doctorLyrics" rows="5" placeholder="បញ្ចូល Lyrics..."></textarea>
-    <label for="doctorDescription">Song Description (optional)</label><textarea id="doctorDescription" rows="2" placeholder="បញ្ចូល Song Description..."></textarea>
-    <button class="small" type="button" onclick="runSongDoctor()">Review Lyrics</button><div id="doctorOutput" class="note" aria-live="polite"></div>
+    <h2>🩺 Sambath Song Doctor</h2>
+    <p class="note">Song Doctor ជាឧបករណ៍ពិនិត្យគុណភាព Lyrics និង Song Description មុនពេល Generate។ វាពិនិត្យរចនាសម្ព័ន្ធ ភាពច្បាស់ ការប្រើពាក្យ ការធ្វើម្តងទៀត និងភាពស៊ីគ្នារវាងគំនិតនិង Music Direction។ លទ្ធផលគឺការវិភាគជំនួយ មិនមែនការវិនិច្ឆ័យពីអ្នកជំនាញ ឬការវិភាគសំឡេង MP3 ទេ។</p>
+    <div class="actions">
+      <button class="small" type="button" onclick="copyCreateToDoctor()">↙ យក Lyrics ពី Create</button>
+      <button class="small" type="button" onclick="document.querySelector('[data-view=\'create\']')?.click()">ទៅ Create Song →</button>
+    </div>
+    <label for="doctorLyrics">1. Lyrics ដែលចង់ពិនិត្យ</label>
+    <textarea id="doctorLyrics" rows="8" placeholder="Paste Lyrics ពេញលេញ រួមទាំង [Verse], [Chorus], [Bridge]..."></textarea>
+    <label for="doctorDescription">2. Song Description / Music Direction</label>
+    <textarea id="doctorDescription" rows="3" placeholder="Mood, Music Style, Vocal, instruments, tempo និងអារម្មណ៍ដែលចង់បាន..."></textarea>
+    <label for="doctorGoal">3. គោលដៅសំខាន់របស់បទ</label>
+    <select id="doctorGoal"><option value="story">Storytelling និងអត្ថន័យ</option><option value="hook">Chorus / Hook ងាយចងចាំ</option><option value="emotion">អារម្មណ៍ និងការប៉ះពាល់ចិត្ត</option><option value="balanced">តុល្យភាពគ្រប់ផ្នែក</option></select>
+    <button class="primary" type="button" onclick="runSongDoctor()">🔎 ពិនិត្យគុណភាព Lyrics</button>
+    <div id="doctorOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:14px"></div>
+    <p class="note">អ្វីដែលវាមិនអាចវិនិច្ឆ័យបាន៖ melody, vocal pronunciation ពិត, tuning, mixing/mastering និងសំឡេង MP3។ ផ្នែកទាំងនេះត្រូវការឯកសារសំឡេង និងប្រព័ន្ធ Audio Analysis ដាច់ដោយឡែក។</p>
   </section>  
 
 <!-- ===== COMMUNITY FEED — HOME ===== -->
@@ -5016,19 +5033,84 @@ function sendBlueprintToCreate(){
  document.getElementById("songDescription").value="Create an original "+genre+" song about "+theme+". Emotional direction: "+mood+". Use expressive, natural vocals, a memorable chorus and an arrangement that develops with the story. Do not imitate existing songs or artists.";
  document.getElementById("lyricsIdea").scrollIntoView({behavior:"smooth",block:"center"});
 }
+function copyCreateToDoctor(){
+ const lyrics=document.getElementById("lyrics")?.value||"",desc=document.getElementById("songDescription")?.value||"";
+ document.getElementById("doctorLyrics").value=lyrics;
+ document.getElementById("doctorDescription").value=desc;
+ document.getElementById("doctorOutput").textContent=lyrics.trim()?"បានយក Lyrics និង Description ពី Create។ ចុច ពិនិត្យគុណភាព Lyrics ដើម្បីទទួលរបាយការណ៍។":"មិនទាន់មាន Lyrics នៅ Create ទេ។";
+}
 function runSongDoctor(){
- const lyrics=document.getElementById("doctorLyrics").value.trim(),desc=document.getElementById("doctorDescription").value.trim(),o=document.getElementById("doctorOutput");
- if(!lyrics){o.textContent="សូមបញ្ចូល Lyrics ជាមុនសិន។";return;}
- const lines=lyrics.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),sections=lines.filter(x=>/^\[.+\]$/.test(x));
- const notes=[];
- notes.push("បន្ទាត់ដែលមាន៖ "+lines.length);
- notes.push("Section labels៖ "+sections.length);
- if(lines.length<8)notes.push("គួរពិចារណាបន្ថែម Verse ឬ Chorus ដើម្បីឱ្យបទមានការអភិវឌ្ឍ។");
- if(!sections.some(x=>/chorus|hook|បន្ទរ/i.test(x)))notes.push("មិនឃើញ [Chorus] ឬ [Hook] — ពិចារណាបន្ថែមឃ្លាគន្លឹះដែលងាយចងចាំ។");
- if(!sections.some(x=>/verse/i.test(x)))notes.push("មិនឃើញ [Verse] — អាចបែងចែករឿងរ៉ាវជាវគ្គៗ។");
- if(desc.length<30)notes.push("Song Description ខ្លី ឬមិនទាន់មាន — បញ្ជាក់ Mood, genre, instruments និង vocal delivery។");
- notes.push("សូមពិនិត្យអត្ថន័យ ភាពធម្មជាតិនៃភាសា ចង្វាក់ពាក្យ និង rhyme ដោយអានឮៗ។");
- o.textContent="PRELIMINARY REVIEW\n"+notes.join("\n");
+ const lyrics=document.getElementById("doctorLyrics").value.trim();
+ const desc=document.getElementById("doctorDescription").value.trim();
+ const goal=document.getElementById("doctorGoal").value;
+ const out=document.getElementById("doctorOutput");
+ if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics ពេញលេញជាមុនសិន។";return;}
+ const raw=lyrics.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const headings=raw.filter(x=>/^\[[^\]]{1,60}\]$/.test(x));
+ const body=raw.filter(x=>!/^\[[^\]]{1,60}\]$/.test(x));
+ const words=lyrics.match(/[A-Za-z0-9]+|[\u1780-\u17FF]+/g)||[];
+ const unique=new Set(words.map(x=>x.toLowerCase()));
+ const chorus=raw.filter((x,i)=>/^\[.*(?:chorus|hook|បន្ទរ).*\]$/i.test(x)).map(h=>{
+   const at=raw.indexOf(h),part=[];for(let k=at+1;k<raw.length&&!/^\[/.test(raw[k]);k++)part.push(raw[k]);return part.join(" ");
+ }).filter(Boolean);
+ const notes=[],strengths=[],risks=[];
+ const score=(n)=>Math.max(0,Math.min(100,Math.round(n)));
+ let structure=45,clarity=60,variation=65,description=desc?55:20,hook=45;
+ const hasVerse=headings.some(x=>/verse|វគ្គ/i.test(x)),hasChorus=headings.some(x=>/chorus|hook|បន្ទរ/i.test(x)),hasBridge=headings.some(x=>/bridge|ស្ពាន/i.test(x));
+ if(headings.length>=4)structure+=20;else risks.push("រចនាសម្ព័ន្ធមិនទាន់បែងចែកច្បាស់។ សូមដាក់ [Verse 1], [Chorus], [Bridge] ឬផ្នែកដែលសមនឹងបទ។");
+ if(hasVerse)structure+=15;else risks.push("មិនឃើញ Verse។ Verse ជួយនាំរឿងរ៉ាវ និងបន្ថែមព័ត៌មានថ្មី។");
+ if(hasChorus){structure+=20;hook+=25;strengths.push("មាន Chorus/Hook សម្រាប់ដាក់សារសំខាន់របស់បទ។");}else risks.push("មិនឃើញ Chorus/Hook។ បើបទត្រូវការចំណុចចងចាំ សូមបង្កើតឃ្លាគន្លឹះដែលខ្លី ច្បាស់ និងមានអារម្មណ៍។");
+ if(hasBridge)structure+=5;
+ const avg=body.length?body.reduce((n,x)=>n+x.length,0)/body.length:0;
+ const long=body.filter(x=>x.length>100).length;
+ if(body.length>=8)clarity+=10;else risks.push("Lyrics មានបន្ទាត់តិច។ ពិនិត្យថារឿងរ៉ាវមានការចាប់ផ្តើម ការអភិវឌ្ឍ និងការបញ្ចប់គ្រប់គ្រាន់ឬអត់។");
+ if(long){clarity-=Math.min(25,long*5);risks.push(long+" បន្ទាត់មានអក្សរច្រើន។ សាកចែកឃ្លា ឬកាត់ពាក្យដែលពិបាកច្រៀងក្នុងមួយដង្ហើម។");}
+ const repetition=body.length?1-(unique.size/Math.max(words.length,1)):0;
+ if(repetition>.72){variation-=18;risks.push("ពាក្យ ឬឃ្លាអាចមានការធ្វើម្តងទៀតច្រើន។ ពិនិត្យថាការធ្វើម្តងទៀតមានគោលបំណងជាអារម្មណ៍ ឬធ្វើឱ្យបទមិនរីកចម្រើន។");}
+ else strengths.push("មានភាពខុសគ្នានៃពាក្យក្នុងអត្ថបទតាមការរាប់ពាក្យបឋម។");
+ if(chorus.length){
+   const cwords=chorus[0].match(/[A-Za-z0-9]+|[\u1780-\u17FF]+/g)||[];
+   hook+=Math.min(20,cwords.length<45?15:5);
+   if(cwords.length>55)risks.push("Chorus ដំបូងវែងគួរសម។ ពិនិត្យថាអ្នកស្តាប់អាចចងចាំ Hook បានងាយឬអត់។");
+ }
+ if(desc.length>=70){description+=30;strengths.push("Song Description មានព័ត៌មានខ្លះៗសម្រាប់ណែនាំការរៀបចំតន្ត្រី។");}
+ else risks.push("Song Description ខ្លី ឬមិនទាន់មាន។ បន្ថែម Mood, Style, Vocal, ឧបករណ៍ និងការកើនឡើងនៃអារម្មណ៍។");
+ if(/mood|style|vocal|piano|guitar|drum|tempo|bpm|sad|romantic|ខ្មែរ|ពិពណ៌នា/i.test(desc))description+=10;
+ const scores={structure:score(structure),clarity:score(clarity),variation:score(variation),description:score(description),hook:score(hook)};
+ const overall=score(Object.values(scores).reduce((a,b)=>a+b,0)/5);
+ const goalNames={story:"Storytelling និងអត្ថន័យ",hook:"Chorus / Hook ងាយចងចាំ",emotion:"អារម្មណ៍ និងការប៉ះពាល់ចិត្ត",balanced:"តុល្យភាពគ្រប់ផ្នែក"};
+ const focus=goal==="story"?"ផ្តោតលើការបន្តរឿង និងកុំឱ្យ Verse និយាយដដែលៗ។":goal==="hook"?"ផ្តោតលើ Hook ខ្លី ចាំងាយ និង Chorus ដែលមានសារសំខាន់។":goal==="emotion"?"ផ្តោតលើរូបភាពជាក់លាក់ និងពាក្យដែលបង្ហាញអារម្មណ៍ជាជាងប្រាប់តែឈ្មោះអារម្មណ៍។":"ពិនិត្យរចនាសម្ព័ន្ធ ភាពច្បាស់ Hook និង Music Direction ជាមួយគ្នា។";
+ const linesReport=[
+ "SAMBATH SONG DOCTOR — LYRIC REVIEW",
+ "ស្ថានភាព៖ ការវិភាគអត្ថបទដោយច្បាប់ជំនួយ (Heuristic) មិនមែន AI semantic judgement",
+ "គោលដៅ៖ "+goalNames[goal],
+ "",
+ "ពិន្ទុសរុបបឋម៖ "+overall+"/100",
+ "• រចនាសម្ព័ន្ធ៖ "+scores.structure+"/100",
+ "• ភាពងាយអាន/ច្រៀង៖ "+scores.clarity+"/100",
+ "• ភាពចម្រុះនៃពាក្យ៖ "+scores.variation+"/100",
+ "• Song Description៖ "+scores.description+"/100",
+ "• Chorus / Hook៖ "+scores.hook+"/100",
+ "",
+ "ទិន្នន័យដែលបានពិនិត្យ៖ "+body.length+" បន្ទាត់អត្ថបទ • "+headings.length+" Section labels • ប្រហែល "+words.length+" ពាក្យ/ឯកតាអក្សរ",
+ "",
+ "ចំណុចគួររក្សា៖",
+ ...(strengths.length?strengths.map(x=>"✓ "+x):["• បន្ថែមផ្នែកដែលបង្ហាញចំណុចខ្លាំងឱ្យច្បាស់។"]),
+ "",
+ "ចំណុចត្រូវកែលម្អ៖",
+ ...(risks.length?risks.map(x=>"! "+x):["មិនឃើញបញ្ហារចនាសម្ព័ន្ធធំៗតាមច្បាប់បឋម។ សូមពិនិត្យអត្ថន័យដោយមនុស្សផង។"]),
+ "",
+ "អនុសាសន៍តាមគោលដៅ៖ "+focus,
+ "",
+ "ការពិនិត្យដោយមនុស្សមុន Generate៖",
+ "1. អាន Lyrics ឮៗ ដើម្បីរកឃ្លាដែលមិនធម្មជាតិ ឬពិបាកដកដង្ហើម។",
+ "2. ពិនិត្យថា Chorus មានសារសំខាន់ និងមិនផ្ទុយនឹង Verse។",
+ "3. ពិនិត្យ rhyme និងចង្វាក់ដោយស្តាប់/អាន មិនត្រូវបង្ខំ rhyme ឱ្យបាត់អត្ថន័យ។",
+ "4. បញ្ជាក់ថា Song Description ពិពណ៌នាសំឡេងដែលអ្នកចង់បានយ៉ាងច្បាស់។",
+ "",
+ "ដែនកំណត់៖ មិនបានស្តាប់ MP3 ហើយមិនអាចផ្តល់ពិន្ទុ Melody, Khmer pronunciation, vocal performance, tuning, mixing ឬ mastering បានទេ។ ពិន្ទុមិនមែនជាគុណភាពសិល្បៈដែលបានបញ្ជាក់ដោយអ្នកជំនាញ។"
+ ];
+ out.textContent=linesReport.join("\n");
 }
 function previewCommunityPost(){
  const text=document.getElementById("cfPostText").value.trim(),visibility=document.getElementById("cfVisibility").value,preview=document.getElementById("cfPreview"),status=document.getElementById("cfStatus");
