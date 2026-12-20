@@ -1047,177 +1047,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(max-width:560px){.account-profile-main{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:0 12px 15px;}.account-avatar-wrap,.account-avatar{width:78px;height:78px;}.account-avatar-wrap{margin-top:-36px;}.account-avatar{font-size:34px;border-width:3px;}.account-profile-actions{grid-column:1/-1;padding-top:0;}.account-profile-actions .primary{width:100%;}.account-profile-identity{padding-top:8px;}.account-cover-edit{right:10px;bottom:10px;padding:8px 10px;}}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-</script>
-<script>
-document.addEventListener("DOMContentLoaded",()=>{
-// Account profile editor and safe local image previews.
-function previewAccountImage(inputId,imageId,containerId){
- const input=document.getElementById(inputId);
- if(!input)return;
- input.addEventListener("change",()=>{
-  const file=input.files?.[0];if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
-   alert("សូមប្រើ JPG, PNG ឬ WEBP ទំហំមិនលើស 5MB។");
-   input.value="";return;
-  }
-  const reader=new FileReader();
-  reader.onload=()=>{
-   const image=document.getElementById(imageId),container=document.getElementById(containerId);
-   if(image&&container){image.src=reader.result;container.classList.add("has-image");}
-   const status=document.getElementById("accountProfileStatus");
-   if(status)status.textContent="រូបភាពបង្ហាញជា Preview ក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ មិនទាន់បាន Upload ទៅ Supabase Storage ទេ។";
-  };
-  reader.readAsDataURL(file);
- });
-}
-previewAccountImage("accountCoverFile","accountCoverImage","accountCover");
-previewAccountImage("accountAvatarFile","accountAvatarImage","accountAvatar");
-const profileEditor=document.getElementById("accountProfileEditor");
-document.getElementById("toggleProfileEditor")?.addEventListener("click",()=>{
- if(!profileEditor)return;
- profileEditor.hidden=!profileEditor.hidden;
-});
-document.getElementById("cancelAccountProfile")?.addEventListener("click",()=>{
- if(profileEditor)profileEditor.hidden=true;
-});
-document.getElementById("saveAccountProfile")?.addEventListener("click",async()=>{
- const status=document.getElementById("accountProfileStatus");
- const name=document.getElementById("accountNameInput")?.value.trim()||"";
- const bio=document.getElementById("accountBioInput")?.value.trim()||"";
- if(!name){if(status)status.textContent="សូមបញ្ចូល Display Name ជាមុនសិន។";return;}
- if(!supabaseClient){if(status)status.textContent="Supabase មិនទាន់ភ្ជាប់ទេ។ មិនអាចរក្សាទុក Profile បានឡើយ។";return;}
- const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីរក្សាទុក Profile។";return;}
- const button=document.getElementById("saveAccountProfile");
- if(button)button.disabled=true;
- if(status)status.textContent="កំពុងរក្សាទុក Profile...";
- try{
-  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio}});
-  if(error)throw error;
-  document.getElementById("accountDisplayName").textContent=name;
-  document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
-  if(status)status.textContent="បានរក្សាទុកឈ្មោះ និង Bio ក្នុង Supabase Auth។ រូបភាព Cover និង Profile Photo នៅតែជា Preview រហូតដល់ Storage ត្រូវបានភ្ជាប់។";
-  if(profileEditor)profileEditor.hidden=true;
- }catch(error){
-  if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ៖ "+error.message;
- }finally{if(button)button.disabled=false;}
-});
-let selectedAccountPlan="";
-document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
- selectedAccountPlan=button.dataset.plan||"";
- document.querySelectorAll(".account-plan").forEach(item=>item.classList.toggle("selected",item===button));
- document.getElementById("accountPlanStatus").textContent="បានជ្រើសរើសគម្រោង។ ចុច Submit ដើម្បីបញ្ជូនសំណើប៉ុណ្ណោះ—មិនទាន់មានការទូទាត់ ឬកាត់ Credit ទេ។";
-}));
-document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
- const status=document.getElementById("accountPlanStatus");
- if(!selectedAccountPlan){status.textContent="សូមជ្រើសរើសគម្រោងមួយជាមុនសិន។";return;}
- if(!supabaseClient){status.textContent="Supabase មិនទាន់ភ្ជាប់។ សំណើមិនត្រូវបានរក្សាទុកទេ។";return;}
- status.textContent="បានជ្រើសរើសគម្រោង ប៉ុន្តែ Payment/Subscription API និងតារាងរក្សាទុកសំណើមិនទាន់បានបង្កើត។ មិនមានការកាត់ប្រាក់ ឬ Credit ទេ។";
-});
-
-
-/* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
-let fullPlayerLyricLines=[];
-let activeFullPlayerLyricIndex=-1;
-function renderFullPlayerLyrics(rawLyrics){
- const container=document.getElementById("fullPlayerLyricsContent");
- if(!container)return;
- const text=String(rawLyrics||"").trim();
- container.replaceChildren();
- fullPlayerLyricLines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
- activeFullPlayerLyricIndex=-1;
- if(!fullPlayerLyricLines.length){
-  const empty=document.createElement("p");empty.className="lyrics-placeholder";empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);return;
- }
- fullPlayerLyricLines.forEach((line,index)=>{
-  const el=document.createElement("span");el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;container.appendChild(el);
- });
-}
-function updateAutoLyrics(){
- const container=document.getElementById("fullPlayerLyricsContent");
- const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
- if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0)return;
- const next=Math.min(fullPlayerLyricLines.length-1,Math.floor((time/duration)*fullPlayerLyricLines.length));
- if(next===activeFullPlayerLyricIndex)return;
- activeFullPlayerLyricIndex=next;
- const lines=container.querySelectorAll(".lyric-line");
- lines.forEach((line,index)=>line.classList.toggle("active",index===next));
- const active=lines[next];
- if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
-}
-miniAudio.addEventListener("timeupdate",updateAutoLyrics);
-miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
-
-
-/* SAMBATH REMASTER — non-destructive browser audio enhancement */
-(()=>{
- const panel=document.getElementById("sambathRemasterPanel");
- const open=document.getElementById("songMenuRemaster");
- const close=document.getElementById("sambathRemasterClose");
- const start=document.getElementById("sambathRemasterStart");
- const status=document.getElementById("sambathRemasterStatus");
- if(!panel||!open||!start)return;
- const hide=()=>{panel.classList.remove("active");panel.setAttribute("aria-hidden","true");};
- open.addEventListener("click",()=>{
-  const song=sambathSelectedSong || currentMiniJob;
-  if(!song?.task_id){alert("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។");return;}
-  panel.classList.add("active");panel.setAttribute("aria-hidden","false");
-  status.textContent="Ready: "+(song.title||"Selected song");
- });
- close?.addEventListener("click",hide);
- function encodeWav(buffer){
-  const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length;
-  const bytes=44+frames*channels*2,view=new DataView(new ArrayBuffer(bytes));
-  const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};
-  write(0,"RIFF");view.setUint32(4,bytes-8,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,frames*channels*2,true);
-  const data=Array.from({length:channels},(_,c)=>buffer.getChannelData(c));let pos=44;
-  for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){let sample=Math.max(-1,Math.min(1,data[c][i]));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2;}
-  return new Blob([view],{type:"audio/wav"});
- }
- start.addEventListener("click",async()=>{
-  const song=sambathSelectedSong || currentMiniJob;
-  if(!song?.task_id||!supabaseClient){status.textContent="សូម Login និងជ្រើសបទដែលមាន Audio។";return;}
-  if(!window.AudioContext&&!window.webkitAudioContext){status.textContent="Browser នេះមិនគាំទ្រ Audio Processing ទេ។";return;}
-  start.disabled=true;status.textContent="⏳ កំពុងទាញយក Audio ដើមដោយសុវត្ថិភាព...";
-  let context=null;
-  try{
-   const {data:{session},error}=await supabaseClient.auth.getSession();
-   if(error||!session)throw new Error("សូម Login ម្តងទៀត។");
-   const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}/audio`,{headers:{Authorization:`Bearer ${session.access_token}`}});
-   if(!response.ok)throw new Error("មិនអាចទាញយក Audio បាន (HTTP "+response.status+")។");
-   const blob=await response.blob();
-   if(!blob.size||blob.size>100*1024*1024)throw new Error("ឯកសារទទេ ឬធំពេក (កំណត់ 100MB)។");
-   const bytes=await blob.arrayBuffer();
-   context=new (window.AudioContext||window.webkitAudioContext)();
-   status.textContent="⏳ កំពុងវិភាគ និងកែសំឡេង...";
-   const decoded=await context.decodeAudioData(bytes.slice(0));
-   if(decoded.duration>600)throw new Error("បទលើស 10 នាទី។ សូមប្រើឯកសារខ្លីជាងនេះ។");
-   const sampleRate=Math.min(48000,Math.max(32000,decoded.sampleRate));
-   const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*sampleRate),sampleRate);
-   const source=offline.createBufferSource();source.buffer=decoded;
-   const preset=document.getElementById("sambathRemasterPreset").value;
-   const high=offline.createBiquadFilter();high.type="highpass";high.frequency.value= preset==="warm"?28:35;high.Q.value=.7;
-   const presence=offline.createBiquadFilter();presence.type="peaking";presence.frequency.value=preset==="vocal"?3200:preset==="warm"?1800:2400;presence.Q.value=1;presence.gain.value=preset==="vocal"?1.8:preset==="warm"?.6:1;
-   const low=offline.createBiquadFilter();low.type="lowshelf";low.frequency.value=110;low.gain.value=preset==="warm"?1.1:.35;
-   const comp=offline.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value= preset==="vocal"?2.8:2.2;comp.attack.value=.012;comp.release.value=.22;
-   source.connect(high);high.connect(low);low.connect(presence);presence.connect(comp);comp.connect(offline.destination);source.start(0);
-   const rendered=await offline.startRendering();
-   let peak=0;for(let c=0;c<rendered.numberOfChannels;c++){const channel=rendered.getChannelData(c);for(let i=0;i<channel.length;i++)peak=Math.max(peak,Math.abs(channel[i]));}
-   if(peak>0){const gain=Math.min(1.12,Math.pow(10,-1/20)/peak);for(let c=0;c<rendered.numberOfChannels;c++){const channel=rendered.getChannelData(c);for(let i=0;i<channel.length;i++)channel[i]*=gain;}}
-   const wav=encodeWav(rendered);const url=URL.createObjectURL(wav);const a=document.createElement("a");
-   const safeName=String(song.title||"Sambath-Song").replace(/[^\p{L}\p{N}_-]+/gu,"_").slice(0,70)||"Sambath-Song";
-   a.href=url;a.download=safeName+"-Sambath-Remaster.wav";document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),60000);
-   status.textContent="✓ Remaster បានបញ្ចប់។ WAV ថ្មីបានរៀបចំទាញយកហើយ។ Original Audio មិនត្រូវបានកែប្រែទេ។";
-  }catch(error){console.error("Sambath Remaster:",error);status.textContent="មិនអាច Remaster បានទេ៖ "+error.message;}
-  finally{if(context)await context.close().catch(()=>{});start.disabled=false;}
- });
-})();
-
-
-});
-</script>  
+  
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>  
@@ -5998,6 +5828,175 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  window.setAppLanguage=setAppLanguage;
  document.addEventListener("DOMContentLoaded",applyAppLanguage);
 })();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+// Account profile editor and safe local image previews.
+function previewAccountImage(inputId,imageId,containerId){
+ const input=document.getElementById(inputId);
+ if(!input)return;
+ input.addEventListener("change",()=>{
+  const file=input.files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+   alert("សូមប្រើ JPG, PNG ឬ WEBP ទំហំមិនលើស 5MB។");
+   input.value="";return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const image=document.getElementById(imageId),container=document.getElementById(containerId);
+   if(image&&container){image.src=reader.result;container.classList.add("has-image");}
+   const status=document.getElementById("accountProfileStatus");
+   if(status)status.textContent="រូបភាពបង្ហាញជា Preview ក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ មិនទាន់បាន Upload ទៅ Supabase Storage ទេ។";
+  };
+  reader.readAsDataURL(file);
+ });
+}
+previewAccountImage("accountCoverFile","accountCoverImage","accountCover");
+previewAccountImage("accountAvatarFile","accountAvatarImage","accountAvatar");
+const profileEditor=document.getElementById("accountProfileEditor");
+document.getElementById("toggleProfileEditor")?.addEventListener("click",()=>{
+ if(!profileEditor)return;
+ profileEditor.hidden=!profileEditor.hidden;
+});
+document.getElementById("cancelAccountProfile")?.addEventListener("click",()=>{
+ if(profileEditor)profileEditor.hidden=true;
+});
+document.getElementById("saveAccountProfile")?.addEventListener("click",async()=>{
+ const status=document.getElementById("accountProfileStatus");
+ const name=document.getElementById("accountNameInput")?.value.trim()||"";
+ const bio=document.getElementById("accountBioInput")?.value.trim()||"";
+ if(!name){if(status)status.textContent="សូមបញ្ចូល Display Name ជាមុនសិន។";return;}
+ if(!supabaseClient){if(status)status.textContent="Supabase មិនទាន់ភ្ជាប់ទេ។ មិនអាចរក្សាទុក Profile បានឡើយ។";return;}
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីរក្សាទុក Profile។";return;}
+ const button=document.getElementById("saveAccountProfile");
+ if(button)button.disabled=true;
+ if(status)status.textContent="កំពុងរក្សាទុក Profile...";
+ try{
+  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio}});
+  if(error)throw error;
+  document.getElementById("accountDisplayName").textContent=name;
+  document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
+  if(status)status.textContent="បានរក្សាទុកឈ្មោះ និង Bio ក្នុង Supabase Auth។ រូបភាព Cover និង Profile Photo នៅតែជា Preview រហូតដល់ Storage ត្រូវបានភ្ជាប់។";
+  if(profileEditor)profileEditor.hidden=true;
+ }catch(error){
+  if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ៖ "+error.message;
+ }finally{if(button)button.disabled=false;}
+});
+let selectedAccountPlan="";
+document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
+ selectedAccountPlan=button.dataset.plan||"";
+ document.querySelectorAll(".account-plan").forEach(item=>item.classList.toggle("selected",item===button));
+ document.getElementById("accountPlanStatus").textContent="បានជ្រើសរើសគម្រោង។ ចុច Submit ដើម្បីបញ្ជូនសំណើប៉ុណ្ណោះ—មិនទាន់មានការទូទាត់ ឬកាត់ Credit ទេ។";
+}));
+document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
+ const status=document.getElementById("accountPlanStatus");
+ if(!selectedAccountPlan){status.textContent="សូមជ្រើសរើសគម្រោងមួយជាមុនសិន។";return;}
+ if(!supabaseClient){status.textContent="Supabase មិនទាន់ភ្ជាប់។ សំណើមិនត្រូវបានរក្សាទុកទេ។";return;}
+ status.textContent="បានជ្រើសរើសគម្រោង ប៉ុន្តែ Payment/Subscription API និងតារាងរក្សាទុកសំណើមិនទាន់បានបង្កើត។ មិនមានការកាត់ប្រាក់ ឬ Credit ទេ។";
+});
+
+
+/* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
+let fullPlayerLyricLines=[];
+let activeFullPlayerLyricIndex=-1;
+function renderFullPlayerLyrics(rawLyrics){
+ const container=document.getElementById("fullPlayerLyricsContent");
+ if(!container)return;
+ const text=String(rawLyrics||"").trim();
+ container.replaceChildren();
+ fullPlayerLyricLines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ activeFullPlayerLyricIndex=-1;
+ if(!fullPlayerLyricLines.length){
+  const empty=document.createElement("p");empty.className="lyrics-placeholder";empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);return;
+ }
+ fullPlayerLyricLines.forEach((line,index)=>{
+  const el=document.createElement("span");el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;container.appendChild(el);
+ });
+}
+function updateAutoLyrics(){
+ const container=document.getElementById("fullPlayerLyricsContent");
+ const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
+ if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0)return;
+ const next=Math.min(fullPlayerLyricLines.length-1,Math.floor((time/duration)*fullPlayerLyricLines.length));
+ if(next===activeFullPlayerLyricIndex)return;
+ activeFullPlayerLyricIndex=next;
+ const lines=container.querySelectorAll(".lyric-line");
+ lines.forEach((line,index)=>line.classList.toggle("active",index===next));
+ const active=lines[next];
+ if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
+}
+miniAudio.addEventListener("timeupdate",updateAutoLyrics);
+miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
+
+
+/* SAMBATH REMASTER — non-destructive browser audio enhancement */
+(()=>{
+ const panel=document.getElementById("sambathRemasterPanel");
+ const open=document.getElementById("songMenuRemaster");
+ const close=document.getElementById("sambathRemasterClose");
+ const start=document.getElementById("sambathRemasterStart");
+ const status=document.getElementById("sambathRemasterStatus");
+ if(!panel||!open||!start)return;
+ const hide=()=>{panel.classList.remove("active");panel.setAttribute("aria-hidden","true");};
+ open.addEventListener("click",()=>{
+  const song=sambathSelectedSong || currentMiniJob;
+  if(!song?.task_id){alert("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។");return;}
+  panel.classList.add("active");panel.setAttribute("aria-hidden","false");
+  status.textContent="Ready: "+(song.title||"Selected song");
+ });
+ close?.addEventListener("click",hide);
+ function encodeWav(buffer){
+  const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length;
+  const bytes=44+frames*channels*2,view=new DataView(new ArrayBuffer(bytes));
+  const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,bytes-8,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,frames*channels*2,true);
+  const data=Array.from({length:channels},(_,c)=>buffer.getChannelData(c));let pos=44;
+  for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){let sample=Math.max(-1,Math.min(1,data[c][i]));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2;}
+  return new Blob([view],{type:"audio/wav"});
+ }
+ start.addEventListener("click",async()=>{
+  const song=sambathSelectedSong || currentMiniJob;
+  if(!song?.task_id||!supabaseClient){status.textContent="សូម Login និងជ្រើសបទដែលមាន Audio។";return;}
+  if(!window.AudioContext&&!window.webkitAudioContext){status.textContent="Browser នេះមិនគាំទ្រ Audio Processing ទេ។";return;}
+  start.disabled=true;status.textContent="⏳ កំពុងទាញយក Audio ដើមដោយសុវត្ថិភាព...";
+  let context=null;
+  try{
+   const {data:{session},error}=await supabaseClient.auth.getSession();
+   if(error||!session)throw new Error("សូម Login ម្តងទៀត។");
+   const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}/audio`,{headers:{Authorization:`Bearer ${session.access_token}`}});
+   if(!response.ok)throw new Error("មិនអាចទាញយក Audio បាន (HTTP "+response.status+")។");
+   const blob=await response.blob();
+   if(!blob.size||blob.size>100*1024*1024)throw new Error("ឯកសារទទេ ឬធំពេក (កំណត់ 100MB)។");
+   const bytes=await blob.arrayBuffer();
+   context=new (window.AudioContext||window.webkitAudioContext)();
+   status.textContent="⏳ កំពុងវិភាគ និងកែសំឡេង...";
+   const decoded=await context.decodeAudioData(bytes.slice(0));
+   if(decoded.duration>600)throw new Error("បទលើស 10 នាទី។ សូមប្រើឯកសារខ្លីជាងនេះ។");
+   const sampleRate=Math.min(48000,Math.max(32000,decoded.sampleRate));
+   const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*sampleRate),sampleRate);
+   const source=offline.createBufferSource();source.buffer=decoded;
+   const preset=document.getElementById("sambathRemasterPreset").value;
+   const high=offline.createBiquadFilter();high.type="highpass";high.frequency.value= preset==="warm"?28:35;high.Q.value=.7;
+   const presence=offline.createBiquadFilter();presence.type="peaking";presence.frequency.value=preset==="vocal"?3200:preset==="warm"?1800:2400;presence.Q.value=1;presence.gain.value=preset==="vocal"?1.8:preset==="warm"?.6:1;
+   const low=offline.createBiquadFilter();low.type="lowshelf";low.frequency.value=110;low.gain.value=preset==="warm"?1.1:.35;
+   const comp=offline.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value= preset==="vocal"?2.8:2.2;comp.attack.value=.012;comp.release.value=.22;
+   source.connect(high);high.connect(low);low.connect(presence);presence.connect(comp);comp.connect(offline.destination);source.start(0);
+   const rendered=await offline.startRendering();
+   let peak=0;for(let c=0;c<rendered.numberOfChannels;c++){const channel=rendered.getChannelData(c);for(let i=0;i<channel.length;i++)peak=Math.max(peak,Math.abs(channel[i]));}
+   if(peak>0){const gain=Math.min(1.12,Math.pow(10,-1/20)/peak);for(let c=0;c<rendered.numberOfChannels;c++){const channel=rendered.getChannelData(c);for(let i=0;i<channel.length;i++)channel[i]*=gain;}}
+   const wav=encodeWav(rendered);const url=URL.createObjectURL(wav);const a=document.createElement("a");
+   const safeName=String(song.title||"Sambath-Song").replace(/[^\p{L}\p{N}_-]+/gu,"_").slice(0,70)||"Sambath-Song";
+   a.href=url;a.download=safeName+"-Sambath-Remaster.wav";document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   status.textContent="✓ Remaster បានបញ្ចប់។ WAV ថ្មីបានរៀបចំទាញយកហើយ។ Original Audio មិនត្រូវបានកែប្រែទេ។";
+  }catch(error){console.error("Sambath Remaster:",error);status.textContent="មិនអាច Remaster បានទេ៖ "+error.message;}
+  finally{if(context)await context.close().catch(()=>{});start.disabled=false;}
+ });
+})();
+
+
+});
 </script>
 </body>  
 </html>  
