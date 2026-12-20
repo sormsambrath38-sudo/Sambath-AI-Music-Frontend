@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - release/sambath-ai-music-final-candidate-2026-12-21
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -17,7 +20,7 @@ jobs:
         with:
           ref: release/sambath-ai-music-final-candidate-2026-12-21
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: \${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure Git
         run: |
@@ -29,21 +32,19 @@ jobs:
         run: |
           set -euo pipefail
           for pr in 9 15 12 13 8 16; do
-            echo "Integrating frontend PR #${pr}"
-            git fetch origin "pull/${pr}/head:refs/remotes/origin/pr-${pr}"
-            if ! git merge --no-edit --no-ff "refs/remotes/origin/pr-${pr}"; then
-              # Each feature PR independently adds the same CI workflow file.
-              # Keep the release branch's first validated copy and retain all app-code changes.
+            echo "Integrating frontend PR #\${pr}"
+            git fetch origin "pull/\${pr}/head:refs/remotes/origin/pr-\${pr}"
+            if ! git merge --no-edit --no-ff "refs/remotes/origin/pr-\${pr}"; then
               if git ls-files -u -- .github/workflows/frontend-check.yml | grep -q .; then
                 git checkout --ours -- .github/workflows/frontend-check.yml
                 git add .github/workflows/frontend-check.yml
               fi
               if git ls-files -u | grep -q .; then
-                echo "Unresolved application merge conflicts while integrating PR #${pr}."
+                echo "Unresolved application merge conflicts while integrating PR #\${pr}."
                 git status --short
                 exit 1
               fi
-              git commit -m "Integrate frontend PR #${pr}"
+              git commit -m "Integrate frontend PR #\${pr}"
             fi
           done
 
@@ -78,7 +79,7 @@ jobs:
           const fs = require('fs');
           const vm = require('vm');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1]).filter(source => source.trim());
           if (!scripts.length) throw new Error('No inline JavaScript found');
           scripts.forEach((source, i) => new vm.Script(source, {filename: 'inline-' + (i+1) + '.js'}));
