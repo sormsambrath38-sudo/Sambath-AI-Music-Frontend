@@ -5878,5 +5878,125 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   });
 }
 </script>  
+
+<script>
+/* SAMBATH AI MUSIC — Create Studio bilingual UI (Khmer / English) */
+(function(){
+ const KEY="sambath_ai_music_ui_language";
+ const dictionaries={
+  en:{
+   navHome:"Home",navCreate:"Create",navSongs:"My Songs",navAccount:"Account",
+   back:"← Back to creation options",createTitle:"🎼 Create Your Music",
+   songTitle:"Song Title",titlePlaceholder:"e.g. Drunk to Forget, Still Missing You",
+   lyrics:"Lyrics",lyricsPlaceholder:"Paste your lyrics here...",
+   assistant:"✍️ Lyrics Writing Assistant",assistantHelp:"Organize your ideas and song structure. You can edit every word.",
+   story:"Story or Main Message",storyPlaceholder:"e.g. We love each other but must separate because of distance...",
+   lyricsLanguage:"Lyrics Language",structure:"Song Structure",
+   guide:"🧭 Build Lyrics Guide",draft:"✨ Generate Lyrics Draft",insert:"＋ Insert Structure into Lyrics",
+   guideHint:"Enter your story, then select Build Lyrics Guide.",
+   analyze:"🎭 Analyze Vocal Flow",analyzeHint:"Emotion Match uses your lyric structure to suggest vocal delivery. Enter lyrics and select Analyze.",
+   description:"🎼 Song Description",descriptionPlaceholder:"Describe the sound in Khmer or English...",
+   descriptionHint:"You can write or paste your song description in Khmer or English.",
+   descriptionBuilder:"🎼 Song Description Builder",descriptionHelp:"Choose a mood and sound to create an editable description.",
+   mood:"Mood",sound:"Sound and Instruments",buildDescription:"✨ Build Sample Description",
+   vocal:"Vocal",male:"🎤 Male",female:"🎤 Female",duet:"🎤 Duet",
+   musicMood:"Mood",musicStyle:"Music Style",tempo:"Tempo",singingLanguage:"Singing Language",
+   autoDetect:"Auto-detect from Lyrics",khmer:"Khmer",english:"English",thai:"Thai",chinese:"Chinese",japanese:"Japanese",korean:"Korean",vietnamese:"Vietnamese",spanish:"Spanish",french:"French",
+   languageHint:"Choose the language to be sung. Auto-detect estimates the language from the lyrics; pronunciation depends on the selected music model.",
+   duration:"Song Duration",durationAuto:"AI Auto (based on lyrics)",instrumental:"Instrumental",vocalSong:"🎤 Vocal Song",instrumentalOnly:"🎹 Instrumental Only",
+   rights:"🛡️ Originality and Copyright Protection",
+   rightsText:"Do not create covers or copy copyrighted songs. Use only lyrics and materials you own or are authorized to use.",
+   rightsConfirm:"I confirm that I have the rights to use the lyrics and materials provided, and this request is not a cover or a copy of copyrighted work.",
+   generate:"✨ Generate Music",loginRequired:"Backend is connected. Please log in before generating.",
+   chooserTitle:"What kind of song would you like to create?",
+   chooserHelp:"Start with what you have. AI can help organize your ideas and musical direction.",
+   haveLyrics:"I Already Have Lyrics",haveLyricsHelp:"I have lyrics and want to turn them into a song.",
+   haveStory:"I Have a Story",haveStoryHelp:"I have a story and emotions and want help shaping lyrics.",
+   manual:"Create Manually",manualHelp:"Set lyrics, vocals and music style yourself.",
+   aiChoose:"AI Help Me Choose",aiChooseHelp:"Let AI guide me through the song creation process.",
+   start:"🎵 Start Creating"
+  },
+  km:{
+   navHome:"Home",navCreate:"បង្កើត",navSongs:"ចម្រៀងខ្ញុំ",navAccount:"គណនី",
+   back:"← ត្រឡប់ទៅជ្រើសរើស",createTitle:"🎼 បង្កើតចម្រៀង",
+   songTitle:"ចំណងជើងបទចម្រៀង",titlePlaceholder:"ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន",
+   lyrics:"Lyrics",lyricsPlaceholder:"Paste Lyrics របស់អ្នកនៅទីនេះ...",
+   assistant:"✍️ ជំនួយសរសេរ Lyrics",assistantHelp:"ជំនួយរៀបចំគំនិត និងរចនាសម្ព័ន្ធ Lyrics។ អ្នកអាចកែគ្រប់ពាក្យបាន។",
+   story:"រឿងរ៉ាវ ឬសារសំខាន់",storyPlaceholder:"ឧ. ស្រឡាញ់គ្នា តែត្រូវបែកគ្នាដោយសារចម្ងាយ...",
+   lyricsLanguage:"ភាសា Lyrics",structure:"រចនាសម្ព័ន្ធ",
+   guide:"🧭 រៀបចំ Lyrics Guide",draft:"✨ AI សរសេរ Lyrics Draft",insert:"＋ ដាក់ Structure ក្នុង Lyrics",
+   guideHint:"បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។",
+   analyze:"🎭 វិភាគរបៀបច្រៀង",analyzeHint:"AI Emotion Match នឹងប្រើរចនាសម្ព័ន្ធ Lyrics ដើម្បីណែនាំការច្រៀងតាមផ្នែក។ សូមបញ្ចូល Lyrics រួចចុច Analyze។",
+   description:"🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង",descriptionPlaceholder:"សរសេរជាភាសាខ្មែរ ឬ English បាន...",
+   descriptionHint:"អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។",
+   descriptionBuilder:"🎼 ឧបករណ៍រៀបចំ Song Description",descriptionHelp:"ជ្រើសអារម្មណ៍ និងសំឡេង ដើម្បីបង្កើតសេចក្តីពិពណ៌នាគំរូដែលអាចកែបាន។",
+   mood:"អារម្មណ៍",sound:"សំឡេង និងឧបករណ៍",buildDescription:"✨ បង្កើត Description គំរូ",
+   vocal:"សំឡេងច្រៀង",male:"🎤 ប្រុស",female:"🎤 ស្រី",duet:"🎤 ច្រៀងឆ្លើយឆ្លង",
+   musicMood:"អារម្មណ៍",musicStyle:"ប្រភេទតន្ត្រី",tempo:"ល្បឿនបទ",singingLanguage:"ភាសាច្រៀង",
+   autoDetect:"រកភាសាស្វ័យប្រវត្តិតាម Lyrics",khmer:"ខ្មែរ",english:"អង់គ្លេស",thai:"ថៃ",chinese:"ចិន",japanese:"ជប៉ុន",korean:"កូរ៉េ",vietnamese:"វៀតណាម",spanish:"អេស្ប៉ាញ",french:"បារាំង",
+   languageHint:"ជ្រើសភាសាដែលត្រូវច្រៀង។ Auto-detect ប៉ាន់ស្មានភាសាតាម Lyrics ប៉ុន្តែការបញ្ចេញសំឡេងអាស្រ័យលើ AI Music Model ដែលបានជ្រើស។",
+   duration:"រយៈពេលចម្រៀង",durationAuto:"AI កំណត់ស្វ័យប្រវត្តិតាម Lyrics",instrumental:"ប្រភេទបទ",vocalSong:"🎤 បទមានសំឡេងច្រៀង",instrumentalOnly:"🎹 តន្ត្រីគ្មានសំឡេងច្រៀង",
+   rights:"🛡️ ការការពារស្នាដៃដើម និងសិទ្ធិអ្នកនិពន្ធ",
+   rightsText:"មិនអនុញ្ញាតឱ្យបង្កើត Cover ឬចម្លងបទចម្រៀងដែលមានសិទ្ធិអ្នកដទៃទេ។ សូមប្រើតែ Lyrics និងសម្ភារៈដែលអ្នកជាម្ចាស់ ឬមានការអនុញ្ញាត។",
+   rightsConfirm:"ខ្ញុំបញ្ជាក់ថា ខ្ញុំមានសិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈដែលបានផ្ដល់ ហើយសំណើនេះមិនមែនជា Cover ឬការចម្លងស្នាដៃដែលមានសិទ្ធិអ្នកដទៃទេ។",
+   generate:"✨ បង្កើតចម្រៀង",loginRequired:"បានភ្ជាប់ Backend។ សូម Login មុនពេលបង្កើតចម្រៀង។",
+   chooserTitle:"តើអ្នកចង់បង្កើតចម្រៀងបែបណា?",
+   chooserHelp:"ចាប់ផ្តើមពីអ្វីដែលអ្នកមាន។ AI នឹងជួយរៀបចំគំនិត និងទិសដៅតន្ត្រីរបស់អ្នក។",
+   haveLyrics:"ខ្ញុំមាន Lyrics រួចហើយ",haveLyricsHelp:"ខ្ញុំមាន Lyrics ហើយ ចង់បង្កើតជាបទចម្រៀង។",
+   haveStory:"ខ្ញុំមានរឿងរ៉ាវ",haveStoryHelp:"ខ្ញុំមានរឿងរ៉ាវ និងអារម្មណ៍ ចង់ឱ្យ AI ជួយរៀបចំ Lyrics។",
+   manual:"បង្កើតដោយខ្លួនឯង",manualHelp:"ខ្ញុំចង់កំណត់ Lyrics, Vocal និង Music Style ដោយខ្លួនឯង។",
+   aiChoose:"ឱ្យ AI ជួយជ្រើសរើស",aiChooseHelp:"ខ្ញុំចង់ឱ្យ AI ណែនាំជំហានបង្កើតចម្រៀង។",
+   start:"🎵 ចាប់ផ្តើមបង្កើត"
+  }
+ };
+ function currentLanguage(){
+  const saved=localStorage.getItem(KEY);
+  if(saved==="km"||saved==="en")return saved;
+  const lang=String(navigator.language||"en").toLowerCase();
+  return lang.startsWith("km")?"km":"en";
+ }
+ function setAppLanguage(language){
+  if(!dictionaries[language])return;
+  localStorage.setItem(KEY,language);
+  applyAppLanguage();
+ }
+ function text(selector,value){const el=document.querySelector(selector);if(el)el.textContent=value;}
+ function applyAppLanguage(){
+  const lang=currentLanguage(),d=dictionaries[lang];
+  document.documentElement.lang=lang;
+  document.getElementById("appLangKm")?.classList.toggle("active",lang==="km");
+  document.getElementById("appLangEn")?.classList.toggle("active",lang==="en");
+  const nav=document.querySelectorAll(".navlinks [data-view]");
+  [d.navHome,d.navCreate,d.navSongs,d.navAccount].forEach((v,i)=>{const n=nav[i]?.querySelector(".nav-label");if(n)n.textContent=v;});
+  text("#createBackButton",d.back);text("#createHeading",d.createTitle);
+  text("#createTitleLabel",d.songTitle);text("#createLyricsLabel",d.lyrics);
+  text("#lyricsAssistant h3",d.assistant);text("#lyricsAssistant > .note",d.assistantHelp);
+  text("#lyricsIdeaLabel",d.story);text("#lyricsLanguageLabel",d.lyricsLanguage);text("#lyricsStructureLabel",d.structure);
+  text("#lyricsGuideButton",d.guide);text("#lyricsDraftButton",d.draft);text("#lyricsInsertButton",d.insert);
+  text("#lyricsGuideOutput",d.guideHint);text("#analyzeVocalFlowBtn",d.analyze);text("#vocalFlowPreview",d.analyzeHint);
+  text("#songDescriptionLabel",d.description);text("#songDescriptionHint",d.descriptionHint);
+  text("#songDescriptionBuilder h3",d.descriptionBuilder);text("#songDescriptionBuilder > .note",d.descriptionHelp);
+  text("#descFeelingLabel",d.mood);text("#descSoundLabel",d.sound);text("#buildDescriptionButton",d.buildDescription);
+  text("#vocalLabel",d.vocal);text("#tempoLabel",d.tempo);text("#moodLabel",d.musicMood);text("#musicStyleLabel",d.musicStyle);
+  text("#vocalLanguageLabel",d.singingLanguage);text("#vocalLanguageHint",d.languageHint);text("#songDurationLabel",d.duration);
+  text("#instrumentalLabel",d.instrumental);text("#rightsDeclaration strong",d.rights);
+  text("#rightsDeclarationText",d.rightsText);text("#rightsConfirmText",d.rightsConfirm);
+  text("#generateBtn",d.generate);text("#status",d.loginRequired);
+  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.placeholder=value;};
+  set("#title",d.titlePlaceholder);set("#lyrics",d.lyricsPlaceholder);set("#lyricsIdea",d.storyPlaceholder);set("#songDescription",d.descriptionPlaceholder);
+  const opts=(id,values)=>{const el=document.getElementById(id);if(el)Array.from(el.options).forEach((o,i)=>{if(values[i]!==undefined)o.textContent=values[i];});};
+  opts("vocalLanguage",[d.autoDetect,d.khmer,d.english,d.thai,d.chinese,d.japanese,d.korean,d.vietnamese,d.spanish,d.french]);
+  opts("songDuration",[d.durationAuto,"2 minutes","3 minutes","4 minutes","5 minutes","6 minutes","7 minutes","8 minutes","9 minutes","10 minutes"]);
+  const choices=document.querySelectorAll("#chooseCreation .creation-card");
+  const choiceValues=[[d.haveLyrics,d.haveLyricsHelp],[d.haveStory,d.haveStoryHelp],[d.manual,d.manualHelp],[d.aiChoose,d.aiChooseHelp]];
+  choices.forEach((card,i)=>{if(choiceValues[i]){const strong=card.querySelector("strong"),span=card.querySelector("span");if(strong)strong.textContent=choiceValues[i][0];if(span)span.textContent=choiceValues[i][1];}});
+  text("#chooseCreation .creation-intro h2",d.chooserTitle);text("#chooseCreation .creation-intro p",d.chooserHelp);
+  document.querySelectorAll("#vocal button").forEach((b,i)=>{b.textContent=[d.male,d.female,d.duet][i]||b.textContent;});
+  document.querySelectorAll("#instrumental button").forEach((b,i)=>{b.textContent=[d.vocalSong,d.instrumentalOnly][i]||b.textContent;});
+ }
+ window.setAppLanguage=setAppLanguage;
+ document.addEventListener("DOMContentLoaded",applyAppLanguage);
+})();
+</script>
 </body>  
 </html>  
