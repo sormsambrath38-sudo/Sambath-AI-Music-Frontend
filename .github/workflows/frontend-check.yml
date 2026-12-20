@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/heartmula-generation-provider-2026-12-20
+      - feat/full-player-synced-lyrics-my-songs-2026-12-20
   pull_request:
     branches:
       - main
