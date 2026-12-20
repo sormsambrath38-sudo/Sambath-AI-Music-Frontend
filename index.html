@@ -2411,7 +2411,7 @@ async function generateDemo(){
   }
   const tempoChoice=document.getElementById("tempo").value;
   const tempo=tempoChoice.startsWith("Slow")?65:tempoChoice.startsWith("Medium")?90:120;
-  const vocal=getSelected("vocal").replace(/^🎤\\s*/,"");
+  const vocal=getSelected("vocal").replace("🎤","").trim().toLowerCase();
   let languageChoice=document.getElementById("vocalLanguage").value;
   if(languageChoice==="auto"){
     const detected=detectCreateLanguage(lyrics);
@@ -2453,7 +2453,10 @@ async function generateDemo(){
       if(response.status===403){
         message=generationLanguage("សំណើត្រូវបានបដិសេធ ព្រោះមិនទាន់បញ្ជាក់សិទ្ធិប្រើប្រាស់សម្ភារៈ។","The request was rejected because usage rights were not confirmed.");
       }else if(response.status===400){
-        message=generationLanguage("ព័ត៌មានបទចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យចំណងជើង Lyrics និងជម្រើសរបស់អ្នក។","Some song details need attention. Please review the title, lyrics and selections.");
+        const detail=typeof data.error==="string"?data.error:"";
+        message=detail
+          ?generationLanguage("ព័ត៌មានមិនត្រឹមត្រូវ៖ "+detail,"Invalid song details: "+detail)
+          :generationLanguage("ព័ត៌មានបទចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យចំណងជើង Lyrics និងជម្រើសរបស់អ្នក។","Some song details need attention. Please review the title, lyrics and selections.");
       }else if(data.code==="ACE_STEP_ENDPOINT_NOT_FOUND"){
         message=generationLanguage("ប្រព័ន្ធបង្កើតតន្ត្រីកំពុងមានបញ្ហាភ្ជាប់។ សំណើរបស់អ្នកមិនទាន់បានចាប់ផ្តើមទេ។ សូមសាកល្បងម្ដងទៀតក្រោយពេលប្រព័ន្ធត្រូវបានជួសជុល។","The music service is temporarily unavailable. Your song has not started generating. Please try again later.");
       }else if(data.code==="ACE_STEP_NOT_CONFIGURED"){
