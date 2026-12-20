@@ -68,3 +68,11 @@ Do not put Supabase service-role keys, ABA API keys, or other private credential
 - The music-generation code still needs a verified RunPod ACE-Step base URL in Render's `ACE_STEP_API_URL`. The backend code cannot correct a stale or incorrect external endpoint by itself.
 - The Lyrics Writing Assistant requires valid server-side `AI_CHAT_API_URL`, `AI_CHAT_API_KEY`, and `AI_CHAT_MODEL` values. These were not inspected or changed as part of this code update.
 - No GPU was started, no music-generation request was sent as part of this repository update, and no paid service was enabled.
+
+
+## Update — Community profile identity preview (20 December 2026)
+
+- Added a profile identity row to the Community composer using the account display name and a profile-photo preview when one has been selected locally; otherwise it uses an initial/music fallback.
+- Community post preview now renders the author identity and avatar with DOM text nodes (no user-supplied HTML injection) and clearly labels the item as not published.
+- Renamed the Community action from “Publish Post” to “Preview Post” in English and Khmer because Community persistence/public distribution is not implemented.
+- This is a frontend preview only. Profile image upload to Supabase Storage, shared feed persistence, visibility enforcement, reporting, moderation, blocking, and creator discovery remain incomplete.
