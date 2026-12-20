@@ -39,7 +39,7 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.field{margin-top:15px}  
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
-.result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
+.result{display:none;margin-top:18px;border:1px solid rgba(212,175,115,.28);border-radius:22px;padding:25px 20px;background:radial-gradient(circle at 50% 0%,rgba(214,184,121,.13),transparent 55%),linear-gradient(145deg,#1b1711,#0d0b09);box-shadow:0 16px 42px rgba(0,0,0,.28)}.result.show{display:block;text-align:center}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;flex-direction:column;align-items:center;gap:13px}.generation-art{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.48);font-size:30px;color:#f1d8a7;box-shadow:0 0 0 7px rgba(214,184,121,.055);animation:studioPulse 2.4s ease-in-out infinite}.generation-kicker{font-size:10px;letter-spacing:2px;color:#c8a96f;font-weight:800}.generation-title{font-size:20px;font-weight:800;color:#f5ead8;margin-top:5px}.generation-message{max-width:360px;font-size:13px;line-height:1.75;color:#c9c0b2;margin:13px auto 18px}.generation-progress{max-width:420px;height:4px;margin:0 auto;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{display:none!important}.generation-actions{display:flex;justify-content:center;gap:8px;margin-top:18px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 18px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}@keyframes studioPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 7px rgba(214,184,121,.055)}50%{transform:scale(1.045);box-shadow:0 0 0 12px rgba(214,184,121,.025)}}@media(prefers-reduced-motion:reduce){.generation-art,.generation-progress.is-active span{animation:none}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
 .empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}
 .library-song-card{position:relative;transition:border-color .2s,background .2s,box-shadow .2s}
 .library-song-card.is-playing{border-color:#d6b879!important;background:linear-gradient(145deg,#282116,#15120e)!important;box-shadow:0 0 0 1px rgba(214,184,121,.22),0 12px 28px rgba(0,0,0,.22)}
@@ -2367,9 +2367,9 @@ async function monitorGeneratedSong(jobId,accessToken){
       }
       setGenerationCard(
         "active",
-        generationLanguage("កំពុងបង្កើតតន្ត្រីរបស់អ្នក","Creating your music"),
-        generationLanguage("AI កំពុងរៀបចំ Melody, Vocal និង Arrangement។ អ្នកអាចទុកឱ្យប្រព័ន្ធដំណើរការបន្តបាន។","AI is preparing the melody, vocals and arrangement. You can leave this screen while it continues."),
-        generationLanguage("កំពុងដំណើរការ • សូមរង់ចាំ","In progress • Please wait")
+        generationLanguage("កំពុងបង្កើតចម្រៀងរបស់អ្នក","Creating your song"),
+        generationLanguage("សូមរង់ចាំបន្តិច... ចម្រៀងរបស់អ្នកកំពុងត្រូវបានរៀបចំ។","Your song is taking shape. This may take a little while."),
+        generationLanguage("សូមរង់ចាំបន្តិច...","Please wait a little...")
       );
     }catch(error){
       console.warn("[SAMBATH GENERATION] Status check:",error.message);
@@ -2377,9 +2377,9 @@ async function monitorGeneratedSong(jobId,accessToken){
   }
   setGenerationCard(
     "queued",
-    generationLanguage("សំណើត្រូវបានទទួលហើយ","Your request has been received"),
-    generationLanguage("បទចម្រៀងនៅតែអាចកំពុងដំណើរការនៅខាងក្រោយ។ សូមចូល My Songs ដើម្បី Refresh និងពិនិត្យស្ថានភាព។","Your song may still be processing in the background. Open My Songs and refresh to check its status."),
-    generationLanguage("កំពុងរង់ចាំលទ្ធផលពី Music Engine","Waiting for the music engine")
+    generationLanguage("ចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត","Your song is being created"),
+    generationLanguage("ចំណាយពេលបន្តិចទៀត។ អ្នកអាចចូល My Songs ដើម្បីពិនិត្យបទចម្រៀងរបស់អ្នក។","This is taking a little longer. You can check My Songs for your track."),
+    generationLanguage("កំពុងរៀបចំ...","Almost there...")
   );
   document.getElementById("status").textContent=generationLanguage("ការតាមដានស្វ័យប្រវត្តិបានឈប់។ សំណើរបស់អ្នកមិនត្រូវបានលុបទេ។","Automatic status checks have stopped. Your request has not been cancelled.");
   if(typeof loadSongs==="function")await loadSongs();
@@ -2434,10 +2434,10 @@ async function generateDemo(){
   setGenerationCard(
     "active",
     generationLanguage("កំពុងរៀបចំបទចម្រៀងរបស់អ្នក","Preparing your song"),
-    generationLanguage("SAMBATH AI MUSIC កំពុងផ្ញើសំណើទៅ Music Engine។ សូមកុំបិទទំព័រនេះក្នុងពេលកំពុងភ្ជាប់។","SAMBATH AI MUSIC is sending your request to the music engine."),
-    generationLanguage("ជំហានទី ១ • ភ្ជាប់ Music Engine","Step 1 • Connecting to music engine")
+    generationLanguage("សូមរង់ចាំបន្តិច... ចម្រៀងរបស់អ្នកកំពុងត្រូវបានរៀបចំ។","Your song is taking shape. This may take a little while."),
+    generationLanguage("កំពុងបង្កើតចម្រៀង...","Creating your song...")
   );
-  status.textContent=generationLanguage("កំពុងផ្ញើសំណើ...","Sending your request...");
+  status.textContent=generationLanguage("កំពុងបង្កើតចម្រៀង...","Creating your song...");
   button.disabled=true;
   const originalButtonText=button.textContent;
   button.textContent=generationLanguage("⏳ កំពុងបង្កើត...","⏳ Creating...");
@@ -2475,9 +2475,9 @@ async function generateDemo(){
       "active",
       generationLanguage("បានទទួលសំណើហើយ","Request accepted"),
       generationLanguage("បទចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត។ យើងនឹងធ្វើបច្ចុប្បន្នភាពស្ថានភាពដោយស្វ័យប្រវត្តិ។","Your song is being generated. We will update its status automatically."),
-      generationLanguage("ជំហានទី ២ • កំពុងបង្កើត Melody និង Vocal","Step 2 • Generating melody and vocals")
+      generationLanguage("សូមរង់ចាំបន្តិច...","Please wait a little...")
     );
-    status.textContent=generationLanguage("សំណើបានចូលដំណើរការ។","Your request is now processing.");
+    status.textContent=generationLanguage("ចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត...","Your song is being created...");
     await monitorGeneratedSong(data.job_id,session.access_token);
   }catch(error){
     console.error("[SAMBATH GENERATION] Network or response error:",error);
