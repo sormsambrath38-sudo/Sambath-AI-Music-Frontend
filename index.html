@@ -1249,7 +1249,19 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
       <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>  
       <button class="small" id="logoutBtn">Logout</button>  
     </div>  
-  </div>    <div id="adminDashboard" class="result" style="margin-top:16px">  
+  </div>
+  <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)">
+    <h3>🛡️ Rights & Originality Policy</h3>
+    <p class="note">SAMBATH AI MUSIC គាំទ្រការបង្កើតស្នាដៃដើម និងការប្រើប្រាស់សម្ភារៈដែលអ្នកមានសិទ្ធិត្រឹមត្រូវ។</p>
+    <ul class="note" style="padding-left:20px;line-height:1.7">
+      <li>អនុញ្ញាតឱ្យបង្កើតបទដើមពី Lyrics និងគំនិតដែលអ្នកនិពន្ធ ឬមានសិទ្ធិប្រើប្រាស់។</li>
+      <li>មិនអនុញ្ញាតឱ្យស្នើ Cover, Karaoke, Remake ឬចម្លង Melody/Recording របស់អ្នកដទៃដោយគ្មានការអនុញ្ញាតទេ។</li>
+      <li>កុំបញ្ចូល Lyrics, Audio ឬឯកសាររបស់អ្នកដទៃ ប្រសិនបើអ្នកមិនមានសិទ្ធិប្រើប្រាស់។</li>
+      <li>ការធីកបញ្ជាក់សិទ្ធិគឺជាការទទួលខុសត្រូវរបស់អ្នកប្រើប្រាស់ មិនមែនជាការបញ្ជាក់សិទ្ធិដោយស្វ័យប្រវត្តិពីប្រព័ន្ធទេ។</li>
+    </ul>
+    <p class="note" style="margin-bottom:0">ចំណាំ៖ ប្រព័ន្ធបច្ចុប្បន្នមានការត្រួតពិនិត្យសំណើ Cover មួយចំនួន ប៉ុន្តែមិនទាន់អាចស្គាល់ការចម្លង Melody ឬ Audio គ្រប់ករណីបានទេ។</p>
+  </div>
+  <div id="adminDashboard" class="result" style="margin-top:16px">  
     <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
 
 <button class="small" id="loadAdminOverview" type="button">  
@@ -1732,7 +1744,13 @@ async function generateDemo(){
     document.getElementById('backendResponse').textContent=JSON.stringify(data,null,2);  
     if(!response.ok){  
       document.getElementById('resultTitle').textContent='⚠️ Backend មិនអាចបំពេញសំណើបាន';  
-      status.textContent=`សំណើត្រូវបានបដិសេធ (${response.status})។ សូមផ្ញើសារកំហុសមកខ្ញុំ ដើម្បីពិនិត្យ។`;  
+      if (response.status === 403) {
+        status.textContent='សំណើត្រូវបានបដិសេធ៖ ត្រូវបញ្ជាក់សិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈជាមុនសិន។';
+      } else if (response.status === 400 && /cover|copyright|ចម្លង|សិទ្ធិ/i.test(String(data.error || ''))) {
+        status.textContent='សំណើនេះអាចពាក់ព័ន្ធនឹង Cover ឬការចម្លងស្នាដៃដែលមានសិទ្ធិ។ សូមកែសំណើឱ្យក្លាយជាបទដើមដែលអ្នកមានសិទ្ធិប្រើប្រាស់។';
+      } else {
+        status.textContent=`សំណើត្រូវបានបដិសេធ (${response.status})។ សូមពិនិត្យព័ត៌មានលម្អិតខាងក្រោម។`;
+      }
     } else {  
       document.getElementById('resultTitle').textContent='✅ Backend បានទទួលសំណើ';  
       status.textContent='Backend បានទទួលសំណើហើយ។ នេះមិនទាន់មានន័យថាបទចម្រៀងបានបង្កើតចប់ទេ។';  
