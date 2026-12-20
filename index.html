@@ -5752,7 +5752,14 @@ async function generateLyricsWithAI(){
   if(panel)panel.hidden=false;
   out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យ Draft ខាងក្រោម។ Lyrics ដើមមិនទាន់ត្រូវបានប៉ះពាល់ទេ។";
   panel?.scrollIntoView({behavior:"smooth",block:"nearest"});
- } catch(error){out.textContent="AI មិនទាន់អាចសរសេរ Lyrics បានទេ៖ "+error.message;}
+ } catch(error){
+  const message=error.status===503
+   ?"AI Writing Provider មិនទាន់បានកំណត់នៅ Backend ទេ។ សូមឱ្យអ្នកគ្រប់គ្រងពិនិត្យ AI_CHAT_API_URL, AI_CHAT_API_KEY និង AI_CHAT_MODEL នៅ Render។"
+   :error.status===502
+    ?"AI Writing Service មិនអាចឆ្លើយតបបាននៅពេលនេះ។ សូមពិនិត្យ AI Provider Logs នៅ Render ហើយសាកម្ដងទៀត។"
+    :"មិនអាចទទួលចម្លើយពី AI Writing Service បានទេ៖ "+error.message;
+  out.textContent="⚠️ "+message+"\\n\\nStory និង Lyrics ដើមរបស់អ្នកនៅដដែល។";
+ }
 }
 async function reviewCurrentLyrics(){
  const lyrics=document.getElementById("lyrics").value.trim(),out=document.getElementById("lyricsGuideOutput");
