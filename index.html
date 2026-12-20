@@ -2621,6 +2621,9 @@ async function generateDemo(){
       let message=generationLanguage("មិនអាចចាប់ផ្តើមបង្កើតចម្រៀងបានទេ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។","We could not start generating your song. Please try again later.");
       if(data.job_id){
         message=data.message||generationLanguage("សំណើអាចត្រូវបានទទួលរួចហើយ។ សូមកុំចុច Generate ម្ដងទៀត ហើយពិនិត្យ My Songs ឬទាក់ទង Support ជាមួយ Job ID។","The provider may have accepted this request. Do not generate again; check My Songs or contact support with the Job ID.");
+      }else if(data.code==="IDEMPOTENCY_KEY_CLOSED"){
+        pendingGenerationKey=null;pendingGenerationFingerprint="";
+        message=generationLanguage("សំណើមុនត្រូវបានបិទរួចហើយ។ សូមចុច Generate ម្ដងទៀត ដើម្បីបង្កើតសំណើថ្មី។","The previous request is closed. Press Generate again to create a new request.");
       }else if(data.code==="INSUFFICIENT_CREDITS"){
         message=generationLanguage("Credit ក្នុង SAMBATH Wallet មិនគ្រប់គ្រាន់ទេ។ សូមពិនិត្យ Membership ឬ Credit Wallet។","Your SAMBATH Credit Wallet does not have enough credits. Please review your membership or wallet.");
       }else if(response.status===402){
