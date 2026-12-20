@@ -91,6 +91,11 @@ const checks = [
   [html.includes('document.getElementById("refreshLibraryBtn")?.remove()'), "My Songs refresh button is removed"],
   [html.includes('const top = miniPlayer.querySelector(".mini-player-top")') && html.includes('openFullPlayer();') && html.includes('event.key==="Enter"'), "Mini Player song area opens Full Player by tap or keyboard"],
   [html.includes('if (sambathQueue.length > 0 && (!queueAutoNextElement || queueAutoNextElement.checked))'), "Auto Next respects the user's queue preference"],
+ [html.includes('function updateLibraryCount(visible,total)') && html.includes('"Showing "+visible+" / "+total+" songs."') && html.includes('updateLibraryCount(visible,cards.length)'), "My Songs count follows Khmer and English UI language"],
+ [html.includes('if(document.getElementById("songsList"))applyLibraryFilters();'), "My Songs count refreshes immediately after language changes"],
+ [html.includes('body.sambath-keyboard-open #appBottomNavigation') && html.includes('body.sambath-keyboard-open #miniPlayer'), "bottom navigation and Mini Player hide while mobile keyboard is open"],
+ [html.includes('window.visualViewport') && html.includes('installMobileKeyboardLayout'), "mobile keyboard visibility is detected using the visual viewport"],
+ [html.includes('AI Assistant API route /api/v1/assistant') && html.includes('Render បាន Deploy Backend branch'), "AI Assistant HTTP 404 explains the required Render backend deployment check"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
