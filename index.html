@@ -1069,6 +1069,10 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 #appBottomNavigation button{min-width:0!important;min-height:64px!important;padding:7px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
 @media(max-width:720px){main{padding-bottom:calc(125px + env(safe-area-inset-bottom))!important}}
 @media(min-width:721px){#appBottomNavigation{left:50%!important;right:auto!important;width:min(100%,760px)!important;transform:translateX(-50%)!important}}
+/* Hide fixed bottom controls while the Android keyboard is open. */
+body.sambath-keyboard-open #appBottomNavigation,body.sambath-keyboard-open #miniPlayer{display:none!important;pointer-events:none!important;}
+body.sambath-keyboard-open main{padding-bottom:24px!important;}
+@media(max-width:720px){body.sambath-keyboard-open .nav{position:sticky!important;top:0!important;}}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -2353,6 +2357,18 @@ document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
   if(typeof loadSongs==="function")loadSongs();
 });
 
+// Mobile keyboard visibility: keep bottom navigation clear of the on-screen keyboard.
+(function installMobileKeyboardLayout(){
+ const body=document.body,viewport=window.visualViewport;
+ let baselineHeight=window.innerHeight,focusedEditor=false;
+ const isEditor=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!el.readOnly;
+ function sync(){const currentHeight=viewport?viewport.height:window.innerHeight;const open=focusedEditor&&baselineHeight-currentHeight>140;body.classList.toggle("sambath-keyboard-open",open);if(!focusedEditor)baselineHeight=window.innerHeight;}
+ document.addEventListener("focusin",event=>{if(isEditor(event.target)){focusedEditor=true;sync();}},true);
+ document.addEventListener("focusout",event=>{if(isEditor(event.target)){focusedEditor=false;body.classList.remove("sambath-keyboard-open");baselineHeight=window.innerHeight;}},true);
+ viewport?.addEventListener("resize",sync);
+ window.addEventListener("resize",()=>{if(!focusedEditor)baselineHeight=window.innerHeight;sync();});
+})();
+
 // One app-wide language controller. App language is separate from singing language.
 const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
 function getAppLanguage() {
@@ -2382,6 +2398,7 @@ function applyAppLanguage(){
  document.getElementById("refreshLibraryBtn")?.remove();
  const filter=document.getElementById("libraryStatusFilter");if(filter&&filter.options.length>=4)[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);
  const sort=document.getElementById("librarySort");if(sort&&sort.options.length>=3)[labels.newest,labels.oldest,labels.title].forEach((v,i)=>sort.options[i].textContent=v);
+ if(document.getElementById("songsList"))applyLibraryFilters();
  window.applyCommonAppLanguage?.(language);
  window.applyCreateStudioLanguage?.(language);
 }
@@ -2903,6 +2920,10 @@ if (miniProgress) {
   });  
 }  
     
+function updateLibraryCount(visible,total){
+ const status=document.getElementById("songsStatus");if(!status)return;
+ status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
+}
 function applyLibraryFilters() {
   const list = document.getElementById("songsList");
   if (!list) return;
@@ -2924,8 +2945,7 @@ function applyLibraryFilters() {
     list.appendChild(card);
   });
   const visible = cards.filter(card => !card.hidden).length;
-  const status = document.getElementById("songsStatus");
-  if (status && cards.length) status.textContent = "បង្ហាញ " + visible + " / " + cards.length + " បទចម្រៀង។";
+  updateLibraryCount(visible,cards.length);
 }
 
 async function loadSongs() {  
