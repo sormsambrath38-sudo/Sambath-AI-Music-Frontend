@@ -1578,12 +1578,9 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 
 <div class="field">
-  <label for="musicProvider">Music Engine / ម៉ូដែលបង្កើតចម្រៀង</label>
-  <select id="musicProvider">
-    <option value="ace-step">ACE-Step · Current Engine</option>
-    <option value="heartmula">HeartMuLa · 10 provider credits / song</option>
-  </select>
-  <small id="musicProviderHint" style="display:block;margin-top:6px;color:var(--muted)">HeartMuLa ប្រើ Credit ពីគណនី HeartMuLa ដែលភ្ជាប់ក្នុង Backend (10 credits ក្នុងមួយបទ)។ មិនកាត់ Credit ក្នុង SAMBATH AI MUSIC ទេ។ មិនទាន់គាំទ្រ Instrumental និងបទលើស 6 នាទី។</small>
+  <label>AI Music Model / ម៉ូដែលបង្កើតចម្រៀង</label>
+  <div style="padding:13px;border:1px solid #9b5cff;border-radius:11px;background:#17121f;color:#f0dfff;font-weight:800">HeartMuLa · Khmer Lyrics Music</div>
+  <small id="musicProviderHint" style="display:block;margin-top:6px;color:var(--muted)">កម្មវិធីប្រើ HeartMuLa តែមួយប៉ុណ្ណោះ។ ប្រើ 10 HeartMuLa credits ក្នុងមួយបទពីគណនីដែលភ្ជាប់នៅ Backend មិនមែន SAMBATH credits ទេ។ គាំទ្របទមាន Vocal និងរយៈពេលអតិបរមា 6 នាទី។</small>
 </div>
 
 <div class="field">
@@ -2392,10 +2389,25 @@ async function monitorGeneratedSong(jobId,accessToken){
   document.getElementById("status").textContent=generationLanguage("ការតាមដានស្វ័យប្រវត្តិបានឈប់។ សំណើរបស់អ្នកមិនត្រូវបានលុបទេ។","Automatic status checks have stopped. Your request has not been cancelled.");
   if(typeof loadSongs==="function")await loadSongs();
 }
+function estimateHeartMuLaDurationSeconds(lyrics){
+  const source=String(lyrics||"").trim();
+  if(!source)return 60;
+  const lines=source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
+  let words=0;
+  try{
+    if(typeof Intl.Segmenter==="function"){
+      const segmenter=new Intl.Segmenter("km",{granularity:"word"});
+      words=Array.from(segmenter.segment(source)).filter(part=>part.isWordLike).length;
+    }
+  }catch(error){}
+  if(!words)words=source.split(/\s+/).filter(Boolean).length;
+  const singingSeconds=Math.max(lines*5.2,words*1.7);
+  return Math.min(360,Math.max(60,Math.ceil((singingSeconds+30)/30)*30));
+}
 let pendingGenerationKey = null;
 let pendingGenerationFingerprint = "";
 async function syncMusicProviderSettings(){
-  const provider=document.getElementById("musicProvider")?.value||"ace-step";
+  const provider="heartmula";
   const duration=document.getElementById("songDuration");
   const hint=document.getElementById("musicProviderHint");
   if(!duration||!hint)return;
@@ -2414,7 +2426,6 @@ async function syncMusicProviderSettings(){
     hint.textContent=data.api_available===true ? "HeartMuLa ready · "+balance+" · 10 HeartMuLa credits per song. Uses your HeartMuLa account, not SAMBATH credits. Vocal songs only, up to 6 minutes." : "HeartMuLa account found, but API access is not enabled. Check your HeartMuLa plan. No credits were used.";
   }catch(error){hint.textContent="Could not verify HeartMuLa right now. You can retry later; no credits were used.";}
 }
-document.getElementById("musicProvider")?.addEventListener("change",syncMusicProviderSettings);
 document.addEventListener("DOMContentLoaded",()=>{syncMusicProviderSettings();});
 async function generateDemo(){
   const title=document.getElementById("title").value.trim();
@@ -2423,7 +2434,7 @@ async function generateDemo(){
   const status=document.getElementById("status");
   const button=document.getElementById("generateBtn");
   const instrumental=getSelected("instrumental").includes("Instrumental Only");
-  const provider=document.getElementById("musicProvider")?.value||"ace-step";
+  const provider="heartmula";
   if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("HeartMuLa មិនទាន់គាំទ្របទ Instrumental ទេ។ សូមជ្រើស Vocal Song ឬប្រើ ACE-Step។","HeartMuLa does not currently support instrumental-only songs. Choose Vocal Song or ACE-Step.");return;}
   if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
@@ -2455,9 +2466,7 @@ async function generateDemo(){
     document.getElementById("vocalLanguage").value=languageChoice;
   }
   const durationChoice=Number(document.getElementById("songDuration").value);
-  const lyricLines=lyrics.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
-  let duration_seconds=durationChoice||Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
-  if(provider==="heartmula")duration_seconds=Math.min(360,duration_seconds);
+  const duration_seconds=durationChoice||estimateHeartMuLaDurationSeconds(lyrics);
   const payload={
     title,lyrics,song_description:songDescription,vocal,provider,
     mood:document.getElementById("mood").value,
