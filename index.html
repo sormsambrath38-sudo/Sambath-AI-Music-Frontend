@@ -945,6 +945,13 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #fullPlayerLyricsContent .lyric-line{display:block;padding:3px 4px;color:#bdb4a4;transition:color .2s,transform .2s}
 #fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;transform:scale(1.025);text-shadow:0 0 16px #d6b87955}
 
+
+/* Sambath Remaster panel */
+#sambathRemasterPanel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:85vh;overflow:auto;background:#15120e;border:1px solid #b99a64;border-radius:18px;padding:18px;box-shadow:0 20px 70px #000b}
+#sambathRemasterPanel.active{display:block}
+#sambathRemasterPanel select{width:100%;margin:8px 0 12px;padding:12px;background:#211d17;color:#f5ead6;border:1px solid #756044;border-radius:10px}
+#sambathRemasterStatus{min-height:42px;padding:10px;border-radius:10px;background:#211d17}
+
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 // Account cover preview (local preview only; server persistence requires profile storage setup).
@@ -1003,6 +1010,72 @@ function updateAutoLyrics(){
 }
 miniAudio.addEventListener("timeupdate",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
+
+
+/* SAMBATH REMASTER — non-destructive browser audio enhancement */
+(()=>{
+ const panel=document.getElementById("sambathRemasterPanel");
+ const open=document.getElementById("songMenuRemaster");
+ const close=document.getElementById("sambathRemasterClose");
+ const start=document.getElementById("sambathRemasterStart");
+ const status=document.getElementById("sambathRemasterStatus");
+ if(!panel||!open||!start)return;
+ const hide=()=>{panel.classList.remove("active");panel.setAttribute("aria-hidden","true");};
+ open.addEventListener("click",()=>{
+  const song=window.sambathSelectedSong||window.currentMiniJob;
+  if(!song?.task_id){alert("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។");return;}
+  panel.classList.add("active");panel.setAttribute("aria-hidden","false");
+  status.textContent="Ready: "+(song.title||"Selected song");
+ });
+ close?.addEventListener("click",hide);
+ function encodeWav(buffer){
+  const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length;
+  const bytes=44+frames*channels*2,view=new DataView(new ArrayBuffer(bytes));
+  const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,bytes-8,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,frames*channels*2,true);
+  const data=Array.from({length:channels},(_,c)=>buffer.getChannelData(c));let pos=44;
+  for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){let sample=Math.max(-1,Math.min(1,data[c][i]));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2;}
+  return new Blob([view],{type:"audio/wav"});
+ }
+ start.addEventListener("click",async()=>{
+  const song=window.sambathSelectedSong||window.currentMiniJob;
+  if(!song?.task_id||!supabaseClient){status.textContent="សូម Login និងជ្រើសបទដែលមាន Audio។";return;}
+  if(!window.AudioContext&&!window.webkitAudioContext){status.textContent="Browser នេះមិនគាំទ្រ Audio Processing ទេ។";return;}
+  start.disabled=true;status.textContent="⏳ កំពុងទាញយក Audio ដើមដោយសុវត្ថិភាព...";
+  let context=null;
+  try{
+   const {data:{session},error}=await supabaseClient.auth.getSession();
+   if(error||!session)throw new Error("សូម Login ម្តងទៀត។");
+   const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}/audio`,{headers:{Authorization:`Bearer ${session.access_token}`}});
+   if(!response.ok)throw new Error("មិនអាចទាញយក Audio បាន (HTTP "+response.status+")។");
+   const blob=await response.blob();
+   if(!blob.size||blob.size>100*1024*1024)throw new Error("ឯកសារទទេ ឬធំពេក (កំណត់ 100MB)។");
+   const bytes=await blob.arrayBuffer();
+   context=new (window.AudioContext||window.webkitAudioContext)();
+   status.textContent="⏳ កំពុងវិភាគ និងកែសំឡេង...";
+   const decoded=await context.decodeAudioData(bytes.slice(0));
+   if(decoded.duration>600)throw new Error("បទលើស 10 នាទី។ សូមប្រើឯកសារខ្លីជាងនេះ។");
+   const sampleRate=Math.min(48000,Math.max(32000,decoded.sampleRate));
+   const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*sampleRate),sampleRate);
+   const source=offline.createBufferSource();source.buffer=decoded;
+   const preset=document.getElementById("sambathRemasterPreset").value;
+   const high=offline.createBiquadFilter();high.type="highpass";high.frequency.value= preset==="warm"?28:35;high.Q.value=.7;
+   const presence=offline.createBiquadFilter();presence.type="peaking";presence.frequency.value=preset==="vocal"?3200:preset==="warm"?1800:2400;presence.Q.value=1;presence.gain.value=preset==="vocal"?1.8:preset==="warm"?.6:1;
+   const low=offline.createBiquadFilter();low.type="lowshelf";low.frequency.value=110;low.gain.value=preset==="warm"?1.1:.35;
+   const comp=offline.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value= preset==="vocal"?2.8:2.2;comp.attack.value=.012;comp.release.value=.22;
+   source.connect(high);high.connect(low);low.connect(presence);presence.connect(comp);comp.connect(offline.destination);source.start(0);
+   const rendered=await offline.startRendering();
+   let peak=0;for(let c=0;c<rendered.numberOfChannels;c++){const channel=rendered.getChannelData(c);for(let i=0;i<channel.length;i++)peak=Math.max(peak,Math.abs(channel[i]));}
+   if(peak>0){const gain=Math.min(1.12,Math.pow(10,-1/20)/peak);for(let c=0;c<rendered.numberOfChannels;c++){const channel=rendered.getChannelData(c);for(let i=0;i<channel.length;i++)channel[i]*=gain;}}
+   const wav=encodeWav(rendered);const url=URL.createObjectURL(wav);const a=document.createElement("a");
+   const safeName=String(song.title||"Sambath-Song").replace(/[^\p{L}\p{N}_-]+/gu,"_").slice(0,70)||"Sambath-Song";
+   a.href=url;a.download=safeName+"-Sambath-Remaster.wav";document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   status.textContent="✓ Remaster បានបញ្ចប់។ WAV ថ្មីបានរៀបចំទាញយកហើយ។ Original Audio មិនត្រូវបានកែប្រែទេ។";
+  }catch(error){console.error("Sambath Remaster:",error);status.textContent="មិនអាច Remaster បានទេ៖ "+error.message;}
+  finally{if(context)await context.close().catch(()=>{});start.disabled=false;}
+ });
+})();
 
 </script>  
 </head>  
@@ -1482,6 +1555,20 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
     <div class="card"><h3>🛡️ Privacy</h3><p>អ្នកប្រើប្រាស់នីមួយៗប្រើគណនីផ្ទាល់ខ្លួន។</p></div>  
   </div>  
 </section>  
+
+<div id="sambathRemasterPanel" class="song-menu" aria-hidden="true" style="z-index:1200">
+ <div class="song-menu-header"><h3>✨ SAMBATH REMASTER</h3><button id="sambathRemasterClose" type="button" aria-label="Close">✕</button></div>
+ <p class="note">កែសំឡេងឯកសារបទចម្រៀងដែលមានស្រាប់ ដោយរក្សា Original MP3 ដដែល។ លទ្ធផលនឹងទាញយកជា WAV 16-bit PCM។</p>
+ <label for="sambathRemasterPreset">Mastering Profile</label>
+ <select id="sambathRemasterPreset">
+  <option value="balanced">Balanced · Natural</option>
+  <option value="vocal">Vocal Clarity · Clear Voice</option>
+  <option value="warm">Warm · Smooth</option>
+ </select>
+ <div id="sambathRemasterStatus" class="note" aria-live="polite">ជ្រើស Profile រួចចុច Start Remaster។</div>
+ <button id="sambathRemasterStart" class="primary" type="button" style="width:100%;margin-top:12px">✨ Start Remaster · Export WAV</button>
+ <p class="note">ចំណាំ៖ នេះជា Browser-based audio enhancement មិនមែន AI stem separation ឬ professional mastering engineer។ សូមសាកស្តាប់លទ្ធផលមុនចែកចាយ។</p>
+</div>
 </main>  <div class="footer">SAMBATH AI MUSIC • Create Your Music. Tell Your Story.</div>  
 <div id="miniPlayer" aria-label="Music player">  
   <div class="mini-player-top">  <!-- Song Artwork -->  
@@ -1617,6 +1704,9 @@ aria-label="Playback progress"
 >
   <button id="songMenuDownload" type="button">
     ↓ Download MP3
+  </button>
+  <button id="songMenuRemaster" type="button">
+    ✨ Sambath Remaster · Enhance Audio
   </button>
 
   <button id="songMenuEditLyrics" type="button">
