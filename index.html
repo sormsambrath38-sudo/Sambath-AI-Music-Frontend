@@ -1281,11 +1281,35 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 <label id="lyricsIdeaLabel" for="lyricsIdea">រឿងរ៉ាវ ឬសារសំខាន់</label>
 <textarea id="lyricsIdea" rows="2" placeholder="ឧ. ស្រឡាញ់គ្នា តែត្រូវបែកគ្នាដោយសារចម្ងាយ..."></textarea>
 <div class="row">
-<div><label id="lyricsLanguageLabel" for="lyricsLanguage">ភាសា Lyrics</label><select id="lyricsLanguage"><option>Khmer</option><option>English</option><option>Khmer-English</option><option>Other / Multilingual</option></select></div>
+<div><label id="lyricsLanguageLabel" for="lyricsLanguage">ភាសា Lyrics</label>
+<select id="lyricsLanguage">
+<option value="Auto">Auto-detect from story / lyrics</option>
+<option value="Khmer">ខ្មែរ · Khmer</option><option value="English">English</option>
+<option value="Thai">ไทย · Thai</option><option value="Chinese">中文 · Chinese</option>
+<option value="Japanese">日本語 · Japanese</option><option value="Korean">한국어 · Korean</option>
+<option value="Vietnamese">Tiếng Việt · Vietnamese</option><option value="Spanish">Español · Spanish</option>
+<option value="French">Français · French</option><option value="Portuguese">Português · Portuguese</option>
+<option value="Indonesian">Bahasa Indonesia</option><option value="Hindi">हिन्दी · Hindi</option>
+<option value="Arabic">العربية · Arabic</option><option value="German">Deutsch · German</option>
+<option value="Italian">Italiano · Italian</option><option value="Multilingual">Multilingual / ចម្រុះភាសា</option>
+</select>
+<small id="lyricsLanguageHint" class="note" style="display:block;margin-top:6px">Auto-detect estimates the language from your story and lyrics. You can always choose a language manually.</small></div>
 <div><label id="lyricsStructureLabel" for="lyricsStructure">រចនាសម្ព័ន្ធ</label><select id="lyricsStructure"><option value="standard">Verse 1 → Pre-Chorus → Chorus → Verse 2 → Chorus → Bridge → Final Chorus → Outro</option><option value="short">Verse 1 → Chorus → Verse 2 → Chorus → Outro</option><option value="story">Intro → Verse 1 → Verse 2 → Bridge → Final Chorus → Outro</option></select></div>
 </div>
 <div class="actions"><button type="button" class="small" id="lyricsGuideButton" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" id="lyricsDraftButton" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" id="lyricsInsertButton" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
+<div id="lyricsDraftReview" class="card" hidden style="margin-top:10px">
+  <h4 id="lyricsDraftReviewTitle">AI Lyrics Draft — Review before applying</h4>
+  <p id="lyricsDraftReviewHint" class="note">Your current lyrics stay unchanged until you choose Apply Draft.</p>
+  <pre id="lyricsDraftPreview" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto"></pre>
+  <div class="actions">
+    <button type="button" class="small" id="applyLyricsDraftButton">✓ Apply Draft</button>
+    <button type="button" class="small" id="discardLyricsDraftButton">Keep Original Lyrics</button>
+  </div>
+</div>
+<div class="actions" style="margin-top:8px">
+  <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
+</div>
 </div>
   <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
   <div id="vocalFlowPreview" class="note" aria-live="polite" style="margin-top:8px">
@@ -2124,7 +2148,11 @@ async function generateDemo(){
   const tempo=tempoChoice.startsWith('Slow') ? 65 : tempoChoice.startsWith('Medium') ? 90 : 120;  
   const vocal=getSelected('vocal').replace(/^🎤\s*/, '');  
   const instrumental=getSelected('instrumental').includes('Instrumental Only');
-  const languageChoice=document.getElementById('vocalLanguage').value;
+  let languageChoice=document.getElementById('vocalLanguage').value;
+  if(languageChoice==="auto"){
+    languageChoice=detectCreateLanguage(lyrics);
+    document.getElementById('vocalLanguage').value=languageChoice==="Khmer"?"km":languageChoice==="English"?"en":languageChoice==="Thai"?"th":languageChoice==="Chinese"?"zh":languageChoice==="Japanese"?"ja":languageChoice==="Korean"?"ko":languageChoice==="Vietnamese"?"vi":languageChoice==="Spanish"?"es":languageChoice==="French"?"fr":"auto";
+  }
   const vocal_language=languageChoice;
   const durationChoice=Number(document.getElementById('songDuration').value);
   const lyricLines=lyrics.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
@@ -5513,27 +5541,91 @@ async function callSambathAI(action, extra = {}) {
  }
  return data.answer;
 }
+function detectCreateLanguage(text){
+ const value=String(text||"");
+ if(/[\\u1780-\\u17FF]/.test(value))return "Khmer";
+ if(/[\\u0E00-\\u0E7F]/.test(value))return "Thai";
+ if(/[\\u0E80-\\u0EFF]/.test(value))return "Lao";
+ if(/[\\u3040-\\u30FF]/.test(value))return "Japanese";
+ if(/[\\uAC00-\\uD7AF]/.test(value))return "Korean";
+ if(/[\\u0600-\\u06FF]/.test(value))return "Arabic";
+ if(/[\\u0900-\\u097F]/.test(value))return "Hindi";
+ if(/[\\u4E00-\\u9FFF]/.test(value))return "Chinese";
+ if(/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(value))return "Vietnamese";
+ const browser=String(navigator.language||"en").toLowerCase().split("-")[0];
+ const map={en:"English",es:"Spanish",fr:"French",pt:"Portuguese",id:"Indonesian",de:"German",it:"Italian",vi:"Vietnamese"};
+ return map[browser]||"English";
+}
+function resolveCreateLanguage(){
+ const picker=document.getElementById("lyricsLanguage");
+ if(!picker)return "English";
+ if(picker.value!=="Auto")return picker.value;
+ const source=(document.getElementById("lyrics")?.value||"")+"\\n"+(document.getElementById("lyricsIdea")?.value||"");
+ const detected=detectCreateLanguage(source);
+ picker.value=detected;
+ const note=document.getElementById("lyricsLanguageHint");
+ if(note)note.textContent="Detected language: "+detected+". You can change this selection before generating.";
+ return detected;
+}
+let pendingLyricsDraft="";
+function applyPendingLyricsDraft(){
+ const target=document.getElementById("lyrics"),panel=document.getElementById("lyricsDraftReview");
+ if(!pendingLyricsDraft||!target)return;
+ target.value=pendingLyricsDraft;
+ target.dispatchEvent(new Event("input",{bubbles:true}));
+ target.focus();
+ pendingLyricsDraft="";
+ if(panel)panel.hidden=true;
+ const out=document.getElementById("lyricsGuideOutput");
+ if(out)out.textContent="✓ Draft applied. Your previous lyrics were replaced only after your confirmation.";
+}
+function discardPendingLyricsDraft(){
+ pendingLyricsDraft="";
+ const panel=document.getElementById("lyricsDraftReview");
+ if(panel)panel.hidden=true;
+ const out=document.getElementById("lyricsGuideOutput");
+ if(out)out.textContent="Original lyrics kept unchanged. The draft was discarded.";
+}
 async function buildLyricsGuide(){
  const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
  if(!idea){out.textContent="សូមសរសេររឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
+ const language=resolveCreateLanguage();
  out.textContent="⏳ Sambath AI កំពុងវិភាគរឿងរ៉ាវ និងរៀបចំ Lyrics Blueprint...";
- try { out.textContent=await callSambathAI("lyrics_guide",{story:idea,output:out}); }
- catch(error){out.textContent=(error.status===503?"⚙️ AI Model មិនទាន់បានកំណត់នៅ Backend ទេ។ ":"មិនអាចទទួលចម្លើយ AI បានទេ។ ")+error.message+"\n\nសូមរក្សាគំនិតរបស់អ្នក។ មិនមាន Lyrics ណាមួយត្រូវបានជំនួសទេ។";}
+ try { out.textContent=await callSambathAI("lyrics_guide",{story:idea,language}); }
+ catch(error){out.textContent=(error.status===503?"⚙️ AI Model មិនទាន់បានកំណត់នៅ Backend ទេ។ ":"មិនអាចទទួលចម្លើយ AI បានទេ។ ")+error.message+"\\n\\nសូមរក្សាគំនិតរបស់អ្នក។ មិនមាន Lyrics ណាមួយត្រូវបានជំនួសទេ។";}
 }
 async function generateLyricsWithAI(){
  const idea=document.getElementById("lyricsIdea").value.trim(),target=document.getElementById("lyrics"),out=document.getElementById("lyricsGuideOutput");
  if(!idea){out.textContent="សូមបញ្ចូលរឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
- if(target.value.trim()&&!confirm("Lyrics មានស្រាប់។ តើបងចង់ឱ្យ AI បង្កើត Draft ថ្មី ហើយបង្ហាញសម្រាប់ពិនិត្យ មិនទាន់ជំនួស Lyrics ចាស់ទេឬ?"))return;
- out.textContent="⏳ AI កំពុងសរសេរ Lyrics Draft...";
+ const language=resolveCreateLanguage();
+ out.textContent="⏳ AI កំពុងសរសេរ Lyrics Draft ជាភាសា "+language+"...";
  try {
-  const answer=await callSambathAI("generate_lyrics",{story:idea});
-  const split=answer.split(/\nWriter's Notes\s*\n/i);
+  const answer=await callSambathAI("generate_lyrics",{story:idea,language,structure:document.getElementById("lyricsStructure").value});
+  const split=answer.split(/\\nWriter's Notes\\s*\\n/i);
   const draft=split[0].trim();
   if(!draft){out.textContent="AI មិនបានបង្កើត Lyrics ត្រឹមត្រូវទេ។";return;}
-  if(confirm("AI បានបង្កើត Draft រួច។ ចុច OK ដើម្បីដាក់ Draft ក្នុង Lyrics Editor។ Lyrics ចាស់នឹងត្រូវជំនួសតែបន្ទាប់ពីការយល់ព្រមនេះ។")){target.value=draft;target.dispatchEvent(new Event("input",{bubbles:true}));}
-  out.textContent=answer;
+  pendingLyricsDraft=draft;
+  const panel=document.getElementById("lyricsDraftReview");
+  const preview=document.getElementById("lyricsDraftPreview");
+  if(preview)preview.textContent=draft;
+  if(panel)panel.hidden=false;
+  out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យ Draft ខាងក្រោម។ Lyrics ដើមមិនទាន់ត្រូវបានប៉ះពាល់ទេ។";
+  panel?.scrollIntoView({behavior:"smooth",block:"nearest"});
  } catch(error){out.textContent="AI មិនទាន់អាចសរសេរ Lyrics បានទេ៖ "+error.message;}
 }
+async function reviewCurrentLyrics(){
+ const lyrics=document.getElementById("lyrics").value.trim(),out=document.getElementById("lyricsGuideOutput");
+ if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics មុនពេលពិនិត្យ។";return;}
+ const language=resolveCreateLanguage();
+ out.textContent="⏳ Sambath AI កំពុងពិនិត្យអត្ថន័យ រចនាសម្ព័ន្ធ និងភាពងាយស្រួលក្នុងការច្រៀង...";
+ try{
+  const report=await callSambathAI("review_lyrics",{lyrics,language});
+  out.textContent=report+"\\n\\n✓ Review only: Lyrics របស់អ្នកមិនត្រូវបានកែប្រែទេ។";
+ }catch(error){out.textContent="មិនអាចពិនិត្យ Lyrics បានទេ៖ "+error.message;}
+}
+document.getElementById("applyLyricsDraftButton")?.addEventListener("click",applyPendingLyricsDraft);
+document.getElementById("discardLyricsDraftButton")?.addEventListener("click",discardPendingLyricsDraft);
+document.getElementById("reviewLyricsButton")?.addEventListener("click",reviewCurrentLyrics);
 function insertLyricsStructure(){
  const target=document.getElementById("lyrics"),kind=document.getElementById("lyricsStructure").value;
  const maps={standard:"[Verse 1]\n\n[Pre-Chorus]\n\n[Chorus]\n\n[Verse 2]\n\n[Chorus]\n\n[Bridge]\n\n[Final Chorus]\n\n[Outro]",short:"[Verse 1]\n\n[Chorus]\n\n[Verse 2]\n\n[Chorus]\n\n[Outro]",story:"[Intro]\n\n[Verse 1]\n\n[Verse 2]\n\n[Bridge]\n\n[Final Chorus]\n\n[Outro]"};
@@ -5745,7 +5837,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    haveStory:"I Have a Story",haveStoryHelp:"I have a story and emotions and want help shaping lyrics.",
    manual:"Create Manually",manualHelp:"Set lyrics, vocals and music style yourself.",
    aiChoose:"AI Help Me Choose",aiChooseHelp:"Let AI guide me through the song creation process.",
-   start:"🎵 Start Creating"
+   start:"🎵 Start Creating",
+   applyDraft:"✓ Apply Draft",keepOriginal:"Keep Original Lyrics",
+   draftTitle:"AI Lyrics Draft — Review before applying",
+   draftHint:"Your current lyrics stay unchanged until you choose Apply Draft.",
+   reviewLyrics:"🩺 Review My Lyrics",
+   lyricsLanguageHint:"Auto-detect estimates the language from your story and lyrics. You can always choose a language manually."
   },
   km:{
    navHome:"Home",navCreate:"បង្កើត",navSongs:"ចម្រៀងខ្ញុំ",navAccount:"គណនី",
@@ -5777,7 +5874,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    haveStory:"ខ្ញុំមានរឿងរ៉ាវ",haveStoryHelp:"ខ្ញុំមានរឿងរ៉ាវ និងអារម្មណ៍ ចង់ឱ្យ AI ជួយរៀបចំ Lyrics។",
    manual:"បង្កើតដោយខ្លួនឯង",manualHelp:"ខ្ញុំចង់កំណត់ Lyrics, Vocal និង Music Style ដោយខ្លួនឯង។",
    aiChoose:"ឱ្យ AI ជួយជ្រើសរើស",aiChooseHelp:"ខ្ញុំចង់ឱ្យ AI ណែនាំជំហានបង្កើតចម្រៀង។",
-   start:"🎵 ចាប់ផ្តើមបង្កើត"
+   start:"🎵 ចាប់ផ្តើមបង្កើត",
+   applyDraft:"✓ ប្រើ Draft នេះ",keepOriginal:"រក្សា Lyrics ដើម",
+   draftTitle:"AI Lyrics Draft — ពិនិត្យមុនប្រើ",
+   draftHint:"Lyrics ដើមរបស់អ្នកនៅដដែល រហូតដល់អ្នកចុចប្រើ Draft នេះ។",
+   reviewLyrics:"🩺 ពិនិត្យគុណភាព Lyrics",
+   lyricsLanguageHint:"Auto-detect ប៉ាន់ស្មានភាសាតាម Story និង Lyrics។ អ្នកអាចជ្រើសភាសាដោយដៃបានគ្រប់ពេល។"
   }
  };
  function currentLanguage(){
@@ -5803,6 +5905,10 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   text("#createTitleLabel",d.songTitle);text("#createLyricsLabel",d.lyrics);
   text("#lyricsAssistant h3",d.assistant);text("#lyricsAssistant > .note",d.assistantHelp);
   text("#lyricsIdeaLabel",d.story);text("#lyricsLanguageLabel",d.lyricsLanguage);text("#lyricsStructureLabel",d.structure);
+  text("#lyricsLanguageHint",d.lyricsLanguageHint);
+  text("#lyricsDraftReviewTitle",d.draftTitle);text("#lyricsDraftReviewHint",d.draftHint);
+  text("#applyLyricsDraftButton",d.applyDraft);text("#discardLyricsDraftButton",d.keepOriginal);
+  text("#reviewLyricsButton",d.reviewLyrics);
   text("#lyricsGuideButton",d.guide);text("#lyricsDraftButton",d.draft);text("#lyricsInsertButton",d.insert);
   text("#lyricsGuideOutput",d.guideHint);text("#analyzeVocalFlowBtn",d.analyze);text("#vocalFlowPreview",d.analyzeHint);
   text("#songDescriptionLabel",d.description);text("#songDescriptionHint",d.descriptionHint);
