@@ -1189,6 +1189,14 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
   </div>  
 </div>  
       
+<div class="field" id="rightsDeclaration" style="margin:16px 0;padding:14px;border:1px solid var(--accent);border-radius:12px">
+  <strong>🛡️ Originality & Copyright Protection</strong>
+  <p class="note" style="margin:8px 0">SAMBATH AI MUSIC មិនអនុញ្ញាតឱ្យបង្កើត Cover ឬចម្លងបទចម្រៀងដែលមានសិទ្ធិអ្នកដទៃទេ។ សូមប្រើតែ Lyrics និងសម្ភារៈដែលអ្នកជាម្ចាស់ ឬមានការអនុញ្ញាតត្រឹមត្រូវ។</p>
+  <label style="display:flex;gap:10px;align-items:flex-start">
+    <input type="checkbox" id="rightsConfirmed" style="margin-top:4px">
+    <span>ខ្ញុំបញ្ជាក់ថា ខ្ញុំមានសិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈដែលបានផ្ដល់ ហើយសំណើនេះមិនមែនជា Cover ឬការចម្លងបទដែលមានសិទ្ធិអ្នកដទៃទេ។</span>
+  </label>
+</div>
 <button type="button" class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>  
 <div id="status" class="note">បានភ្ជាប់ផ្លូវ Backend។ សូម Login មុនពេល Generate។</div>  
 <div id="requestBox" class="result">  
@@ -1669,7 +1677,13 @@ async function generateDemo(){
   const requestBox=document.getElementById('requestBox');  
   const status=document.getElementById('status');  
   const button=document.getElementById('generateBtn');  
-  if(!title || !lyrics){alert('សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។');return;}  
+  if(!title || !lyrics){alert('សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។');return;}
+  const rightsConfirmed = document.getElementById('rightsConfirmed')?.checked === true;
+  if (!rightsConfirmed) {
+    alert('សូមអាន និងធីកការបញ្ជាក់សិទ្ធិអ្នកនិពន្ធ មុនពេល Generate។');
+    document.getElementById('rightsDeclaration')?.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }  
   if(!supabaseClient){status.textContent='មិនទាន់ភ្ជាប់ Supabase Key ទេ។';return;}  
   const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();  
   if(sessionError || !session){  
@@ -1697,7 +1711,8 @@ async function generateDemo(){
     vocal_language,  
     tempo,
     duration_seconds,
-    instrumental  
+    instrumental,
+    rights_confirmed: rightsConfirmed
   };  
   document.getElementById('requestPreview').textContent=JSON.stringify(payload,null,2);  
   requestBox.classList.add('show');  
