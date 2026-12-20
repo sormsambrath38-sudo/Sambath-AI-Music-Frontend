@@ -1,0 +1,39 @@
+name: Frontend validation
+
+on:
+  push:
+    branches:
+      - main
+      - feat/heartmula-generation-provider-2026-12-20
+      - feat/full-player-synced-lyrics-my-songs-2026-12-20
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map(match => match[1])
+            .filter(source => source.trim().length > 0);
+          if (!scripts.length) throw new Error('No inline scripts found.');
+          scripts.forEach((source, index) => new vm.Script(source, { filename: `inline-script-${index + 1}.js` }));
+          console.log(`Validated ${scripts.length} inline JavaScript blocks.`);
+          NODE
+      - name: Check service worker syntax
+        run: node --check sw.js
+      - name: Validate PWA manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8')); console.log('Manifest JSON is valid.')"
