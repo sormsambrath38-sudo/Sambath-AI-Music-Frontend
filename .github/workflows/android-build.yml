@@ -8,7 +8,6 @@ on:
     paths:
       - "index.html"
       - "package.json"
-      - "package-lock.json"
       - "capacitor.config.json"
       - "manifest.webmanifest"
       - "sw.js"
@@ -43,25 +42,32 @@ jobs:
       - name: Validate app configuration
         run: npm test
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Build web assets
         run: npm run build
 
       - name: Create Android project
         run: npx cap add android
 
+      - name: Generate SAMBATH AI MUSIC native icon and splash assets
+        run: |
+          mkdir -p assets
+          cp icons/app-icon.svg assets/icon.svg
+          npx capacitor-assets generate --android --iconBackgroundColor "#090908" --iconBackgroundColorDark "#090908" --splashBackgroundColor "#090908" --splashBackgroundColorDark "#090908"
+
       - name: Sync Android project
         run: npx cap sync android
 
-      - name: Build Android packages
+      - name: Build Android debug package for device testing
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug bundleRelease
+        run: chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Upload Android build outputs
+      - name: Upload Android debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: sambath-ai-music-android-builds
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+          name: sambath-ai-music-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
