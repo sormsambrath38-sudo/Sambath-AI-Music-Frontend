@@ -1101,11 +1101,16 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
   <div>  
     <label>Mood</label>  
     <select id="mood">  
-      <option>Emotional</option>  
-      <option>Sad</option>  
-      <option>Romantic</option>  
-      <option>Dark</option>  
-      <option>Hopeful</option>  
+      <option value="auto">AI Emotion Match — match the lyrics</option>
+      <option value="joyful">Joyful / Happy</option>
+      <option value="romantic">Romantic / Tender Love</option>
+      <option value="sad">Sad / Heartbroken</option>
+      <option value="nostalgic">Nostalgic / Longing</option>
+      <option value="hopeful">Hopeful / Inspirational</option>
+      <option value="angry">Angry / Powerful</option>
+      <option value="confident">Confident / Empowering</option>
+      <option value="playful">Playful / Fun</option>
+      <option value="dark">Dark / Mysterious</option>  
     </select>  
   </div>  
 </div>  
@@ -1114,11 +1119,21 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
   <div>  
     <label>Music Style</label>  
     <select id="style">  
-      <option>Khmer Emotional Pop</option>  
-      <option>Rainy Bar / Blues</option>  
-      <option>Acoustic Ballad</option>  
-      <option>Modern Pop</option>  
-      <option>Slow Rock</option>  
+      <option value="Khmer Emotional Pop">Khmer Emotional Pop</option>
+      <option value="Dance Pop / EDM">Dance Pop / EDM</option>
+      <option value="Upbeat Party / Club">Upbeat Party / Club</option>
+      <option value="Romantic Pop">Romantic Pop</option>
+      <option value="Acoustic Ballad">Acoustic Ballad</option>
+      <option value="Rainy Bar / Blues">Rainy Bar / Blues</option>
+      <option value="Pop Rock">Pop Rock</option>
+      <option value="Hard Rock">Hard Rock</option>
+      <option value="Hip-Hop / Rap">Hip-Hop / Rap</option>
+      <option value="R&B / Soul">R&amp;B / Soul</option>
+      <option value="Traditional / Folk">Traditional / Folk</option>
+      <option value="Country">Country</option>
+      <option value="Reggae">Reggae</option>
+      <option value="Jazz">Jazz</option>
+      <option value="Cinematic / Orchestral">Cinematic / Orchestral</option>  
     </select>  
   </div>  
 
@@ -1130,7 +1145,24 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
       <option>Fast • 110–130 BPM</option>  
     </select>  
   </div>  
-</div>  
+</div>
+
+<div class="field">
+  <label for="vocalLanguage">Singing Language / ភាសាច្រៀង</label>
+  <select id="vocalLanguage">
+    <option value="auto">Auto-detect from Lyrics</option>
+    <option value="km">Khmer / ភាសាខ្មែរ</option>
+    <option value="en">English</option>
+    <option value="th">Thai</option>
+    <option value="zh">Chinese</option>
+    <option value="ja">Japanese</option>
+    <option value="ko">Korean</option>
+    <option value="vi">Vietnamese</option>
+    <option value="es">Spanish</option>
+    <option value="fr">French</option>
+  </select>
+  <small style="display:block;margin-top:6px;color:var(--muted)">ជ្រើសភាសាដែលត្រូវច្រៀង។ Auto-detect ជួយកំណត់តាមអក្សរ Lyrics ប៉ុន្តែមិនធានាការបញ្ចេញសំឡេងត្រឹមត្រូវគ្រប់ភាសាទេ។</small>
+</div>
 
 <div class="field">
   <label for="songDuration">Song Duration</label>
@@ -1621,6 +1653,8 @@ async function generateDemo(){
   const tempo=tempoChoice.startsWith('Slow') ? 65 : tempoChoice.startsWith('Medium') ? 90 : 120;  
   const vocal=getSelected('vocal').replace(/^🎤\s*/, '');  
   const instrumental=getSelected('instrumental').includes('Instrumental Only');
+  const languageChoice=document.getElementById('vocalLanguage').value;
+  const vocal_language=languageChoice;
   const durationChoice=Number(document.getElementById('songDuration').value);
   const lyricLines=lyrics.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
   const duration_seconds=durationChoice || Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
@@ -1629,8 +1663,9 @@ async function generateDemo(){
     lyrics,  
     song_description: songDescription,  
     vocal,  
-    mood:document.getElementById('mood').value,  
-    music_style:document.getElementById('style').value,  
+    mood:document.getElementById('mood').value,
+    music_style:document.getElementById('style').value,
+    vocal_language,  
     tempo,
     duration_seconds,
     instrumental  
