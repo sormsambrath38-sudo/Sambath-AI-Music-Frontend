@@ -1708,7 +1708,7 @@ body.sambath-keyboard-open main{padding-bottom:24px!important;}
   <hr style="margin:18px 0;border-color:#334155">  
   <div class="cards" style="margin-top:16px">  
     <div class="card" id="accountSecurityCard"><h3>🔒 Account Security</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><div class="actions"><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p></div>
-<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><div class="actions"><button class="small" id="accountLangKm" type="button" onclick="setAppLanguage('km')">🇰🇭 Khmer</button><button class="small" id="accountLangEn" type="button" onclick="setAppLanguage('en')">English</button></div></div>
+<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文（简体）</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ar">🇸🇦 العربية</option></select><p id="accountLanguageStatus" class="note">Auto detect uses your device language. Some sections may currently fall back to English while translations are being completed.</p></div>
 <div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
   </div>  
 <div id="accountLogoutArea" class="account-logout-area" hidden>
@@ -2378,20 +2378,28 @@ document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
 
 // One app-wide language controller. App language is separate from singing language.
 const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
-function getAppLanguage() {
- const saved=localStorage.getItem(APP_LANGUAGE_KEY);
- if(saved==="km"||saved==="en")return saved;
+const SUPPORTED_APP_LANGUAGES = ["km","en","zh","ja","th","vi","ko","es","fr","id","ar"];
+function detectAppLanguage(){
  const locales=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||"en"];
- return locales.some(value=>String(value).toLowerCase().startsWith("km"))?"km":"en";
+ for(const locale of locales){
+  const code=String(locale).toLowerCase().split("-")[0];
+  if(SUPPORTED_APP_LANGUAGES.includes(code))return code;
+ }
+ return "en";
+}
+function getAppLanguage(){
+ const saved=localStorage.getItem(APP_LANGUAGE_KEY);
+ return saved==="auto"||!saved?detectAppLanguage():(SUPPORTED_APP_LANGUAGES.includes(saved)?saved:"en");
 }
 function setAppLanguage(language){
- if(!["km","en"].includes(language))return;
+ if(language!=="auto"&&!SUPPORTED_APP_LANGUAGES.includes(language))return;
  localStorage.setItem(APP_LANGUAGE_KEY,language);
  applyAppLanguage();
 }
 function applyAppLanguage(){
  const language=getAppLanguage();
  document.documentElement.lang=language;
+ const languageSelect=document.getElementById("accountLanguageSelect");if(languageSelect)languageSelect.value=localStorage.getItem(APP_LANGUAGE_KEY)||"auto";
  document.getElementById("appLangKm")?.classList.toggle("active",language==="km");
  document.getElementById("appLangEn")?.classList.toggle("active",language==="en");
  document.getElementById("appLangKm")?.setAttribute("aria-pressed",String(language==="km"));
@@ -2410,6 +2418,7 @@ function applyAppLanguage(){
  window.applyCreateStudioLanguage?.(language);
 }
 
+document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
 // Supabase Auth password controls.
 function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
 document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
