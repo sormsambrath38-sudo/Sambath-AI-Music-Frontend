@@ -1551,7 +1551,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
   <h3>💰 Finance & Profit Monitor</h3>
   <p class="note">កត់ត្រាចំណូល/ចំណាយ USD ដោយ Admin។ លេខខាងក្រោមគឺតាមទិន្នន័យដែលបានបញ្ចូល មិនមែនការទាញប្រាក់ពី Payment Provider ដោយស្វ័យប្រវត្តិទេ។</p>
   <div class="row">
-    <div><label for="adminFinancePeriod">រយៈពេល</label><select id="adminFinancePeriod"><option value="7d">7 ថ្ងៃ</option><option value="30d" selected>30 ថ្ងៃ</option><option value="90d">90 ថ្ងៃ</option><option value="all">ទាំងអស់</option></select></div>
+    <div><label for="adminFinancePeriod">រយៈពេល</label><select id="adminFinancePeriod"><option value="today">ថ្ងៃនេះ</option><option value="month">ខែនេះ</option><option value="7d">7 ថ្ងៃ</option><option value="30d" selected>30 ថ្ងៃ</option><option value="90d">90 ថ្ងៃ</option><option value="all">ទាំងអស់</option></select></div>
     <div style="display:flex;align-items:end"><button class="small" id="loadAdminFinance" type="button">🔄 Load Finance</button></div>
   </div>
   <div id="adminFinanceStatus" class="note" aria-live="polite">Finance records មិនទាន់បានទាញយក។</div>
@@ -1570,6 +1570,29 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
   <div class="field"><label for="adminFinanceDescription">កំណត់សម្គាល់</label><input id="adminFinanceDescription" maxlength="500" placeholder="បរិយាយខ្លីៗ"></div>
   <button class="small" id="saveAdminFinance" type="button">💾 Save Finance Entry</button>
   <p class="note">សូមកត់ត្រាតែប្រតិបត្តិការដែលមានភស្តុតាង។ កុំបញ្ចូល API key ឬព័ត៌មានសម្ងាត់។</p>
+</div>
+
+<div class="card" style="margin-top:16px">
+ <h3>🧮 AI Business Planner · Break-even Calculator</h3>
+ <p class="note">គណនាសេណារីយ៉ូថាតើត្រូវការអតិថិជនបង់ប្រាក់ប៉ុន្មាននាក់ ដើម្បីគ្រប់ចំណាយ និងសម្រេចគោលដៅចំណេញ។ នេះជាម៉ាស៊ីនគណនាតាមសន្មត់ដែល Admin បញ្ចូល មិនមែន AI ព្យាករណ៍ពីទិន្នន័យទីផ្សារដោយស្វ័យប្រវត្តិទេ។</p>
+ <div class="row">
+  <div><label for="bpFixed">ចំណាយថេរប្រចាំខែ (USD)</label><input id="bpFixed" type="number" min="0" step="0.01" value="100"></div>
+  <div><label for="bpPrice">តម្លៃគម្រោង/អ្នក/ខែ (USD)</label><input id="bpPrice" type="number" min="0" step="0.01" value="5"></div>
+ </div>
+ <div class="row">
+  <div><label for="bpCredits">Credit ក្នុងមួយអ្នក/ខែ</label><input id="bpCredits" type="number" min="0" step="1" value="100"></div>
+  <div><label for="bpCreditCost">ចំណាយក្នុង 1 Credit (USD)</label><input id="bpCreditCost" type="number" min="0" step="0.0001" value="0.01"></div>
+ </div>
+ <div class="row">
+  <div><label for="bpOtherVariable">ចំណាយប្រែប្រួលផ្សេងៗ/អ្នក (USD)</label><input id="bpOtherVariable" type="number" min="0" step="0.01" value="0.25"></div>
+  <div><label for="bpTargetProfit">គោលដៅចំណេញប្រចាំខែ (USD)</label><input id="bpTargetProfit" type="number" min="0" step="0.01" value="500"></div>
+ </div>
+ <div class="row">
+  <div><label for="bpCurrentUsers">ចំនួនអ្នកបង់ប្រាក់ដែលរំពឹង</label><input id="bpCurrentUsers" type="number" min="0" step="1" value="50"></div>
+  <div style="display:flex;align-items:end"><button class="primary" id="runBusinessPlan" type="button">🧠 Calculate Business Plan</button></div>
+ </div>
+ <div id="businessPlanResult" class="note" aria-live="polite">បញ្ចូលសន្មត់ រួចចុច Calculate ដើម្បីមើល Break-even និងចំណេញ/ខាត។</div>
+ <p class="note">សំខាន់៖ បញ្ចូលតម្លៃចំណាយ Credit ដែលគិតពីថ្លៃ GPU/API ពិតប្រាកដ។ កុំយកចំនួន Credit ទៅស្មើ USD ដោយផ្ទាល់។ គណនានេះមិនទាន់រាប់ពន្ធ ថ្លៃ Payment Gateway ឬ Refund ប្រសិនបើមិនបានបញ្ចូលក្នុងចំណាយទេ។</p>
 </div>
 <div class="card" style="margin-top:16px">
   <h3>🛡️ System Health & Risk Alerts</h3>
@@ -2997,6 +3020,38 @@ if(financeSaveButton) financeSaveButton.addEventListener("click",async()=>{
   financeLoadButton?.click();
  }catch(e){status.textContent="មិនអាចរក្សាទុកបាន៖ "+e.message;}
  finally{financeSaveButton.disabled=false;}
+});
+
+// Break-even and monthly profit scenario calculator (user-entered assumptions).
+const businessPlanButton=document.getElementById("runBusinessPlan");
+if(businessPlanButton) businessPlanButton.addEventListener("click",()=>{
+ const get=id=>Number(document.getElementById(id).value);
+ const fixed=get("bpFixed"),price=get("bpPrice"),credits=get("bpCredits"),
+       creditCost=get("bpCreditCost"),other=get("bpOtherVariable"),
+       target=get("bpTargetProfit"),users=get("bpCurrentUsers");
+ const out=document.getElementById("businessPlanResult");
+ const values=[fixed,price,credits,creditCost,other,target,users];
+ if(values.some(v=>!Number.isFinite(v)||v<0)||!Number.isInteger(credits)||!Number.isInteger(users)){
+  out.textContent="សូមបញ្ចូលលេខត្រឹមត្រូវ និងចំនួន Credit/អ្នកប្រើជាចំនួនគត់។";return;
+ }
+ const variable=credits*creditCost+other;
+ const contribution=price-variable;
+ const fmt=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" USD";
+ if(contribution<=0){
+  out.textContent="⚠️ ចំណូលក្នុងមួយអ្នក ("+fmt(price)+") មិនគ្រប់ចំណាយប្រែប្រួលក្នុងមួយអ្នក ("+fmt(variable)+") ទេ។ ត្រូវកែតម្លៃ ឬកាត់បន្ថយថ្លៃ Credit/ចំណាយ មុនអាចរក Break-even បាន។";return;
+ }
+ const breakEven=Math.ceil(fixed/contribution);
+ const targetUsers=Math.ceil((fixed+target)/contribution);
+ const monthlyNet=users*contribution-fixed;
+ const targetPrice=(fixed+target)/Math.max(1,users)+variable;
+ out.innerHTML="<div class='card'><h4>📊 Business Scenario</h4>"+
+  "<p>ចំណាយប្រែប្រួល/អ្នក៖ <strong>"+fmt(variable)+"</strong></p>"+
+  "<p>ចំណែកចំណូលសម្រាប់គ្របចំណាយ/អ្នក៖ <strong>"+fmt(contribution)+"</strong></p>"+
+  "<p>អ្នកបង់ប្រាក់ត្រូវការ ដើម្បី Break-even៖ <strong>"+breakEven.toLocaleString()+" នាក់</strong></p>"+
+  "<p>អ្នកបង់ប្រាក់ត្រូវការ ដើម្បីចំណេញ "+fmt(target)+"៖ <strong>"+targetUsers.toLocaleString()+" នាក់</strong></p>"+
+  "<p>បើមាន "+users.toLocaleString()+" នាក់៖ <strong>"+(monthlyNet>=0?"ចំណេញ ":"ខាត ")+fmt(Math.abs(monthlyNet))+"</strong></p>"+
+  "<p>តម្លៃ/អ្នកដែលត្រូវគិត ដើម្បីសម្រេចគោលដៅជាមួយ "+users.toLocaleString()+" នាក់៖ <strong>"+fmt(targetPrice)+" / ខែ</strong></p>"+
+  "</div><p class='note'>ការប៉ាន់ស្មាននេះសន្មត់ថាអ្នកបង់ប្រាក់ទាំងអស់បង់ពេញមួយខែ និងប្រើ Credit តាមចំនួនដែលបានបញ្ចូល។ លទ្ធផលមិនមែនការធានាចំណេញទេ។</p>";
 });
 const alertsButton=document.getElementById("loadAdminAlerts");
 if(alertsButton) alertsButton.addEventListener("click",async()=>{
