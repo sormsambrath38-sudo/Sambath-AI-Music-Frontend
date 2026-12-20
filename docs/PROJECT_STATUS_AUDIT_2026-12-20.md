@@ -52,3 +52,19 @@ This document separates implemented interface/code from features that still requ
 ## Important safety boundary
 
 Do not put Supabase service-role keys, ABA API keys, or other private credentials in frontend code or GitHub. Keep provider secrets in the backend environment. Do not enable live payment collection or paid generation until the related server-side checks and failure handling have been tested.
+
+## Update — Create Studio generation experience (20 December 2026)
+
+- Removed the developer-facing Backend Request Preview and raw JSON response panels from the normal Create Studio UI.
+- Added a premium generation status card with an animated in-progress indicator, user-friendly success/failure messages, and a My Songs action.
+- After the backend accepts a generation task, the frontend polls the authenticated job-status route and refreshes My Songs when a completed audio asset is available.
+- The frontend now maps the ACE-Step endpoint-not-found response to a clear service-unavailable message rather than exposing raw provider diagnostics.
+- AI Lyrics Draft failures distinguish missing AI provider configuration (HTTP 503) from temporary provider failures (HTTP 502).
+- The service-worker cache name was incremented to refresh previously cached app-shell files.
+- Automated validation and web asset build passed for the updated frontend. Android packaging and the latest Pages deployment are still being checked.
+
+### Remaining live-service blockers
+
+- The music-generation code still needs a verified RunPod ACE-Step base URL in Render's `ACE_STEP_API_URL`. The backend code cannot correct a stale or incorrect external endpoint by itself.
+- The Lyrics Writing Assistant requires valid server-side `AI_CHAT_API_URL`, `AI_CHAT_API_KEY`, and `AI_CHAT_MODEL` values. These were not inspected or changed as part of this code update.
+- No GPU was started, no music-generation request was sent as part of this repository update, and no paid service was enabled.
