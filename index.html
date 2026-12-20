@@ -1022,7 +1022,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
  if(!panel||!open||!start)return;
  const hide=()=>{panel.classList.remove("active");panel.setAttribute("aria-hidden","true");};
  open.addEventListener("click",()=>{
-  const song=window.sambathSelectedSong||window.currentMiniJob;
+  const song=sambathSelectedSong || currentMiniJob;
   if(!song?.task_id){alert("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។");return;}
   panel.classList.add("active");panel.setAttribute("aria-hidden","false");
   status.textContent="Ready: "+(song.title||"Selected song");
@@ -1038,7 +1038,7 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
   return new Blob([view],{type:"audio/wav"});
  }
  start.addEventListener("click",async()=>{
-  const song=window.sambathSelectedSong||window.currentMiniJob;
+  const song=sambathSelectedSong || currentMiniJob;
   if(!song?.task_id||!supabaseClient){status.textContent="សូម Login និងជ្រើសបទដែលមាន Audio។";return;}
   if(!window.AudioContext&&!window.webkitAudioContext){status.textContent="Browser នេះមិនគាំទ្រ Audio Processing ទេ។";return;}
   start.disabled=true;status.textContent="⏳ កំពុងទាញយក Audio ដើមដោយសុវត្ថិភាព...";
