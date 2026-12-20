@@ -23,7 +23,7 @@ const capacitor = JSON.parse(fs.readFileSync(path.join(root, "capacitor.config.j
 const checks = [
  [sw.includes("sambath-ai-music-v3"), "refresh cached app after localization update"],
  [html.includes("Some song details need attention") && !html.includes("message=data.error||generationLanguage"), "hide raw generation validation errors"],
- [html.includes("window.applyCommonAppLanguage=apply") && html.includes('#fullPlayerQueue') && html.includes('#songMenuVersionHistory'), "Home, Community, Account and Player translations"],
+ [html.includes("window.applyCommonAppLanguage=apply") && html.includes('s("#fullPlayerQueue","queue")') && html.includes('s("#songMenuVersionHistory","history")'), "Home, Community, Account and Player translations"],
  [html.includes("window.applyCommonAppLanguage?.(language)") && html.includes("navigator.languages"), "app-wide language application and device locale detection"],
  [html.includes("const APP_LANGUAGE_KEY = \"sambath_ai_music_ui_language\"") && html.includes("window.applyCreateStudioLanguage=applyAppLanguage"), "one shared app language preference and Create Studio localization"],
  [html.includes('id="appLangKm"') && html.includes('id="appLangEn"'), "manual Khmer and English app language controls"],
