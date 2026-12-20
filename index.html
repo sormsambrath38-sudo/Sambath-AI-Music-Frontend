@@ -5160,7 +5160,7 @@ function runSongDoctorLocal(){
  ];
  out.textContent=linesReport.join("\n");
 }
-async function runSongDoctor(){
+async async function runSongDoctor(){
  const lyrics=document.getElementById("doctorLyrics").value.trim();
  const out=document.getElementById("doctorOutput");
  if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics ពេញលេញជាមុនសិន។";return;}
