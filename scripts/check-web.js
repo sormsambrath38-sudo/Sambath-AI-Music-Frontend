@@ -78,6 +78,10 @@ const checks = [
   [html.includes('Audio is ready. Tap the play button below to listen.') && html.includes('playError?.name !== "NotAllowedError"') && !html.includes('alert(error.message)'), "mobile autoplay rejection no longer interrupts users with a blocking alert"],
   [html.includes('miniPlayerOpenTargets') && html.includes('".mini-player-cover, .mini-player-info, #miniPlayerTitle, #miniPlayerArtist"') && html.includes('miniPlayer.addEventListener("click", openFromMiniPlayer)'), "Mini Player artwork and song information open Full Player"],
   [html.includes('event.stopPropagation();') && html.includes('if (!currentMiniJob || !miniAudio.src) return;'), "Mini Player playback control remains independent from opening Full Player"],
+  [html.includes("function updateSambathMediaSession()") && html.includes("navigator.mediaSession.metadata = new MediaMetadata") && html.includes('album: "SAMBATH AI MUSIC"'), "Android notification and lock-screen media metadata are published"],
+  [html.includes('setActionHandler(action, handler)') && html.includes('nexttrack: () => playNextQueuedSong(true)') && html.includes('previoustrack: () =>'), "notification media controls support play, pause, previous and next"],
+  [html.includes('miniAudio.addEventListener("play"') && html.includes('miniAudio.addEventListener("pause"') && html.includes('navigator.mediaSession.setPositionState'), "notification playback state and seek position stay synchronized"],
+  [html.includes('if (sambathQueue.length > 0) playNextQueuedSong(false, 0)'), "song completion automatically starts the first queued song"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
