@@ -39,6 +39,7 @@ const checks = [
   [html.includes('id="createBackButton"'), "localized Create Studio back button"],
   [html.includes('id="vocalLanguage"'), "song vocal language selector"],
   [html.includes(".navlinks{position:fixed") && html.includes("bottom:0"), "fixed bottom navigation bar"],
+  [html.includes('<nav class="nav">') && html.includes('</nav>\n<div class="navlinks" id="appBottomNavigation"') && !html.slice(html.indexOf('<nav class="nav"'),html.indexOf("</nav>")).includes("navlinks"), "four-button navigation is outside header and fixed directly to viewport"],
   [html.includes(".nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}") && html.includes(".navlinks{position:fixed!important") && html.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important"), "header backdrop-filter cannot capture fixed navigation and all four tabs stay at bottom"],
   [html.includes("bottom: calc(84px + env(safe-area-inset-bottom))"), "mini player positioned above bottom navigation"],
   [html.includes("const raw=await response.text()") && html.includes("contentType.includes(\"text/html\")"), "AI assistant response diagnostics"],
