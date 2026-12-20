@@ -1873,7 +1873,33 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
   </section>
   <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)"><h3>🛡️ Rights & Originality Policy</h3><p class="note" id="rightsPolicyIntro"></p><ul class="note" id="rightsPolicyRules" style="padding-left:20px;line-height:1.7"></ul><p class="note" id="rightsPolicyNote"></p></div>
   <div id="adminDashboard" class="result" style="margin-top:16px">  
-    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
+    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>
+    <section class="card" id="adminCreditCostPanel" style="margin:14px 0;padding:16px;border:1px solid rgba(212,175,115,.3);background:linear-gradient(145deg,#17130f,#0d0b09)">
+      <h3 style="margin:0 0 6px;color:#e6ce9d">🪙 Credit Cost Settings</h3>
+      <p class="note">Owner only · កំណត់ Credit តាមសេវា។ តម្លៃដំបូងមិនត្រូវបានកំណត់ដោយស្វ័យប្រវត្តិទេ។</p>
+      <div id="adminCreditCostFields" style="display:grid;gap:10px">
+        <div data-credit-cost="generation" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">Song Generation</strong>
+          <input id="adminCostGeneration" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostGenerationEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('generation')">Save</button>
+        </div>
+        <div data-credit-cost="download" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">MP3 Download</strong>
+          <input id="adminCostDownload" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostDownloadEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('download')">Save</button>
+        </div>
+        <div data-credit-cost="song_doctor" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">Song Doctor</strong>
+          <input id="adminCostDoctor" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostDoctorEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('song_doctor')">Save</button>
+        </div>
+      </div>
+      <button type="button" class="small" id="loadAdminCreditCosts" style="margin-top:10px">↻ Refresh Credit Costs</button>
+      <p id="adminCreditCostStatus" class="note" aria-live="polite">Login as Owner/Admin to load cost settings.</p>
+    </section>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
 
 <button class="small" id="loadAdminOverview" type="button">  
   🔄 Load Dashboard  
@@ -2740,6 +2766,55 @@ function showSignedOut() {
   const authStatus=document.getElementById("authStatus");if(authStatus)authStatus.hidden=false;
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=true;  
 }  
+async function loadAdminCreditCosts(sessionOverride) {
+  const status=document.getElementById("adminCreditCostStatus");
+  if(status)status.textContent="Loading owner credit settings...";
+  try{
+    let session=sessionOverride;
+    if(!session){const result=await supabaseClient.auth.getSession();session=result.data?.session;}
+    if(!session?.access_token)throw new Error("Please sign in again.");
+    const response=await fetch(BACKEND_URL+"/api/v1/admin/credit-costs",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await response.json();
+    if(!response.ok||data.ok!==true)throw new Error(data.error||"Could not load credit costs.");
+    const fields={
+      generation:["adminCostGeneration","adminCostGenerationEnabled"],
+      download:["adminCostDownload","adminCostDownloadEnabled"],
+      song_doctor:["adminCostDoctor","adminCostDoctorEnabled"]
+    };
+    Object.entries(fields).forEach(([type,ids])=>{
+      const item=(data.costs||[]).find(cost=>cost.credit_type===type);
+      const input=document.getElementById(ids[0]),toggle=document.getElementById(ids[1]);
+      if(input)input.value=item?String(item.credits_per_unit):"";
+      if(toggle)toggle.checked=item?.is_enabled===true;
+    });
+    if(status)status.textContent=data.note||"Credit costs loaded. No value is configured unless shown above.";
+  }catch(error){if(status)status.textContent=error.message||"Credit settings are not available yet.";}
+}
+async function saveAdminCreditCost(type) {
+  const config={
+    generation:["adminCostGeneration","adminCostGenerationEnabled"],
+    download:["adminCostDownload","adminCostDownloadEnabled"],
+    song_doctor:["adminCostDoctor","adminCostDoctorEnabled"]
+  }[type];
+  const status=document.getElementById("adminCreditCostStatus");
+  if(!config)return;
+  const credits=Number(document.getElementById(config[0])?.value);
+  const enabled=document.getElementById(config[1])?.checked===true;
+  if(!Number.isSafeInteger(credits)||credits<1){if(status)status.textContent="Enter a positive whole-number Credit cost first.";return;}
+  if(!confirm("Save "+type+" cost as "+credits+" credits per operation?"))return;
+  try{
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error||!session)throw new Error("Please sign in again.");
+    const response=await fetch(BACKEND_URL+"/api/v1/admin/credit-costs/"+encodeURIComponent(type),{
+      method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({credits_per_unit:credits,is_enabled:enabled})
+    });
+    const result=await response.json();
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"Could not save the credit cost.");
+    if(status)status.textContent="Saved "+type+" cost. Enable status: "+(enabled?"ON":"OFF")+".";
+  }catch(error){if(status)status.textContent=error.message||"Could not save the credit cost.";}
+}
+document.getElementById("loadAdminCreditCosts")?.addEventListener("click",()=>loadAdminCreditCosts());
 async function loadAccountCreditWallet(session) {
   const balance=document.getElementById("accountCreditBalance");
   const status=document.getElementById("accountCreditStatus");
@@ -2817,7 +2892,8 @@ async function refreshAuthState() {
     .from("profiles").select("role, credits").eq("id", session.user.id).maybeSingle();  
       const adminDashboard = document.getElementById("adminDashboard");  
   if (adminDashboard) {  
-    adminDashboard.classList.toggle("show", profile?.role === "admin");  
+    adminDashboard.classList.toggle("show", profile?.role === "admin");
+    if(profile?.role==="admin")loadAdminCreditCosts(session);  
   }  
   if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;
   const creditBalanceElement = document.getElementById("accountCreditBalance");
