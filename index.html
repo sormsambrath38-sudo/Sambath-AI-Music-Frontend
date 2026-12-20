@@ -867,6 +867,23 @@ color: #e58b8b;
 #cfStatus,#cfFileName{min-height:14px;color:#c6a36c;font-size:11px;overflow-wrap:anywhere}.cf-toolbar{margin:22px 0 12px}.cf-toolbar h3{margin:0;font-size:17px}.cf-post{margin:12px 0;padding:15px;background:linear-gradient(145deg,#201d18,#171511);border:1px solid #51432d66;border-radius:16px}.cf-post-head{justify-content:flex-start}.cf-avatar{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;color:#21190f;background:linear-gradient(145deg,#e6ce9d,#a77b43);border-radius:50%;font-weight:900}.cf-who{display:grid;gap:3px;flex:1;min-width:0}.cf-who b{font-size:13px}.cf-who small{color:#918575;font-size:10px}.cf-follow,.cf-menu{color:#d9c18e;background:transparent;border:1px solid #80643c;border-radius:8px;padding:7px 10px;font-size:11px}.cf-menu{border:0;font-size:16px}.cf-content{margin:14px 0;color:#eee7db;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.cf-song{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px;background:#292319;border-radius:12px}.cf-song-icon{font-size:25px;color:#d6b879}.cf-media img,.cf-media video{width:100%;max-height:420px;object-fit:contain;background:#080706;border-radius:12px}.cf-counts{padding:10px 0;color:#9e927f;border-bottom:1px solid #80643c44;font-size:11px}.cf-actions{justify-content:flex-start}.cf-actions button{padding:8px 10px;color:#d7c8ad;background:transparent;border:0;border-radius:8px;font-size:12px}.cf-actions button.active{color:#f28a9c}.cf-comment-row{display:flex;gap:8px;margin-top:8px}.cf-comment-input{min-width:0;flex:1;padding:10px;color:#f5f0e7;background:#100f0d;border:1px solid #51432d;border-radius:9px}.cf-comment-row button{padding:0 12px;color:#21190f;background:#d6b879;border:0;border-radius:9px}.cf-loading,.cf-empty,.cf-error{padding:25px 14px;text-align:center;color:#b8ad9a;background:#100f0d;border:1px dashed #80643c66;border-radius:12px;font-size:12px;line-height:1.7}.cf-error{color:#e9a3a3}.cf-more{display:block;margin:16px auto;padding:10px 18px;color:#d9c18e;background:#211c14;border:1px solid #80643c;border-radius:10px}.cf-note{margin-top:17px;color:#8e8372;font-size:10px;line-height:1.6}
 @media(max-width:520px){.community-feed{padding:15px}.cf-head{align-items:flex-start}.cf-compose-row{align-items:flex-start}.cf-compose-row>div:last-child{width:100%}.cf-compose select{flex:1}.cf-post{padding:12px}}
 
+/* SAMBATH AI MUSIC — Dark Premium + Champagne Gold */
+:root{--bg:#090908;--panel:#15130f;--panel2:#201c15;--text:#f5f0e7;--muted:#b8ad9a;--accent:#d6b879;--accent2:#a77b43;--border:#51432d}
+body{background:radial-gradient(circle at 50% -12%,#342817 0,#090908 48%);color:var(--text)}
+.logo span,h1 span{color:#d6b879}.nav{background:rgba(10,9,7,.94);border-bottom-color:#51432d}
+.primary{color:#21190f;background:linear-gradient(145deg,#ead6a8,#b38a52)}
+.card,.builder{background:linear-gradient(145deg,#201d18,#11100e);border-color:#51432d}
+.badge{border-color:#80643c;background:#211b12;color:#e6ce9d}
+input:focus,textarea:focus,select:focus{border-color:#d6b879}
+.choice button.selected,.navlinks button.active,.lang button.active{background:#302719;border-color:#b38a52;color:#f5e8c9}
+button:focus-visible{outline:2px solid #e6ce9d;outline-offset:3px}
+@media(max-width:720px){
+.nav{height:auto;min-height:58px;flex-wrap:wrap;gap:5px;padding:8px 10px}
+.navlinks{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:rgba(12,11,9,.97);border-top:1px solid #80643c;backdrop-filter:blur(14px)}
+.navlinks button{min-width:0;padding:8px 2px;font-size:11px;white-space:nowrap}
+main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
+#miniPlayer{bottom:calc(68px + env(safe-area-inset-bottom))}
+}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 </head>  
@@ -1114,6 +1131,19 @@ color: #e58b8b;
     </select>  
   </div>  
 </div>  
+
+<div class="field">
+  <label for="songDuration">Song Duration</label>
+  <select id="songDuration">
+    <option value="0">AI Auto (based on lyrics)</option>
+    <option value="120">2 minutes</option><option value="180">3 minutes</option>
+    <option value="240">4 minutes</option><option value="300">5 minutes</option>
+    <option value="360">6 minutes</option><option value="420">7 minutes</option>
+    <option value="480">8 minutes</option><option value="540">9 minutes</option>
+    <option value="600">10 minutes</option>
+  </select>
+  <small style="display:block;margin-top:6px;color:var(--muted)">AI Auto estimates duration from lyric length. Actual duration depends on the music model.</small>
+</div>
 
 <div class="field">  
   <label>Instrumental</label>  
@@ -1590,7 +1620,10 @@ async function generateDemo(){
   const tempoChoice=document.getElementById('tempo').value;  
   const tempo=tempoChoice.startsWith('Slow') ? 65 : tempoChoice.startsWith('Medium') ? 90 : 120;  
   const vocal=getSelected('vocal').replace(/^🎤\s*/, '');  
-  const instrumental=getSelected('instrumental').includes('Instrumental Only');  
+  const instrumental=getSelected('instrumental').includes('Instrumental Only');
+  const durationChoice=Number(document.getElementById('songDuration').value);
+  const lyricLines=lyrics.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
+  const duration_seconds=durationChoice || Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
   const payload={  
     title,  
     lyrics,  
@@ -1598,7 +1631,8 @@ async function generateDemo(){
     vocal,  
     mood:document.getElementById('mood').value,  
     music_style:document.getElementById('style').value,  
-    tempo,  
+    tempo,
+    duration_seconds,
     instrumental  
   };  
   document.getElementById('requestPreview').textContent=JSON.stringify(payload,null,2);  
