@@ -22,7 +22,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifes
 const capacitor = JSON.parse(fs.readFileSync(path.join(root, "capacitor.config.json"), "utf8"));
 
 const checks = [
- [sw.includes("sambath-ai-music-v3"), "refresh cached app after localization update"],
+ [sw.includes("sambath-ai-music-v4"), "refresh cached app after localization update"],
  [html.includes("Some song details need attention") && !html.includes("message=data.error||generationLanguage"), "hide raw generation validation errors"],
  [html.includes("window.applyCommonAppLanguage=apply") && html.includes('s("#fullPlayerQueue","queue")') && html.includes('s("#songMenuVersionHistory","history")'), "Home, Community, Account and Player translations"],
  [html.includes("window.applyCommonAppLanguage?.(language)") && html.includes("navigator.languages"), "app-wide language application and device locale detection"],
