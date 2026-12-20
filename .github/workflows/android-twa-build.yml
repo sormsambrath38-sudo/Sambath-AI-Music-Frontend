@@ -2,6 +2,9 @@ name: SAMBATH AI MUSIC Android TWA
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - "release/sambath-ai-music-final-candidate-2026-12-21"
   push:
     paths:
       - "android/**"
