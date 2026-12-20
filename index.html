@@ -1309,7 +1309,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 </div>
 <div class="actions" style="margin-top:8px">
   <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
+  <button type="button" class="small" id="hookImproveButton" onclick="improveSongHook()">💡 Improve Chorus Hook</button>
+  <button type="button" class="small" id="vocalDirectionButton" onclick="buildVocalDirection()">🎤 AI Vocal Direction</button>
 </div>
+<div id="hookImprovementOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px"></div>
+<div id="vocalDirectionOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px"></div>
 </div>
   <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
   <div id="vocalFlowPreview" class="note" aria-live="polite" style="margin-top:8px">
@@ -5523,6 +5527,8 @@ async function callSambathAI(action, extra = {}) {
    lyrics:extra.lyrics ?? document.getElementById("lyrics")?.value ?? "",
    song_description:extra.song_description ?? document.getElementById("songDescription")?.value ?? "",
    language:extra.language ?? document.getElementById("lyricsLanguage")?.value ?? "Khmer",
+   singing_language:extra.singing_language ?? document.getElementById("vocalLanguage")?.value ?? "",
+   tempo:extra.tempo ?? document.getElementById("tempo")?.selectedOptions?.[0]?.text ?? "",
    structure:extra.structure ?? document.getElementById("lyricsStructure")?.value ?? "standard",
    mood:extra.mood ?? document.getElementById("mood")?.selectedOptions?.[0]?.text ?? "",
    music_style:extra.music_style ?? document.getElementById("style")?.selectedOptions?.[0]?.text ?? "",
@@ -5620,6 +5626,28 @@ async function reviewCurrentLyrics(){
   const report=await callSambathAI("review_lyrics",{lyrics,language});
   out.textContent=report+"\n\n✓ Review only: Lyrics របស់អ្នកមិនត្រូវបានកែប្រែទេ។";
  }catch(error){out.textContent="មិនអាចពិនិត្យ Lyrics បានទេ៖ "+error.message;}
+}
+async function improveSongHook(){
+ const lyrics=document.getElementById("lyrics").value.trim();
+ const out=document.getElementById("hookImprovementOutput");
+ if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics មុនសិន។";return;}
+ const language=resolveCreateLanguage();
+ out.textContent="⏳ AI កំពុងសិក្សា Chorus និងរៀបចំ Hook ជម្រើស ៣...";
+ try{
+  const report=await callSambathAI("hook_improvement",{lyrics,language});
+  out.textContent=report+"\n\n✓ នេះជាការណែនាំប៉ុណ្ណោះ។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។";
+ }catch(error){out.textContent="មិនអាចកែលម្អ Hook បានទេ៖ "+error.message;}
+}
+async function buildVocalDirection(){
+ const lyrics=document.getElementById("lyrics").value.trim();
+ const out=document.getElementById("vocalDirectionOutput");
+ if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics មុនសិន។";return;}
+ const language=resolveCreateLanguage();
+ out.textContent="⏳ AI កំពុងរៀបចំការណែនាំ Vocal តាម Verse, Chorus និង Bridge...";
+ try{
+  const report=await callSambathAI("vocal_direction",{lyrics,language});
+  out.textContent=report+"\n\n✓ Vocal direction ជាការណែនាំជាអក្សរ។ ត្រូវសាកល្បងសំឡេងចម្រៀងពិត ដើម្បីវាយតម្លៃលទ្ធផល។";
+ }catch(error){out.textContent="មិនអាចបង្កើត Vocal Direction បានទេ៖ "+error.message;}
 }
 document.getElementById("applyLyricsDraftButton")?.addEventListener("click",applyPendingLyricsDraft);
 document.getElementById("discardLyricsDraftButton")?.addEventListener("click",discardPendingLyricsDraft);
@@ -5840,6 +5868,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    draftTitle:"AI Lyrics Draft — Review before applying",
    draftHint:"Your current lyrics stay unchanged until you choose Apply Draft.",
    reviewLyrics:"🩺 Review My Lyrics",
+   hookImprove:"💡 Improve Chorus Hook",vocalDirection:"🎤 AI Vocal Direction",
    lyricsLanguageHint:"Auto-detect estimates the language from your story and lyrics. You can always choose a language manually."
   },
   km:{
@@ -5877,6 +5906,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    draftTitle:"AI Lyrics Draft — ពិនិត្យមុនប្រើ",
    draftHint:"Lyrics ដើមរបស់អ្នកនៅដដែល រហូតដល់អ្នកចុចប្រើ Draft នេះ។",
    reviewLyrics:"🩺 ពិនិត្យគុណភាព Lyrics",
+   hookImprove:"💡 កែលម្អ Hook ក្នុង Chorus",vocalDirection:"🎤 ណែនាំរបៀបច្រៀងដោយ AI",
    lyricsLanguageHint:"Auto-detect ប៉ាន់ស្មានភាសាតាម Story និង Lyrics។ អ្នកអាចជ្រើសភាសាដោយដៃបានគ្រប់ពេល។"
   }
  };
@@ -5907,6 +5937,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   text("#lyricsDraftReviewTitle",d.draftTitle);text("#lyricsDraftReviewHint",d.draftHint);
   text("#applyLyricsDraftButton",d.applyDraft);text("#discardLyricsDraftButton",d.keepOriginal);
   text("#reviewLyricsButton",d.reviewLyrics);
+  text("#hookImproveButton",d.hookImprove);text("#vocalDirectionButton",d.vocalDirection);
   text("#lyricsGuideButton",d.guide);text("#lyricsDraftButton",d.draft);text("#lyricsInsertButton",d.insert);
   text("#lyricsGuideOutput",d.guideHint);text("#analyzeVocalFlowBtn",d.analyze);text("#vocalFlowPreview",d.analyzeHint);
   text("#songDescriptionLabel",d.description);text("#songDescriptionHint",d.descriptionHint);
