@@ -2392,6 +2392,30 @@ async function monitorGeneratedSong(jobId,accessToken){
   document.getElementById("status").textContent=generationLanguage("ការតាមដានស្វ័យប្រវត្តិបានឈប់។ សំណើរបស់អ្នកមិនត្រូវបានលុបទេ។","Automatic status checks have stopped. Your request has not been cancelled.");
   if(typeof loadSongs==="function")await loadSongs();
 }
+let pendingGenerationKey = null;
+let pendingGenerationFingerprint = "";
+async function syncMusicProviderSettings(){
+  const provider=document.getElementById("musicProvider")?.value||"ace-step";
+  const duration=document.getElementById("songDuration");
+  const hint=document.getElementById("musicProviderHint");
+  if(!duration||!hint)return;
+  const heartmula=provider==="heartmula";
+  Array.from(duration.options).forEach(option=>{if(Number(option.value)>360&&option.value!=="0")option.disabled=heartmula;});
+  if(heartmula&&Number(duration.value)>360)duration.value="360";
+  if(!heartmula){hint.textContent="ACE-Step is the current self-hosted music engine. Available duration depends on the configured GPU service.";return;}
+  hint.textContent="Checking HeartMuLa account (read-only; no credits used). / កំពុងពិនិត្យគណនី HeartMuLa...";
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    if(!session){hint.textContent="សូម Login មុនពេលប្រើ HeartMuLa / Please sign in first.";return;}
+    const response=await fetch(BACKEND_URL+"/api/v1/music/heartmula/account",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await readApiResponse(response);
+    if(!response.ok||data.ok!==true){hint.textContent=data.error||"HeartMuLa account is not ready. Check the API key and plan.";return;}
+    const balance=data.credits===null?"balance unavailable":Number(data.credits).toLocaleString()+" credits available";
+    hint.textContent=data.api_available===true ? "HeartMuLa ready · "+balance+" · 10 HeartMuLa credits per song. Uses your HeartMuLa account, not SAMBATH credits. Vocal songs only, up to 6 minutes." : "HeartMuLa account found, but API access is not enabled. Check your HeartMuLa plan. No credits were used.";
+  }catch(error){hint.textContent="Could not verify HeartMuLa right now. You can retry later; no credits were used.";}
+}
+document.getElementById("musicProvider")?.addEventListener("change",syncMusicProviderSettings);
+document.addEventListener("DOMContentLoaded",()=>{syncMusicProviderSettings();});
 async function generateDemo(){
   const title=document.getElementById("title").value.trim();
   const lyrics=document.getElementById("lyrics").value.trim();
@@ -2399,6 +2423,8 @@ async function generateDemo(){
   const status=document.getElementById("status");
   const button=document.getElementById("generateBtn");
   const instrumental=getSelected("instrumental").includes("Instrumental Only");
+  const provider=document.getElementById("musicProvider")?.value||"ace-step";
+  if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("HeartMuLa មិនទាន់គាំទ្របទ Instrumental ទេ។ សូមជ្រើស Vocal Song ឬប្រើ ACE-Step។","HeartMuLa does not currently support instrumental-only songs. Choose Vocal Song or ACE-Step.");return;}
   if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
     return;
@@ -2429,10 +2455,11 @@ async function generateDemo(){
     document.getElementById("vocalLanguage").value=languageChoice;
   }
   const durationChoice=Number(document.getElementById("songDuration").value);
-  const lyricLines=lyrics.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean).length;
-  const duration_seconds=durationChoice||Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
+  const lyricLines=lyrics.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
+  let duration_seconds=durationChoice||Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
+  if(provider==="heartmula")duration_seconds=Math.min(360,duration_seconds);
   const payload={
-    title,lyrics,song_description:songDescription,vocal,
+    title,lyrics,song_description:songDescription,vocal,provider,
     mood:document.getElementById("mood").value,
     music_style:document.getElementById("style").value,
     vocal_language:languageChoice,tempo,duration_seconds,
@@ -2450,16 +2477,31 @@ async function generateDemo(){
   const originalButtonText=button.textContent;
   button.textContent=generationLanguage("⏳ កំពុងបង្កើត...","⏳ Creating...");
   try{
+    const requestHeaders={"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`};
+    if(provider==="heartmula"){
+      const fingerprint=[title,lyrics,songDescription,provider,vocal,languageChoice,String(tempo),String(duration_seconds),String(instrumental)].join("\u001f");
+      if(!pendingGenerationKey||pendingGenerationFingerprint!==fingerprint){
+        pendingGenerationKey=window.crypto?.randomUUID?window.crypto.randomUUID():"sambath-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+        pendingGenerationFingerprint=fingerprint;
+      }
+      requestHeaders["Idempotency-Key"]=pendingGenerationKey;
+    }
     const response=await fetch(`${BACKEND_URL}/api/v1/music/generate`,{
       method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`},
+      headers:requestHeaders,
       body:JSON.stringify(payload)
     });
     const data=await readApiResponse(response);
     if(!response.ok||data.ok!==true){
       console.error("[SAMBATH GENERATION] Request rejected:",{status:response.status,code:data.code,error:data.error});
       let message=generationLanguage("មិនអាចចាប់ផ្តើមបង្កើតចម្រៀងបានទេ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។","We could not start generating your song. Please try again later.");
-      if(response.status===403){
+      if(data.job_id){
+        message=data.message||generationLanguage("សំណើអាចត្រូវបានទទួលរួចហើយ។ សូមកុំចុច Generate ម្ដងទៀត ហើយពិនិត្យ My Songs ឬទាក់ទង Support ជាមួយ Job ID។","The provider may have accepted this request. Do not generate again; check My Songs or contact support with the Job ID.");
+      }else if(response.status===402){
+        message=generationLanguage("គណនី HeartMuLa មិនមាន Plan ឬ Credit គ្រប់គ្រាន់ទេ។ សូមពិនិត្យគណនី HeartMuLa របស់អ្នក។","HeartMuLa requires an active API plan and enough provider credits. Please check your HeartMuLa account.");
+      }else if(response.status===429){
+        message=generationLanguage("HeartMuLa មានសំណើច្រើនពេក។ សូមរង់ចាំបន្តិចហើយសាកម្ដងទៀត។","HeartMuLa is rate-limiting requests. Please wait and try again.");
+      }else if(response.status===403){
         message=generationLanguage("សំណើត្រូវបានបដិសេធ ព្រោះមិនទាន់បញ្ជាក់សិទ្ធិប្រើប្រាស់សម្ភារៈ។","The request was rejected because usage rights were not confirmed.");
       }else if(response.status===400){
         const detail=typeof data.error==="string"?data.error:"";
@@ -2479,6 +2521,7 @@ async function generateDemo(){
       setGenerationCard("failed",generationLanguage("មិនទាន់ទទួលបានលេខសម្គាល់បទចម្រៀង","No song job ID received"),generationLanguage("Server បានទទួលការឆ្លើយតប ប៉ុន្តែមិនបានផ្ដល់ Job ID។ សូមពិនិត្យ My Songs មុនពេលសាកម្ដងទៀត។","The server responded without a song job ID. Check My Songs before retrying."),"សូមពិនិត្យ My Songs");
       return;
     }
+    pendingGenerationKey=null;pendingGenerationFingerprint="";
     setGenerationCard(
       "active",
       generationLanguage("បានទទួលសំណើហើយ","Request accepted"),
