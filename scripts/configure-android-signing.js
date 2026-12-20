@@ -42,8 +42,10 @@ const signingConfig = `
 
 `;
 gradle = gradle.replace(buildTypes[0], signingConfig + buildTypes[0]);
-const releaseIndex = gradle.search(/release\s*\{/);
-if (releaseIndex < 0) throw new Error("Could not re-find release build type.");
+const buildTypesIndex = gradle.indexOf(buildTypes[0]);
+const releaseMatchInBuildTypes = gradle.slice(buildTypesIndex).match(/release\s*\{/);
+if (!releaseMatchInBuildTypes) throw new Error("Could not re-find release build type.");
+const releaseIndex = buildTypesIndex + releaseMatchInBuildTypes.index;
 const openBrace = gradle.indexOf("{", releaseIndex);
 gradle = gradle.slice(0, openBrace + 1) +
   `
