@@ -1014,19 +1014,91 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   .navlinks{max-width:760px;left:50%;right:auto;transform:translateX(-50%);border:1px solid rgba(214,184,121,.42);border-bottom:0;border-radius:18px 18px 0 0}
   #miniPlayer{bottom:86px}
 }
+
+/* SOCIAL PROFILE HEADER — responsive dark premium + champagne gold */
+.account-profile-shell{overflow:hidden;border:1px solid rgba(214,184,121,.38);border-radius:20px;background:linear-gradient(145deg,#191611,#100f0d);}
+.account-profile-shell .account-cover{height:clamp(180px,36vw,290px);min-height:0;margin:0;border:0;border-radius:0;background:linear-gradient(120deg,#3c3020,#16130f 62%,#292015);position:relative;align-items:flex-end;}
+.account-cover img{z-index:0;display:none;object-fit:cover;}
+.account-cover.has-image img{display:block;}
+.account-cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(8,7,6,.55),transparent 55%);pointer-events:none;}
+.account-cover-brand{position:absolute;left:18px;bottom:16px;z-index:2;color:#f2dfb8;font-size:12px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 8px #000;}
+.account-cover-edit{position:absolute;right:14px;bottom:12px;z-index:3;margin:0;padding:9px 12px;border:1px solid #d6b87988;border-radius:10px;background:#14110ddd;color:#f5e7c9;font-size:12px;cursor:pointer;}
+.account-profile-main{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 18px 18px;}
+.account-avatar-wrap{width:104px;height:104px;margin-top:-48px;position:relative;z-index:4;}
+.account-avatar{width:104px;height:104px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:4px solid #17130d;border-radius:50%;background:linear-gradient(145deg,#d7bd88,#705735);color:#21190e;font-size:44px;box-shadow:0 5px 20px #0008;}
+.account-avatar img{display:none;width:100%;height:100%;object-fit:cover;}
+.account-avatar.has-image img{display:block;}
+.account-avatar.has-image #accountAvatarFallback{display:none;}
+.account-avatar-edit{position:absolute;right:0;bottom:2px;width:32px;height:32px;display:grid;place-items:center;margin:0;border:2px solid #17130d;border-radius:50%;background:#d6b879;color:#17130d;cursor:pointer;}
+.account-profile-identity{min-width:0;padding-top:10px;}
+.account-profile-identity h3{margin:0;color:#f5e8cd;font-size:clamp(17px,3vw,22px);overflow-wrap:anywhere;}
+.account-profile-identity p{margin:5px 0;color:#c8b895;font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
+.account-profile-email{color:#938978;font-size:11px;overflow-wrap:anywhere;}
+.account-profile-actions{padding-top:10px;}
+.account-profile-actions .primary{padding:10px 13px;font-size:12px;white-space:nowrap;background:linear-gradient(135deg,#dfc58f,#a9844e);color:#17130d;box-shadow:none;}
+.account-profile-editor{padding:18px;border-top:1px solid #5a4930;background:#14120f;}
+.account-profile-editor[hidden]{display:none!important;}
+.account-profile-editor h3{margin:0 0 14px;color:#e6ce9d;}
+.account-profile-editor label{margin:12px 0 6px;color:#e7dcc7;}
+.account-profile-editor textarea{min-height:82px;}
+.account-editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.account-editor-actions .primary{background:linear-gradient(135deg,#dfc58f,#a9844e);color:#17130d;box-shadow:none;}
+.account-editor-actions button:disabled{opacity:.55;cursor:wait;}
+@media(max-width:560px){.account-profile-main{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:0 12px 15px;}.account-avatar-wrap,.account-avatar{width:78px;height:78px;}.account-avatar-wrap{margin-top:-36px;}.account-avatar{font-size:34px;border-width:3px;}.account-profile-actions{grid-column:1/-1;padding-top:0;}.account-profile-actions .primary{width:100%;}.account-profile-identity{padding-top:8px;}.account-cover-edit{right:10px;bottom:10px;padding:8px 10px;}}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-// Account cover preview (local preview only; server persistence requires profile storage setup).
-const accountCoverInput=document.getElementById("accountCoverFile");
-if(accountCoverInput){
- accountCoverInput.addEventListener("change",()=>{
-  const file=accountCoverInput.files?.[0];if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){alert("សូមប្រើ JPG, PNG ឬ WEBP ទំហំមិនលើស 5MB។");accountCoverInput.value="";return;}
+// Account profile editor and safe local image previews.
+function previewAccountImage(inputId,imageId,containerId){
+ const input=document.getElementById(inputId);
+ if(!input)return;
+ input.addEventListener("change",()=>{
+  const file=input.files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+   alert("សូមប្រើ JPG, PNG ឬ WEBP ទំហំមិនលើស 5MB។");
+   input.value="";return;
+  }
   const reader=new FileReader();
-  reader.onload=()=>{const image=document.getElementById("accountCoverImage"),cover=document.getElementById("accountCover");image.src=reader.result;cover.classList.add("has-image");};
+  reader.onload=()=>{
+   const image=document.getElementById(imageId),container=document.getElementById(containerId);
+   if(image&&container){image.src=reader.result;container.classList.add("has-image");}
+   const status=document.getElementById("accountProfileStatus");
+   if(status)status.textContent="រូបភាពបង្ហាញជា Preview ក្នុងឧបករណ៍នេះប៉ុណ្ណោះ។ មិនទាន់បាន Upload ទៅ Supabase Storage ទេ។";
+  };
   reader.readAsDataURL(file);
  });
 }
+previewAccountImage("accountCoverFile","accountCoverImage","accountCover");
+previewAccountImage("accountAvatarFile","accountAvatarImage","accountAvatar");
+const profileEditor=document.getElementById("accountProfileEditor");
+document.getElementById("toggleProfileEditor")?.addEventListener("click",()=>{
+ if(!profileEditor)return;
+ profileEditor.hidden=!profileEditor.hidden;
+});
+document.getElementById("cancelAccountProfile")?.addEventListener("click",()=>{
+ if(profileEditor)profileEditor.hidden=true;
+});
+document.getElementById("saveAccountProfile")?.addEventListener("click",async()=>{
+ const status=document.getElementById("accountProfileStatus");
+ const name=document.getElementById("accountNameInput")?.value.trim()||"";
+ const bio=document.getElementById("accountBioInput")?.value.trim()||"";
+ if(!name){if(status)status.textContent="សូមបញ្ចូល Display Name ជាមុនសិន។";return;}
+ if(!supabaseClient){if(status)status.textContent="Supabase មិនទាន់ភ្ជាប់ទេ។ មិនអាចរក្សាទុក Profile បានឡើយ។";return;}
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីរក្សាទុក Profile។";return;}
+ const button=document.getElementById("saveAccountProfile");
+ if(button)button.disabled=true;
+ if(status)status.textContent="កំពុងរក្សាទុក Profile...";
+ try{
+  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio}});
+  if(error)throw error;
+  document.getElementById("accountDisplayName").textContent=name;
+  document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
+  if(status)status.textContent="បានរក្សាទុកឈ្មោះ និង Bio ក្នុង Supabase Auth។ រូបភាព Cover និង Profile Photo នៅតែជា Preview រហូតដល់ Storage ត្រូវបានភ្ជាប់។";
+  if(profileEditor)profileEditor.hidden=true;
+ }catch(error){
+  if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ៖ "+error.message;
+ }finally{if(button)button.disabled=false;}
+});
 let selectedAccountPlan="";
 document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
  selectedAccountPlan=button.dataset.plan||"";
@@ -1551,13 +1623,43 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 </section>  <section id="account" class="view">  
   <div class="section-title"><h2>👤 Account</h2></div>  
   <div class="builder">
-    <div class="account-cover" id="accountCover">
-      <img id="accountCoverImage" alt="Account cover image">
-      <div class="account-cover-content">
-        <strong id="accountDisplayName">SAMBATH AI MUSIC MEMBER</strong>
-        <label for="accountCoverFile" style="margin:8px 0 0;display:inline-block;cursor:pointer">📷 ជ្រើសរូប Cover</label>
+    <div class="account-profile-shell">
+      <div class="account-cover" id="accountCover">
+        <img id="accountCoverImage" alt="Profile cover photo">
+        <div class="account-cover-shade"></div>
+        <label class="account-cover-edit" for="accountCoverFile">📷 កែរូប Cover</label>
         <input id="accountCoverFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <div class="note">រូបភាពបង្ហាញជាមុនក្នុងឧបករណ៍នេះ។ ការរក្សាទុកលើ Server ត្រូវការការភ្ជាប់ Storage Profile Cover។</div>
+        <div class="account-cover-brand">SAMBATH AI MUSIC</div>
+      </div>
+      <div class="account-profile-main">
+        <div class="account-avatar-wrap">
+          <div class="account-avatar" id="accountAvatar">
+            <img id="accountAvatarImage" alt="Profile photo">
+            <span id="accountAvatarFallback">♫</span>
+          </div>
+          <label class="account-avatar-edit" for="accountAvatarFile" aria-label="Change profile photo">📷</label>
+          <input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div class="account-profile-identity">
+          <h3 id="accountDisplayName">SAMBATH AI MUSIC MEMBER</h3>
+          <p id="accountProfileBio">Your Story. Your Emotion. Your Music.</p>
+          <span id="accountProfileEmail" class="account-profile-email">Login ដើម្បីកែ Profile របស់អ្នក</span>
+        </div>
+        <div class="account-profile-actions">
+          <button class="primary" id="toggleProfileEditor" type="button">✏️ Edit Profile</button>
+        </div>
+      </div>
+      <div class="account-profile-editor" id="accountProfileEditor" hidden>
+        <h3>កែសម្រួល Profile</h3>
+        <label for="accountNameInput">ឈ្មោះបង្ហាញ (Display Name)</label>
+        <input id="accountNameInput" type="text" maxlength="60" placeholder="បញ្ចូលឈ្មោះរបស់អ្នក">
+        <label for="accountBioInput">Bio / អំពីខ្ញុំ</label>
+        <textarea id="accountBioInput" rows="3" maxlength="180" placeholder="សរសេរអំពីខ្លួនអ្នក ឬតន្ត្រីដែលអ្នកចូលចិត្ត..."></textarea>
+        <div class="account-editor-actions">
+          <button class="primary" id="saveAccountProfile" type="button">រក្សាទុក Profile</button>
+          <button class="small" id="cancelAccountProfile" type="button">បោះបង់</button>
+        </div>
+        <p id="accountProfileStatus" class="note" aria-live="polite">ឈ្មោះ និង Bio អាចរក្សាទុកក្នុង Supabase Auth metadata។ រូប Cover និង Profile Photo ត្រូវការការតភ្ជាប់ Storage មុនពេលរក្សាទុកលើ Server។</p>
       </div>
     </div>
     <div id="authStatus" class="note">សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។</div>  
@@ -2318,7 +2420,17 @@ async function refreshAuthState() {
   if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
   if (creditStatusElement) creditStatusElement.textContent = "Balance ពី profiles.credits • ការកាត់ Credit ត្រូវធ្វើដោយ Backend transaction មិនមែន Browser។";
   const accountNameElement = document.getElementById("accountDisplayName");
-  if (accountNameElement) accountNameElement.textContent = session.user.user_metadata?.full_name || session.user.email || "SAMBATH AI MUSIC MEMBER";  
+  const profileName = session.user.user_metadata?.full_name || session.user.email || "SAMBATH AI MUSIC MEMBER";
+  const profileBio = session.user.user_metadata?.bio || "Your Story. Your Emotion. Your Music.";
+  if (accountNameElement) accountNameElement.textContent = profileName;
+  const accountProfileEmail = document.getElementById("accountProfileEmail");
+  if (accountProfileEmail) accountProfileEmail.textContent = session.user.email || "";
+  const accountProfileBio = document.getElementById("accountProfileBio");
+  if (accountProfileBio) accountProfileBio.textContent = profileBio;
+  const accountNameInput = document.getElementById("accountNameInput");
+  const accountBioInput = document.getElementById("accountBioInput");
+  if (accountNameInput) accountNameInput.value = profileName;
+  if (accountBioInput) accountBioInput.value = profileBio;  
   const backendTestButton = document.getElementById("checkBackendBtn");  
 if (backendTestButton) {  
   backendTestButton.style.display =  
