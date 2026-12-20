@@ -2531,6 +2531,39 @@ function formatMiniTime(seconds) {
   return `${minutes}:${remainingSeconds}`;  
 }  
   
+// Android/browser lock-screen and notification media controls.
+function updateSambathMediaSession() {
+  if (!("mediaSession" in navigator) || !currentMiniJob) return;
+  const artwork = document.getElementById("miniPlayerArtwork");
+  const artworkUrl = artwork && !artwork.hidden ? artwork.src : "";
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentMiniJob.title || "Untitled Song",
+      artist: currentMiniJob.artist || "SAMBATH AI MUSIC",
+      album: "SAMBATH AI MUSIC",
+      artwork: artworkUrl ? [{ src: artworkUrl, sizes: "512x512", type: "image/png" }] : []
+    });
+    navigator.mediaSession.playbackState = miniAudio.paused ? "paused" : "playing";
+  } catch (error) { console.warn("[SAMBATH MEDIA] Metadata unavailable:", error); }
+}
+function setSambathMediaPlaybackState(state) {
+  if ("mediaSession" in navigator) try { navigator.mediaSession.playbackState = state; } catch (_) {}
+}
+function installSambathMediaSessionActions() {
+  if (!("mediaSession" in navigator)) return;
+  const actions = {
+    play: () => miniAudio.play().catch(error => console.warn("[SAMBATH MEDIA] Play:", error)),
+    pause: () => miniAudio.pause(),
+    stop: () => miniAudio.pause(),
+    seekbackward: details => { miniAudio.currentTime = Math.max(0, miniAudio.currentTime - (details.seekOffset || 10)); },
+    seekforward: details => { const end = Number.isFinite(miniAudio.duration) ? miniAudio.duration : miniAudio.currentTime + 10; miniAudio.currentTime = Math.min(end, miniAudio.currentTime + (details.seekOffset || 10)); },
+    seekto: details => { if (Number.isFinite(details.seekTime)) miniAudio.currentTime = details.seekTime; },
+    previoustrack: () => { if (fullPlayerPlaybackHistory.length) playPreviousSong(); },
+    nexttrack: () => playNextQueuedSong(true)
+  };
+  Object.entries(actions).forEach(([action, handler]) => { try { navigator.mediaSession.setActionHandler(action, handler); } catch (_) {} });
+}
+
 function showMiniPlayer(job) {  
   const player = document.getElementById("miniPlayer");  
   const title = document.getElementById("miniPlayerTitle");  
@@ -2760,8 +2793,9 @@ miniAudio.addEventListener("pause", () => {
   miniIsSeeking = false;  
   updateMiniPlayerProgress();  
   
-  // SAMBATH AI MUSIC - AUTO NEXT  
-  playNextQueuedSong();  
+  setSambathMediaPlaybackState("paused");
+  // Play the first song in the saved queue when the current track ends.
+  if (sambathQueue.length > 0) playNextQueuedSong(false, 0);
 });  
   
 const miniPlayerCloseButton =  
@@ -5154,6 +5188,7 @@ document.getElementById("fullPlayerQueue")
 // INITIALIZE QUEUE
 // ==========================================
 
+installSambathMediaSessionActions();
 loadAutoNextPreference();
 loadSambathQueue();
 
@@ -6300,6 +6335,19 @@ function updateAutoLyrics(){
 }
 miniAudio.addEventListener("timeupdate",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
+miniAudio.addEventListener("loadedmetadata", () => {
+  if ("mediaSession" in navigator && Number.isFinite(miniAudio.duration)) {
+    try { navigator.mediaSession.setPositionState({ duration: miniAudio.duration, playbackRate: miniAudio.playbackRate, position: miniAudio.currentTime }); } catch (_) {}
+  }
+  updateSambathMediaSession();
+});
+miniAudio.addEventListener("play", () => { setSambathMediaPlaybackState("playing"); updateSambathMediaSession(); });
+miniAudio.addEventListener("pause", () => { setSambathMediaPlaybackState("paused"); updateSambathMediaSession(); });
+miniAudio.addEventListener("timeupdate", () => {
+  if ("mediaSession" in navigator && Number.isFinite(miniAudio.duration) && miniAudio.duration > 0) {
+    try { navigator.mediaSession.setPositionState({ duration: miniAudio.duration, playbackRate: miniAudio.playbackRate, position: miniAudio.currentTime }); } catch (_) {}
+  }
+});
 
 
 /* SAMBATH REMASTER — non-destructive browser audio enhancement */
