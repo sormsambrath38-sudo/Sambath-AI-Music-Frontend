@@ -5133,13 +5133,13 @@ if (playingQueueClearButton) {
 // SONG MENU OPEN / CLOSE
 // ==========================================
 
-function openSongMenu() {
-  if (!currentMiniJob) {
-    alert("សូមចាក់បទចម្រៀងមួយជាមុនសិន។");
+function openSongMenu(job = currentMiniJob) {
+  if (!job || !job.task_id) {
+    alert("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
     return;
   }
 
-  sambathSelectedSong = currentMiniJob;
+  sambathSelectedSong = job;
 
   if (songMenuElement) {
     songMenuElement.classList.add("active");
@@ -5633,8 +5633,9 @@ async function getSongDetailsForMenu() {
     throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
   }
 
-  if (!currentMiniJob || !currentMiniJob.task_id) {
-    throw new Error("សូមចាក់បទចម្រៀងមួយជាមុនសិន។");
+  const selectedSong = sambathSelectedSong || currentMiniJob;
+  if (!selectedSong || !selectedSong.task_id) {
+    throw new Error("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
   }
 
   const { data: { session }, error } =
@@ -5644,7 +5645,7 @@ async function getSongDetailsForMenu() {
   if (!session) throw new Error("សូម Login ម្ដងទៀត។");
 
   const response = await fetch(
-    `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/details`,
+    `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(selectedSong.task_id)}/details`,
     {
       method: "GET",
       headers: {
@@ -5809,7 +5810,7 @@ async function saveSongMetadataChanges() {
     };
 
     const response = await fetch(
-      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/metadata`,
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent((sambathSelectedSong || currentMiniJob).task_id)}/metadata`,
       {
         method: "PATCH",
         headers: {
@@ -5826,12 +5827,20 @@ async function saveSongMetadataChanges() {
       throw new Error(result.error || "មិនអាចរក្សាទុក Metadata បានទេ។");
     }
 
-    currentMiniJob.lyrics = result.metadata.lyrics;
-    currentMiniJob.song_description =
-      result.metadata.song_description;
-
-    currentMiniJob.current_version_number =
-      result.metadata.current_version_number;
+    const editedSong = sambathSelectedSong || currentMiniJob;
+    if (editedSong) {
+      editedSong.lyrics = result.metadata.lyrics;
+      editedSong.song_description = result.metadata.song_description;
+      editedSong.current_version_number = result.metadata.current_version_number;
+    }
+    if (currentMiniJob && editedSong && String(currentMiniJob.task_id) === String(editedSong.task_id)) {
+      currentMiniJob.lyrics = result.metadata.lyrics;
+      currentMiniJob.song_description = result.metadata.song_description;
+      currentMiniJob.current_version_number = result.metadata.current_version_number;
+      fullPlayerLyricTimings = [];
+      renderFullPlayerLyrics(currentMiniJob.lyrics || "");
+      updateFullPlayerSyncStatus("Lyrics were edited. Please sync this updated version again.");
+    }
 
     songMetadataEditorStatus.textContent =
       `បានរក្សាទុកជោគជ័យ! Version ${result.metadata.current_version_number}`;
