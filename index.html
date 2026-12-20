@@ -1546,6 +1546,39 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 
 <div id="adminOverviewData"></div>
 
+
+<div class="card" style="margin-top:16px">
+  <h3>💰 Finance & Profit Monitor</h3>
+  <p class="note">កត់ត្រាចំណូល/ចំណាយ USD ដោយ Admin។ លេខខាងក្រោមគឺតាមទិន្នន័យដែលបានបញ្ចូល មិនមែនការទាញប្រាក់ពី Payment Provider ដោយស្វ័យប្រវត្តិទេ។</p>
+  <div class="row">
+    <div><label for="adminFinancePeriod">រយៈពេល</label><select id="adminFinancePeriod"><option value="7d">7 ថ្ងៃ</option><option value="30d" selected>30 ថ្ងៃ</option><option value="90d">90 ថ្ងៃ</option><option value="all">ទាំងអស់</option></select></div>
+    <div style="display:flex;align-items:end"><button class="small" id="loadAdminFinance" type="button">🔄 Load Finance</button></div>
+  </div>
+  <div id="adminFinanceStatus" class="note" aria-live="polite">Finance records មិនទាន់បានទាញយក។</div>
+  <div id="adminFinanceSummary" class="cards" style="margin:12px 0"></div>
+  <div id="adminFinanceEntries" style="overflow-x:auto"></div>
+  <hr style="border-color:#334155;margin:18px 0">
+  <h3>➕ កត់ត្រាចំណូល / ចំណាយ</h3>
+  <div class="row">
+    <div><label for="adminFinanceType">ប្រភេទ</label><select id="adminFinanceType"><option value="expense">ចំណាយ</option><option value="revenue">ចំណូល</option></select></div>
+    <div><label for="adminFinanceAmount">ចំនួន USD</label><input id="adminFinanceAmount" type="number" min="0.01" max="100000000" step="0.01" placeholder="ឧ. 12.50"></div>
+  </div>
+  <div class="row">
+    <div><label for="adminFinanceCategory">ប្រភេទចំណាយ/ចំណូល</label><input id="adminFinanceCategory" maxlength="60" placeholder="GPU, API, Storage, Subscription..."></div>
+    <div><label for="adminFinanceSource">ប្រភព</label><input id="adminFinanceSource" maxlength="80" value="manual" placeholder="RunPod, Payment Provider..."></div>
+  </div>
+  <div class="field"><label for="adminFinanceDescription">កំណត់សម្គាល់</label><input id="adminFinanceDescription" maxlength="500" placeholder="បរិយាយខ្លីៗ"></div>
+  <button class="small" id="saveAdminFinance" type="button">💾 Save Finance Entry</button>
+  <p class="note">សូមកត់ត្រាតែប្រតិបត្តិការដែលមានភស្តុតាង។ កុំបញ្ចូល API key ឬព័ត៌មានសម្ងាត់។</p>
+</div>
+<div class="card" style="margin-top:16px">
+  <h3>🛡️ System Health & Risk Alerts</h3>
+  <p class="note">ពិនិត្យការកំណត់ Provider និង Server។ នេះមិនមែនជាប្រព័ន្ធរកឃើញ Hacker ឬការវាយប្រហារពេញលេញទេ។</p>
+  <button class="small" id="loadAdminAlerts" type="button">🔎 Check System Alerts</button>
+  <div id="adminAlertsStatus" class="note" aria-live="polite"></div>
+  <div id="adminAlertsData"></div>
+</div>
+
 <div id="adminUsersData"></div>  
   </div>  
   <hr style="margin:18px 0;border-color:#334155">  
@@ -2913,6 +2946,70 @@ dataBox.innerHTML = `
     button.disabled = false;  
   }  
 });  
+
+// Admin Finance and System Alerts
+async function adminApi(path, options={}) {
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error) throw error;
+  if(!session) throw new Error("សូម Login ជាមុនសិន។");
+  const response=await fetch(BACKEND_URL+path,{...options,headers:{
+    "Authorization":"Bearer "+session.access_token,
+    ...(options.body?{"Content-Type":"application/json"}:{}),
+    ...(options.headers||{})
+  }});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error||"Admin API request failed.");
+  return result;
+}
+const financeLoadButton=document.getElementById("loadAdminFinance");
+if(financeLoadButton) financeLoadButton.addEventListener("click",async()=>{
+ const status=document.getElementById("adminFinanceStatus"),summary=document.getElementById("adminFinanceSummary"),entries=document.getElementById("adminFinanceEntries");
+ financeLoadButton.disabled=true;status.textContent="កំពុងទាញយក Finance...";
+ try{
+  const period=document.getElementById("adminFinancePeriod").value;
+  const result=await adminApi("/api/v1/admin/finance?period="+encodeURIComponent(period));
+  const fmt=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" USD";
+  summary.innerHTML=[
+   ["Recorded Revenue",fmt(result.totals.revenue)],
+   ["Recorded Expenses",fmt(result.totals.expenses)],
+   ["Net (recorded only)",fmt(result.totals.net)]
+  ].map(([k,v])=>'<div class="card"><h3>'+k+'</h3><p>'+v+'</p></div>').join("");
+  entries.innerHTML="<h4>Recent entries</h4>"+(result.entries.length?result.entries.map(x=>'<div class="card" style="margin:8px 0"><strong>'+String(x.entry_type).toUpperCase()+' · '+fmt(x.amount_usd)+'</strong><p>'+String(x.category||"")+' — '+String(x.description||"")+'</p><p class="note">'+new Date(x.occurred_at).toLocaleString()+' · '+String(x.source||"")+'</p></div>').join(""):'<p class="note">មិនទាន់មានប្រតិបត្តិការក្នុងរយៈពេលនេះ។</p>');
+  status.textContent="បានទាញយក "+result.totals.entries+" records។";
+ }catch(e){status.textContent="Finance: "+e.message;summary.textContent="";entries.textContent="";}
+ finally{financeLoadButton.disabled=false;}
+});
+const financeSaveButton=document.getElementById("saveAdminFinance");
+if(financeSaveButton) financeSaveButton.addEventListener("click",async()=>{
+ const status=document.getElementById("adminFinanceStatus");
+ const amount=Number(document.getElementById("adminFinanceAmount").value);
+ const category=document.getElementById("adminFinanceCategory").value.trim();
+ financeSaveButton.disabled=true;
+ try{
+  await adminApi("/api/v1/admin/finance",{method:"POST",body:JSON.stringify({
+   entry_type:document.getElementById("adminFinanceType").value,
+   amount_usd:amount,category,source:document.getElementById("adminFinanceSource").value.trim()||"manual",
+   description:document.getElementById("adminFinanceDescription").value.trim()
+  })});
+  status.textContent="បានរក្សាទុក Finance Entry។";
+  document.getElementById("adminFinanceAmount").value="";
+  document.getElementById("adminFinanceDescription").value="";
+  financeLoadButton?.click();
+ }catch(e){status.textContent="មិនអាចរក្សាទុកបាន៖ "+e.message;}
+ finally{financeSaveButton.disabled=false;}
+});
+const alertsButton=document.getElementById("loadAdminAlerts");
+if(alertsButton) alertsButton.addEventListener("click",async()=>{
+ const status=document.getElementById("adminAlertsStatus"),box=document.getElementById("adminAlertsData");
+ alertsButton.disabled=true;status.textContent="កំពុងពិនិត្យ System...";
+ try{
+  const result=await adminApi("/api/v1/admin/alerts");
+  box.innerHTML=result.checks.map(x=>'<div class="card" style="margin:8px 0"><strong>'+(x.ok?'✅ ':'⚠️ ')+String(x.label)+'</strong><p>'+String(x.detail)+'</p><span class="note">Severity: '+String(x.severity)+'</span></div>').join("");
+  status.textContent=result.alert_count?result.alert_count+" configuration warning(s) found.":"Configuration checks passed.";
+ }catch(e){status.textContent="Alerts: "+e.message;box.textContent="";}
+ finally{alertsButton.disabled=false;}
+});
+
 // Admin User Management — Add and Subtract Credits.  
 const loadAdminUsersButton =  
   document.getElementById("loadAdminUsers");  
