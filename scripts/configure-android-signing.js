@@ -23,11 +23,11 @@ if (gradle.includes("signingConfigs.release")) {
   console.log("Release signing is already configured.");
   process.exit(0);
 }
-const androidOpen = gradle.match(/android\\s*\\{/);
+const androidOpen = gradle.match(/android\s*\{/);
 if (!androidOpen) throw new Error("Could not find Android Gradle configuration.");
-const buildTypes = gradle.match(/buildTypes\\s*\\{/);
+const buildTypes = gradle.match(/buildTypes\s*\{/);
 if (!buildTypes) throw new Error("Could not find Android buildTypes block.");
-const releaseBlock = gradle.match(/release\\s*\\{/);
+const releaseBlock = gradle.match(/release\s*\{/);
 if (!releaseBlock) throw new Error("Could not find Android release build type.");
 
 const signingConfig = `
@@ -42,7 +42,7 @@ const signingConfig = `
 
 `;
 gradle = gradle.replace(buildTypes[0], signingConfig + buildTypes[0]);
-const releaseIndex = gradle.search(/release\\s*\\{/);
+const releaseIndex = gradle.search(/release\s*\{/);
 if (releaseIndex < 0) throw new Error("Could not re-find release build type.");
 const openBrace = gradle.indexOf("{", releaseIndex);
 gradle = gradle.slice(0, openBrace + 1) +
