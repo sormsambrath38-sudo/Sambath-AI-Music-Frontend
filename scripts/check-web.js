@@ -23,6 +23,10 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
 const capacitor = JSON.parse(fs.readFileSync(path.join(root, "capacitor.config.json"), "utf8"));
 
 const checks = [
+  [html.includes('id="accountLanguageSelect"') && html.includes('value="auto"') && html.includes('value="zh"') && html.includes('value="ja"') && html.includes('value="th"'), "multilingual selector includes automatic locale, Chinese, Japanese and Thai"],
+  [html.includes("const SUPPORTED_APP_LANGUAGES = [") && html.includes('localStorage.setItem(APP_LANGUAGE_KEY,language)'), "manual language selection persists and auto-detects supported device locale"],
+  [html.includes('supabaseClient.storage.from("account-media").upload') && html.includes('avatar_url:avatarUrl,cover_url:coverUrl'), "Account avatar and cover are uploaded and persisted in Supabase Storage"],
+
  [sw.includes("sambath-ai-music-v4"), "refresh cached app after localization update"],
  [html.includes("Some song details need attention") && !html.includes("message=data.error||generationLanguage"), "hide raw generation validation errors"],
  [html.includes("window.applyCommonAppLanguage=apply") && html.includes('s("#fullPlayerQueue","queue")') && html.includes('s("#songMenuVersionHistory","history")'), "Home, Community, Account and Player translations"],
