@@ -1459,9 +1459,25 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
     <h2>🎼 ចម្រៀងរបស់ខ្ញុំ</h2>  
     <button class="small" data-view="create">＋ Create Song</button>  
   </div>  
-<div style="margin-bottom:15px;">  
-  <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>  
- </div>    <div id="songsList">  
+<div class="library-toolbar" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0;">
+  <input id="librarySearch" type="search" placeholder="🔎 ស្វែងរកចំណងជើងបទចម្រៀង..." aria-label="Search songs" oninput="applyLibraryFilters()">
+  <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()">↻ Refresh</button>
+  <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="applyLibraryFilters()" style="grid-column:1/-1">
+    <option value="all">គ្រប់ស្ថានភាព</option>
+    <option value="completed">Completed · រួចរាល់</option>
+    <option value="processing">Processing · កំពុងដំណើរការ</option>
+    <option value="failed">Failed · បរាជ័យ</option>
+  </select>
+  <select id="librarySort" aria-label="Sort songs" onchange="applyLibraryFilters()" style="grid-column:1/-1">
+    <option value="newest">តម្រៀប៖ ថ្មីបំផុតមុន</option>
+    <option value="oldest">តម្រៀប៖ ចាស់បំផុតមុន</option>
+    <option value="title">តម្រៀប៖ តាមចំណងជើង A–Z</option>
+  </select>
+</div>
+<div style="margin-bottom:15px;">
+  <span id="songsStatus" class="note">សូម Login ដើម្បីមើលចម្រៀង។</span>
+</div>
+<div id="songsList">  
     <div class="empty">  
       មិនទាន់មានបទចម្រៀងទេ។<br>  
       បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។  
@@ -2616,6 +2632,31 @@ if (miniProgress) {
   });  
 }  
     
+function applyLibraryFilters() {
+  const list = document.getElementById("songsList");
+  if (!list) return;
+  const search = String(document.getElementById("librarySearch")?.value || "").trim().toLowerCase();
+  const statusFilter = document.getElementById("libraryStatusFilter")?.value || "all";
+  const sortMode = document.getElementById("librarySort")?.value || "newest";
+  const cards = Array.from(list.querySelectorAll("[data-job-card]"));
+  cards.sort((a, b) => {
+    if (sortMode === "title") return (a.dataset.libraryTitle || "").localeCompare(b.dataset.libraryTitle || "");
+    const av = Number(a.dataset.libraryCreated || 0), bv = Number(b.dataset.libraryCreated || 0);
+    return sortMode === "oldest" ? av - bv : bv - av;
+  });
+  cards.forEach(card => {
+    const titleMatch = (card.dataset.libraryTitle || "").includes(search);
+    const rawStatus = String(card.dataset.libraryStatus || "").toLowerCase();
+    const normalized = /complete|success|done/.test(rawStatus) ? "completed"
+      : /fail|error|cancel/.test(rawStatus) ? "failed" : "processing";
+    card.hidden = !titleMatch || (statusFilter !== "all" && normalized !== statusFilter);
+    list.appendChild(card);
+  });
+  const visible = cards.filter(card => !card.hidden).length;
+  const status = document.getElementById("songsStatus");
+  if (status && cards.length) status.textContent = "បង្ហាញ " + visible + " / " + cards.length + " បទចម្រៀង។";
+}
+
 async function loadSongs() {  
   const status = document.getElementById("songsStatus");  
   const list = document.getElementById("songsList");  
@@ -2788,7 +2829,10 @@ async function loadSongs() {
       return `  
         <div class="card"  
              style="margin-bottom:12px;"  
-             data-job-card="${taskId}">  
+             data-job-card="${taskId}"
+             data-library-title="${title.toLowerCase()}"
+             data-library-status="${songStatus.toLowerCase()}"
+             data-library-created="${job.created_at ? new Date(job.created_at).getTime() : 0}">  
           <h3>🎵 ${title}</h3>  
           <p>Status: <span data-job-status>${songStatus}</span></p>  
           <p>Audio: <span data-audio-status>${audioStatus}</span></p>  
@@ -2811,7 +2855,8 @@ async function loadSongs() {
     });  
   
     status.textContent =  
-      `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;  
+      `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
+    applyLibraryFilters();  
   
     // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។  
     // មិនរារាំងការបង្ហាញបញ្ជីចម្រៀងទេ។  
