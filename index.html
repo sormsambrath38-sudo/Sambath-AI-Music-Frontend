@@ -1032,7 +1032,17 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .account-profile-identity{min-width:0;padding-top:10px;}
 .account-profile-identity h3{margin:0;color:#f5e8cd;font-size:clamp(17px,3vw,22px);overflow-wrap:anywhere;}
 .account-profile-identity p{margin:5px 0;color:#c8b895;font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
-.account-profile-email{color:#938978;font-size:11px;overflow-wrap:anywhere;}
+.account-profile-email{display:none!important;}
+.account-personal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px;padding:14px;border:1px solid #51432e;border-radius:12px;background:#191611;}
+.account-personal-grid>div{min-width:0;}
+.account-birthday-visibility{display:flex!important;align-items:center;gap:9px;margin:0!important;font-size:12px!important;}
+.account-birthday-visibility input{width:18px;height:18px;accent-color:#d7b978;}
+.account-profile-birthday{display:block;color:#d8c49e;font-size:12px;margin-top:5px;}
+.account-logout-area{margin-top:24px;padding:0 2px 18px;}
+.account-logout-area[hidden]{display:none!important;}
+.account-logout-divider{height:1px;background:linear-gradient(90deg,transparent,#695333,transparent);margin-bottom:18px;}
+.account-logout-button{width:100%;min-height:48px;border:1px solid #70433b;border-radius:12px;background:#211614;color:#f0b3a9;font-weight:700;font-size:14px;}
+.account-logout-button:disabled{opacity:.6;}
 .account-profile-actions{padding-top:10px;}
 .account-profile-actions .primary{padding:10px 13px;font-size:12px;white-space:nowrap;background:linear-gradient(135deg,#dfc58f,#a9844e);color:#17130d;box-shadow:none;}
 .account-profile-editor{padding:18px;border-top:1px solid #5a4930;background:#14120f;}
@@ -1532,7 +1542,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
         <div class="account-profile-identity">
           <h3 id="accountDisplayName">SAMBATH AI MUSIC MEMBER</h3>
           <p id="accountProfileBio">Your Story. Your Emotion. Your Music.</p>
-          <span id="accountProfileEmail" class="account-profile-email">Login ដើម្បីកែ Profile របស់អ្នក</span>
+          <span id="accountProfileEmail" class="account-profile-email" hidden></span>
+          <span id="accountBirthdayDisplay" class="account-profile-birthday" hidden></span>
         </div>
         <div class="account-profile-actions">
           <button class="primary" id="toggleProfileEditor" type="button">✏️ Edit Profile</button>
@@ -1544,6 +1555,10 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
         <input id="accountNameInput" type="text" maxlength="60" placeholder="បញ្ចូលឈ្មោះរបស់អ្នក">
         <label for="accountBioInput">Bio / អំពីខ្ញុំ</label>
         <textarea id="accountBioInput" rows="3" maxlength="180" placeholder="សរសេរអំពីខ្លួនអ្នក ឬតន្ត្រីដែលអ្នកចូលចិត្ត..."></textarea>
+        <div class="account-personal-grid">
+          <div><label for="accountBirthdayInput">ថ្ងៃខែឆ្នាំកំណើត (Birthday)</label><input id="accountBirthdayInput" type="date" autocomplete="bday"></div>
+          <label class="account-birthday-visibility"><input id="accountBirthdayVisible" type="checkbox"> បង្ហាញថ្ងៃកំណើតលើ Profile សាធារណៈ</label>
+        </div>
         <div class="account-editor-actions">
           <button class="primary" id="saveAccountProfile" type="button">រក្សាទុក Profile</button>
           <button class="small" id="cancelAccountProfile" type="button">បោះបង់</button>
@@ -1573,7 +1588,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
       <p id="signedInEmail" class="note"></p>  
       <p id="signedInRole" class="note"></p>  
       <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>  
-      <button class="small" id="logoutBtn">Logout</button>  
+  
     </div>  
   </div>
   <div class="builder" style="margin-top:16px">
@@ -1685,6 +1700,10 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 <div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><div class="actions"><button class="small" id="accountLangKm" type="button" onclick="setAppLanguage('km')">🇰🇭 Khmer</button><button class="small" id="accountLangEn" type="button" onclick="setAppLanguage('en')">English</button></div></div>
 <div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
   </div>  
+<div id="accountLogoutArea" class="account-logout-area" hidden>
+    <div class="account-logout-divider"></div>
+    <button class="account-logout-button" id="accountLogoutButton" type="button">↪ Logout</button>
+  </div>
 </section>  
 
 <div id="sambathRemasterPanel" class="song-menu" aria-hidden="true" style="z-index:1200">
@@ -2378,9 +2397,11 @@ function setAuthMessage(message, kind="") {
   el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");  
 }  
 function showSignedOut() {  
-  document.getElementById("authForms").style.display = "block";  
-  document.getElementById("signedInBox").classList.remove("show");  
-  document.getElementById("adminDashboard").classList.remove("show");  
+  document.getElementById("authForms").style.display = "block";
+  document.getElementById("signedInBox").classList.remove("show");
+  document.getElementById("adminDashboard").classList.remove("show");
+  const authStatus=document.getElementById("authStatus");if(authStatus)authStatus.hidden=false;
+  const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=true;  
 }  
 async function refreshAuthState() {  
   if (!supabaseClient) {  
@@ -2398,9 +2419,11 @@ async function refreshAuthState() {
     setAuthMessage("សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។");  
     return;  
   }  
-  document.getElementById("authForms").style.display = "none";  
-  document.getElementById("signedInBox").classList.add("show");  
-  document.getElementById("signedInEmail").textContent = "Email: " + (session.user.email || "");  
+  document.getElementById("authForms").style.display = "none";
+  document.getElementById("signedInBox").classList.add("show");
+  const authStatus=document.getElementById("authStatus");if(authStatus){authStatus.hidden=true;authStatus.textContent="";}
+  const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=false;
+  const signedInEmail=document.getElementById("signedInEmail");if(signedInEmail){signedInEmail.textContent="";signedInEmail.hidden=true;}  
   let roleText = "Role: user";  
   const { data: profile } = await supabaseClient  
     .from("profiles").select("role, credits").eq("id", session.user.id).maybeSingle();  
@@ -2414,24 +2437,33 @@ async function refreshAuthState() {
   if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
   if (creditStatusElement) creditStatusElement.textContent = "Credit ដែលអ្នកអាចប្រើសម្រាប់បង្កើតចម្រៀង។";
   const accountNameElement = document.getElementById("accountDisplayName");
-  const profileName = session.user.user_metadata?.full_name || session.user.email || "SAMBATH AI MUSIC MEMBER";
+  const profileName = session.user.user_metadata?.full_name || "SAMBATH AI MUSIC MEMBER";
   const profileBio = session.user.user_metadata?.bio || "Your Story. Your Emotion. Your Music.";
   if (accountNameElement) accountNameElement.textContent = profileName;
   const accountProfileEmail = document.getElementById("accountProfileEmail");
-  if (accountProfileEmail) accountProfileEmail.textContent = session.user.email || "";
+  if (accountProfileEmail) { accountProfileEmail.textContent = ""; accountProfileEmail.hidden = true; }
   const accountProfileBio = document.getElementById("accountProfileBio");
   if (accountProfileBio) accountProfileBio.textContent = profileBio;
   const accountNameInput = document.getElementById("accountNameInput");
   const accountBioInput = document.getElementById("accountBioInput");
   if (accountNameInput) accountNameInput.value = profileName;
-  if (accountBioInput) accountBioInput.value = profileBio;  
+  if (accountBioInput) accountBioInput.value = profileBio;
+  const birthday=session.user.user_metadata?.birthday||"";
+  const birthdayInput=document.getElementById("accountBirthdayInput");
+  const birthdayVisible=document.getElementById("accountBirthdayVisible");
+  if(birthdayInput)birthdayInput.value=birthday;
+  if(birthdayVisible)birthdayVisible.checked=session.user.user_metadata?.show_birthday===true;
+  const birthdayDisplay=document.getElementById("accountBirthdayDisplay");
+  if(birthdayDisplay){birthdayDisplay.hidden=!(birthday&&session.user.user_metadata?.show_birthday===true);birthdayDisplay.textContent=birthdayDisplay.hidden?"":"🎂 "+birthday;}
+  
   const backendTestButton = document.getElementById("checkBackendBtn");  
 if (backendTestButton) {  
   backendTestButton.style.display =  
     profile?.role === "admin" ? "inline-block" : "none";  
 }  
   document.getElementById("signedInRole").textContent = roleText;  
-  setAuthMessage("បាន Login ជោគជ័យ។", "ok");  
+  const signedInRole=document.getElementById("signedInRole");if(signedInRole)signedInRole.textContent="";
+  
 }  
 document.getElementById("loginBtn").addEventListener("click", async () => {  
   if (!supabaseClient) return setAuthMessage("មិនទាន់កំណត់ Supabase Publishable Key ទេ។", "error");  
@@ -2462,13 +2494,16 @@ document.getElementById("registerBtn").addEventListener("click", async () => {
     setAuthMessage("បានចុះឈ្មោះហើយ។ សូមពិនិត្យ Email ដើម្បី Confirm គណនី មុន Login។", "ok");  
   }  
 });  
-document.getElementById("logoutBtn").addEventListener("click", async () => {  
-  if (!supabaseClient) return;  
-  const { error } = await supabaseClient.auth.signOut();  
-  if (error) return setAuthMessage(error.message, "error");  
-  showSignedOut();  
-  setAuthMessage("បាន Logout ជោគជ័យ។", "ok");  
-});  
+async function sambathAccountLogout(){
+  if(!supabaseClient)return;
+  const button=document.getElementById("accountLogoutButton");
+  if(button){button.disabled=true;button.textContent="⏳ Logging out...";}
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){if(button){button.disabled=false;button.textContent="↪ Logout";}return setAuthMessage(error.message,"error");}
+  showSignedOut();
+  setAuthMessage("បាន Logout ជោគជ័យ。","ok");
+}
+document.getElementById("accountLogoutButton")?.addEventListener("click",sambathAccountLogout);  
   
 // Safe backend authentication check. This route does NOT generate music or use GPU.  
 document.getElementById("checkBackendBtn").addEventListener("click", async () => {  
@@ -6258,6 +6293,9 @@ document.getElementById("saveAccountProfile")?.addEventListener("click",async()=
  const status=document.getElementById("accountProfileStatus");
  const name=document.getElementById("accountNameInput")?.value.trim()||"";
  const bio=document.getElementById("accountBioInput")?.value.trim()||"";
+ const birthday=document.getElementById("accountBirthdayInput")?.value||"";
+ const showBirthday=document.getElementById("accountBirthdayVisible")?.checked===true;
+ if(birthday&&Number.isNaN(Date.parse(birthday+"T00:00:00"))){if(status)status.textContent="សូមពិនិត្យថ្ងៃខែឆ្នាំកំណើតម្ដងទៀត។";return;}
  if(!name){if(status)status.textContent="សូមបញ្ចូល Display Name ជាមុនសិន។";return;}
  if(!supabaseClient){if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ។ សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";return;}
  const {data:{session}}=await supabaseClient.auth.getSession();
@@ -6266,10 +6304,11 @@ document.getElementById("saveAccountProfile")?.addEventListener("click",async()=
  if(button)button.disabled=true;
  if(status)status.textContent="កំពុងរក្សាទុក Profile...";
  try{
-  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio}});
+  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio,birthday,show_birthday:showBirthday}});
   if(error)throw error;
   document.getElementById("accountDisplayName").textContent=name;
   document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
+  const birthdayDisplay=document.getElementById("accountBirthdayDisplay");if(birthdayDisplay){birthdayDisplay.hidden=!(birthday&&showBirthday);birthdayDisplay.textContent=birthdayDisplay.hidden?"":"🎂 "+birthday;}
   if(status)status.textContent="បានរក្សាទុកព័ត៌មាន Profile របស់អ្នក។";
   if(profileEditor)profileEditor.hidden=true;
  }catch(error){
