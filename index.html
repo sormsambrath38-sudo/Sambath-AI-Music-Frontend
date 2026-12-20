@@ -40,7 +40,12 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
 .result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
-.empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}  
+.empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}
+.library-song-card{position:relative;transition:border-color .2s,background .2s,box-shadow .2s}
+.library-song-card.is-playing{border-color:#d6b879!important;background:linear-gradient(145deg,#282116,#15120e)!important;box-shadow:0 0 0 1px rgba(214,184,121,.22),0 12px 28px rgba(0,0,0,.22)}
+.library-song-card.is-playing:before{content:"♫ NOW PLAYING";display:inline-block;margin-bottom:8px;padding:5px 9px;border-radius:20px;background:rgba(214,184,121,.15);color:#e6ca91;font-size:10px;font-weight:800;letter-spacing:1px}
+.library-play-button{margin-top:12px!important;background:linear-gradient(145deg,#e2c895,#ad8952)!important;color:#17130d!important;border:0!important;border-radius:12px!important;padding:11px 17px!important;font-weight:800!important;min-width:125px}
+.library-play-button[aria-pressed="true"]{background:linear-gradient(145deg,#d6b879,#8d6b39)!important}  
 .auth-error{color:#ff9a9a}.auth-ok{color:#9ee6b0}  
 .account{display:grid;grid-template-columns:1fr 1fr;gap:14px}.account .card{min-height:110px}  
 .footer{text-align:center;color:#716c79;border-top:1px solid #19161f;padding:25px 10px;font-size:12px;margin-top:45px}  
@@ -2012,7 +2017,9 @@ const BACKEND_URL = "https://sambath-ai-music-backend.onrender.com";
   
 let supabaseClient = null;  
 if (window.supabase && SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE") {  
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);  
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });  
 }  
   
 // Existing navigation.  
@@ -2583,9 +2590,18 @@ document.getElementById("checkBackendBtn").addEventListener("click", async () =>
 });  
 if (supabaseClient) {  
     
-  supabaseClient.auth.onAuthStateChange(() => {  
-    // Defer the profile query to avoid running Supabase calls inside the auth callback.  
-    setTimeout(() => refreshAuthState(), 0);  
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    // Defer Supabase calls until the auth callback has completed.
+    setTimeout(async () => {
+      await refreshAuthState();
+      if (session) await loadSongs();
+      else {
+        const list=document.getElementById("songsList");
+        const status=document.getElementById("songsStatus");
+        if(list)list.innerHTML='<div class="empty">សូម Login ដើម្បីចូលមើលបណ្ណាល័យចម្រៀងរបស់អ្នក។</div>';
+        if(status)status.textContent="សូម Login ដើម្បីចូលមើល My Songs។";
+      }
+    }, 0);
   });  
 }  
   
@@ -2949,6 +2965,16 @@ if (miniProgress) {
   });  
 }  
     
+function syncLibraryPlaybackButtons(){
+ document.querySelectorAll("#songsList [data-play-job]").forEach(button=>{
+  const card=button.closest("[data-job-card]");
+  const isCurrent=currentMiniJob&&String(currentMiniJob.task_id)===String(button.dataset.playJob);
+  const playing=!!(isCurrent&&!miniAudio.paused);
+  button.textContent=playing?(getAppLanguage()==="en"?"Ⅱ Pause":"Ⅱ ផ្អាក"):(isCurrent&&miniAudio.src?(getAppLanguage()==="en"?"▶ Resume":"▶ បន្តស្ដាប់"):(getAppLanguage()==="en"?"▶ Play MP3":"▶ ចាក់ MP3"));
+  button.setAttribute("aria-pressed",String(playing));
+  if(card)card.classList.toggle("is-playing",playing);
+ });
+}
 function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
  status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
@@ -2995,10 +3021,12 @@ async function loadSongs() {
   
     if (sessionError) throw sessionError;  
   
-    if (!session) {  
-      status.textContent = "សូម Login ដើម្បីមើលចម្រៀង។";  
-      list.innerHTML = '<div class="empty">សូម Login ជាមុនសិន។</div>';  
-      return;  
+    if (!session) {
+      status.textContent = getAppLanguage()==="en"
+        ? "Sign in to access your personal music library."
+        : "សូម Login ដើម្បីចូលមើលបណ្ណាល័យចម្រៀងរបស់អ្នក។";
+      list.innerHTML = '<div class="empty">សូម Login ដើម្បីចូលមើល និងស្ដាប់បទចម្រៀងដែលអ្នកបានបង្កើត។</div>';
+      return;
     }  
   
     const response = await fetch(  
@@ -3062,16 +3090,33 @@ async function loadSongs() {
     button = document.createElement("button");  
     button.type = "button";  
     button.setAttribute("data-play-job", job.task_id);  
-    button.textContent = getAppLanguage() === "en" ? "▶ Play MP3" : "▶ ចាក់ MP3";  
+    button.className = "library-play-button";
     card.appendChild(button);  
   }  
   
-  button.onclick = async () => {  
-    const currentJob = jobsByTaskId.get(  
-      String(button.dataset.playJob)  
-    );  
-  
-    if (!currentJob || !currentJob.audio_url) return;  
+  const syncButton = () => {
+    const isCurrent = currentMiniJob && String(currentMiniJob.task_id)===String(job.task_id);
+    const playing = isCurrent && !miniAudio.paused;
+    button.textContent = playing
+      ? (getAppLanguage()==="en" ? "Ⅱ Pause" : "Ⅱ ផ្អាក")
+      : (isCurrent && miniAudio.src
+          ? (getAppLanguage()==="en" ? "▶ Resume" : "▶ បន្តស្ដាប់")
+          : (getAppLanguage()==="en" ? "▶ Play MP3" : "▶ ចាក់ MP3"));
+    button.setAttribute("aria-pressed",String(playing));
+    button.title = playing ? "Pause this song" : "Play this song";
+    card.classList.toggle("is-playing",playing);
+  };
+  button.classList.add("library-play-button");
+  syncButton();
+  button.onclick = async () => {
+    const currentJob = jobsByTaskId.get(String(button.dataset.playJob));
+    if (!currentJob || !currentJob.audio_url) return;
+    if(currentMiniJob && String(currentMiniJob.task_id)===String(currentJob.task_id) && miniAudio.src){
+      if(miniAudio.paused){try{await miniAudio.play();}catch(error){console.warn("[SAMBATH PLAYER] Resume failed:",error);}}
+      else miniAudio.pause();
+      syncLibraryPlaybackButtons();
+      return;
+    }  
   
     button.disabled = true;  
     button.textContent = getAppLanguage() === "en" ? "Loading audio..." : "កំពុងបើកសំឡេង...";  
@@ -3137,11 +3182,11 @@ async function loadSongs() {
       button.title = getAppLanguage() === "en"
         ? "Could not load this song. Please try again."
         : "មិនអាចបើកបទចម្រៀងនេះបានទេ។ សូមព្យាយាមម្ដងទៀត។";
-    } finally {  
-      button.disabled = false;  
-      button.textContent = getAppLanguage() === "en" ? "▶ Play MP3" : "▶ ចាក់ MP3";  
-    }  
-  };  
+    } finally {
+      button.disabled = false;
+      syncLibraryPlaybackButtons();
+    }
+  };
 }  
   
     // បង្ហាញបញ្ជីចម្រៀងភ្លាមៗ។  
@@ -3958,17 +4003,18 @@ function updatePlayerPlayButtons() {
   }  
 }  
   
-miniAudio.addEventListener("play", () => {  
-  updatePlayerPlayButtons();  
-});  
-  
-miniAudio.addEventListener("pause", () => {  
-  updatePlayerPlayButtons();  
-});  
-  
-miniAudio.addEventListener("ended", () => {  
-  updatePlayerPlayButtons();  
-  updateFullPlayerProgress();  
+miniAudio.addEventListener("play", () => {
+  updatePlayerPlayButtons();
+  syncLibraryPlaybackButtons();
+});
+miniAudio.addEventListener("pause", () => {
+  updatePlayerPlayButtons();
+  syncLibraryPlaybackButtons();
+});
+miniAudio.addEventListener("ended", () => {
+  updatePlayerPlayButtons();
+  updateFullPlayerProgress();
+  syncLibraryPlaybackButtons();
 });  
     
 // ==========================================  
@@ -5266,7 +5312,9 @@ loadSambathQueue();
 // END PLAYING QUEUE ENGINE
 // ==========================================
     
-refreshAuthState();  
+refreshAuthState().then(() => loadSongs()).catch(error => {
+  console.warn("[SAMBATH LIBRARY] Initial library check:", error);
+});
 updateCreateStatus();  
     
 // ==========================================
