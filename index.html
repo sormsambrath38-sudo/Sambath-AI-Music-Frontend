@@ -6860,7 +6860,16 @@ function renderCommunityPost(post){
     menu.addEventListener("click",()=>communityPostMenu(post));head.append(menu);
   }else{
     const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
-    report.addEventListener("click",()=>reportCommunityPost(post.id));head.append(report);
+    report.addEventListener("click",()=>reportCommunityPost(post.id));
+    const block=communityNode("button","cf-menu","🚫");block.type="button";block.title="Block this account";
+    block.addEventListener("click",async()=>{
+      if(!confirm("Block this account? Its posts will be hidden from your Community Feed."))return;
+      block.disabled=true;
+      try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});communityStatus("Account blocked. Its posts are now hidden from your feed.");await loadCommunityFeed();}
+      catch(error){communityStatus(error.message,true);}
+      finally{block.disabled=false;}
+    });
+    head.append(report,block);
   }
   const content=communityNode("p","cf-content",post.body);
   card.append(head,content);
