@@ -1965,7 +1965,7 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     const id=btn.dataset.view;  
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));  
     document.getElementById(id)?.classList.add('active');  
-    document.querySelectorAll('.navlinks button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));  
+    document.querySelectorAll('.navlinks button').forEach(b=>{const active=b.dataset.view===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});  
     window.scrollTo({top:0,behavior:'smooth'});  
   
     if(id === 'create' && typeof updateCreateStatus === 'function'){  
@@ -2037,10 +2037,11 @@ function selectCreation(type) {
   });  
 }  
   
-function applyCreationAssist() {
+async function applyCreationAssist() {
   const story = document.getElementById('creationAssistStory').value.trim();
   const mode = document.getElementById('creationAssistPanel').dataset.mode;
   const output = document.getElementById('creationAssistOutput');
+  const action = document.getElementById('creationAssistAction');
   if (!story) { output.textContent = 'សូមសរសេររឿងរ៉ាវ ឬគំនិតជាមុនសិន។'; return; }
   const mood = document.getElementById('creationAssistMood').value;
   const language = document.getElementById('creationAssistLanguage').value;
@@ -2052,16 +2053,24 @@ function applyCreationAssist() {
   document.getElementById('lyricsIdea').value = story;
   document.getElementById('lyricsLanguage').value = language;
   document.getElementById('mood').value = mood;
-  document.getElementById('lyricsGuideOutput').textContent =
-    'STORY NOTES\\nCore idea: ' + story + '\\nMood: ' + moodMap[mood] +
-    '\\nLanguage: ' + language +
-    '\\n\\nSuggested direction: បើកបទដោយរូបភាព ឬហេតុការណ៍ជាក់លាក់ បន្តបង្ហាញអារម្មណ៍នៅ Verse ហើយដាក់សារសំខាន់ក្នុង Chorus។';
   document.getElementById('creationAssistPanel').hidden = true;
   document.getElementById('chooseCreation').style.display = 'none';
   document.getElementById('builder').style.display = 'block';
-  document.getElementById('status').textContent = mode === 'story'
-    ? 'Story ត្រូវបានបញ្ជូនទៅ Lyrics Assistant។ សូមបង្កើត Lyrics ដោយខ្លួនឯង និងពិនិត្យមុន Generate។'
-    : 'បានរៀបចំទិសដៅដំបូង។ សូមពិនិត្យ Mood, Language, Lyrics និង Music Style មុន Generate។';
+  document.getElementById('status').textContent = '⏳ Sambath AI កំពុងវិភាគរឿងរ៉ាវ និងទិសដៅចម្រៀង...';
+  document.getElementById('lyricsGuideOutput').textContent = 'កំពុងទាក់ទង AI Assistant...';
+  if (action) action.disabled = true;
+  try {
+    const answer = await callSambathAI('companion', {
+      story, language, mood: moodMap[mood], output
+    });
+    document.getElementById('lyricsGuideOutput').textContent = answer;
+    document.getElementById('status').textContent = '✓ AI បានវិភាគរឿងរ៉ាវរួចរាល់។ សូមពិនិត្យការណែនាំ និងកែ Lyrics មុន Generate។';
+  } catch (error) {
+    document.getElementById('lyricsGuideOutput').textContent = 'មិនអាចទទួល AI Story Analysis បានទេ៖ ' + error.message + '\\n\\nStory របស់អ្នកនៅដដែល។ អ្នកអាចសាកល្បង Build Lyrics Guide ម្ដងទៀត។';
+    document.getElementById('status').textContent = 'Story ត្រូវបានរក្សាទុកក្នុង Create Studio ប៉ុន្តែ AI Assistant មិនទាន់ឆ្លើយតប។';
+  } finally {
+    if (action) action.disabled = false;
+  }
   document.getElementById('lyricsIdea').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
@@ -5633,7 +5642,7 @@ async function generateLyricsWithAI(){
  out.textContent="⏳ AI កំពុងសរសេរ Lyrics Draft ជាភាសា "+language+"...";
  try {
   const answer=await callSambathAI("generate_lyrics",{story:idea,language,structure:document.getElementById("lyricsStructure").value});
-  const split=answer.split(/\nWriter's Notes\s*\n/i);
+  const split=answer.split(/(?:^|\n)\s*(?:#{1,6}\s*)?(?:\*\*)?Writer's Notes(?:\*\*)?\s*:?\s*(?:\n|$)/i);
   const draft=split[0].trim();
   if(!draft){out.textContent="AI មិនបានបង្កើត Lyrics ត្រឹមត្រូវទេ។";return;}
   pendingLyricsDraft=draft;
