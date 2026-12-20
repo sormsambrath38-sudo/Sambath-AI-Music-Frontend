@@ -1087,7 +1087,10 @@ miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
     <button data-view="songs">🎼 My Songs</button>  
     <button data-view="account">👤 Account</button>  
   </div>  
-  <div class="lang"><button class="active">🇰🇭</button><button>EN</button></div>  
+  <div class="lang" role="group" aria-label="App language">
+  <button type="button" id="appLangKm" onclick="setAppLanguage('km')">🇰🇭 ខ្មែរ</button>
+  <button type="button" id="appLangEn" onclick="setAppLanguage('en')">EN</button>
+</div>  
 </nav>  <main>  <section id="home" class="view active">    <div class="hero">  
     <div class="badge">SAMBATH AI MUSIC</div>  <h1>  
   Your Story.  
@@ -2179,6 +2182,37 @@ async function generateDemo(){
   }  
 }  
   
+// App language: auto-detect browser language, with a manual Khmer/English override.
+const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
+function getAppLanguage() {
+  const saved = localStorage.getItem(APP_LANGUAGE_KEY);
+  if (saved === "km" || saved === "en") return saved;
+  const browserLanguage = String(navigator.language || "en").toLowerCase();
+  return browserLanguage.startsWith("km") ? "km" : "en";
+}
+function setAppLanguage(language) {
+  if (!["km", "en"].includes(language)) return;
+  localStorage.setItem(APP_LANGUAGE_KEY, language);
+  applyAppLanguage();
+}
+function applyAppLanguage() {
+  const language = getAppLanguage();
+  document.documentElement.lang = language;
+  document.getElementById("appLangKm")?.classList.toggle("active", language === "km");
+  document.getElementById("appLangEn")?.classList.toggle("active", language === "en");
+  const labels = language === "en"
+    ? {home:"🏠 Home",create:"🎵 Create",songs:"🎼 My Songs",account:"👤 Account",search:"Search song titles...",refresh:"↻ Refresh",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
+    : {home:"🏠 Home",create:"🎵 បង្កើត",songs:"🎼 ចម្រៀងខ្ញុំ",account:"👤 គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",refresh:"↻ Refresh",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
+  const nav = document.querySelectorAll(".navlinks [data-view]");
+  ["home","create","songs","account"].forEach((key,index)=>{if(nav[index])nav[index].textContent=labels[key];});
+  const search=document.getElementById("librarySearch"); if(search)search.placeholder="🔎 "+labels.search;
+  const refresh=document.getElementById("refreshLibraryBtn"); if(refresh)refresh.textContent=labels.refresh;
+  const filter=document.getElementById("libraryStatusFilter");
+  if(filter && filter.options.length>=4){[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);}
+  const sort=document.getElementById("librarySort");
+  if(sort && sort.options.length>=3){[labels.newest,labels.oldest,labels.title].forEach((v,i)=>sort.options[i].textContent=v);}
+}
+
 // Supabase Auth UI.  
 function setAuthMessage(message, kind="") {  
   const el = document.getElementById("authStatus");  
@@ -2663,7 +2697,7 @@ async function loadSongs() {
   
   if (!status || !list) return;  
   
-  status.textContent = "កំពុងទាញយកបញ្ជីចម្រៀង...";  
+  status.textContent = getAppLanguage() === "en" ? "Loading your music library..." : "កំពុងរៀបចំបញ្ជីចម្រៀង...";  
   
   try {  
     if (!supabaseClient) {  
@@ -2742,7 +2776,7 @@ async function loadSongs() {
     button = document.createElement("button");  
     button.type = "button";  
     button.setAttribute("data-play-job", job.task_id);  
-    button.textContent = "▶ Play MP3";  
+    button.textContent = getAppLanguage() === "en" ? "▶ Play MP3" : "▶ ចាក់ MP3";  
     card.appendChild(button);  
   }  
   
@@ -2754,7 +2788,7 @@ async function loadSongs() {
     if (!currentJob || !currentJob.audio_url) return;  
   
     button.disabled = true;  
-    button.textContent = "កំពុងទាញយក MP3...";  
+    button.textContent = getAppLanguage() === "en" ? "Loading audio..." : "កំពុងបើកសំឡេង...";  
   
     try {  
       const {  
@@ -2807,7 +2841,7 @@ async function loadSongs() {
       alert(error.message);  
     } finally {  
       button.disabled = false;  
-      button.textContent = "▶ Play MP3";  
+      button.textContent = getAppLanguage() === "en" ? "▶ Play MP3" : "▶ ចាក់ MP3";  
     }  
   };  
 }  
@@ -2818,9 +2852,9 @@ async function loadSongs() {
       const title = safe(job.title || "Untitled Song");  
       const songStatus = safe(job.status || "unknown");  
   
-      const audioStatus = job.audio_url  
-        ? "រកឃើញទីតាំង MP3"  
-        : "កំពុងពិនិត្យទីតាំង MP3...";  
+      const audioStatus = job.audio_url
+        ? (getAppLanguage() === "en" ? "MP3 ready" : "MP3 រួចរាល់")
+        : (getAppLanguage() === "en" ? "MP3 not ready yet" : "MP3 មិនទាន់រួចរាល់");  
   
       const created = job.created_at  
         ? safe(new Date(job.created_at).toLocaleString())  
@@ -2925,10 +2959,10 @@ async function loadSongs() {
           card.dataset.libraryStatus = String(updatedJob.status || "unknown").toLowerCase();
         }  
   
-        if (audioElement) {  
-          audioElement.textContent = updatedJob.audio_url  
-            ? "រកឃើញទីតាំង MP3"  
-            : "មិនទាន់រកឃើញទីតាំង MP3";  
+        if (audioElement) {
+          audioElement.textContent = updatedJob.audio_url
+            ? (getAppLanguage() === "en" ? "MP3 ready" : "MP3 រួចរាល់")
+            : (getAppLanguage() === "en" ? "MP3 not ready yet" : "MP3 មិនទាន់រួចរាល់");
         }  
   
         if (updatedJob.audio_url) {  
@@ -5654,6 +5688,9 @@ function previewCommunityPost(){
 }
 function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});}
 function communityPhotoNotice(){document.getElementById("cfStatus").textContent="ការបង្ហោះរូបភាព/វីដេអូ នឹងត្រូវការការភ្ជាប់ Storage និងការកំណត់សុវត្ថិភាពជាមុនសិន។";}
+document.addEventListener("DOMContentLoaded", applyAppLanguage);
+applyAppLanguage();
+
 </script>  
 </body>  
 </html>  
