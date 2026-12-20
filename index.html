@@ -1095,6 +1095,113 @@ body.sambath-keyboard-open main{padding-bottom:24px!important;}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
+
+<style id="sambath-premium-refresh-v1">
+:root{
+ --bg:#090908;--panel:#12110f;--panel2:#1a1814;--text:#f4efe5;--muted:#aaa18f;
+ --accent:#d6b879;--accent2:#987447;--border:rgba(214,184,121,.22);
+ --gold-glow:rgba(214,184,121,.12);--shadow:0 18px 50px rgba(0,0,0,.38);
+}
+html{background:#090908;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(164,125,66,.19),transparent 43%),linear-gradient(180deg,#0b0a08,#090908 60%);color:var(--text);font-family:Inter,"Noto Sans Khmer","Khmer OS Battambang",system-ui,sans-serif;letter-spacing:.005em}
+[hidden]{display:none!important}
+button,input,textarea,select{font-family:inherit}
+button{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #e2c895;outline-offset:2px}
+.nav{height:66px;padding:0 clamp(16px,4vw,34px);background:rgba(10,9,8,.88);border-bottom:1px solid var(--border);backdrop-filter:blur(18px)}
+.logo{font-size:15px;letter-spacing:1.4px;color:#f4ead7}.logo span{color:#d6b879}
+.lang button{border:1px solid transparent;color:#b7ad9b}.lang button.active{border-color:var(--border);background:var(--gold-glow);color:#f1d9a9}
+.navlinks{background:rgba(15,14,12,.96);border:1px solid rgba(214,184,121,.28);box-shadow:0 -12px 36px rgba(0,0,0,.55);backdrop-filter:blur(20px)}
+.navlinks button{color:#938a7a;border-radius:12px}
+.navlinks button.active{background:linear-gradient(180deg,rgba(214,184,121,.18),rgba(214,184,121,.06));color:#f0d8a7}
+.nav-icon{filter:saturate(.72)}
+main{max-width:1120px;padding:clamp(22px,4vw,44px) clamp(14px,3vw,28px) 140px}
+.view{animation:sambathFade .28s ease both}
+@keyframes sambathFade{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{text-align:left;position:relative;overflow:hidden;padding:clamp(28px,6vw,72px) clamp(18px,5vw,56px);margin:4px 0 24px;border:1px solid rgba(214,184,121,.24);border-radius:28px;background:radial-gradient(ellipse at 88% 8%,rgba(192,151,83,.2),transparent 38%),linear-gradient(135deg,#211c14 0%,#15130f 48%,#100f0d 100%);box-shadow:var(--shadow)}
+.hero:after{content:"♫";position:absolute;right:5%;top:4%;font-size:clamp(100px,24vw,250px);line-height:1;color:rgba(214,184,121,.055);pointer-events:none}
+.badge{border:1px solid rgba(214,184,121,.38);background:rgba(214,184,121,.09);color:#e3c995;letter-spacing:1.8px;font-weight:800}
+h1{max-width:760px;font-size:clamp(34px,7vw,68px);line-height:1.08;letter-spacing:-1.5px;margin:20px 0 16px}
+h1 span{color:#e0c38b}
+.hero p{max-width:620px;margin:0;color:#c0b6a4;font-size:clamp(14px,2vw,17px);line-height:1.9}
+.primary,.cf-primary{background:linear-gradient(135deg,#e5cc98,#b28a51);color:#17130c;border:1px solid rgba(255,235,190,.5);border-radius:13px;padding:13px 19px;font-weight:850;box-shadow:0 8px 24px rgba(180,140,75,.18)}
+.primary:hover,.cf-primary:hover{box-shadow:0 10px 30px rgba(180,140,75,.28);filter:brightness(1.04)}
+.hero .primary{margin-top:25px}
+.small,.choice button,.creation-card,.cf-file{background:linear-gradient(145deg,#201d17,#15130f);border:1px solid rgba(214,184,121,.22);color:#e6dcc9;border-radius:12px}
+.small:hover,.choice button:hover,.creation-card:hover,.cf-file:hover{border-color:rgba(226,200,149,.65);background:#262116}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 38px}
+.card,.builder,.home-tool,.community-feed,.cf-compose,.cf-empty{background:linear-gradient(145deg,rgba(29,26,20,.96),rgba(17,16,13,.98));border:1px solid var(--border);border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.card{padding:22px;color:var(--text);text-align:left}
+button.card{width:100%;cursor:pointer}
+.card h3{color:#f0e4cf;font-size:17px}.card p{color:#b3a994;line-height:1.7}
+.card .icon{color:#d6b879}
+.section-title{margin:10px 0 18px}
+.section-title h2,.home-tool h2,.cf-head h2{color:#f2e8d6;font-size:clamp(22px,4vw,30px);letter-spacing:-.4px}
+.builder{padding:clamp(16px,3vw,28px)}
+label{color:#e2d6c2;font-weight:650;margin-bottom:8px}
+input,textarea,select{background:#0c0b09;border:1px solid rgba(214,184,121,.22);color:#f4eee3;border-radius:12px;padding:13px 14px;min-height:46px}
+textarea{line-height:1.8;min-height:150px}
+input::placeholder,textarea::placeholder{color:#766e60}
+input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3px rgba(214,184,121,.09)}
+.field{margin-top:18px}.row{gap:16px}
+.choice button{padding:10px 14px}.choice button.selected{background:rgba(214,184,121,.17);border-color:#d6b879;color:#f4dfb5}
+.generate{background:linear-gradient(120deg,#e8d2a2,#b68e55);color:#17130c;border:0;border-radius:14px;padding:16px;font-size:16px;letter-spacing:.2px}
+.creation-intro{padding:28px 12px 10px}.creation-intro h2{color:#f3e7d2;font-size:clamp(24px,5vw,38px)}
+.creation-intro p{color:#b9ad98;line-height:1.85}
+.creation-grid{max-width:900px;gap:14px;margin:24px auto 36px}
+.creation-card{min-height:168px;padding:22px;background:radial-gradient(circle at 90% 0,rgba(214,184,121,.11),transparent 48%),linear-gradient(145deg,#201c15,#12110e);border-color:rgba(214,184,121,.25);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.creation-card strong{color:#f0e2c9;font-size:16px}.creation-card span{color:#b6aa96;line-height:1.65}
+.creation-card .creation-icon{font-size:32px}
+#chooseCreation{padding-bottom:12px}
+.home-tool{padding:22px;margin:18px 0}
+.home-tool p,.note{color:#a99f8e;line-height:1.75}
+#communityFeed{margin-top:28px;padding:clamp(16px,3vw,26px)}
+.cf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.cf-kicker,.cf-tag{color:#d6b879;letter-spacing:1.6px;font-size:10px;font-weight:850}
+.cf-head p{color:#b5aa97;line-height:1.7}
+.cf-compose{padding:18px;background:rgba(8,8,7,.38)}
+.cf-empty{margin-top:18px;padding:28px;text-align:center;color:#b5aa97}
+#songs .section-title{align-items:center}
+.library-toolbar{background:#15130f;border:1px solid var(--border);padding:14px;border-radius:16px}
+#songsList .card,#songsList .library-song-card{background:linear-gradient(145deg,#211e17,#12110e)!important;border:1px solid var(--border)!important;border-radius:18px!important;color:#f1e7d6}
+.library-song-card.is-playing{border-color:#d6b879!important}
+.empty{border:1px dashed rgba(214,184,121,.35);background:rgba(214,184,121,.035);border-radius:18px;color:#b8ad9b;padding:40px 18px}
+#account .builder{overflow:hidden}
+.account-profile-shell,.account-profile-editor,.account .card{border-color:var(--border)}
+.account-profile-shell{background:#15130f;border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.account-profile-editor{background:#17150f;border:1px solid var(--border);border-radius:16px;padding:18px}
+.account-profile-identity h3{color:#f1e4cd}
+.account-profile-identity p,.account-profile-email{color:#b5aa97}
+.account-cover{background:radial-gradient(circle at 70% 20%,rgba(214,184,121,.38),transparent 40%),linear-gradient(120deg,#42331d,#17140f 70%)}
+.account-avatar{border-color:#d6b879;background:#201b12}
+.account .card{background:linear-gradient(145deg,#211d16,#14120e)}
+#miniPlayer{background:linear-gradient(145deg,#262116,#100f0d);border-color:rgba(214,184,121,.55)}
+#fullPlayer{background:radial-gradient(circle at 50% 12%,rgba(190,150,90,.15),transparent 40%),linear-gradient(160deg,#191714,#090908 80%)}
+.song-menu,.playing-queue{background:#12110e;border-color:rgba(214,184,121,.35)}
+.footer{color:#807766;border-color:var(--border)}
+#appUpdateNotice{background:#211b12!important;border-color:#b58a4c!important}
+@media(max-width:760px){
+ main{padding:18px 13px 132px}
+ .hero{padding:34px 22px;border-radius:22px}
+ .cards{grid-template-columns:1fr;gap:11px}
+ .cards .card{min-height:unset}
+ .creation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .creation-card{min-height:150px;padding:15px}
+ .row,.account{grid-template-columns:1fr}
+ .cf-head{flex-direction:column}
+ .nav{height:60px}
+ .navlinks{height:calc(70px + env(safe-area-inset-bottom));padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+ .navlinks button{min-width:0}
+}
+@media(max-width:390px){
+ .creation-grid{grid-template-columns:1fr}
+ .creation-card{min-height:125px}
+ .nav-label{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
