@@ -1865,6 +1865,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
     <div class="account-credit-box modern-credit-box">
       <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
       <div id="accountCreditBalance" class="credit-balance">— <span>Credits</span></div>
+      <div id="accountCreditBreakdown" class="note" aria-live="polite">Wallet balances will load after sign-in.</div>
       <div id="accountCreditStatus" class="note">សូម Login ដើម្បីមើល Credit Balance។</div>
       <div id="accountCreditPolicy" class="note">Credit ត្រូវកាត់តែពេល Backend បញ្ជាក់ការបង្កើតចម្រៀង។ ការងារដែលបរាជ័យត្រូវមានប្រតិបត្តិការ Refund ត្រឹមត្រូវ។</div>
     </div>
@@ -2739,6 +2740,54 @@ function showSignedOut() {
   const authStatus=document.getElementById("authStatus");if(authStatus)authStatus.hidden=false;
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=true;  
 }  
+async function loadAccountCreditWallet(session) {
+  const balance=document.getElementById("accountCreditBalance");
+  const status=document.getElementById("accountCreditStatus");
+  const breakdown=document.getElementById("accountCreditBreakdown");
+  if(!session?.access_token){if(status)status.textContent="សូម Login ដើម្បីមើល Credit Wallet។";return;}
+  if(status)status.textContent="កំពុងផ្ទុក Credit Wallet...";
+  if(breakdown)breakdown.textContent="";
+  try{
+    const response=await fetch(BACKEND_URL+"/api/v1/account/credits",{
+      headers:{Authorization:"Bearer "+session.access_token}
+    });
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok||data.ok!==true){
+      if(balance)balance.textContent="— Credits";
+      if(status)status.textContent=response.status===503
+        ?"Credit Wallet កំពុងរង់ចាំការរៀបចំ Database។ មិនទាន់មានការកាត់ Credit ទេ។"
+        :(data.error||"មិនអាចផ្ទុក Credit Wallet បានទេ។");
+      return;
+    }
+    const types=[
+      ["generation","បង្កើតចម្រៀង","Song Generation"],
+      ["download","ទាញយក MP3","Downloads"],
+      ["song_doctor","Song Doctor","Song Doctor"]
+    ];
+    const wallets=new Map((Array.isArray(data.wallets)?data.wallets:[]).map(item=>[item.credit_type,item]));
+    const total=types.reduce((sum,[key])=>{
+      const item=wallets.get(key);return sum+(item?Number(item.available_plan_balance||0)+Number(item.available_purchased_balance||0):0);
+    },0);
+    if(balance)balance.textContent=total.toLocaleString()+" Credits";
+    if(status)status.textContent="សមតុល្យខាងក្រោមបង្ហាញតាមប្រភេទសេវាដាច់ដោយឡែក។";
+    if(breakdown){
+      breakdown.replaceChildren(...types.map(([key,km,en])=>{
+        const item=wallets.get(key)||{};
+        const plan=Number(item.available_plan_balance||0);
+        const purchased=Number(item.available_purchased_balance||0);
+        const line=document.createElement("div");
+        line.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(212,175,115,.12)";
+        const label=document.createElement("span");label.textContent=getAppLanguage()==="en"?en:km;
+        const value=document.createElement("strong");value.textContent=(plan+purchased).toLocaleString()+" · Plan "+plan.toLocaleString()+" / Top-up "+purchased.toLocaleString();
+        line.append(label,value);return line;
+      }));
+    }
+  }catch(error){
+    console.warn("[ACCOUNT WALLET]",error);
+    if(status)status.textContent="មិនអាចភ្ជាប់ Credit Wallet បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }
+}
+
 async function refreshAuthState() {  
   if (!supabaseClient) {  
     setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");  
@@ -2774,7 +2823,8 @@ async function refreshAuthState() {
   const creditBalanceElement = document.getElementById("accountCreditBalance");
   const creditStatusElement = document.getElementById("accountCreditStatus");
   if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
-  if (creditStatusElement) creditStatusElement.textContent = "Credit ដែលអ្នកអាចប្រើសម្រាប់បង្កើតចម្រៀង។";
+  if (creditStatusElement) creditStatusElement.textContent = "កំពុងពិនិត្យសមតុល្យពី Credit Wallet របស់ Backend...";
+  await loadAccountCreditWallet(session);
   const accountNameElement = document.getElementById("accountDisplayName");
   const profileName = session.user.user_metadata?.full_name || "SAMBATH AI MUSIC MEMBER";
   const profileBio = session.user.user_metadata?.bio || "Your Story. Your Emotion. Your Music.";
