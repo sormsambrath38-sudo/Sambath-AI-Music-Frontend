@@ -81,7 +81,12 @@ const checks = [
   [html.includes("function updateSambathMediaSession()") && html.includes("navigator.mediaSession.metadata = new MediaMetadata") && html.includes('album: "SAMBATH AI MUSIC"'), "Android notification and lock-screen media metadata are published"],
   [html.includes('setActionHandler(action, handler)') && html.includes('nexttrack: () => playNextQueuedSong(true)') && html.includes('previoustrack: () =>'), "notification media controls support play, pause, previous and next"],
   [html.includes('miniAudio.addEventListener("play"') && html.includes('miniAudio.addEventListener("pause"') && html.includes('navigator.mediaSession.setPositionState'), "notification playback state and seek position stay synchronized"],
-  [html.includes('if (sambathQueue.length > 0) playNextQueuedSong(false, 0)'), "song completion automatically starts the first queued song"],
+  [html.includes('id="accountChangePassword"') && html.includes('supabaseClient.auth.updateUser({password})') && html.includes('supabaseClient.auth.resetPasswordForEmail'), "Account password update and reset use Supabase Auth"],
+  [html.includes('id="accountLangKm"') && html.includes('id="accountLangEn"') && html.includes('id="rightsPolicyRules"') && html.includes('const accountCopy='), "Account and Rights Policy switch between Khmer and English"],
+  [html.includes('id="accountPrivacyLimit"') && html.includes('Privacy controls and account-data deletion are not available here yet.'), "Privacy UI does not claim unimplemented controls"],
+  [html.includes('document.getElementById("refreshLibraryBtn")?.remove()'), "My Songs refresh button is removed"],
+  [html.includes('const top = miniPlayer.querySelector(".mini-player-top")') && html.includes('openFullPlayer();') && html.includes('event.key==="Enter"'), "Mini Player song area opens Full Player by tap or keyboard"],
+  [html.includes('if (sambathQueue.length > 0 && (!queueAutoNextElement || queueAutoNextElement.checked))'), "Auto Next respects the user's queue preference"],
   [manifest.name === "SAMBATH AI MUSIC", "PWA app name"],
   [capacitor.appId === "com.sambath.aimusic", "Android application ID"],
   [capacitor.webDir === "www", "Capacitor web directory"]
