@@ -15,6 +15,8 @@ This URL was selected from the existing project context, but it must be confirme
 
 The TWA will show browser UI until Digital Asset Links verification succeeds.
 
+**GitHub Pages project-site limitation:** this project currently uses a project-site URL under `/Sambath-AI-Music-Frontend/`. Digital Asset Links must be served from the origin root at `https://sormsambrath38-sudo.github.io/.well-known/assetlinks.json`, not from the repository subpath. This repository alone does not prove that the origin-root file can be hosted. Before release, use a verified custom domain mapped to this app or configure the account's root GitHub Pages site to serve the file. Do not claim verified full-screen TWA until a public HTTPS fetch of the exact origin-root file succeeds.
+
 ## Build a debug APK
 
 Run the GitHub Actions workflow named **SAMBATH AI MUSIC Android TWA** using Actions > Run workflow. The debug APK is uploaded as the `sambath-ai-music-debug-apk` artifact.
