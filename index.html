@@ -5633,9 +5633,15 @@ async function generateLyricsWithAI(){
 }
 async function reviewCurrentLyrics(){
  const lyrics=document.getElementById("lyrics").value.trim(),out=document.getElementById("lyricsGuideOutput");
- if(!lyrics){out.textContent="សូមបញ្ចូល Lyrics មុនពេលពិនិត្យ។";return;}
+ if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលពិនិត្យ។","Please enter lyrics before reviewing.");return;}
  const language=resolveCreateLanguage();
- out.textContent="⏳ Sambath AI កំពុងពិនិត្យអត្ថន័យ រចនាសម្ព័ន្ធ និងភាពasync function improveSongHook(){
+ out.textContent=assistantUiText("⏳ Sambath AI កំពុងពិនិត្យអត្ថន័យ រចនាសម្ព័ន្ធ និងភាពងាយស្រួលក្នុងការច្រៀង...","⏳ Sambath AI is reviewing meaning, structure and singability...");
+ try{
+  const report=await callSambathAI("review_lyrics",{lyrics,language});
+  out.textContent=report+"\n\n"+assistantUiText("✓ Review only: Lyrics របស់អ្នកមិនត្រូវបានកែប្រែទេ។","✓ Review only: your lyrics have not been changed.");
+ }catch(error){out.textContent=assistantUiText("មិនអាចពិនិត្យ Lyrics បានទេ៖ ","Could not review lyrics: ")+error.message;}
+}
+async function improveSongHook(){
  const lyrics=document.getElementById("lyrics").value.trim();
  const out=document.getElementById("hookImprovementOutput");
  if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនសិន។","Please enter your lyrics first.");return;}
@@ -5656,10 +5662,6 @@ async function buildVocalDirection(){
   const report=await callSambathAI("vocal_direction",{lyrics,language});
   out.textContent=report+"\n\n"+assistantUiText("✓ Vocal direction ជាការណែនាំជាអក្សរ។ ត្រូវសាកល្បងសំឡេងចម្រៀងពិត ដើម្បីវាយតម្លៃលទ្ធផល។","✓ This is text guidance only. Test generated audio to evaluate the actual singing result.");
  }catch(error){out.textContent=assistantUiText("មិនអាចបង្កើត Vocal Direction បានទេ៖ ","Could not create vocal direction: ")+error.message;}
-}
-rt=await callSambathAI("vocal_direction",{lyrics,language});
-  out.textContent=report+"\n\n✓ Vocal direction ជាការណែនាំជាអក្សរ។ ត្រូវសាកល្បងសំឡេងចម្រៀងពិត ដើម្បីវាយតម្លៃលទ្ធផល។";
- }catch(error){out.textContent="មិនអាចបង្កើត Vocal Direction បានទេ៖ "+error.message;}
 }
 document.getElementById("applyLyricsDraftButton")?.addEventListener("click",applyPendingLyricsDraft);
 document.getElementById("discardLyricsDraftButton")?.addEventListener("click",discardPendingLyricsDraft);
