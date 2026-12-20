@@ -1978,19 +1978,20 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
           <label><input id="adminCostGenerationEnabled" type="checkbox"> Enable</label>
           <button type="button" class="small" onclick="saveAdminCreditCost('generation')">Save</button>
         </div>
-        <div data-credit-cost="download" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <strong style="flex:1;min-width:120px">MP3 Download</strong>
-          <input id="adminCostDownload" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
-          <label><input id="adminCostDownloadEnabled" type="checkbox"> Enable</label>
-          <button type="button" class="small" onclick="saveAdminCreditCost('download')">Save</button>
+        <div data-credit-cost="download" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:.55">
+          <strong style="flex:1;min-width:120px">MP3 Download · Coming soon</strong>
+          <input id="adminCostDownload" type="number" min="1" step="1" placeholder="Not active" style="width:105px" disabled>
+          <label><input id="adminCostDownloadEnabled" type="checkbox" disabled> Enable</label>
+          <button type="button" class="small" disabled>Not active</button>
         </div>
-        <div data-credit-cost="song_doctor" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <strong style="flex:1;min-width:120px">Song Doctor</strong>
-          <input id="adminCostDoctor" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
-          <label><input id="adminCostDoctorEnabled" type="checkbox"> Enable</label>
-          <button type="button" class="small" onclick="saveAdminCreditCost('song_doctor')">Save</button>
+        <div data-credit-cost="song_doctor" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:.55">
+          <strong style="flex:1;min-width:120px">Song Doctor · Coming soon</strong>
+          <input id="adminCostDoctor" type="number" min="1" step="1" placeholder="Not active" style="width:105px" disabled>
+          <label><input id="adminCostDoctorEnabled" type="checkbox" disabled> Enable</label>
+          <button type="button" class="small" disabled>Not active</button>
         </div>
       </div>
+      <p class="note">Only Song Generation currently has a complete wallet charge/refund flow. Download and Song Doctor remain free and cannot be configured for Credit charges yet.</p>
       <button type="button" class="small" id="loadAdminCreditCosts" style="margin-top:10px">↻ Refresh Credit Costs</button>
       <p id="adminCreditCostStatus" class="note" aria-live="polite">Login as Owner/Admin to load cost settings.</p>
     </section>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
