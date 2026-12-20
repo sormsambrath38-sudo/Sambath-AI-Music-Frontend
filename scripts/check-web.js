@@ -31,6 +31,11 @@ const checks = [
   [html.includes('id="saveAccountProfile"'), "account profile save action"],
   [html.includes('id="createBackButton"'), "localized Create Studio back button"],
   [html.includes('id="vocalLanguage"'), "song vocal language selector"],
+  [html.includes('id="lyricsDraftReview"'), "non-destructive AI lyrics draft review panel"],
+  [html.includes('id="applyLyricsDraftButton"'), "explicit AI draft apply action"],
+  [html.includes('id="reviewLyricsButton"'), "AI lyrics review action"],
+  [html.includes('function detectCreateLanguage(text)'), "script-based multilingual language detection"],
+  [html.includes('value="Arabic">العربية'), "expanded international singing-language options"],
   [html.includes('SAMBATH AI MUSIC — Create Studio bilingual UI'), "Create Studio bilingual localization"],
   [html.includes('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>'), "Supabase client loaded as external script"],
 
