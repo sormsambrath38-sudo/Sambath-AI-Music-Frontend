@@ -6091,45 +6091,116 @@ async function runSongDoctor(){
   runSongDoctorLocal();
  }
 }
-function previewCommunityPost(){
-  const text=document.getElementById("cfPostText")?.value.trim()||"";
-  const visibility=document.getElementById("cfVisibility")?.value||"public";
-  const preview=document.getElementById("cfPreview"),status=document.getElementById("cfStatus");
-  if(!preview||!status)return;
-  if(!text){status.textContent="សូមសរសេរអ្វីមួយមុន Preview។";return;}
-  const displayName=document.getElementById("accountDisplayName")?.textContent.trim()||"SAMBATH AI MUSIC MEMBER";
-  const accountAvatar=document.getElementById("accountAvatar");
-  const accountAvatarImage=document.getElementById("accountAvatarImage");
-  const avatarUrl=accountAvatar?.classList.contains("has-image")?accountAvatarImage?.src:"";
-  const firstCharacter=Array.from(displayName.trim())[0]||"♫";
-  preview.replaceChildren();
-  const card=document.createElement("article");card.className="cf-post";
-  const header=document.createElement("div");header.className="cf-post-head";
-  const avatar=document.createElement("div");avatar.className="cf-avatar";
-  if(avatarUrl){
-    const img=document.createElement("img");img.src=avatarUrl;img.alt="Profile photo of "+displayName;
-    img.onerror=()=>{avatar.replaceChildren(document.createTextNode(firstCharacter));};
-    avatar.appendChild(img);
-  }else{avatar.textContent=firstCharacter;}
-  const who=document.createElement("div");who.className="cf-who";
-  const name=document.createElement("b");name.textContent=displayName;
-  const meta=document.createElement("small");meta.textContent=(visibility==="public"?"🌍 Public":"🔒 Private")+" · Preview only";
-  who.append(name,meta);header.append(avatar,who);
-  const content=document.createElement("p");content.className="cf-content";content.textContent=text;
-  const label=document.createElement("span");label.className="cf-preview-label";label.textContent="POST PREVIEW · NOT PUBLISHED";
-  const note=document.createElement("p");note.className="note";note.textContent="នេះគ្រាន់តែជា Preview ក្នុង Browser ប៉ុណ្ណោះ។ មិនទាន់បានរក្សាទុក ឬផ្សព្វផ្សាយទៅអ្នកប្រើប្រាស់ផ្សេងទេ។";
-  card.append(header,content,label,note);preview.replaceChildren(card);
-  const composerAvatar=document.getElementById("cfComposerAvatar"),composerName=document.getElementById("cfComposerName");
-  if(composerName)composerName.textContent=displayName;
-  if(composerAvatar){
-    composerAvatar.replaceChildren();
-    if(avatarUrl){const img=document.createElement("img");img.className="cf-avatar-photo";img.src=avatarUrl;img.alt="";img.onerror=()=>{composerAvatar.textContent=firstCharacter;};composerAvatar.appendChild(img);}
-    else composerAvatar.textContent=firstCharacter;
-  }
-  status.textContent="បានបង្កើត Post Preview ប៉ុណ្ណោះ។ Community Feed មិនទាន់ភ្ជាប់ Backend ទេ។";
+async function communityRequest(path, options={}){
+  if(!supabaseClient) throw new Error("សូម Login ជាមុនសិន / Please sign in first.");
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(!session?.access_token) throw new Error("Login session expired. Please sign in again.");
+  const response=await fetch(BACKEND_URL+path,{
+    ...options,
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,...(options.headers||{})}
+  });
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok||data.ok!==true)throw new Error(data.error||"Community request failed ("+response.status+").");
+  return data;
 }
-function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});}
-function communityPhotoNotice(){document.getElementById("cfStatus").textContent="ការបង្ហោះរូបភាព/វីដេអូ នឹងត្រូវការការភ្ជាប់ Storage និងការកំណត់សុវត្ថិភាពជាមុនសិន។";}
+function communityStatus(message,isError=false){
+  const el=document.getElementById("cfStatus");if(el){el.textContent=message;el.style.color=isError?"#e9a3a3":"#c6a36c";}
+}
+function communityNode(tag,cls,text){
+  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+}
+async function loadCommunityFeed(){
+  const root=document.getElementById("cfPreview");if(!root)return;
+  root.replaceChildren(communityNode("div","cf-loading","Loading Community Feed… / កំពុងទាញយក Feed…"));
+  try{
+    const data=await communityRequest("/api/v1/community/posts?limit=20");
+    root.replaceChildren();
+    if(!data.posts?.length){root.append(communityNode("div","cf-empty","🎼\n\nNo posts yet. Be the first to share your music!\nមិនទាន់មាន Post ទេ។ អ្នកអាចចែករំលែកមុនគេ!"));return;}
+    data.posts.forEach(post=>root.append(renderCommunityPost(post)));
+  }catch(error){root.replaceChildren(communityNode("div","cf-error",error.message));}
+}
+function renderCommunityPost(post){
+  const card=communityNode("article","cf-post");card.dataset.postId=post.id;
+  const head=communityNode("div","cf-post-head"),avatar=communityNode("div","cf-avatar",(post.author_display_name||"♫").trim().charAt(0).toUpperCase());
+  const who=communityNode("div","cf-who"),name=communityNode("b","",post.author_display_name||"SAMBATH AI MUSIC MEMBER");
+  const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
+  who.append(name,meta);head.append(avatar,who);
+  if(post.user_id===communityCurrentUserId){
+    const menu=communityNode("button","cf-menu","⋯");menu.type="button";menu.setAttribute("aria-label","Post options");
+    menu.addEventListener("click",()=>communityPostMenu(post));head.append(menu);
+  }else{
+    const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
+    report.addEventListener("click",()=>reportCommunityPost(post.id));head.append(report);
+  }
+  const content=communityNode("p","cf-content",post.body);
+  card.append(head,content);
+  if(post.song_task_id)card.append(communityNode("div","cf-song","🎵 Shared song · "+post.song_task_id));
+  const counts=communityNode("div","cf-counts",(post.like_count||0)+" Likes · "+(post.comment_count||0)+" Comments");
+  const actions=communityNode("div","cf-actions");
+  const like=communityNode("button",post.is_liked?"active":"",post.is_liked?"♥ Liked":"♡ Like");like.type="button";
+  like.addEventListener("click",async()=>{like.disabled=true;try{const r=await communityRequest("/api/v1/community/posts/"+post.id+"/like",{method:"PUT",body:JSON.stringify({is_liked:!post.is_liked})});post.is_liked=r.is_liked;post.like_count=r.like_count;like.textContent=post.is_liked?"♥ Liked":"♡ Like";like.classList.toggle("active",post.is_liked);counts.textContent=post.like_count+" Likes · "+(post.comment_count||0)+" Comments";}catch(e){communityStatus(e.message,true);}finally{like.disabled=false;}});
+  const commentsBtn=communityNode("button","","💬 Comment");commentsBtn.type="button";
+  actions.append(like,commentsBtn);card.append(counts,actions);
+  const comments=communityNode("div","cf-comments");comments.hidden=true;card.append(comments);
+  commentsBtn.addEventListener("click",async()=>{comments.hidden=!comments.hidden;if(!comments.hidden)await loadCommunityComments(post.id,comments);});
+  return card;
+}
+async function loadCommunityComments(postId,container){
+  container.replaceChildren(communityNode("div","cf-loading","Loading comments…"));
+  try{
+    const data=await communityRequest("/api/v1/community/posts/"+postId+"/comments");
+    container.replaceChildren();
+    (data.comments||[]).forEach(comment=>{
+      const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
+      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title="Delete comment";del.addEventListener("click",async()=>{if(!confirm("Delete this comment?"))return;try{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}});item.append(del);}
+      container.append(item);
+    });
+    const row=communityNode("div","cf-comment-row"),input=communityNode("input","cf-comment-input");input.placeholder="Write a comment…";
+    const send=communityNode("button","","Send");send.type="button";
+    send.addEventListener("click",async()=>{const body=input.value.trim();if(!body)return;send.disabled=true;try{await communityRequest("/api/v1/community/posts/"+postId+"/comments",{method:"POST",body:JSON.stringify({body})});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}finally{send.disabled=false;}});
+    row.append(input,send);container.append(row);
+  }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
+}
+function communityPostMenu(post){
+  const action=prompt("Type EDIT to edit or DELETE to remove this post.");
+  if(!action)return;
+  if(action.toUpperCase()==="EDIT"){
+    const body=prompt("Edit your post:",post.body);if(body===null)return;
+    communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body})}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
+  }else if(action.toUpperCase()==="DELETE"){
+    if(confirm("Delete this post?"))communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
+  }
+}
+async function reportCommunityPost(postId){
+  const reason=prompt("Report reason: spam, harassment, hate, sexual, violence, copyright, other","other");
+  if(!reason)return;
+  try{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason:reason.toLowerCase()})});communityStatus("Report submitted. Thank you for helping keep the community safe.");}
+  catch(e){communityStatus(e.message,true);}
+}
+let communityCurrentUserId=null;
+async function previewCommunityPost(){
+  const input=document.getElementById("cfPostText"),text=input?.value.trim()||"";
+  const visibility=document.getElementById("cfVisibility")?.value||"public";
+  if(!text){communityStatus("សូមសរសេរអ្វីមួយមុន Publish / Write a post first.",true);return;}
+  const button=document.querySelector('#communityFeed button[onclick="previewCommunityPost()"]');
+  if(button)button.disabled=true;
+  communityStatus("Publishing… / កំពុងបង្ហោះ…");
+  try{
+    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility})});
+    input.value="";communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
+    await loadCommunityFeed();
+  }catch(error){communityStatus(error.message,true);}
+  finally{if(button)button.disabled=false;}
+}
+function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus("Choose your song in My Songs. Song attachment selection is coming next.");}
+function communityPhotoNotice(){communityStatus("Photo/video upload is not enabled yet. Text posts and song references are supported first. / ការបង្ហោះរូបភាព និងវីដេអូមិនទាន់បើកទេ។",true);}
+async function initCommunityFeed(){
+  if(!supabaseClient)return;
+  try{const {data:{session}}=await supabaseClient.auth.getSession();communityCurrentUserId=session?.user?.id||null;if(session)await loadCommunityFeed();}
+  catch(error){communityStatus(error.message,true);}
+}
+if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,session)=>{communityCurrentUserId=session?.user?.id||null;if(session)setTimeout(loadCommunityFeed,0);});
+
 document.addEventListener("DOMContentLoaded", applyAppLanguage);
 applyAppLanguage();
 
