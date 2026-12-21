@@ -3623,7 +3623,8 @@ if (miniPlayerCloseButton) {
       miniAudioObjectUrl = null;  
     }  
   
-    currentMiniJob = null;  
+    currentMiniJob = null;
+    try { localStorage.removeItem(SAMBATH_PLAYBACK_STATE_KEY); } catch (_) {}  
     miniIsSeeking = false;  
   
     const player = document.getElementById("miniPlayer");  
@@ -3910,6 +3911,7 @@ async function loadSongs() {
       const resumeAt = getSambathPlaybackResumeTime(currentJob.task_id);
       if (resumeAt > 0) {
         await new Promise(resolve => {
+          if (miniAudio.readyState >= 1) return resolve();
           const done = () => resolve();
           miniAudio.addEventListener("loadedmetadata", done, { once: true });
           miniAudio.addEventListener("error", done, { once: true });
