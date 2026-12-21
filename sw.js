@@ -1,8 +1,9 @@
-const CACHE_NAME = "sambath-ai-music-v8";
+const CACHE_NAME = "sambath-ai-music-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./icons/app-icon.svg",
   "./icons/icon-192.svg",
   "./icons/icon-512.svg"
 ];
@@ -15,11 +16,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith("sambath-ai-music-") && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key.startsWith("sambath-ai-music-") && key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
@@ -43,8 +40,5 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-
-  event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
-  );
+  event.respondWith(caches.match(request).then((cached) => cached || fetch(request)));
 });

@@ -1,27 +1,19 @@
 {
   "id": "./",
   "name": "SAMBATH AI MUSIC",
-  "short_name": "SAMBATH AI",
+  "short_name": "SAMBATH",
   "description": "Khmer-first AI music creation studio. Your Story. Your Emotion. Your Music.",
   "lang": "km",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090908",
-  "theme_color": "#090908",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "categories": ["music", "entertainment", "productivity"],
   "icons": [
-    {
-      "src": "./icons/icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    {"src": "./icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable"}
   ]
 }

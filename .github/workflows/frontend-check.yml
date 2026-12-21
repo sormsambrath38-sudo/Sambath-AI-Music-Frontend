@@ -7,16 +7,18 @@ on:
       - 'feat/**'
       - 'fix/**'
       - 'release/**'
+      - 'test/**'
   pull_request:
     branches:
       - main
       - 'feat/**'
       - 'fix/**'
       - 'release/**'
+      - 'test/**'
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,10 +36,21 @@ jobs:
             .map(match => match[1])
             .filter(source => source.trim().length > 0);
           if (!scripts.length) throw new Error('No inline scripts found.');
-          scripts.forEach((source, index) => new vm.Script(source, { filename: `inline-script-${index + 1}.js` }));
-          console.log(`Validated ${scripts.length} inline JavaScript blocks.`);
+          scripts.forEach((source, index) => new vm.Script(source, { filename: 'inline-script-' + (index + 1) + '.js' }));
+          console.log('Validated ' + scripts.length + ' inline JavaScript blocks.');
           NODE
       - name: Check service worker syntax
         run: node --check sw.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8')); console.log('Manifest JSON is valid.')"
+
+      - name: Smoke-test navigation targets
+        run: node tests/frontend-navigation-smoke.test.js
+      - name: Contract-test feature controls and API wiring
+        run: node tests/feature-api-contract.test.js
+      - name: Install Playwright browser test dependency
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run real browser navigation tests
+        run: node tests/browser-navigation.test.js
