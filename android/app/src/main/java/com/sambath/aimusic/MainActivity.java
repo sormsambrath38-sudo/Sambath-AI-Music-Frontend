@@ -213,6 +213,7 @@ public final class MainActivity extends ComponentActivity {
                     try { output.close(); } catch (Exception ignored) { }
                 }
             }
+        }
 
         @JavascriptInterface
         public boolean shareBase64(String requestedName, String mimeType, String encoded) {
@@ -254,7 +255,6 @@ public final class MainActivity extends ComponentActivity {
                         "មិនអាចរៀបចំបទចម្រៀងសម្រាប់ចែករំលែកបានទេ។", Toast.LENGTH_LONG).show());
                 return false;
             }
-        }
         }
     }
 
