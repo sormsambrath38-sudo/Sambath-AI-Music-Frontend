@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#080807" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#8F7447" android:strokeWidth="1.1"
-        android:pathData="M10,2h88q8,0 8,8v88q0,8 -8,8h-88q-8,0 -8,-8v-88q0,-8 8,-8z"/>
-    <path android:fillColor="#D8BD7E"
-        android:pathData="M43,17h14v37c4,-2.5 8,-3.8 12,-2.8 6,1.2 9,5.5 9,11 0,7.5 -6.2,13.8 -14.2,13.8 -8.2,0 -14,-5.5 -14,-13V31l-7.8,2.4v22c3.5,-2 7.5,-2.8 11.3,-2 6,1.2 10,5.5 10,11 0,7.5 -6.3,13.8 -14.5,13.8 -8.3,0 -14.2,-5.5 -14.2,-13V20z"/>
-    <path android:fillColor="#D8BD7E"
-        android:pathData="M34,68c-7,0 -12,4.8 -12,10.3 0,5.5 5,9.7 12,9.7 7,0 12,-4.2 12,-9.7C46,72.8 41,68 34,68z M61,68c-7,0 -12,4.8 -12,10.3 0,5.5 5,9.7 12,9.7 7,0 12,-4.2 12,-9.7C73,72.8 68,68 61,68z"/>
-    <path android:fillColor="#D8BD7E" android:pathData="M31,94h46v1.8h-46z"/>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#080807"
+        android:pathData="M18,2h72a16,16 0,0 1,16 16v72a16,16 0,0 1,-16 16h-72a16,16 0,0 1,-16 -16v-72a16,16 0,0 1,16 -16z"/>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8F7447"
+        android:strokeWidth="1.1"
+        android:pathData="M18,2h72a16,16 0,0 1,16 16v72a16,16 0,0 1,-16 16h-72a16,16 0,0 1,-16 -16v-72a16,16 0,0 1,16 -16z"/>
+    <!-- Centered, joined double-note mark matching the original black-and-gold app icon. -->
+    <path
+        android:fillColor="#D8BD7E"
+        android:pathData="M39,17h17v43c4,-3 8,-4 12,-3 7,1 11,6 11,13 0,9 -7,16 -16,16 -9,0 -16,-6 -16,-15V34l-8,2z"/>
+    <path
+        android:fillColor="#D8BD7E"
+        android:pathData="M39,17h17v42c-4,-2 -8,-2 -12,0V34l-8,2z"/>
+    <path
+        android:fillColor="#D8BD7E"
+        android:pathData="M39,67c-8,0 -14,5 -14,12 0,7 6,12 14,12 8,0 14,-5 14,-12 0,-7 -6,-12 -14,-12z"/>
+    <!-- Small SAMBATH wordmark, rendered as vector strokes for launcher compatibility. -->
+    <path android:fillColor="#00000000" android:strokeColor="#D8BD7E" android:strokeWidth="1.35" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,96c-2,-2 -1,-4 2,-4h3c3,0 4,2 2,4h-4c-3,0 -3,3 0,3h4 M39,99l3,-7 3,7m-5,-3h4 M49,99v-7l4,5 4,-5v7 M62,92v7m0,-7h4c3,0 3,4 0,4h-4m4,0c3,0 3,3 0,3h-4 M74,92h7m-3.5,0v7 M85,92v7m0,-7h7m-3.5,0v7"/>
 </vector>
