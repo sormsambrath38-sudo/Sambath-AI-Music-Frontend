@@ -6842,7 +6842,7 @@ async function communityRequest(path, options={}){
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,...(options.headers||{})}
   });
   let data={};try{data=await response.json();}catch{}
-  if(!response.ok||data.ok!==true)throw new Error(data.error||"Community request failed ("+response.status+").");
+  if(!response.ok||data.ok!==true){const error=new Error(data.error||"Community request failed ("+response.status+").");error.status=response.status;throw error;}
   return data;
 }
 function communityStatus(message,isError=false){
