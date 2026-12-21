@@ -6083,7 +6083,7 @@ if (songMenuCloseButton) {
     const songMenuShareButton =
   document.getElementById("songMenuShare");
 
-async async function resolveSelectedSongAudioUrl(song, session) {
+async function resolveSelectedSongAudioUrl(song, session) {
   if (!song?.task_id || !session?.access_token) throw new Error("សូម Login និងជ្រើសបទចម្រៀងជាមុនសិន។");
   if (song.audio_url) return song.audio_url;
   const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}`,{headers:{Authorization:`Bearer ${session.access_token}`}});
