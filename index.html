@@ -8137,7 +8137,7 @@ async function previewCommunityPost(){
     let postId=pendingCommunityMediaPostId;
     if(!postId){
       communityStatus(getAppLanguage()==="en"?"Publishing post…":"កំពុងបង្ហោះ Post…");
-      const created=await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:body||"",visibility})});
+      const created=await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:body||"",visibility,media_pending:Boolean(selectedCommunityMediaFile)})});
       postId=created.post.id;
       pendingCommunityMediaPostId=selectedCommunityMediaFile?postId:null;
       input.value="";
