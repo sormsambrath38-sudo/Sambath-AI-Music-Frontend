@@ -1539,47 +1539,37 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </style>
 
 
-<style id="sambath-mobile-navigation-final-v2">
-/* One fixed five-tab navigation row on every mobile viewport. */
+<style id="sambath-mobile-navigation-final-v3">
+/* Stable five-tab dock: no transforms, animations, or competing four-column rules. */
 #appBottomNavigation.navlinks{
-  position:fixed!important;
-  inset-inline:0!important;
-  inset-block-start:auto!important;
-  inset-block-end:0!important;
-  width:100%!important;
-  max-width:760px!important;
-  margin-inline:auto!important;
-  display:grid!important;
-  grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  grid-auto-flow:column!important;
-  grid-auto-columns:minmax(0,1fr)!important;
-  flex-wrap:nowrap!important;
-  align-items:stretch!important;
-  box-sizing:border-box!important;
-  z-index:2147483000!important;
-  transform:none!important;
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+ width:100%!important;max-width:760px!important;margin:0 auto!important;
+ height:calc(76px + env(safe-area-inset-bottom,0px))!important;
+ min-height:calc(76px + env(safe-area-inset-bottom,0px))!important;
+ padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important;
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;gap:4px!important;align-items:stretch!important;
+ box-sizing:border-box!important;border-radius:16px 16px 0 0!important;
+ z-index:2147483000!important;transform:none!important;-webkit-transform:none!important;
+ transition:none!important;animation:none!important;will-change:auto!important;contain:none!important;
 }
 #appBottomNavigation.navlinks>button{
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  min-height:66px!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:none!important;min-height:60px!important;
+ padding:6px 2px!important;margin:0!important;transform:none!important;-webkit-transform:none!important;
+ transition:none!important;animation:none!important;white-space:nowrap!important;overflow:hidden!important;
 }
-#appBottomNavigation .nav-icon,#appBottomNavigation .nav-label{pointer-events:none}
-#appBottomNavigation .nav-label{font-size:clamp(9px,2.8vw,12px)!important;white-space:nowrap!important}
+#appBottomNavigation .nav-icon{font-size:20px!important;line-height:1.15!important}
+#appBottomNavigation .nav-label{font-size:clamp(9px,2.8vw,12px)!important;line-height:1.2!important;white-space:nowrap!important}
+#appBottomNavigation button:active{transform:none!important}
+#miniPlayer[hidden]{display:none!important}
 @media(max-width:720px){
-  #appBottomNavigation.navlinks{left:0!important;right:0!important;max-width:none!important;border-radius:16px 16px 0 0!important}
-  main{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
+ #appBottomNavigation.navlinks{max-width:none!important}
+ main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+ #miniPlayer{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 }
-@media(min-width:721px){
-  #appBottomNavigation.navlinks{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
-}
+@media(prefers-reduced-motion:reduce){#appBottomNavigation,#appBottomNavigation *{transition:none!important;animation:none!important}}
+</style>
 </style>
 
 </head>  
@@ -4899,19 +4889,18 @@ function openFullPlayer() {
   if (!fullPlayer || !currentMiniJob) return;
   updateFullPlayerInfo();
   updateFullPlayerProgress();
+  if (miniPlayer) miniPlayer.hidden = true;
   fullPlayer.classList.add("active");
   fullPlayer.setAttribute("aria-hidden", "false");
   loadFullPlayerLyricsData();
-}  
-  
-// Close Full Player without stopping music  
-function closeFullPlayer() {  
-  if (!fullPlayer) return;  
-  
-  fullPlayer.classList.remove("active");  
-  fullPlayer.setAttribute("aria-hidden", "true");  
-}  
-  
+}
+
+function closeFullPlayer() {
+  if (!fullPlayer) return;
+  fullPlayer.classList.remove("active");
+  fullPlayer.setAttribute("aria-hidden", "true");
+  if (miniPlayer && currentMiniJob) miniPlayer.hidden = false;
+}
 // One keyboard-accessible tap target opens Full Player.
 if (miniPlayer) {
   const top = miniPlayer.querySelector(".mini-player-top");
