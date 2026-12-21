@@ -8217,6 +8217,78 @@ apply=function(lang){
  set("#downloadStudioStart",d.downloadSelected);
 };
 
+const applyBaseAccountLanguage = apply;
+apply = function(lang) {
+ applyBaseAccountLanguage(lang);
+ const words = lang === "en" ? {
+  companionTitle:"💭 AI Companion", blueprintTitle:"🎼 Song Blueprint", doctorTitle:"🩺 Sambath Song Doctor",
+  communityTitle:"Community Feed", postPreview:"POST PREVIEW",
+  editSong:"EDIT SONG", lyrics:"Lyrics", songDescription:"Song Description", synced:"Synced", saveChanges:"💾 Save Changes", cancel:"Cancel",
+  versionHistory:"VERSION HISTORY", noVersionHistory:"No version history loaded.",
+  remasterTitle:"✨ SAMBATH REMASTER", remasterHelp:"Enhance an existing song while keeping the original MP3 unchanged. The result is exported as WAV 16-bit PCM.",
+  masteringProfile:"Mastering Profile", remasterReady:"Choose a profile, then press Start Remaster.",
+  remasterStart:"✨ Start Remaster · Export WAV",
+  remasterNote:"Note: This is browser-based audio enhancement, not AI stem separation or professional mastering. Please listen to the result before distribution.",
+  syncHint:"Sync lyrics once to make each line follow the actual song playback.",
+  syncStart:"♫ Sync Lyrics", syncMark:"Mark Next Line", syncFinish:"Save Sync", syncCancel:"Cancel", syncNeeded:"Sync needed",
+  downloadDescriptions:["Keep the original audio format unchanged","Convert for audio editing · 16-bit PCM","Download an MP3 copy with song metadata","Coming soon · Requires a music-video renderer"]
+ } : {
+  companionTitle:"💭 ជំនួយការគំនិត", blueprintTitle:"🎼 គម្រោងចម្រៀង", doctorTitle:"🩺 Sambath Song Doctor",
+  communityTitle:"សហគមន៍ចម្រៀង", postPreview:"មើល Post ជាមុន",
+  editSong:"កែសម្រួលបទចម្រៀង", lyrics:"អត្ថបទចម្រៀង", songDescription:"ការពិពណ៌នាបទចម្រៀង", synced:"បាន Sync", saveChanges:"💾 រក្សាទុកការកែប្រែ", cancel:"បោះបង់",
+  versionHistory:"ប្រវត្តិកំណែ", noVersionHistory:"មិនទាន់មានប្រវត្តិកំណែទេ។",
+  remasterTitle:"✨ SAMBATH REMASTER", remasterHelp:"កែលម្អសំឡេងបទចម្រៀងដែលមានស្រាប់ ដោយរក្សា Original MP3 ដដែល។ លទ្ធផលនឹងទាញយកជា WAV 16-bit PCM។",
+  masteringProfile:"កម្រិតកែសំឡេង", remasterReady:"ជ្រើស Profile រួចចុច Start Remaster។",
+  remasterStart:"✨ ចាប់ផ្ដើម Remaster · ទាញយក WAV",
+  remasterNote:"ចំណាំ៖ នេះជាការកែលម្អសំឡេងក្នុង Browser មិនមែន AI Stem Separation ឬ Professional Mastering ទេ។ សូមសាកស្ដាប់លទ្ធផលមុនចែកចាយ។",
+  syncHint:"Sync Lyrics ម្ដង ដើម្បីឱ្យបន្ទាត់នីមួយៗដើរតាមពេលវេលាចម្រៀង។",
+  syncStart:"♫ Sync Lyrics", syncMark:"សម្គាល់បន្ទាត់បន្ទាប់", syncFinish:"រក្សាទុក Sync", syncCancel:"បោះបង់", syncNeeded:"មិនទាន់ Sync",
+  downloadDescriptions:["រក្សាទម្រង់សំឡេងដើមដោយមិនកែប្រែ","បម្លែងសម្រាប់កែសម្រួលសំឡេង · 16-bit PCM","ទាញយក MP3 Copy ដែលមានព័ត៌មានបទចម្រៀង","កំពុងរៀបចំ · ត្រូវការប្រព័ន្ធបង្កើតវីដេអូចម្រៀង"]
+ };
+ const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
+ set("#homeCompanion h2",words.companionTitle);
+ set("#homeBlueprint h2",words.blueprintTitle);
+ set("#homeDoctor h2",words.doctorTitle);
+ set("#communityFeed .cf-head h2",words.communityTitle);
+ set("#communityFeed .cf-tag",words.postPreview);
+ set("#songMetadataEditorTitle",words.editSong);
+ const metadataLabel=document.getElementById("songMetadataEditorLabel");
+ if(metadataLabel){
+  const currentLabel=metadataLabel.textContent.trim().toLowerCase();
+  if(currentLabel==="lyrics"||currentLabel==="អត្ថបទចម្រៀង")metadataLabel.textContent=words.lyrics;
+  else if(currentLabel.includes("description")||currentLabel.includes("ពិពណ៌នា"))metadataLabel.textContent=words.songDescription;
+ }
+ const metadataInput=document.getElementById("songMetadataEditorInput");
+ if(metadataInput)metadataInput.placeholder=metadataLabel&&metadataLabel.textContent===words.songDescription
+  ?(lang==="en"?"Enter song description...":"បញ្ចូលការពិពណ៌នាបទចម្រៀង...")
+  :(lang==="en"?"Enter lyrics...":"បញ្ចូលអត្ថបទចម្រៀង...");
+ set("#songMetadataEditorSave",words.saveChanges);
+ set("#songMetadataEditorCancel",words.cancel);
+ set("#songVersionHistory .song-menu-header h3",words.versionHistory);
+ const versionPlaceholder=document.querySelector("#songVersionHistoryContent .note");
+ if(versionPlaceholder&&/no version history loaded|មិនទាន់មានប្រវត្តិកំណែ/i.test(versionPlaceholder.textContent))versionPlaceholder.textContent=words.noVersionHistory;
+ set("#sambathRemasterPanel .song-menu-header h3",words.remasterTitle);
+ const remasterNotes=document.querySelectorAll("#sambathRemasterPanel > p.note");
+ if(remasterNotes[0])remasterNotes[0].textContent=words.remasterHelp;
+ if(remasterNotes[1])remasterNotes[1].textContent=words.remasterNote;
+ set('label[for="sambathRemasterPreset"]',words.masteringProfile);
+ const remasterOptions=document.querySelectorAll("#sambathRemasterPreset option");
+ ["Balanced · Natural","Vocal Clarity · Clear Voice","Warm · Smooth"].forEach((value,index)=>{if(remasterOptions[index])remasterOptions[index].textContent=lang==="en"?value:["សមតុល្យ · ធម្មជាតិ","សំឡេងច្រៀងច្បាស់ · ច្បាស់ល្អ","កក់ក្ដៅ · ទន់ភ្លន់"][index];});
+ const remasterStatus=document.getElementById("sambathRemasterStatus");
+ if(remasterStatus&&/ជ្រើស profile រួចចុច start remaster|choose a profile, then press start remaster/i.test(remasterStatus.textContent))remasterStatus.textContent=words.remasterReady;
+ set("#sambathRemasterStart",words.remasterStart);
+ set("#fullPlayerSyncStart",words.syncStart);
+ set("#fullPlayerSyncMark",words.syncMark);
+ set("#fullPlayerSyncFinish",words.syncFinish);
+ set("#fullPlayerSyncCancel",words.syncCancel);
+ const syncState=document.getElementById("fullPlayerLanguage");
+ if(syncState){
+  const state=syncState.textContent.trim().toLowerCase();
+  if(state==="មិនទាន់ sync"||state==="sync needed")syncState.textContent=words.syncNeeded;
+  else if(state==="synced"||state==="បាន sync")syncState.textContent=words.synced;
+ }
+ document.querySelectorAll("#songDownloadStudio .download-format-option small").forEach((el,index)=>{if(words.downloadDescriptions[index])el.textContent=words.downloadDescriptions[index];});
+};
 window.applyCommonAppLanguage=apply;
 document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
 })();

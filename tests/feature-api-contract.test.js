@@ -154,3 +154,11 @@ requireText('if (playbackRequestId !== sambathPlaybackRequestId) return;', 'Igno
 requireText('sambathQueue.splice(Math.min(selectedIndex, sambathQueue.length), 0, nextSong);', 'Restore a queued song when a newer playback request supersedes it');
 requireText('sambathPlaybackRequestId += 1;', 'Invalidate pending audio loads when signing out');
 console.log('Audio playback race-condition assertions passed.');
+
+requireText('const applyBaseAccountLanguage = apply;', 'Extended Khmer and English interface translation layer');
+requireText('set("#fullPlayerSyncStart",words.syncStart)', 'Full Player lyric sync control translation');
+requireText('set("#songMetadataEditorTitle",words.editSong)', 'Song metadata editor translation');
+requireText('set("#sambathRemasterStart",words.remasterStart)', 'SAMBATH Remaster translation');
+requireText('set("#communityFeed .cf-head h2",words.communityTitle)', 'Community Feed title translation');
+requireText('document.querySelectorAll("#songDownloadStudio .download-format-option small")', 'Download format description translation');
+console.log('Extended interface language coverage assertions passed.');
