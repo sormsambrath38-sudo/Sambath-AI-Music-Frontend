@@ -118,7 +118,8 @@ async function main() {
     const initialDockBottom = initialDockBox.y + initialDockBox.height;
     assert.ok(Math.abs(initialDockBottom - viewportHeight) <= 1,
       'The five-tab dock must sit flush with the viewport bottom.');
-    const scrollPositions = [Math.floor(document.body.scrollHeight / 2), document.body.scrollHeight, 0];
+    const documentHeight = await page.evaluate(() => document.body.scrollHeight);
+    const scrollPositions = [Math.floor(documentHeight / 2), documentHeight, 0];
     for (const scrollY of scrollPositions) {
       await page.evaluate(y => window.scrollTo(0, y), scrollY);
       await page.waitForTimeout(30);
