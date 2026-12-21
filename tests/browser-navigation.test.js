@@ -112,14 +112,22 @@ async function main() {
     // The bottom dock must remain fixed and stationary while the document scrolls.
     const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
     assert.equal(dockStyle, 'fixed', 'The mobile navigation dock must be fixed to the viewport.');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const dockBoxBefore = await dock.boundingBox();
-    const dockBottomBefore = dockBoxBefore.y + dockBoxBefore.height;
-    await page.evaluate(() => window.scrollTo(0, 0));
-    const dockBoxAfter = await dock.boundingBox();
-    const dockBottomAfter = dockBoxAfter.y + dockBoxAfter.height;
-    assert.ok(Math.abs(dockBottomBefore - dockBottomAfter) <= 1,
-      'The bottom dock moved when the document scrolled.');
+    const dockTransform = await dock.evaluate(el => getComputedStyle(el).transform);
+    assert.equal(dockTransform, 'none', 'The mobile dock must not use a moving transform.');
+    const viewportHeight = page.viewportSize().height;
+    const initialDockBottom = initialDockBox.y + initialDockBox.height;
+    assert.ok(Math.abs(initialDockBottom - viewportHeight) <= 1,
+      'The five-tab dock must sit flush with the viewport bottom.');
+    const documentHeight = await page.evaluate(() => document.body.scrollHeight);
+    const scrollPositions = [Math.floor(documentHeight / 2), documentHeight, 0];
+    for (const scrollY of scrollPositions) {
+      await page.evaluate(y => window.scrollTo(0, y), scrollY);
+      await page.waitForTimeout(30);
+      const currentBox = await dock.boundingBox();
+      assert.ok(Math.abs(currentBox.y - initialDockBox.y) <= 1 &&
+        Math.abs(currentBox.height - initialDockBox.height) <= 1,
+        'The five-tab dock must not move or resize while the page is swiped.');
+    }
 
     // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
     await page.locator('#appBottomNavigation button[data-view="songs"]').click();

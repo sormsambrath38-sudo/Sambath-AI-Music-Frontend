@@ -1637,20 +1637,21 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
 </style>
 
 
-<style id="sambath-bottom-navigation-no-jump-v1">
-/* Single final mobile dock geometry: no transform, animation, dynamic-height
-   padding, or backdrop-filter. The dock is a direct child of body. */
+<style id="sambath-bottom-navigation-no-jump-v2">
+/* Canonical Android dock geometry: fixed to the viewport bottom.
+   Safe-area space is included inside the dock, never used as a moving bottom offset. */
+html,body{overscroll-behavior-y:contain}
 #appBottomNavigation.navlinks{
   position:fixed!important;
-  left:0!important;right:0!important;top:auto!important;
-  bottom:env(safe-area-inset-bottom,0px)!important;
+  left:0!important;right:0!important;top:auto!important;bottom:0!important;
   width:100%!important;max-width:760px!important;margin:0 auto!important;
-  height:76px!important;min-height:76px!important;
+  height:calc(76px + env(safe-area-inset-bottom,0px))!important;
+  min-height:calc(76px + env(safe-area-inset-bottom,0px))!important;
   box-sizing:border-box!important;
   display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
   grid-auto-flow:row!important;gap:4px!important;
   align-items:stretch!important;justify-items:stretch!important;
-  padding:6px 8px!important;
+  padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))!important;
   overflow:hidden!important;
   transform:none!important;-webkit-transform:none!important;
   transition:none!important;animation:none!important;will-change:auto!important;
@@ -1680,16 +1681,10 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
 }
 @media(max-width:720px){
   #appBottomNavigation.navlinks{max-width:none!important}
-  main{padding-bottom:110px!important}
+  main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
 }
-@media(min-width:721px){
-  #appBottomNavigation.navlinks{left:0!important;right:0!important;margin-inline:auto!important}
-}
-/* Content may fade in, but must not translate and change the perceived dock position. */
-.view{animation:sambathViewFade .12s ease both!important}
-@keyframes sambathViewFade{from{opacity:.78}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
-  #appBottomNavigation,#appBottomNavigation *,.view{animation:none!important;transition:none!important}
+  #appBottomNavigation,#appBottomNavigation *{animation:none!important;transition:none!important}
 }
 </style>
 
