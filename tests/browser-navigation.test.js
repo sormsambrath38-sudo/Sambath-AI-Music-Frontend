@@ -59,8 +59,8 @@ async function main() {
           body: JSON.stringify({ ok: true, answer: 'AI TEST RESPONSE: ' + (body.action || 'unknown') })
         });
       }
-      if (url.includes('/api/v1/music/jobs/test-song-001/audio')) {
-        return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from([0, 1, 2, 3, 4, 5, 6, 7]) });
+      if (url.includes('/api/v1/music/jobs/test-song-001/audio') || url.includes('/api/v1/music/jobs/test-song-002/audio')) {
+        return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) });
       }
       if (url.includes('/api/v1/music/jobs/test-song-001')) {
         return route.fulfill({
@@ -68,10 +68,19 @@ async function main() {
           body: JSON.stringify({ ok: true, job_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', audio_url: '/api/v1/music/jobs/test-song-001/audio' })
         });
       }
+      if (url.includes('/api/v1/music/jobs/test-song-002')) {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ ok: true, job_id: 'test-song-002', title: 'Second Test Song', status: 'completed', audio_url: '/api/v1/music/jobs/test-song-002/audio' })
+        });
+      }
       if (url.includes('/api/v1/music/jobs')) {
         return route.fulfill({
           status: 200, contentType: 'application/json',
-          body: JSON.stringify({ ok: true, jobs: [{ task_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', created_at: '2026-12-20T10:00:00.000Z' }] })
+          body: JSON.stringify({ ok: true, jobs: [
+            { task_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', created_at: '2026-12-20T10:00:00.000Z' },
+            { task_id: 'test-song-002', title: 'Second Test Song', status: 'completed', created_at: '2026-12-20T09:00:00.000Z' }
+          ] })
         });
       }
       if (url.includes('/api/v1/music/library/') && url.endsWith('/favorite') && route.request().method() === 'PATCH') {
@@ -168,6 +177,25 @@ async function main() {
       'Full Player must be outside constrained app containers.');
     assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), true,
       'Mini Player must be hidden while Full Player is open.');
+    // The three-dot button must open the Song Menu above the Full Player.
+    await page.locator('#fullPlayerMore').click();
+    await page.waitForFunction(() => document.getElementById('songMenu')?.classList.contains('active'));
+    assert.equal(await page.locator('#songMenu').getAttribute('aria-hidden'), 'false',
+      'The Full Player More button must open the Song Menu.');
+    await page.locator('#songMenuClose').click();
+    assert.equal(await page.locator('#songMenu').getAttribute('aria-hidden'), 'true',
+      'Song Menu close must restore the player.');
+
+    // Next and Previous must switch the actual audio track, not just the UI label.
+    await page.locator('#fullPlayerNext').click();
+    await page.waitForFunction(() => document.getElementById('fullPlayerTitle')?.textContent === 'Second Test Song');
+    assert.equal(await page.locator('#miniPlayerTitle').textContent(), 'Second Test Song',
+      'Next must load the next playlist song.');
+    await page.locator('#fullPlayerPrevious').click();
+    await page.waitForFunction(() => document.getElementById('fullPlayerTitle')?.textContent === 'Test Khmer Song');
+    assert.equal(await page.locator('#miniPlayerTitle').textContent(), 'Test Khmer Song',
+      'Previous must restore the previously played song.');
+
     await page.locator('#fullPlayerClose').click();
     assert.equal(await page.locator('#fullPlayer').evaluate(el => el.classList.contains('active')), false,
       'Close must return from Full Player.');
@@ -221,8 +249,18 @@ async function main() {
       /Instrumental|provider|មិនទាន់|រង់ចាំ/i,
       'Unsupported Instrumental generation must show an availability notice.');
 
+    // Logout must clear profile, cover/avatar, song library and playback from the device UI.
+    await page.evaluate(() => showSignedOut());
+    assert.equal(await page.locator('#accountDisplayName').textContent(), 'SAMBATH AI MUSIC MEMBER');
+    assert.equal(await page.locator('#accountProfileBio').textContent(), 'Your Story. Your Emotion. Your Music.');
+    assert.equal(await page.locator('#accountAvatarImage').getAttribute('src'), null);
+    assert.equal(await page.locator('#accountCoverImage').getAttribute('src'), null);
+    assert.equal(await page.locator('#accountNameInput').inputValue(), '');
+    assert.equal(await page.locator('#miniPlayer').evaluate(el => el.classList.contains('active')), false);
+    assert.equal(await page.locator('#songsList').textContent().includes('សូម Login'), true);
+
     assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
-    console.log('Browser tests passed: five-tab navigation and all three Create Studio paths.');
+    console.log('Browser tests passed: navigation, Full Player menu/track controls, logout cleanup and Create Studio.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
