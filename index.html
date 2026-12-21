@@ -996,6 +996,33 @@ color: #e58b8b;
 #cfStatus,#cfFileName{min-height:14px;color:#c6a36c;font-size:11px;overflow-wrap:anywhere}.cf-toolbar{margin:22px 0 12px}.cf-toolbar h3{margin:0;font-size:17px}.cf-post{margin:12px 0;padding:15px;background:linear-gradient(145deg,#201d18,#171511);border:1px solid #51432d66;border-radius:16px}.cf-post-head{justify-content:flex-start}.cf-avatar{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;color:#21190f;background:linear-gradient(145deg,#e6ce9d,#a77b43);border-radius:50%;font-weight:900}.cf-who{display:grid;gap:3px;flex:1;min-width:0}.cf-who b{font-size:13px}.cf-who small{color:#918575;font-size:10px}.cf-follow,.cf-menu{color:#d9c18e;background:transparent;border:1px solid #80643c;border-radius:8px;padding:7px 10px;font-size:11px}.cf-menu{border:0;font-size:16px}.cf-content{margin:14px 0;color:#eee7db;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.cf-song{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px;background:#292319;border-radius:12px}.cf-song-icon{font-size:25px;color:#d6b879}.cf-media img,.cf-media video{width:100%;max-height:420px;object-fit:contain;background:#080706;border-radius:12px}.cf-counts{padding:10px 0;color:#9e927f;border-bottom:1px solid #80643c44;font-size:11px}.cf-actions{justify-content:flex-start}.cf-actions button{padding:8px 10px;color:#d7c8ad;background:transparent;border:0;border-radius:8px;font-size:12px}.cf-actions button.active{color:#f28a9c}.cf-comment{margin:7px 0;padding:9px 11px;color:#e8ddc9;background:#191713;border-radius:9px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.cf-comment-row{display:flex;gap:8px;margin-top:8px}.cf-comment-input{min-width:0;flex:1;padding:10px;color:#f5f0e7;background:#100f0d;border:1px solid #51432d;border-radius:9px}.cf-comment-row button{padding:0 12px;color:#21190f;background:#d6b879;border:0;border-radius:9px}.cf-loading,.cf-empty,.cf-error{padding:25px 14px;text-align:center;color:#b8ad9a;background:#100f0d;border:1px dashed #80643c66;border-radius:12px;font-size:12px;line-height:1.7}.cf-error{color:#e9a3a3}.cf-more{display:block;margin:16px auto;padding:10px 18px;color:#d9c18e;background:#211c14;border:1px solid #80643c;border-radius:10px}.cf-note{margin-top:17px;color:#8e8372;font-size:10px;line-height:1.6}
 @media(max-width:520px){.community-feed{padding:15px}.cf-head{align-items:flex-start}.cf-compose-row{align-items:flex-start}.cf-compose-row>div:last-child{width:100%}.cf-compose select{flex:1}.cf-post{padding:12px}}
 
+.cf-media{margin:12px 0;overflow:hidden;border:1px solid #51432d;border-radius:13px;background:#090807}
+.cf-media img,.cf-media video{display:block;width:100%;max-height:460px;object-fit:contain}
+.cf-media-preview{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #51432d;border-radius:11px;background:#191713}
+.cf-media-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.cf-media-preview video{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.cf-media-preview span{flex:1;min-width:0;font-size:11px;overflow-wrap:anywhere;color:#d9c18e}
+.cf-media-preview button{border:1px solid #80643c;border-radius:8px;background:#211b12;color:#e8cfa0;padding:8px}
+.cf-actions{flex-wrap:wrap}
+.cf-actions button{min-height:38px}
+.cf-action-sheet{position:fixed;inset:0;z-index:10050;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.68);backdrop-filter:blur(5px)}
+.cf-action-sheet.active{display:flex}
+.cf-sheet-panel{width:min(100%,520px);max-height:min(78vh,720px);overflow:auto;padding:18px;background:linear-gradient(150deg,#211d17,#100f0d);border:1px solid #80643c;border-radius:22px 22px 16px 16px;box-shadow:0 18px 55px #0009}
+.cf-sheet-handle{width:42px;height:4px;margin:0 auto 15px;background:#80643c;border-radius:99px}
+.cf-sheet-title{margin:0 0 14px;color:#e9d6ae;font-size:16px;text-align:center}
+.cf-sheet-action{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:6px 0;padding:11px 13px;text-align:left;color:#eee6d8;background:#191713;border:1px solid #51432d;border-radius:12px;font:inherit}
+.cf-sheet-action span:first-child{width:25px;text-align:center;color:#d6b879}
+.cf-sheet-action.danger{color:#e8a1a1;border-color:#68403c}
+.cf-sheet-cancel{display:block;width:100%;margin-top:12px;padding:11px;color:#d6b879;background:transparent;border:1px solid #80643c;border-radius:12px}
+.cf-dialog-field{width:100%;min-height:120px;padding:12px;color:#f5f0e7;background:#191713;border:1px solid #80643c;border-radius:12px;font:inherit;line-height:1.6}
+.cf-dialog-row{display:flex;gap:10px;margin-top:12px}
+.cf-dialog-row button{flex:1;padding:11px;border-radius:10px;border:1px solid #80643c}
+.cf-dialog-primary{color:#21190f;background:linear-gradient(145deg,#e6ce9d,#b38a52);font-weight:800}
+.cf-dialog-secondary{color:#d9c18e;background:#211b12}
+.cf-post-edited{color:#9e927f;font-size:10px}
+@media(max-width:520px){.cf-action-sheet{padding:8px}.cf-sheet-panel{padding:15px}.cf-actions button{flex:1;min-width:28%}}
+
+
 /* SAMBATH AI MUSIC — Dark Premium + Champagne Gold */
 :root{--bg:#090908;--panel:#15130f;--panel2:#201c15;--text:#f5f0e7;--muted:#b8ad9a;--accent:#d6b879;--accent2:#a77b43;--border:#51432d}
 body{background:radial-gradient(circle at 50% -12%,#342817 0,#090908 48%);color:var(--text)}
@@ -1923,9 +1950,11 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
           🎵 Share My Song
         </button>
 
-        <button class="cf-file" type="button" onclick="communityPhotoNotice()">
+        <button class="cf-file" id="cfChooseMedia" type="button">
           📷 Photo / Video
         </button>
+        <input id="cfMediaInput" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+
       </div>
 
       <div>
@@ -1939,6 +1968,7 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
         </button>
       </div>
     </div>
+    <div id="cfMediaPreview" class="cf-media-preview" hidden></div>
 
     <p id="cfStatus">
       Post នឹងបង្ហោះទៅសហគមន៍ បន្ទាប់ពីអ្នកចុចប៊ូតុង បង្ហោះ Post។ Public អាចមើលឃើញគ្រប់គ្នា។
@@ -1967,6 +1997,43 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
   </p>
 
 </section>
+  <div id="cfActionSheet" class="cf-action-sheet" aria-hidden="true">
+    <div class="cf-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="cfSheetTitle">
+      <div class="cf-sheet-handle"></div>
+      <h3 class="cf-sheet-title" id="cfSheetTitle">SAMBATH POST OPTIONS</h3>
+      <div id="cfSheetActions"></div>
+      <button class="cf-sheet-cancel" id="cfSheetCancel" type="button">Close</button>
+    </div>
+  </div>
+  <div id="cfEditDialog" class="cf-action-sheet" aria-hidden="true">
+    <div class="cf-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="cfEditTitle">
+      <div class="cf-sheet-handle"></div>
+      <h3 class="cf-sheet-title" id="cfEditTitle">Edit your post</h3>
+      <textarea id="cfEditText" class="cf-dialog-field" maxlength="5000"></textarea>
+      <div class="cf-dialog-row">
+        <button id="cfEditCancel" class="cf-dialog-secondary" type="button">Cancel</button>
+        <button id="cfEditSave" class="cf-dialog-primary" type="button">Save changes</button>
+      </div>
+    </div>
+  </div>
+  <div id="cfReportDialog" class="cf-action-sheet" aria-hidden="true">
+    <div class="cf-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="cfReportTitle">
+      <div class="cf-sheet-handle"></div>
+      <h3 class="cf-sheet-title" id="cfReportTitle">Report this post</h3>
+      <select id="cfReportReason" class="cf-dialog-field" style="min-height:48px">
+        <option value="spam">Spam</option><option value="harassment">Harassment</option>
+        <option value="hate">Hate or discrimination</option><option value="sexual">Sexual content</option>
+        <option value="violence">Violence</option><option value="copyright">Copyright</option>
+        <option value="other">Other</option>
+      </select>
+      <textarea id="cfReportDetails" class="cf-dialog-field" style="min-height:80px;margin-top:10px" maxlength="1000" placeholder="Add details (optional)"></textarea>
+      <div class="cf-dialog-row">
+        <button id="cfReportCancel" class="cf-dialog-secondary" type="button">Cancel</button>
+        <button id="cfReportSubmit" class="cf-dialog-primary" type="button">Submit report</button>
+      </div>
+    </div>
+  </div>
+
 <!-- ===== END COMMUNITY FEED ===== -->
   </section>
   <section id="create" class="view">  
