@@ -8087,12 +8087,12 @@ let communityCurrentUserId=null;
 let selectedCommunityMediaFile=null;
 let selectedCommunityMediaUrl=null;
 let pendingCommunityMediaPostId=null;
-function clearCommunityMediaSelection(){
+function clearCommunityMediaSelection(keepPost=false){
   if(selectedCommunityMediaUrl)URL.revokeObjectURL(selectedCommunityMediaUrl);
   selectedCommunityMediaFile=null;selectedCommunityMediaUrl=null;
   const input=document.getElementById("cfMediaInput"),preview=document.getElementById("cfMediaPreview");
   if(input)input.value="";if(preview){preview.replaceChildren();preview.hidden=true;}
-  pendingCommunityMediaPostId=null;
+  if(!keepPost)pendingCommunityMediaPostId=null;
 }
 function showCommunityMediaPreview(file){
   const preview=document.getElementById("cfMediaPreview");if(!preview)return;
@@ -8103,7 +8103,15 @@ function showCommunityMediaPreview(file){
   media.src=selectedCommunityMediaUrl;if(media.tagName==="VIDEO"){media.muted=true;media.playsInline=true;}
   const details=communityNode("span","",file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB");
   const remove=communityNode("button","","✕");remove.type="button";remove.setAttribute("aria-label","Remove attachment");
-  remove.addEventListener("click",()=>{clearCommunityMediaSelection();communityStatus(getAppLanguage()==="en"?"Attachment removed.":"បានដកឯកសារភ្ជាប់ចេញ។");});
+  remove.addEventListener("click",async()=>{
+    const pendingId=pendingCommunityMediaPostId;
+    clearCommunityMediaSelection();
+    if(pendingId){
+      try{await communityRequest("/api/v1/community/posts/"+pendingId,{method:"DELETE"});await loadCommunityFeed();}
+      catch(error){communityStatus(error.message,true);return;}
+    }
+    communityStatus(getAppLanguage()==="en"?"Attachment removed.":"បានដកឯកសារភ្ជាប់ចេញ។");
+  });
   preview.append(media,details,remove);
 }
 const communityMediaInput=document.getElementById("cfMediaInput");
@@ -8149,7 +8157,7 @@ async function previewCommunityPost(){
     if(selectedCommunityMediaFile){
       communityStatus(getAppLanguage()==="en"?"Uploading your attachment…":"កំពុង Upload រូបភាព/វីដេអូ…");
       await uploadCommunityPostMedia(postId,selectedCommunityMediaFile);
-      clearCommunityMediaSelection();
+      clearCommunityMediaSelection(true);
       communityStatus(getAppLanguage()==="en"?"Post published with media successfully.":"បានបង្ហោះ Post និងឯកសារភ្ជាប់ជោគជ័យ។");
     }else{
       communityStatus(getAppLanguage()==="en"?"Post published successfully.":"បានបង្ហោះ Post ជោគជ័យ។");
