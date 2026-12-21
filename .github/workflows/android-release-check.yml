@@ -1,0 +1,27 @@
+name: Android release configuration check
+on:
+  push:
+    branches: [release/android-twa-package-2026-12-21]
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "icons/**"
+      - "manifest.webmanifest"
+      - "scripts/validate-android-config.js"
+      - ".github/workflows/android-release-check.yml"
+      - "sw.js"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Android identity, PWA manifest, and icon assets
+        run: npm run test:android-config
+      - name: Validate service worker syntax
+        run: node --check sw.js
