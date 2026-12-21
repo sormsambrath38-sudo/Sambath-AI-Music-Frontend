@@ -44,11 +44,19 @@ async function main() {
           body: `window.supabase = {
             createClient: () => ({
               auth: {
-                getSession: async () => ({ data: { session: null }, error: null }),
+                getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user' } } }, error: null }),
                 onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
               }
             })
           };`
+        });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
+        const body = route.request().postDataJSON() || {};
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, answer: 'AI TEST RESPONSE: ' + (body.action || 'unknown') })
         });
       }
       return route.fulfill({
@@ -72,6 +80,43 @@ async function main() {
         return section?.classList.contains('active') && button?.getAttribute('aria-current') === 'page';
       }, destination);
     }
+
+    // The bottom dock must remain fixed and stationary while the document scrolls.
+    const dock = page.locator('#appBottomNavigation');
+    const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
+    assert.equal(dockStyle, 'fixed', 'The mobile navigation dock must be fixed to the viewport.');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const dockBoxBefore = await dock.boundingBox();
+    const dockBottomBefore = dockBoxBefore.y + dockBoxBefore.height;
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const dockBoxAfter = await dock.boundingBox();
+    const dockBottomAfter = dockBoxAfter.y + dockBoxAfter.height;
+    assert.ok(Math.abs(dockBottomBefore - dockBottomAfter) <= 1,
+      'The bottom dock moved when the document scrolled.');
+
+    // Exercise Home AI tools with a deterministic mocked assistant API.
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.locator('.home-action-card').nth(0).click();
+    await page.locator('#companionStory').fill('A lonely night in the rain.');
+    await page.locator('#homeCompanion button').filter({ hasText: 'រៀបចំគំនិត' }).click();
+    await page.waitForFunction(() => document.querySelector('#companionOutput')?.textContent.includes('AI TEST RESPONSE: companion'));
+    await page.locator('.home-action-card').nth(1).click();
+    await page.locator('#blueprintTheme').fill('A love that cannot return.');
+    await page.locator('#homeBlueprint button').filter({ hasText: 'Create Blueprint' }).click();
+    await page.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('AI TEST RESPONSE: lyrics_guide'));
+    await page.locator('.home-action-card').nth(2).click();
+    await page.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
+    await page.locator('#homeDoctor button').filter({ hasText: 'ពិនិត្យគុណភាព Lyrics' }).click();
+    await page.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
+
+    // An empty/stale player must not open as if a song were playing.
+    await page.evaluate(() => {
+      if (typeof currentMiniJob !== 'undefined') currentMiniJob = null;
+      if (typeof miniAudio !== 'undefined') miniAudio.removeAttribute('src');
+      if (typeof openFullPlayer === 'function') openFullPlayer();
+    });
+    assert.equal(await page.locator('#fullPlayer').evaluate(el => el.classList.contains('active')), false,
+      'Full Player must stay closed when no song is selected.');
 
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.equal(await page.locator('#create .creation-card').count(), 3,
