@@ -98,15 +98,18 @@ async function main() {
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
     await page.locator('.home-action-card').nth(0).click();
     await page.locator('#companionStory').fill('A lonely night in the rain.');
-    await page.locator('#homeCompanion button').filter({ hasText: 'រៀបចំគំនិត' }).click();
+    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Companion panel must open from its Home card.');
+    await page.locator('#homeCompanion button').first().click();
     await page.waitForFunction(() => document.querySelector('#companionOutput')?.textContent.includes('AI TEST RESPONSE: companion'));
     await page.locator('.home-action-card').nth(1).click();
     await page.locator('#blueprintTheme').fill('A love that cannot return.');
-    await page.locator('#homeBlueprint button').filter({ hasText: 'Create Blueprint' }).click();
+    assert.equal(await page.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
+    await page.locator('#homeBlueprint button').first().click();
     await page.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('AI TEST RESPONSE: lyrics_guide'));
     await page.locator('.home-action-card').nth(2).click();
     await page.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
-    await page.locator('#homeDoctor button').filter({ hasText: 'ពិនិត្យគុណភាព Lyrics' }).click();
+    assert.equal(await page.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
+    await page.locator('#homeDoctor button.primary').click();
     await page.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
 
     // An empty/stale player must not open as if a song were playing.
