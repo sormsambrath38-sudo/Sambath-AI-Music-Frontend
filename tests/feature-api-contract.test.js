@@ -77,3 +77,14 @@ assert.ok(!html.includes('HeartMuLa confirms acceptance'), 'Provider name must n
 assert.ok(!html.includes('HeartMuLa បញ្ជាក់ថាបានទទួលសំណើ'), 'Provider name must not appear in Khmer generation messages.');
 assert.ok(!html.includes('AI Music Model ដែលបានជ្រើស'), 'Internal model implementation details must not appear in user guidance.');
 assert.ok(!html.includes('API route /api/v1/assistant មិនត្រូវបានរកឃើញ'), 'Backend route diagnostics must not appear in assistant messages.');
+
+
+// Android field-test regressions reported by the owner.
+requireText("let sambathLibraryPlaylist = [];", "Library playlist state");
+requireText("async function resolveSelectedSongAudioUrl", "On-demand audio URL resolution");
+requireText("jobs.forEach(job => {  \n      if (!job.task_id) return;", "Immediate Play button creation for completed library songs");
+requireText("await playLibraryTrackAt(sambathLibraryIndex + 1, true)", "Full Player next track fallback to Library");
+requireText("await playLibraryTrackAt(sambathLibraryIndex-1,false)", "Full Player previous track fallback to Library");
+requireText(".song-menu,.playing-queue,#songDetailsPanel,#songMetadataEditor,#songDownloadStudio,#sambathRemasterPanel{z-index:2147483601!important}", "Player overlay stacking");
+requireText("#fullPlayer .full-player-cover{width:100%!important", "Expanded Full Player artwork");
+console.log("Android field-test regression assertions passed.");
