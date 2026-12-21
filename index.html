@@ -1109,6 +1109,25 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;transform:scale(1.025);text-shadow:0 0 16px #d6b87955}
 
 
+/* SAMBATH DOWNLOAD STUDIO */
+.sambath-download-studio{z-index:2200!important;max-height:min(88dvh,760px)!important;overflow-y:auto!important;padding:18px!important;background:linear-gradient(155deg,#1c1811,#0d0b09)!important;border:1px solid rgba(214,184,121,.62)!important;box-shadow:0 24px 80px #000d!important}
+.download-studio-song{display:flex;align-items:center;gap:12px;padding:12px;margin:12px 0 18px;border:1px solid rgba(214,184,121,.24);border-radius:14px;background:#211c14}
+.download-studio-art{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#b99558,#292116);color:#fff0cf;font-size:28px}
+.download-studio-song strong,.download-studio-song small{display:block;overflow-wrap:anywhere}
+.download-studio-song small{margin-top:4px;color:#b7aa93;font-size:11px}
+.download-studio-label{margin:14px 0 9px;color:#d7bd88;font-size:11px;font-weight:800;letter-spacing:1.1px}
+.download-studio-options{display:grid;gap:8px}
+.download-format-option{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:10px;padding:12px;text-align:left;border:1px solid rgba(214,184,121,.25);border-radius:13px;background:#211d17;color:#f4ead8}
+.download-format-option.active{border:1px solid #d6b879;background:linear-gradient(110deg,#322718,#1b1711)}
+.download-format-option:disabled{opacity:.5;cursor:not-allowed}
+.download-format-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#302719;color:#e5c78c;font-size:20px}
+.download-format-option strong,.download-format-option small{display:block}
+.download-format-option small{margin-top:3px;color:#b9ad9a;font-size:11px;line-height:1.4}
+.download-format-check{color:#e4c78e;font-weight:900;text-align:center}
+.download-studio-status{min-height:42px;margin:12px 0;padding:11px;border-radius:10px;background:#211d17;color:#d8c7a5;font-size:12px;line-height:1.5}
+.download-studio-primary{width:100%;min-height:52px;margin-top:4px}
+.download-studio-share{width:100%;margin-top:9px;padding:12px;border:0;background:transparent;color:#e2c58e;font-weight:700}
+.download-studio-note{margin:10px 2px 0;color:#9f9584;font-size:10px;line-height:1.55}
 /* Sambath Remaster panel */
 #sambathRemasterPanel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:85vh;overflow:auto;background:#15120e;border:1px solid #b99a64;border-radius:18px;padding:18px;box-shadow:0 20px 70px #000b}
 #sambathRemasterPanel.active{display:block}
@@ -2323,7 +2342,7 @@ aria-label="Playback progress"
   hidden
 >
   <button id="songMenuDownload" type="button">
-    ↓ Download MP3
+    ↓ Download Studio
   </button>
   <button id="songMenuRemaster" type="button">
     ✨ Sambath Remaster · Enhance Audio
@@ -2339,7 +2358,30 @@ aria-label="Playback progress"
 
   <button id="songMenuVersionHistory" type="button">
     ◷ Version History
-  </button> </div>  <!-- ========================================== -->  <!-- SAMBATH AI MUSIC - PLAYING QUEUE -->  <!-- ========================================== -->  <div id="playingQueue" class="playing-queue" aria-hidden="true">    <div class="playing-queue-header">  
+  </button> </div>
+<!-- SAMBATH DOWNLOAD STUDIO: honest format options; never rename bytes as another codec. -->
+<div id="songDownloadStudio" class="song-menu sambath-download-studio" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="songDownloadStudioTitle">
+  <div class="song-menu-header">
+    <h3 id="songDownloadStudioTitle">↓ DOWNLOAD STUDIO</h3>
+    <button id="songDownloadStudioClose" type="button" aria-label="Close Download Studio">✕</button>
+  </div>
+  <div class="download-studio-song">
+    <div class="download-studio-art" aria-hidden="true">♫</div>
+    <div><strong id="downloadStudioSongTitle">Selected song</strong><small id="downloadStudioSongMeta">SAMBATH AI MUSIC · Original audio stays unchanged</small></div>
+  </div>
+  <p class="download-studio-label">CHOOSE DOWNLOAD FORMAT · ជ្រើសរើសទម្រង់ឯកសារ</p>
+  <div class="download-studio-options" role="group" aria-label="Download format">
+    <button type="button" class="download-format-option active" data-download-format="original" aria-pressed="true"><span class="download-format-icon">♫</span><span><strong>Original Audio</strong><small>រក្សាទម្រង់ឯកសារដើម</small></span><span class="download-format-check">✓</span></button>
+    <button type="button" class="download-format-option" data-download-format="wav" aria-pressed="false"><span class="download-format-icon">〰</span><span><strong>WAV · 16-bit PCM</strong><small>បម្លែងសម្រាប់ការកែសម្រួលសំឡេង</small></span><span class="download-format-check"></span></button>
+    <button type="button" class="download-format-option" data-download-format="mp3" aria-pressed="false"><span class="download-format-icon">♫</span><span><strong>MP3</strong><small>ទាញយកបាននៅពេល Original ជា MP3</small></span><span class="download-format-check"></span></button>
+    <button type="button" class="download-format-option unavailable" data-download-format="mp4" aria-disabled="true" disabled><span class="download-format-icon">▣</span><span><strong>MP4 Music Video</strong><small>Coming soon · ត្រូវការម៉ាស៊ីនបង្កើតវីដេអូ</small></span><span class="download-format-check">🔒</span></button>
+  </div>
+  <p id="downloadStudioStatus" class="download-studio-status" role="status" aria-live="polite">ជ្រើសរើសទម្រង់ រួចចុច Download។ WAV នឹងត្រូវបម្លែងនៅលើឧបករណ៍របស់អ្នក។</p>
+  <button id="downloadStudioStart" class="primary download-studio-primary" type="button">↓ Download Selected Format</button>
+  <button id="downloadStudioShare" class="download-studio-share" type="button">↗ Share as Song Link</button>
+  <p class="download-studio-note">សុវត្ថិភាពឯកសារ៖ Original Audio មិនត្រូវបានកែប្រែ។ WAV ជាការបម្លែងថ្មី 16-bit PCM។ MP4 Video និងការបង្កើត M4A ដោយផ្ទាល់ មិនទាន់គាំទ្រទេ។</p>
+</div>
+<!-- ========================================== -->  <!-- SAMBATH AI MUSIC - PLAYING QUEUE -->  <!-- ========================================== -->  <div id="playingQueue" class="playing-queue" aria-hidden="true">    <div class="playing-queue-header">  
     <h3>PLAYING QUEUE</h3>  
     <button id="playingQueueClose" type="button">✕</button>  
   </div>    <div class="playing-queue-summary">  
@@ -6418,71 +6460,123 @@ document.getElementById("songMetadataEditorCancel")
   ?.addEventListener("click", closeSongMetadataEditor);
 
 // ==========================================
-// DOWNLOAD ORIGINAL MP3
 // ==========================================
-
-document.getElementById("songMenuDownload")
-  ?.addEventListener("click", async () => {
-
-    try {
-      const selectedDownloadSong = sambathSelectedSong || currentMiniJob;
-      if (!selectedDownloadSong) throw new Error("សូមជ្រើសរើសបទចម្រៀងជាមុនសិន។");
-      const { data: { session }, error } = await supabaseClient.auth.getSession();
-      if (error) throw error;
-      if (!session) throw new Error("សូម Login ម្ដងទៀត។");
-      const selectedDownloadUrl = await resolveSelectedSongAudioUrl(selectedDownloadSong, session);
-
-      const button = document.getElementById("songMenuDownload");
-
-      button.disabled = true;
-      button.textContent = "⏳ Downloading...";
-
-      const response = await fetch(
-        `${BACKEND_URL}${selectedDownloadUrl}`,
-        {
-          headers: {
-            "Authorization": `Bearer ${session.access_token}`
-          }
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("មិនអាចទាញយក Original MP3 បានទេ។");
-      }
-
-      const blob = await response.blob();
-      if (!blob.size || blob.type.includes("text/html")) {
-        throw new Error("Server មិនបានផ្ញើឯកសារ MP3 ត្រឹមត្រូវទេ។");
-      }
-      const objectUrl = URL.createObjectURL(blob);
-
-      const safeTitle = String(
-        selectedDownloadSong.title || "Sambath-AI-Music"
-      ).replace(/[\\/:*?"<>|]/g, "_");
-
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = `${safeTitle}.mp3`;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-
-      button.textContent = "↓ Download MP3";
-      button.disabled = false;
-
-    } catch (error) {
-      alert(error.message);
-
-      const button = document.getElementById("songMenuDownload");
-      button.disabled = false;
-      button.textContent = "↓ Download MP3";
-    }
+// SAMBATH DOWNLOAD STUDIO
+// ==========================================
+(()=>{
+ const openButton=document.getElementById("songMenuDownload");
+ const panel=document.getElementById("songDownloadStudio");
+ const closeButton=document.getElementById("songDownloadStudioClose");
+ const startButton=document.getElementById("downloadStudioStart");
+ const status=document.getElementById("downloadStudioStatus");
+ const title=document.getElementById("downloadStudioSongTitle");
+ const meta=document.getElementById("downloadStudioSongMeta");
+ const formatButtons=[...document.querySelectorAll("[data-download-format]")];
+ const shareButton=document.getElementById("downloadStudioShare");
+ if(!openButton||!panel||!startButton)return;
+ let selectedFormat="original";
+ let selectedSong=null;
+ const hide=()=>{panel.classList.remove("active");panel.setAttribute("aria-hidden","true");};
+ const safeName=value=>String(value||"Sambath-AI-Music").replace(/[\\/:*?"<>|]/g,"_").slice(0,90)||"Sambath-AI-Music";
+ const selectFormat=format=>{
+  selectedFormat=format;
+  formatButtons.forEach(button=>{
+   const active=button.dataset.downloadFormat===format;
+   button.classList.toggle("active",active);
+   button.setAttribute("aria-pressed",String(active));
+   const check=button.querySelector(".download-format-check");
+   if(check)check.textContent=active?"✓":"";
   });
+ };
+ openButton.addEventListener("click",()=>{
+  selectedSong=sambathSelectedSong||currentMiniJob;
+  if(!selectedSong?.task_id){alert("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។");return;}
+  title.textContent=selectedSong.title||"Untitled Song";
+  meta.textContent="SAMBATH AI MUSIC · Original audio stays unchanged";
+  selectFormat("original");
+  status.textContent="ជ្រើសរើសទម្រង់ រួចចុច Download។ WAV នឹងត្រូវបម្លែងនៅលើឧបករណ៍របស់អ្នក។";
+  panel.classList.add("active");panel.setAttribute("aria-hidden","false");
+ });
+ closeButton?.addEventListener("click",hide);
+ formatButtons.forEach(button=>button.addEventListener("click",()=>{
+  if(button.disabled)return;
+  selectFormat(button.dataset.downloadFormat);
+  status.textContent=selectedFormat==="wav"
+   ?"WAV 16-bit PCM នឹងត្រូវបម្លែងក្នុង Browser។ Original Audio នឹងនៅដដែល។"
+   :selectedFormat==="mp3"
+    ?"MP3 អាចទាញយកបាន ប្រសិនបើឯកសារដើមជាប្រភេទ MP3។"
+    :"ទាញយកឯកសារដើមដោយមិនបម្លែង ឬកែប្រែ។";
+ }));
+ shareButton?.addEventListener("click",()=>{hide();document.getElementById("songMenuShare")?.click();});
+ function encodeWav(buffer){
+  const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length,bytes=44+frames*channels*2;
+  const view=new DataView(new ArrayBuffer(bytes));
+  const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,bytes-8,true);write(8,"WAVE");write(12,"fmt ");
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);
+  view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);
+  view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,frames*channels*2,true);
+  const data=Array.from({length:channels},(_,channel)=>buffer.getChannelData(channel));let offset=44;
+  for(let frame=0;frame<frames;frame++)for(let channel=0;channel<channels;channel++){
+   const sample=Math.max(-1,Math.min(1,data[channel][frame]));
+   view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;
+  }
+  return new Blob([view],{type:"audio/wav"});
+ }
+ async function getAudio(song){
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+  const path=await resolveSelectedSongAudioUrl(song,session);
+  const response=await fetch(`${BACKEND_URL}${path}`,{headers:{Authorization:`Bearer ${session.access_token}`}});
+  if(!response.ok)throw new Error("មិនអាចទាញយក Audio បានទេ (HTTP "+response.status+")។");
+  const blob=await response.blob();
+  if(!blob.size||blob.type.includes("text/html"))throw new Error("Server មិនបានផ្ញើឯកសារ Audio ត្រឹមត្រូវទេ។");
+  return blob;
+ }
+ function saveBlob(blob,filename){
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }
+ startButton.addEventListener("click",async()=>{
+  const song=selectedSong||sambathSelectedSong||currentMiniJob;
+  if(!song?.task_id){status.textContent="សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។";return;}
+  startButton.disabled=true;status.textContent="⏳ កំពុងរៀបចំឯកសារទាញយក...";
+  let context=null;
+  try{
+   const blob=await getAudio(song);
+   const name=safeName(song.title);
+   const mime=(blob.type||"").toLowerCase();
+   const isMp3=mime.includes("mpeg")||mime.includes("mp3");
+   const isWav=mime.includes("wav");
+   const isM4a=mime.includes("mp4")||mime.includes("m4a")||mime.includes("aac");
+   const originalExt=isMp3?"mp3":isWav?"wav":isM4a?"m4a":"audio";
+   if(selectedFormat==="mp3"&&!isMp3)throw new Error("ឯកសារដើមមិនមែន MP3 ទេ។ សូមជ្រើស Original Audio ឬ WAV។");
+   if(selectedFormat==="original"){
+    saveBlob(blob,name+"."+originalExt);
+    status.textContent="✓ Original Audio បានទាញយករួចរាល់។ ឯកសារដើមមិនត្រូវបានកែប្រែទេ។";
+   }else if(selectedFormat==="mp3"){
+    saveBlob(blob,name+".mp3");
+    status.textContent="✓ Original MP3 បានទាញយករួចរាល់។";
+   }else if(selectedFormat==="wav"){
+    if(!window.AudioContext&&!window.webkitAudioContext)throw new Error("Browser នេះមិនគាំទ្រ WAV conversion ទេ។");
+    if(blob.size>100*1024*1024)throw new Error("ឯកសារធំពេកសម្រាប់បម្លែងក្នុង Browser (កំណត់ 100MB)។");
+    context=new (window.AudioContext||window.webkitAudioContext)();
+    const decoded=await context.decodeAudioData(await blob.arrayBuffer());
+    if(decoded.duration>600)throw new Error("បទលើស 10 នាទី។ សូមប្រើ Original Audio។");
+    status.textContent="⏳ កំពុងបម្លែងជា WAV 16-bit PCM...";
+    const rate=Math.min(48000,Math.max(32000,decoded.sampleRate));
+    const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*rate),rate);
+    const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
+    const rendered=await offline.startRendering();
+    saveBlob(encodeWav(rendered),name+".wav");
+    status.textContent="✓ WAV 16-bit PCM បានបង្កើត និងទាញយករួចរាល់។";
+   }
+  }catch(error){console.error("[Download Studio]",error);status.textContent="មិនអាចទាញយកបានទេ៖ "+error.message;}
+  finally{if(context)await context.close().catch(()=>{});startButton.disabled=false;}
+ });
+})();
     
-// ==========================================
 // SONG VERSION HISTORY
 // ==========================================
 
@@ -7306,8 +7400,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 /* Shared translations for Home, Community, Account and music players. */
 (function(){
 const T={
-en:{home:"Turn your stories and emotions into meaningful songs.",start:"🎵 Start Creating",companion:"Write an idea or story so Sambath AI can help shape its message and musical direction.",story:"Story / Emotion",prepare:"Shape My Idea",continue:"Continue to Create Song →",blueprint:"Add a theme, mood and music style to build a song blueprint.",theme:"Theme",build:"Create Blueprint",use:"Use Blueprint in Create →",doctor:"Review lyrics and song description before generating. This is an assistive text review, not expert judgement or audio analysis.",review:"Review Lyrics",companionCard:"Organize your stories and emotions.",companionOpen:"Open Companion →",blueprintCard:"Plan the idea and musical direction before generating.",blueprintOpen:"Build Blueprint →",doctorCard:"Review lyrics and song description with helpful suggestions.",doctorOpen:"Review Lyrics →",planSubmit:"Submit Plan Request",planSelected:"Plan selected. Press Submit to send a request only. No payment or credits will be taken.",planLogin:"Please sign in and select a plan. This button does not charge money or deduct credits.",walletLogin:"Sign in to view your credit balance.",creditPolicy:"Credits are only deducted after a generation is confirmed and approved by the backend. Failed jobs must be refunded through a backend ledger transaction.",community:"Share your music and emotions.",post:"Create a Post",shareSong:"🎵 Share My Song",photo:"📷 Photo / Video",publish:"Publish Post",discover:"Discover Creators",postHint:"What would you like to share with the community?",postNote:"Share your music. Express your emotion. Connect with creators around the world.",songs:"🎼 My Songs",createSong:"＋ Create Song",account:"👤 Account",edit:"✏️ Edit Profile",editTitle:"Edit Profile",display:"Display Name",bio:"Bio / About me",save:"Save Profile",cancel:"Cancel",login:"Log in or create an account to use SAMBATH AI MUSIC.",membership:"💳 Membership & Credit Plans",wallet:"🪙 Credit Wallet",now:"NOW PLAYING",lyrics:"LYRICS · AUTO SCROLL",lyricsHint:"Lyrics will appear here when available.",queue:"☷ Queue",speed:"1× Speed",menu:"SONG MENU",favorite:"♡ Favorite",share:"↗ Share",next:"⏭ Play Next",add:"☷ Add to Queue",details:"ⓘ Song Details",cover:"🖼 Upload Cover Artwork",download:"↓ Download MP3",editLyrics:"✎ Edit Lyrics",editDescription:"✎ Edit Song Description",history:"◷ Version History",playingQueue:"PLAYING QUEUE",upNext:"Up Next",autoNext:"Auto Next",empty:"Your queue is empty.",clear:"Clear Queue",close:"Close player",more:"More options",progress:"Playback progress",search:"Search songs",filter:"Filter songs by status",sort:"Sort songs"},
-km:{home:"បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក ទៅជាចម្រៀងដែលមានអត្ថន័យ។",start:"🎵 ចាប់ផ្ដើមបង្កើត",companion:"សរសេរគំនិត ឬរឿងរ៉ាវ ដើម្បីឱ្យ Sambath AI ជួយរៀបចំសារ និងទិសដៅចម្រៀង។",story:"រឿងរ៉ាវ / អារម្មណ៍",prepare:"រៀបចំគំនិត",continue:"បន្តទៅ Create Song →",blueprint:"បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីរៀបចំ Blueprint។",theme:"ប្រធានបទ",build:"បង្កើត Blueprint",use:"ប្រើ Blueprint ក្នុង Create →",doctor:"ពិនិត្យ Lyrics និង Song Description មុនពេលបង្កើត។ នេះជាការវិភាគតាមអត្ថបទ មិនមែនការវិនិច្ឆ័យពីអ្នកជំនាញ ឬការវិភាគសំឡេងទេ។",review:"ពិនិត្យ Lyrics",companionCard:"កន្លែងរៀបចំរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។",companionOpen:"បើក AI Companion →",blueprintCard:"រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។",blueprintOpen:"រៀបចំ Blueprint →",doctorCard:"ពិនិត្យ Lyrics និង Song Description ជាមួយការណែនាំ។",doctorOpen:"ពិនិត្យ Lyrics →",community:"ចែករំលែកតន្ត្រី និងអារម្មណ៍របស់អ្នក។",post:"សរសេរ Post",shareSong:"🎵 ចែករំលែកបទចម្រៀង",photo:"📷 រូបភាព / វីដេអូ",publish:"បង្ហោះ Post",discover:"ស្វែងរក Creator",postHint:"តើអ្នកចង់ចែករំលែកអ្វីជាមួយសហគមន៍?",postNote:"ចែករំលែកតន្ត្រី បង្ហាញអារម្មណ៍ និងភ្ជាប់ទំនាក់ទំនងជាមួយ Creator ជុំវិញពិភពលោក។",songs:"🎼 ចម្រៀងរបស់ខ្ញុំ",createSong:"＋ បង្កើតចម្រៀង",account:"👤 គណនី",edit:"✏️ កែ Profile",editTitle:"កែសម្រួល Profile",display:"ឈ្មោះបង្ហាញ",bio:"Bio / អំពីខ្ញុំ",save:"រក្សាទុក Profile",cancel:"បោះបង់",login:"សូម Login ឬបង្កើតគណនី ដើម្បីប្រើ SAMBATH AI MUSIC។",membership:"💳 សមាជិកភាព និង Credit",wallet:"🪙 កាបូប Credit",now:"កំពុងចាក់",lyrics:"LYRICS · រំកិលស្វ័យប្រវត្តិ",lyricsHint:"Lyrics នឹងបង្ហាញនៅទីនេះ នៅពេលមានទិន្នន័យ។",queue:"☷ បញ្ជីចាក់",speed:"ល្បឿន 1×",menu:"ម៉ឺនុយបទចម្រៀង",favorite:"♡ ចូលចិត្ត",share:"↗ ចែករំលែក",next:"⏭ ចាក់បន្ទាប់",add:"☷ បន្ថែមក្នុងបញ្ជីចាក់",details:"ⓘ ព័ត៌មានបទចម្រៀង",cover:"🖼 បញ្ចូលរូប Cover",download:"↓ ទាញយក MP3",editLyrics:"✎ កែ Lyrics",editDescription:"✎ កែ Song Description",history:"◷ ប្រវត្តិកំណែ",playingQueue:"បញ្ជីចាក់",upNext:"បទបន្ទាប់",autoNext:"ចាក់បទបន្ទាប់ស្វ័យប្រវត្តិ",empty:"មិនទាន់មានបទក្នុងបញ្ជីចាក់។",clear:"សម្អាតបញ្ជីចាក់",close:"បិទ Player",more:"ជម្រើសបន្ថែម",progress:"វឌ្ឍនភាពការចាក់",search:"ស្វែងរកបទចម្រៀង",filter:"ត្រងតាមស្ថានភាព",sort:"តម្រៀបបទចម្រៀង"}
+en:{home:"Turn your stories and emotions into meaningful songs.",start:"🎵 Start Creating",companion:"Write an idea or story so Sambath AI can help shape its message and musical direction.",story:"Story / Emotion",prepare:"Shape My Idea",continue:"Continue to Create Song →",blueprint:"Add a theme, mood and music style to build a song blueprint.",theme:"Theme",build:"Create Blueprint",use:"Use Blueprint in Create →",doctor:"Review lyrics and song description before generating. This is an assistive text review, not expert judgement or audio analysis.",review:"Review Lyrics",companionCard:"Organize your stories and emotions.",companionOpen:"Open Companion →",blueprintCard:"Plan the idea and musical direction before generating.",blueprintOpen:"Build Blueprint →",doctorCard:"Review lyrics and song description with helpful suggestions.",doctorOpen:"Review Lyrics →",planSubmit:"Submit Plan Request",planSelected:"Plan selected. Press Submit to send a request only. No payment or credits will be taken.",planLogin:"Please sign in and select a plan. This button does not charge money or deduct credits.",walletLogin:"Sign in to view your credit balance.",creditPolicy:"Credits are only deducted after a generation is confirmed and approved by the backend. Failed jobs must be refunded through a backend ledger transaction.",community:"Share your music and emotions.",post:"Create a Post",shareSong:"🎵 Share My Song",photo:"📷 Photo / Video",publish:"Publish Post",discover:"Discover Creators",postHint:"What would you like to share with the community?",postNote:"Share your music. Express your emotion. Connect with creators around the world.",songs:"🎼 My Songs",createSong:"＋ Create Song",account:"👤 Account",edit:"✏️ Edit Profile",editTitle:"Edit Profile",display:"Display Name",bio:"Bio / About me",save:"Save Profile",cancel:"Cancel",login:"Log in or create an account to use SAMBATH AI MUSIC.",membership:"💳 Membership & Credit Plans",wallet:"🪙 Credit Wallet",now:"NOW PLAYING",lyrics:"LYRICS · AUTO SCROLL",lyricsHint:"Lyrics will appear here when available.",queue:"☷ Queue",speed:"1× Speed",menu:"SONG MENU",favorite:"♡ Favorite",share:"↗ Share",next:"⏭ Play Next",add:"☷ Add to Queue",details:"ⓘ Song Details",cover:"🖼 Upload Cover Artwork",download:"↓ Download Studio",editLyrics:"✎ Edit Lyrics",editDescription:"✎ Edit Song Description",history:"◷ Version History",playingQueue:"PLAYING QUEUE",upNext:"Up Next",autoNext:"Auto Next",empty:"Your queue is empty.",clear:"Clear Queue",close:"Close player",more:"More options",progress:"Playback progress",search:"Search songs",filter:"Filter songs by status",sort:"Sort songs"},
+km:{home:"បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក ទៅជាចម្រៀងដែលមានអត្ថន័យ។",start:"🎵 ចាប់ផ្ដើមបង្កើត",companion:"សរសេរគំនិត ឬរឿងរ៉ាវ ដើម្បីឱ្យ Sambath AI ជួយរៀបចំសារ និងទិសដៅចម្រៀង។",story:"រឿងរ៉ាវ / អារម្មណ៍",prepare:"រៀបចំគំនិត",continue:"បន្តទៅ Create Song →",blueprint:"បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីរៀបចំ Blueprint។",theme:"ប្រធានបទ",build:"បង្កើត Blueprint",use:"ប្រើ Blueprint ក្នុង Create →",doctor:"ពិនិត្យ Lyrics និង Song Description មុនពេលបង្កើត។ នេះជាការវិភាគតាមអត្ថបទ មិនមែនការវិនិច្ឆ័យពីអ្នកជំនាញ ឬការវិភាគសំឡេងទេ។",review:"ពិនិត្យ Lyrics",companionCard:"កន្លែងរៀបចំរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។",companionOpen:"បើក AI Companion →",blueprintCard:"រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។",blueprintOpen:"រៀបចំ Blueprint →",doctorCard:"ពិនិត្យ Lyrics និង Song Description ជាមួយការណែនាំ។",doctorOpen:"ពិនិត្យ Lyrics →",community:"ចែករំលែកតន្ត្រី និងអារម្មណ៍របស់អ្នក។",post:"សរសេរ Post",shareSong:"🎵 ចែករំលែកបទចម្រៀង",photo:"📷 រូបភាព / វីដេអូ",publish:"បង្ហោះ Post",discover:"ស្វែងរក Creator",postHint:"តើអ្នកចង់ចែករំលែកអ្វីជាមួយសហគមន៍?",postNote:"ចែករំលែកតន្ត្រី បង្ហាញអារម្មណ៍ និងភ្ជាប់ទំនាក់ទំនងជាមួយ Creator ជុំវិញពិភពលោក។",songs:"🎼 ចម្រៀងរបស់ខ្ញុំ",createSong:"＋ បង្កើតចម្រៀង",account:"👤 គណនី",edit:"✏️ កែ Profile",editTitle:"កែសម្រួល Profile",display:"ឈ្មោះបង្ហាញ",bio:"Bio / អំពីខ្ញុំ",save:"រក្សាទុក Profile",cancel:"បោះបង់",login:"សូម Login ឬបង្កើតគណនី ដើម្បីប្រើ SAMBATH AI MUSIC។",membership:"💳 សមាជិកភាព និង Credit",wallet:"🪙 កាបូប Credit",now:"កំពុងចាក់",lyrics:"LYRICS · រំកិលស្វ័យប្រវត្តិ",lyricsHint:"Lyrics នឹងបង្ហាញនៅទីនេះ នៅពេលមានទិន្នន័យ។",queue:"☷ បញ្ជីចាក់",speed:"ល្បឿន 1×",menu:"ម៉ឺនុយបទចម្រៀង",favorite:"♡ ចូលចិត្ត",share:"↗ ចែករំលែក",next:"⏭ ចាក់បន្ទាប់",add:"☷ បន្ថែមក្នុងបញ្ជីចាក់",details:"ⓘ ព័ត៌មានបទចម្រៀង",cover:"🖼 បញ្ចូលរូប Cover",download:"↓ Download Studio",editLyrics:"✎ កែ Lyrics",editDescription:"✎ កែ Song Description",history:"◷ ប្រវត្តិកំណែ",playingQueue:"បញ្ជីចាក់",upNext:"បទបន្ទាប់",autoNext:"ចាក់បទបន្ទាប់ស្វ័យប្រវត្តិ",empty:"មិនទាន់មានបទក្នុងបញ្ជីចាក់។",clear:"សម្អាតបញ្ជីចាក់",close:"បិទ Player",more:"ជម្រើសបន្ថែម",progress:"វឌ្ឍនភាពការចាក់",search:"ស្វែងរកបទចម្រៀង",filter:"ត្រងតាមស្ថានភាព",sort:"តម្រៀបបទចម្រៀង"}
 };
 function apply(lang){const d=T[lang]||T.en;const s=(q,k)=>{const e=document.querySelector(q);if(e&&d[k])e.textContent=d[k]};const p=(q,k)=>{const e=document.querySelector(q);if(e&&d[k])e.placeholder=d[k]};const a=(q,k)=>{const e=document.querySelector(q);if(e&&d[k])e.setAttribute("aria-label",d[k])};
 s(".hero > p","home");s('.hero button[data-view="create"]',"start");s(".home-action-card:nth-child(1) p","companionCard");s(".home-action-card:nth-child(1) .note","companionOpen");s(".home-action-card:nth-child(2) p","blueprintCard");s(".home-action-card:nth-child(2) .note","blueprintOpen");s(".home-action-card:nth-child(3) p","doctorCard");s(".home-action-card:nth-child(3) .note","doctorOpen");s("#homeCompanion > p.note","companion");s('label[for="companionStory"]',"story");s('#homeCompanion button[onclick="prepareCompanionStory()"]',"prepare");s('#homeCompanion button[onclick="sendCompanionToCreate()"]',"continue");s("#homeBlueprint > p.note","blueprint");s('label[for="blueprintTheme"]',"theme");s('#homeBlueprint button[onclick="prepareSongBlueprint()"]',"build");s('#homeBlueprint button[onclick="sendBlueprintToCreate()"]',"use");s("#homeDoctor > p.note","doctor");s('#homeDoctor button[onclick="runSongDoctor()"]',"review");
