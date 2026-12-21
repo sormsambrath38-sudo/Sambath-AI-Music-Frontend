@@ -226,7 +226,7 @@ public final class MainActivity extends ComponentActivity {
             if (safeMessage.length() > 4000 || safeUrl.length() > 2048) return false;
             if (safeMessage.isEmpty() && safeUrl.isEmpty()) return false;
             String sharedText = safeMessage;
-            if (!safeUrl.isEmpty()) sharedText = sharedText.isEmpty() ? safeUrl : sharedText + "\\n" + safeUrl;
+            if (!safeUrl.isEmpty()) sharedText = sharedText.isEmpty() ? safeUrl : sharedText + "\n" + safeUrl;
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
             shareIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
