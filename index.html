@@ -3482,6 +3482,59 @@ async function loadAccountCreditWallet(session) {
   }
 }
 
+
+let sambathMembershipState={loaded:false,membership:null,history:[],error:null};
+function renderMembershipSignedOut(){
+ const n=document.getElementById("membershipCurrentName"),m=document.getElementById("membershipCurrentMeta"),p=document.getElementById("membershipDetails"),b=document.getElementById("membershipCurrent");
+ if(n)n.textContent=getAppLanguage()==="en"?"Sign in to view your membership":"សូម Login ដើម្បីមើលស្ថានភាព";
+ if(m)m.textContent=getAppLanguage()==="en"?"Your membership details will appear here.":"ព័ត៌មានសមាជិកភាពរបស់អ្នកនឹងបង្ហាញនៅទីនេះ។";
+ if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");
+ sambathMembershipState={loaded:false,membership:null,history:[],error:null};
+}
+async function loadAccountMembership(session){
+ const n=document.getElementById("membershipCurrentName"),mta=document.getElementById("membershipCurrentMeta"),st=document.getElementById("membershipDetailStatus"),pn=document.getElementById("membershipDetailPlan"),ed=document.getElementById("membershipDetailEnd"),nt=document.getElementById("membershipDetailNote");
+ if(!session||!session.access_token){renderMembershipSignedOut();return;}
+ if(n)n.textContent=getAppLanguage()==="en"?"Checking membership...":"កំពុងពិនិត្យសមាជិកភាព...";
+ try{
+  const r=await fetch(BACKEND_URL+"/api/v1/account/membership",{headers:{Authorization:"Bearer "+session.access_token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error||"Membership unavailable");e.status=r.status;e.code=d.code;throw e;}
+  const x=d.membership||null;sambathMembershipState={loaded:true,membership:x,history:Array.isArray(d.history)?d.history:[],error:null};
+  if(!x){
+   if(n)n.textContent=getAppLanguage()==="en"?"No active membership":"មិនទាន់មាន Membership សកម្ម";
+   if(mta)mta.textContent=getAppLanguage()==="en"?"Tap to explore available plans.":"ចុចដើម្បីមើលគម្រោងសមាជិកភាព។";
+   if(st)st.textContent="—";if(pn)pn.textContent="—";if(ed)ed.textContent="—";
+   if(nt)nt.textContent=getAppLanguage()==="en"?"No active plan is linked to this account. Viewing plans does not make a purchase.":"គណនីនេះមិនទាន់មានគម្រោងសកម្មទេ។ ការមើលគម្រោងមិនមែនជាការទិញទេ។";
+   return;
+  }
+  const p=x.plan||{},labels={active:"កំពុងសកម្ម",pending:"រង់ចាំការទូទាត់",past_due:"ហួសកាលបរិច្ឆេទបង់ប្រាក់",canceled:"បានបោះបង់",expired:"ផុតកំណត់"};
+  const status=getAppLanguage()==="en"?(x.status||"Unknown"):labels[x.status]||x.status||"មិនស្គាល់";
+  const title=p.display_name||p.code||"Membership";
+  if(n)n.textContent=title;if(mta)mta.textContent=status+" · "+(p.billing_interval||"");
+  if(st)st.textContent=status;if(pn)pn.textContent=title;
+  if(ed){const date=x.current_period_end?new Date(x.current_period_end):null;ed.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(getAppLanguage()==="km"?"km-KH":"en-US",{year:"numeric",month:"short",day:"numeric"}):"—";}
+  if(nt)nt.textContent=x.cancel_at_period_end?"គម្រោងនឹងបញ្ចប់នៅចុងរយៈពេលបច្ចុប្បន្ន។":"ព័ត៌មានសមាជិកភាពត្រូវបានផ្ទៀងផ្ទាត់ពីគណនីរបស់អ្នក។";
+ }catch(e){
+  sambathMembershipState={loaded:false,membership:null,history:[],error:e.code||e.message};
+  if(n)n.textContent=e.code==="MEMBERSHIP_MIGRATION_REQUIRED"?"Membership កំពុងរង់ចាំការរៀបចំ":"មិនអាចទាញយកស្ថានភាព Membership បានទេ";
+  if(mta)mta.textContent="សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";
+  if(st)st.textContent="—";if(pn)pn.textContent="—";if(ed)ed.textContent="—";
+  if(nt)nt.textContent=e.status===503?"Backend មិនទាន់មានទិន្នន័យ Membership ទេ។":"មិនអាចផ្ទៀងផ្ទាត់ Membership បានទេ។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។";
+ }
+}
+(function initMembershipCenter(){
+ const b=document.getElementById("membershipCurrent"),p=document.getElementById("membershipDetails");
+ b&&b.addEventListener("click",async()=>{
+  const result=supabaseClient?await supabaseClient.auth.getSession():{data:{session:null}};
+  const session=result.data&&result.data.session;
+  if(!session){document.getElementById("authForms")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(!sambathMembershipState.loaded)await loadAccountMembership(session);
+  if(!sambathMembershipState.membership){document.getElementById("accountPlanGrid")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(p){p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));}
+ });
+ document.getElementById("membershipViewPlans")?.addEventListener("click",()=>document.getElementById("accountPlanGrid")?.scrollIntoView({behavior:"smooth",block:"center"}));
+})();
+
 async function refreshAuthState() {  
   if (!supabaseClient) {  
     setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");  
@@ -3494,11 +3547,13 @@ async function refreshAuthState() {
     return;  
   }  
   if (!session) {  
-    showSignedOut();  
+    showSignedOut();
+    renderMembershipSignedOut();  
     setAuthMessage("សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។");  
     return;  
   }  
   window.__sambathAccountId=session.user.id;
+  await loadAccountMembership(session);
   renderAccountDownloadHistory();
   document.getElementById("authForms").style.display = "none";
   const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=false;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}
@@ -3633,8 +3688,9 @@ if (supabaseClient) {
     // Defer Supabase calls until the auth callback has completed.
     setTimeout(async () => {
       await refreshAuthState();
-      if (session) await loadSongs();
+      if (session) { await loadSongs(); await loadAccountMembership(session); }
       else {
+        renderMembershipSignedOut();
         const list=document.getElementById("songsList");
         const status=document.getElementById("songsStatus");
         if(list)list.innerHTML='<div class="empty">សូម Login ដើម្បីចូលមើលបណ្ណាល័យចម្រៀងរបស់អ្នក។</div>';
@@ -7873,18 +7929,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(error){console.error("Profile save failed:",error);say("មិនអាចរក្សាទុកបានទេ៖ "+(error?.message||"កំហុសមិនស្គាល់"));}
   finally{if(button)button.disabled=false;}
  });
- let selectedAccountPlan="";
-document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
- selectedAccountPlan=button.dataset.plan||"";
- document.querySelectorAll(".account-plan").forEach(item=>item.classList.toggle("selected",item===button));
- document.getElementById("accountPlanStatus").textContent=getAppLanguage()==="en"?"Plan selected. Press Submit to send a request only. No payment or credits will be taken.":"បានជ្រើសរើសគម្រោង។ ចុច Submit ដើម្បីបញ្ជូនសំណើប៉ុណ្ណោះ—មិនទាន់មានការទូទាត់ ឬកាត់ Credit ទេ។";
-}));
-document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
- const status=document.getElementById("accountPlanStatus");
- if(!selectedAccountPlan){status.textContent=getAppLanguage()==="en"?"Please select a plan first.":"សូមជ្រើសរើសគម្រោងមួយជាមុនសិន។";return;}
- if(!supabaseClient){status.textContent=getAppLanguage()==="en"?"Membership requests are not enabled yet. Your request has NOT been sent. No payment or credits were taken.":"សេវាគម្រោងមិនទាន់អាចប្រើបានទេ។ សំណើរបស់អ្នកមិនទាន់ត្រូវបានបញ្ជូនទេ ហើយមិនមានការទូទាត់ ឬកាត់ Credit ឡើយ។";return;}
- status.textContent=getAppLanguage()==="en"?"Membership requests are not enabled yet. Your request has NOT been sent. No payment or credits were taken.":"សេវាសមាជិកភាពមិនទាន់បើកដំណើរការទេ។ សំណើរបស់អ្នកមិនទាន់ត្រូវបានបញ្ជូនទេ។ មិនមានការទូទាត់ ឬកាត់ Credit ឡើយ។";
-});
+ // Legacy duplicate membership listeners removed; initMembershipSelection owns plan selection.
 
 
 /* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
