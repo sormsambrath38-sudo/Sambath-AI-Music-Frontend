@@ -19,8 +19,7 @@ for (const id of ['songsList', 'songsStatus', 'refreshLibraryBtn', 'librarySearc
 for (const route of [
   '/api/v1/music/jobs',
   '/api/v1/music/jobs/',
-  '/api/v1/music/jobs/',
-  '/api/v1/music/jobs/',
+  '/api/v1/music/jobs/${encodeURIComponent',
   '/api/v1/music/library/favorites',
   '/api/v1/music/library/'
 ]) requireText(route, 'My Songs API route ' + route);
