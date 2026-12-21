@@ -22,5 +22,6 @@
 
 ## Initial implementation
 - Add an additive Black & Gold design-token stylesheet, linked after existing styles.
-- Next: audit navigation, account, feed, create, library, and player behavior; refactor in small tested slices.
+- Navigation update: add a dedicated Community tab while retaining the existing Community Feed DOM and event handlers; keep Home, Create, Library (My Songs), and Account as separate views.
+- Next: audit account, feed, create, library, and player behavior; refactor in small tested slices.
 - Next: create Android adaptive icon and PWA icon exports from the approved image, validate sizes/manifest/asset links.
