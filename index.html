@@ -1947,12 +1947,6 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 
 <div class="field">
-  <label>AI Music Model / ម៉ូដែលបង្កើតចម្រៀង</label>
-  <div style="padding:13px;border:1px solid #9b5cff;border-radius:11px;background:#17121f;color:#f0dfff;font-weight:800">HeartMuLa · Khmer Lyrics Music</div>
-  <small id="musicProviderHint" style="display:block;margin-top:6px;color:var(--muted)">កម្មវិធីប្រើ HeartMuLa តែមួយប៉ុណ្ណោះ។ ប្រើ 10 HeartMuLa credits ក្នុងមួយបទពីគណនីដែលភ្ជាប់នៅ Backend មិនមែន SAMBATH credits ទេ។ គាំទ្របទមាន Vocal និងរយៈពេលអតិបរមា 6 នាទី។</small>
-</div>
-
-<div class="field">
   <label id="songDurationLabel" for="songDuration">Song Duration</label>
   <select id="songDuration">
     <option value="0">AI Auto (based on lyrics)</option>
@@ -2328,7 +2322,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 
 <!-- Song Information -->  
 <div class="mini-player-info">  
-  <div id="miniPlayerTitle">No song selected</div>  
+  <div id="miniPlayerTitle">មិនទាន់បានជ្រើសរើសបទចម្រៀង</div>  
   <div id="miniPlayerArtist">SAMBATH AI MUSIC</div>  
 </div>  
 
@@ -2394,7 +2388,7 @@ aria-label="Playback progress"
   </div>    <div class="full-player-lyrics">  
     <div class="full-player-section-title">
       <span>LYRICS · SYNCED TO AUDIO</span>
-      <span id="fullPlayerLanguage">SYNC NEEDED</span>
+      <span id="fullPlayerLanguage">មិនទាន់ Sync</span>
     </div>
     <div class="full-player-sync-tools" id="fullPlayerSyncTools">
       <p id="fullPlayerSyncHint" aria-live="polite">Sync lyrics once to make each line follow the actual song playback.</p>
@@ -2407,7 +2401,7 @@ aria-label="Playback progress"
     </div>
     <div id="fullPlayerLyricsContent">  
   <p class="lyrics-placeholder">  
-    Lyrics will appear here when available.  
+    Lyrics នឹងបង្ហាញនៅទីនេះ នៅពេលមានបទចម្រៀង។  
   </p>  
 </div>
 
@@ -2905,26 +2899,15 @@ function estimateHeartMuLaDurationSeconds(lyrics){
 }
 let pendingGenerationKey = null;
 let pendingGenerationFingerprint = "";
-async function syncMusicProviderSettings(){
-  const provider="heartmula";
+function syncMusicProviderSettings(){
   const duration=document.getElementById("songDuration");
-  const hint=document.getElementById("musicProviderHint");
-  if(!duration||!hint)return;
-  const heartmula=provider==="heartmula";
-  Array.from(duration.options).forEach(option=>{if(Number(option.value)>360&&option.value!=="0")option.disabled=heartmula;});
-  if(heartmula&&Number(duration.value)>360)duration.value="360";
-  hint.textContent="Checking HeartMuLa account (read-only; no credits used). / កំពុងពិនិត្យគណនី HeartMuLa...";
-  try{
-    const {data:{session}}=await supabaseClient.auth.getSession();
-    if(!session){hint.textContent="សូម Login មុនពេលប្រើ HeartMuLa / Please sign in first.";return;}
-    const response=await fetch(BACKEND_URL+"/api/v1/music/heartmula/account",{headers:{Authorization:"Bearer "+session.access_token}});
-    const data=await readApiResponse(response);
-    if(!response.ok||data.ok!==true){hint.textContent=data.error||"HeartMuLa account is not ready. Check the API key and plan.";return;}
-    const balance=data.credits===null?"balance unavailable":Number(data.credits).toLocaleString()+" credits available";
-    hint.textContent=data.api_available===true ? "HeartMuLa ready · "+balance+" · 10 HeartMuLa credits per song. Uses your HeartMuLa account, not SAMBATH credits. Vocal songs only, up to 6 minutes." : "HeartMuLa account found, but API access is not enabled. Check your HeartMuLa plan. No credits were used.";
-  }catch(error){hint.textContent="Could not verify HeartMuLa right now. You can retry later; no credits were used.";}
+  if(!duration)return;
+  Array.from(duration.options).forEach(option=>{
+    if(Number(option.value)>360&&option.value!=="0")option.disabled=true;
+  });
+  if(Number(duration.value)>360)duration.value="360";
 }
-document.addEventListener("DOMContentLoaded",()=>{syncMusicProviderSettings();});
+document.addEventListener("DOMContentLoaded",syncMusicProviderSettings);
 async function generateDemo(){
   const title=document.getElementById("title").value.trim();
   const lyrics=document.getElementById("lyrics").value.trim();
@@ -2962,19 +2945,19 @@ async function generateDemo(){
     });
     const walletData=await readApiResponse(walletResponse);
     if(!walletResponse.ok||walletData.ok!==true){
-      status.textContent=walletData.error||generationLanguage("Credit Wallet មិនទាន់រួចរាល់ទេ។ មិនទាន់មានការផ្ញើសំណើទៅ AI ទេ។","Credit Wallet is not ready. No AI request has been sent.");
+      status.textContent=generationLanguage("សេវាបង្កើតចម្រៀងមិនទាន់អាចប្រើបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","Song creation is temporarily unavailable. Please try again later.");
       return;
     }
     const generationRule=(walletData.costs||[]).find(item=>item.credit_type==="generation"&&item.is_enabled===true);
     if(!generationRule){
-      status.textContent=generationLanguage("Owner មិនទាន់កំណត់ Credit Cost សម្រាប់ការបង្កើតចម្រៀងទេ។ សូមរង់ចាំការកំណត់ពី Admin។","The Owner has not configured the generation credit cost yet. Please wait for the Admin to configure it.");
+      status.textContent=generationLanguage("ការបង្កើតចម្រៀងមិនទាន់រួចរាល់ទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","Song creation is not available yet. Please try again later.");
       return;
     }
     generationCreditCost=Number(generationRule.credits_per_unit);
     const generationWallet=(walletData.wallets||[]).find(item=>item.credit_type==="generation")||{};
     const available=Number(generationWallet.available_plan_balance||0)+Number(generationWallet.available_purchased_balance||0);
     if(!Number.isSafeInteger(generationCreditCost)||generationCreditCost<1){
-      status.textContent=generationLanguage("Credit Cost មិនត្រឹមត្រូវទេ។ សូមទាក់ទង Admin។","The configured generation credit cost is invalid. Please contact the Admin.");
+      status.textContent=generationLanguage("មិនអាចបន្តការបង្កើតចម្រៀងបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","We could not continue creating your song. Please try again later.");
       return;
     }
     if(available<generationCreditCost){
@@ -3043,20 +3026,13 @@ async function generateDemo(){
       }else if(data.code==="INSUFFICIENT_CREDITS"){
         message=generationLanguage("Credit ក្នុង SAMBATH Wallet មិនគ្រប់គ្រាន់ទេ។ សូមពិនិត្យ Membership ឬ Credit Wallet។","Your SAMBATH Credit Wallet does not have enough credits. Please review your membership or wallet.");
       }else if(response.status===402){
-        message=generationLanguage("គណនី HeartMuLa មិនមាន Plan ឬ Credit គ្រប់គ្រាន់ទេ។ សូមពិនិត្យគណនី HeartMuLa របស់អ្នក។","HeartMuLa requires an active API plan and enough provider credits. Please check your HeartMuLa account.");
+        message=generationLanguage("សេវាបង្កើតចម្រៀងមិនទាន់អាចដំណើរការសំណើនេះបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","The music service could not process this request. Please try again later.");
       }else if(response.status===429){
-        message=generationLanguage("HeartMuLa មានសំណើច្រើនពេក។ សូមរង់ចាំបន្តិចហើយសាកម្ដងទៀត។","HeartMuLa is rate-limiting requests. Please wait and try again.");
+        message=generationLanguage("ប្រព័ន្ធកំពុងមានសំណើច្រើន។ សូមរង់ចាំបន្តិច ហើយសាកម្ដងទៀត។","The service is busy right now. Please wait a moment and try again.");
       }else if(response.status===403){
         message=generationLanguage("សំណើត្រូវបានបដិសេធ ព្រោះមិនទាន់បញ្ជាក់សិទ្ធិប្រើប្រាស់សម្ភារៈ។","The request was rejected because usage rights were not confirmed.");
       }else if(response.status===400){
-        const detail=typeof data.error==="string"?data.error:"";
-        message=detail
-          ?generationLanguage("ព័ត៌មានមិនត្រឹមត្រូវ៖ "+detail,"Invalid song details: "+detail)
-          :generationLanguage("ព័ត៌មានបទចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យចំណងជើង Lyrics និងជម្រើសរបស់អ្នក។","Some song details need attention. Please review the title, lyrics and selections.");
-      }else if(data.code==="ACE_STEP_ENDPOINT_NOT_FOUND"){
-        message=generationLanguage("ប្រព័ន្ធបង្កើតតន្ត្រីកំពុងមានបញ្ហាភ្ជាប់។ សំណើរបស់អ្នកមិនទាន់បានចាប់ផ្តើមទេ។ សូមសាកល្បងម្ដងទៀតក្រោយពេលប្រព័ន្ធត្រូវបានជួសជុល។","The music service is temporarily unavailable. Your song has not started generating. Please try again later.");
-      }else if(data.code==="ACE_STEP_NOT_CONFIGURED"){
-        message=generationLanguage("ប្រព័ន្ធបង្កើតតន្ត្រីមិនទាន់បានកំណត់រួចរាល់នៅ Server ទេ។","The music generation service is not configured on the server yet.");
+        message=generationLanguage("ព័ត៌មានបទចម្រៀងមួយចំនួនមិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យចំណងជើង Lyrics និងជម្រើសរបស់អ្នក។","Some song details need attention. Please review the title, lyrics and selections.");
       }
       setGenerationCard("failed",generationLanguage("មិនអាចចាប់ផ្តើមបង្កើតបាន","Could not start generation"),message,generationLanguage("សំណើមិនទាន់បានចូលដំណើរការ","Request not started"));
       status.textContent=message;
@@ -7697,7 +7673,7 @@ function renderFullPlayerLyrics(rawLyrics){
  if(!fullPlayerLyricLines.length){
   const empty=document.createElement("p");empty.className="lyrics-placeholder";
   empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);
-  fullPlayerLyricTimings=[];updateFullPlayerSyncStatus("This song has no saved lyrics to synchronize.");return;
+  fullPlayerLyricTimings=[];updateFullPlayerSyncStatus("បទនេះមិនទាន់មាន Lyrics សម្រាប់ Sync ទេ។");return;
  }
  fullPlayerLyricLines.forEach((line,index)=>{
   const el=document.createElement("span");
@@ -7755,7 +7731,7 @@ async function loadFullPlayerLyricsData(){
    renderFullPlayerLyrics(currentMiniJob.lyrics);
   }else{
    renderFullPlayerLyrics("");
-   updateFullPlayerSyncStatus("Could not load the saved lyrics for this song.");
+   updateFullPlayerSyncStatus("មិនអាចបង្ហាញ Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
   }
   if(timingResponse.ok && timing.ok && Array.isArray(timing.timings)){
    fullPlayerLyricTimings=timing.timings.slice().sort((a,b)=>Number(a.line_index)-Number(b.line_index));
@@ -7765,11 +7741,11 @@ async function loadFullPlayerLyricsData(){
     : "No timing saved yet. Use Sync Lyrics to mark each line while listening.");
   }else{
    fullPlayerLyricTimings=[];
-   updateFullPlayerSyncStatus("Lyric sync storage is not ready yet. The backend migration must be applied first.");
+   updateFullPlayerSyncStatus("មុខងាររក្សាទុកពេលវេលា Lyrics មិនទាន់រួចរាល់ទេ។ សូមសាកម្ដងទៀតពេលក្រោយ។");
   }
  }catch(error){
   console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
-  updateFullPlayerSyncStatus("Could not load synchronized lyrics. Please refresh or try again.");
+  updateFullPlayerSyncStatus("មិនអាចបង្ហាញការកំណត់ Lyrics បានទេ។ សូមសាកល្បងម្ដងទៀត។");
  }
 }
 
