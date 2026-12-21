@@ -1,0 +1,102 @@
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+const root = process.cwd();
+const htmlPath = path.join(root, 'index.html');
+const html = fs.readFileSync(htmlPath);
+
+async function main() {
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+    if (pathname === '/' || pathname === '/index.html') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
+    if (pathname === '/favicon.ico') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    res.writeHead(404);
+    res.end('Not found');
+  });
+
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    // Keep this test deterministic and prevent calls to live Supabase/Render services.
+    await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `window.supabase = {
+        createClient: () => ({
+          auth: {
+            getSession: async () => ({ data: { session: null }, error: null }),
+            onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+          }
+        })
+      };`
+    }));
+    await page.route('https://**/*', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, posts: [], songs: [], jobs: [], comments: [] })
+    }));
+
+    await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
+
+    const nav = page.locator('#appBottomNavigation button[data-view]');
+    assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
+
+    const destinations = ['home', 'community', 'create', 'songs', 'account'];
+    for (const destination of destinations) {
+      await page.locator(`#appBottomNavigation button[data-view="${destination}"]`).click();
+      await page.waitForFunction(id => {
+        const section = document.getElementById(id);
+        const button = document.querySelector(`#appBottomNavigation button[data-view="${id}"]`);
+        return section?.classList.contains('active') && button?.getAttribute('aria-current') === 'page';
+      }, destination);
+    }
+
+    await page.locator('#appBottomNavigation button[data-view="create"]').click();
+    assert.equal(await page.locator('#create .creation-card').count(), 3,
+      'Create Studio must present exactly three creation paths.');
+
+    await page.locator('#create .creation-card').nth(0).click();
+    assert.equal(await page.locator('#builder').isVisible(), true,
+      'Choosing existing Lyrics must open the song builder.');
+    await page.locator('#createBackButton').click();
+    assert.equal(await page.locator('#chooseCreation').isVisible(), true,
+      'The back control must return to the three creation choices.');
+
+    await page.locator('#create .creation-card').nth(1).click();
+    assert.equal(await page.locator('#creationAssistPanel').isVisible(), true,
+      'Choosing AI-assisted Lyrics must open the Story Assistant.');
+
+    await page.locator('#create .creation-card').nth(2).click();
+    assert.match(await page.locator('#creationModeNotice').textContent(),
+      /Instrumental|provider|មិនទាន់|រង់ចាំ/i,
+      'Unsupported Instrumental generation must show an availability notice.');
+
+    assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
+    console.log('Browser tests passed: five-tab navigation and all three Create Studio paths.');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
