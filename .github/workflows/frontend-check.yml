@@ -6,9 +6,12 @@ on:
       - main
       - feat/heartmula-generation-provider-2026-12-20
       - feat/full-player-synced-lyrics-my-songs-2026-12-20
+      - release/sambath-ai-music-final-candidate-2026-12-21
+      - fix/community-feed-retry-and-api-diagnostics-2026-12-21
   pull_request:
     branches:
       - main
+      - release/sambath-ai-music-final-candidate-2026-12-21
 
 jobs:
   validate:
