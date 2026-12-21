@@ -1,0 +1,74 @@
+name: Build SAMBATH AI MUSIC Android test APK
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "icons/app-icon.svg"
+      - ".github/workflows/android-debug-apk.yml"
+  push:
+    branches: [release/android-twa-package-2026-12-21]
+    paths:
+      - "android/**"
+      - "icons/app-icon.svg"
+      - ".github/workflows/android-debug-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Install Android SDK platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Generate launcher icon PNGs from approved brand SVG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          for item in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="${item%%:*}"
+            pixels="${item##*:}"
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            rsvg-convert -w "$pixels" -h "$pixels" icons/app-icon.svg > "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+          done
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Verify APK package metadata
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.sambath.aimusic'"
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAMBATH-AI-MUSIC-Android-Test-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

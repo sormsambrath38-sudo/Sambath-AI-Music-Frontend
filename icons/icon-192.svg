@@ -1,10 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#211238"/><stop offset="1" stop-color="#07060b"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d98b"/><stop offset="1" stop-color="#b87cff"/></linearGradient>
-</defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="256" r="186" fill="none" stroke="#4a3562" stroke-width="10"/>
-<path d="M290 105v219c0 39-34 68-77 68-37 0-65-21-65-51 0-34 34-60 78-60 15 0 28 3 39 9V151l133-29v179c0 38-34 67-77 67-36 0-64-21-64-51 0-34 34-60 78-60 14 0 26 3 35 8V105z" fill="url(#gold)" transform="translate(0 0) scale(.88) translate(35 32)"/>
-<text x="256" y="450" font-family="Arial,sans-serif" font-size="37" font-weight="800" text-anchor="middle" letter-spacing="4" fill="#fff">SAMBATH</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="black" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17130d"/><stop offset=".55" stop-color="#050505"/><stop offset="1" stop-color="#100b04"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4bd"/><stop offset=".28" stop-color="#ffdc66"/><stop offset=".62" stop-color="#d99419"/><stop offset="1" stop-color="#fff0a3"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#d99a26"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" rx="86" fill="#020202"/>
+  <rect x="8" y="8" width="496" height="496" rx="82" fill="url(#black)" stroke="url(#gold)" stroke-width="8"/>
+  <rect x="19" y="19" width="474" height="474" rx="73" fill="none" stroke="#f7c34b" stroke-opacity=".45" stroke-width="2"/>
+  <g fill="url(#gold)" opacity=".9">
+    <rect x="78" y="185" width="9" height="22" rx="2"/><rect x="94" y="174" width="9" height="33" rx="2"/>
+    <rect x="110" y="159" width="9" height="48" rx="2"/><rect x="126" y="143" width="9" height="64" rx="2"/>
+    <rect x="142" y="128" width="9" height="79" rx="2"/><rect x="158" y="146" width="9" height="61" rx="2"/>
+    <rect x="174" y="165" width="9" height="42" rx="2"/><rect x="190" y="178" width="9" height="29" rx="2"/>
+    <rect x="313" y="178" width="9" height="29" rx="2"/><rect x="329" y="162" width="9" height="45" rx="2"/>
+    <rect x="345" y="143" width="9" height="64" rx="2"/><rect x="361" y="126" width="9" height="81" rx="2"/>
+    <rect x="377" y="145" width="9" height="62" rx="2"/><rect x="393" y="163" width="9" height="44" rx="2"/>
+    <rect x="409" y="178" width="9" height="29" rx="2"/>
+  </g>
+  <path d="M338 70 L338 222 C338 257 313 280 278 280 C249 280 228 263 228 239 C228 211 253 191 285 191 C297 191 308 194 318 200 L318 112 L226 132 L226 286 C226 321 201 344 166 344 C137 344 116 327 116 303 C116 275 141 255 173 255 C185 255 196 258 206 264 L206 121 Q206 101 225 96 Z" fill="url(#gold)" stroke="#fff1ad" stroke-width="3" filter="url(#glow)"/>
+  <path d="M105 315 C70 335 81 369 133 379 C214 395 331 378 397 331 C445 297 444 255 402 227" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+  <rect x="232" y="350" width="78" height="38" rx="19" fill="#050505" stroke="url(#gold)" stroke-width="4"/>
+  <text x="271" y="376" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-style="italic" font-weight="800" fill="#f7d46b">AI</text>
+  <text x="256" y="432" text-anchor="middle" font-family="Arial,sans-serif" font-size="44" font-weight="900" letter-spacing="2" fill="url(#shine)">SAMBATH</text>
+  <text x="256" y="466" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="9" fill="#f7edcf">AI MUSIC</text>
+  <path d="M90 452 H151 M361 452 H422" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
 </svg>
