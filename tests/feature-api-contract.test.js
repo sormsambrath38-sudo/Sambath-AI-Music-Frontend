@@ -88,3 +88,17 @@ requireText("await playLibraryTrackAt(sambathLibraryIndex-1,false)", "Full Playe
 requireText(".song-menu,.playing-queue,#songDetailsPanel,#songMetadataEditor,#songDownloadStudio,#sambathRemasterPanel{z-index:2147483601!important}", "Player overlay stacking");
 requireText("#fullPlayer .full-player-cover{width:100%!important", "Expanded Full Player artwork");
 console.log("Android field-test regression assertions passed.");
+
+
+// Membership Center: show server-verified account state and make the summary card actionable.
+for (const id of ["membershipCurrent","membershipCurrentName","membershipCurrentMeta","membershipDetails","membershipDetailStatus","membershipDetailPlan","membershipDetailEnd","membershipViewPlans"]) requireId(id);
+requireText('async function loadAccountMembership(session)', 'Authenticated membership loader');
+requireText('/api/v1/account/membership', 'Membership summary API');
+requireText('await loadAccountMembership(session)', 'Refresh membership after login');
+requireText('renderMembershipSignedOut()', 'Reset membership summary after logout');
+requireText('aria-expanded', 'Accessible expandable membership details');
+requireText('No active membership', 'Honest empty membership state');
+console.log('Membership Center contract tests passed.');
+
+requireText('e.status===404', 'Membership API pending deployment handling');
+requireText('Membership កំពុងរង់ចាំការភ្ជាប់ Backend', 'Clear Membership backend rollout status');
