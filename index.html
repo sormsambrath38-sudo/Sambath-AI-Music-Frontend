@@ -2336,14 +2336,10 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
     </div>
     <button class="membership-current" id="membershipCurrent" type="button" aria-controls="membershipDetails" aria-expanded="false"><span class="membership-current-icon" aria-hidden="true">✦</span><span class="membership-current-copy"><span>YOUR MEMBERSHIP</span><strong id="membershipCurrentName">កំពុងពិនិត្យស្ថានភាព...</strong><small id="membershipCurrentMeta">Checking your account membership.</small></span><span class="membership-current-arrow" aria-hidden="true">›</span></button><div class="membership-details" id="membershipDetails" hidden aria-live="polite"><div class="membership-detail-row"><span>ស្ថានភាព / Status</span><strong id="membershipDetailStatus">—</strong></div><div class="membership-detail-row"><span>គម្រោង / Plan</span><strong id="membershipDetailPlan">—</strong></div><div class="membership-detail-row"><span>ផុតកំណត់ / Renewal date</span><strong id="membershipDetailEnd">—</strong></div><p id="membershipDetailNote">ព័ត៌មានសមាជិកភាពនឹងបង្ហាញនៅទីនេះ។</p><button type="button" class="small" id="membershipViewPlans">មើលគម្រោងសមាជិកភាព →</button></div>
     <div class="membership-section-title"><div><h4>ជ្រើសរើសគម្រោង</h4><p>Plan options · រយៈពេលសមាជិកភាព</p></div><span class="membership-safe-note">មិនទាន់មានការទូទាត់</span></div>
-    <div class="account-plan-grid modern-plan-grid" id="accountPlanGrid" role="group" aria-label="Membership plans">
-      <button type="button" class="account-plan modern-plan" data-plan="monthly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">01 MONTH</span><span class="plan-symbol">♫</span></span><b>ប្រចាំខែ</b><span class="plan-description">សាកល្បង និងប្រើប្រាស់ជាប្រចាំខែ</span><span class="plan-footer"><strong>1 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
-      <button type="button" class="account-plan modern-plan" data-plan="quarterly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">03 MONTHS</span><span class="plan-symbol">♫</span></span><b>3 ខែ</b><span class="plan-description">សម្រាប់អ្នកបង្កើតចម្រៀងជាបន្តបន្ទាប់</span><span class="plan-footer"><strong>3 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
-      <button type="button" class="account-plan modern-plan" data-plan="half_year" aria-pressed="false"><span class="plan-topline"><span class="plan-period">06 MONTHS</span><span class="plan-symbol">♫</span></span><b>6 ខែ</b><span class="plan-description">សម្រាប់ការប្រើប្រាស់រយៈពេលវែង</span><span class="plan-footer"><strong>6 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
-      <button type="button" class="account-plan modern-plan" data-plan="yearly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">12 MONTHS</span><span class="plan-symbol">♫</span></span><b>ប្រចាំឆ្នាំ</b><span class="plan-description">សម្រាប់អ្នកប្រើប្រាស់ជាប្រចាំ</span><span class="plan-footer"><strong>12 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
-    </div>
-    <div class="membership-selection" id="membershipSelection" aria-live="polite">សូមជ្រើសរើសគម្រោងមួយ ដើម្បីមើលជម្រើសដែលអ្នកបានជ្រើសរើស។</div>
-    <button class="primary membership-submit" id="submitPlanRequest" type="button" disabled>បន្តជាមួយគម្រោងនេះ <span aria-hidden="true">→</span></button>
+    <p id="membershipPlansEmpty" class="note" role="status" aria-live="polite">សូម Login ដើម្បីមើលគម្រោងសមាជិកភាពដែល Owner បានកំណត់។</p>
+    <div class="account-plan-grid modern-plan-grid" id="accountPlanGrid" role="group" aria-label="Membership plans" hidden></div>
+    <div class="membership-selection" id="membershipSelection" aria-live="polite" hidden></div>
+    <button class="primary membership-submit" id="submitPlanRequest" type="button" disabled hidden>បន្តជាមួយគម្រោងនេះ <span aria-hidden="true">→</span></button>
     <p class="membership-disclaimer">តម្លៃ និង Credit នឹងបង្ហាញនៅពេល Owner កំណត់គម្រោងជាផ្លូវការ។ ការជ្រើសរើសនៅទីនេះមិនមែនជាការទិញ និងមិនកាត់ប្រាក់ ឬ Credit ទេ។</p>
     <div class="account-credit-box modern-credit-box">
       <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
@@ -3350,38 +3346,33 @@ function applyAppLanguage(){
 }
 
 document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
-// Membership selection is local-only until official prices and payment processing are enabled.
+// Membership selection is informational only; checkout is not enabled.
 (function initMembershipSelection(){
- const grid=document.getElementById("accountPlanGrid");
- const submit=document.getElementById("submitPlanRequest");
- const status=document.getElementById("accountPlanStatus");
- const selectedText=document.getElementById("membershipSelection");
+ const grid=document.getElementById("accountPlanGrid"),submit=document.getElementById("submitPlanRequest");
+ const status=document.getElementById("accountPlanStatus"),selectedText=document.getElementById("membershipSelection");
  if(!grid||!submit)return;
- const labels={monthly:"ប្រចាំខែ · 1 ខែ",quarterly:"3 ខែ",half_year:"6 ខែ",yearly:"ប្រចាំឆ្នាំ · 12 ខែ"};
- let selected="";
- grid.querySelectorAll("[data-plan]").forEach(card=>card.addEventListener("click",()=>{
-  selected=card.dataset.plan||"";
+ let selected="",selectedLabel="";
+ grid.addEventListener("click",event=>{
+  const card=event.target.closest("[data-plan]");
+  if(!card||!grid.contains(card))return;
+  selected=card.dataset.plan||"";selectedLabel=card.dataset.planLabel||"Membership";
   grid.querySelectorAll("[data-plan]").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));});
   submit.disabled=!selected;
-  if(selectedText)selectedText.textContent="អ្នកបានជ្រើសរើស៖ "+(labels[selected]||selected)+". តម្លៃ និង Credit នឹងបង្ហាញពេលគម្រោងត្រូវបានកំណត់ជាផ្លូវការ។";
-  if(status)status.textContent="គម្រោងត្រូវបានជ្រើសរើសនៅលើទំព័រនេះប៉ុណ្ណោះ។ មិនទាន់មានការបញ្ជាទិញ ឬការទូទាត់ទេ។";
- }));
+  if(selectedText)selectedText.textContent=getAppLanguage()==="en"?"Selected: "+selectedLabel+". No payment or credits will be taken.":"បានជ្រើសរើស៖ "+selectedLabel+"។ មិនមានការទូទាត់ ឬកាត់ Credit ទេ។";
+  if(status)status.textContent=getAppLanguage()==="en"?"This is a plan preview only. Checkout is not enabled.":"នេះគ្រាន់តែជាការមើលជម្រើសគម្រោងប៉ុណ្ណោះ។ មិនទាន់បើកការទូទាត់ទេ។";
+ });
  submit.addEventListener("click",async()=>{
   if(!selected)return;
-  if(typeof supabaseClient==="undefined"||!supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
+  if(!supabaseClient){if(status)status.textContent=getAppLanguage()==="en"?"Please sign in first.":"សូម Login ជាមុនសិន។";return;}
   submit.disabled=true;
-  submit.textContent="កំពុងពិនិត្យគណនី...";
   try{
    const {data,error}=await supabaseClient.auth.getSession();
    if(error)throw error;
-   if(!data?.session?.user){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
-   if(status)status.textContent="អ្នកបានជ្រើសរើស "+(labels[selected]||selected)+"។ ការជ្រើសរើសនេះមិនទាន់បានផ្ញើជាសំណើទិញទេ ព្រោះ Payment Gateway មិនទាន់បើក។ មិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+   if(!data?.session?.user){if(status)status.textContent=getAppLanguage()==="en"?"Please sign in first.":"សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
+   if(status)status.textContent=getAppLanguage()==="en"?"Selected "+selectedLabel+". This is not a purchase request. Checkout is not enabled and no payment or credits were taken.":"បានជ្រើសរើស "+selectedLabel+"។ នេះមិនមែនជាសំណើទិញទេ។ មិនទាន់បើកការទូទាត់ ហើយមិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
   }catch(error){
-   if(status)status.textContent="មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
-  }finally{
-   submit.disabled=!selected;
-   submit.textContent="បន្តជាមួយគម្រោងនេះ →";
-  }
+   if(status)status.textContent=getAppLanguage()==="en"?"Could not verify your sign-in. Please try again.":"មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }finally{submit.disabled=!selected;}
  });
 })();
 // Keep Account Settings in one dedicated gear-menu panel; do not expand it automatically on every login.
@@ -3610,12 +3601,78 @@ async function loadAccountCreditWallet(session) {
 
 
 let sambathMembershipState={loaded:false,membership:null,history:[],error:null};
+let sambathMembershipPlans=[];
+let sambathMembershipPlansStatus="signed_out";
+function renderSambathMembershipPlans(language=getAppLanguage()){
+ const grid=document.getElementById("accountPlanGrid"),empty=document.getElementById("membershipPlansEmpty");
+ const selection=document.getElementById("membershipSelection"),submit=document.getElementById("submitPlanRequest");
+ if(!grid||!empty||!selection||!submit)return;
+ grid.replaceChildren();
+ const ready=sambathMembershipPlansStatus==="ready"&&sambathMembershipPlans.length>0;
+ grid.hidden=!ready;selection.hidden=!ready;submit.hidden=!ready;submit.disabled=true;
+ if(ready){
+  empty.hidden=true;
+  const intervalLabels={monthly:language==="en"?"01 MONTH":"ប្រចាំខែ","3_months":language==="en"?"03 MONTHS":"3 ខែ","6_months":language==="en"?"06 MONTHS":"6 ខែ",yearly:language==="en"?"12 MONTHS":"ប្រចាំឆ្នាំ"};
+  sambathMembershipPlans.forEach(plan=>{
+   const card=document.createElement("button");card.type="button";card.className="account-plan modern-plan";
+   card.dataset.plan=String(plan.id);card.dataset.planLabel=String(plan.display_name||plan.code||"Membership");
+   const top=document.createElement("span");top.className="plan-topline";
+   const period=document.createElement("span");period.className="plan-period";period.textContent=intervalLabels[plan.billing_interval]||String(plan.billing_interval||"");
+   const symbol=document.createElement("span");symbol.className="plan-symbol";symbol.textContent="♫";top.append(period,symbol);
+   const name=document.createElement("b");name.textContent=String(plan.display_name||plan.code||"Membership");
+   const description=document.createElement("span");description.className="plan-description";
+   const features=plan.plan_features&&typeof plan.plan_features==="object"&&!Array.isArray(plan.plan_features)?plan.plan_features:{};
+   const customDescription=typeof features.description==="string"?features.description:"";
+   const allowances=[];
+   const generation=Number(plan.generation_credits_per_cycle)||0,downloads=Number(plan.download_credits_per_cycle)||0,doctor=Number(plan.song_doctor_credits_per_cycle)||0;
+   if(generation>0)allowances.push(language==="en"?"Generation: "+generation:"បង្កើតចម្រៀង៖ "+generation);
+   if(downloads>0)allowances.push(language==="en"?"Downloads: "+downloads:"ទាញយក៖ "+downloads);
+   if(doctor>0)allowances.push(language==="en"?"Song Doctor: "+doctor:"Song Doctor៖ "+doctor);
+   description.textContent=customDescription||allowances.join(" · ")||(language==="en"?"Membership benefits":"អត្ថប្រយោជន៍សមាជិកភាព");
+   const footer=document.createElement("span");footer.className="plan-footer";
+   const price=document.createElement("strong"),amount=Number(plan.amount),currency=String(plan.currency||"USD").toUpperCase();
+   try{price.textContent=new Intl.NumberFormat(language==="en"?"en-US":"km-KH",{style:"currency",currency}).format(amount);}
+   catch(_){price.textContent=(Number.isFinite(amount)?amount.toFixed(2):"—")+" "+currency;}
+   const choose=document.createElement("span");choose.textContent=language==="en"?"Select →":"ជ្រើសរើស →";
+   footer.append(price,choose);card.append(top,name,description,footer);grid.appendChild(card);
+  });
+  selection.textContent=language==="en"?"Select a plan to review it. No payment or credits will be taken.":"សូមជ្រើសរើសគម្រោងដើម្បីពិនិត្យ។ មិនមានការទូទាត់ ឬកាត់ Credit ទេ។";
+  submit.textContent=language==="en"?"Review selected plan →":"ពិនិត្យគម្រោងដែលបានជ្រើសរើស →";
+  return;
+ }
+ empty.hidden=false;
+ const messages={
+  signed_out:language==="en"?"Sign in to view membership plans configured by the Owner.":"សូម Login ដើម្បីមើលគម្រោងសមាជិកភាពដែល Owner បានកំណត់។",
+  loading:language==="en"?"Loading available membership plans...":"កំពុងទាញយកគម្រោងសមាជិកភាព...",
+  empty:language==="en"?"No membership plans are active yet. The Owner has not configured any plans. No purchase or payment is available.":"មិនទាន់មានគម្រោងសមាជិកភាពសកម្មទេ។ Owner មិនទាន់កំណត់គម្រោងណាមួយឡើយ។ មិនអាចទិញ ឬទូទាត់បានទេ។",
+  error:language==="en"?"Membership plans could not be loaded. Please try again later.":"មិនអាចទាញយកគម្រោងសមាជិកភាពបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។"
+ };
+ empty.textContent=messages[sambathMembershipPlansStatus]||messages.error;
+ selection.textContent="";submit.disabled=true;
+}
+window.renderSambathMembershipPlans=renderSambathMembershipPlans;
+async function loadMembershipPlans(session){
+ if(!session?.access_token){sambathMembershipPlans=[];sambathMembershipPlansStatus="signed_out";renderSambathMembershipPlans();return;}
+ sambathMembershipPlansStatus="loading";renderSambathMembershipPlans();
+ try{
+  const response=await fetch(BACKEND_URL+"/api/v1/membership/plans",{headers:{Authorization:"Bearer "+session.access_token}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok!==true||!Array.isArray(data.plans))throw new Error(data.error||"Membership plans unavailable.");
+  sambathMembershipPlans=data.plans;
+  sambathMembershipPlansStatus=sambathMembershipPlans.length?"ready":"empty";
+ }catch(error){
+  console.warn("[MEMBERSHIP PLANS]",error);
+  sambathMembershipPlans=[];sambathMembershipPlansStatus="error";
+ }
+ renderSambathMembershipPlans();
+}
 function renderMembershipSignedOut(){
  const n=document.getElementById("membershipCurrentName"),m=document.getElementById("membershipCurrentMeta"),p=document.getElementById("membershipDetails"),b=document.getElementById("membershipCurrent");
  if(n)n.textContent=getAppLanguage()==="en"?"Sign in to view your membership":"សូម Login ដើម្បីមើលស្ថានភាព";
  if(m)m.textContent=getAppLanguage()==="en"?"Your membership details will appear here.":"ព័ត៌មានសមាជិកភាពរបស់អ្នកនឹងបង្ហាញនៅទីនេះ។";
  if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");
  sambathMembershipState={loaded:false,membership:null,history:[],error:null};
+ sambathMembershipPlans=[];sambathMembershipPlansStatus="signed_out";renderSambathMembershipPlans();
 }
 async function loadAccountMembership(session){
  const n=document.getElementById("membershipCurrentName"),mta=document.getElementById("membershipCurrentMeta"),st=document.getElementById("membershipDetailStatus"),pn=document.getElementById("membershipDetailPlan"),ed=document.getElementById("membershipDetailEnd"),nt=document.getElementById("membershipDetailNote");
@@ -3682,6 +3739,7 @@ async function refreshAuthState() {
   }  
   window.__sambathAccountId=session.user.id;
   await loadAccountMembership(session);
+  await loadMembershipPlans(session);
   renderAccountDownloadHistory();
   document.getElementById("authForms").style.display = "none";
   const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=false;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}
@@ -8289,7 +8347,7 @@ apply = function(lang) {
  }
  document.querySelectorAll("#songDownloadStudio .download-format-option small").forEach((el,index)=>{if(words.downloadDescriptions[index])el.textContent=words.downloadDescriptions[index];});
 };
-window.applyCommonAppLanguage=apply;
+window.applyCommonAppLanguage=function(lang){apply(lang);window.renderSambathMembershipPlans?.(lang);};
 document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
 })();
 </script>

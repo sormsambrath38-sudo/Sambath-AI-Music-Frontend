@@ -162,3 +162,13 @@ requireText('set("#sambathRemasterStart",words.remasterStart)', 'SAMBATH Remaste
 requireText('set("#communityFeed .cf-head h2",words.communityTitle)', 'Community Feed title translation');
 requireText('document.querySelectorAll("#songDownloadStudio .download-format-option small")', 'Download format description translation');
 console.log('Extended interface language coverage assertions passed.');
+
+requireText('async function loadMembershipPlans(session)', 'Load active membership plans from the authenticated backend');
+requireText('/api/v1/membership/plans', 'Membership plans API integration');
+requireText('data.plans', 'Render plans from owner-configured database records');
+requireText('No membership plans are active yet.', 'Honest empty Membership state when no plans are configured');
+requireText('grid.addEventListener("click",event=>', 'Delegated Membership plan selection for live API-rendered cards');
+requireText('Checkout is not enabled', 'Membership selection must not imply a purchase or payment');
+console.log('Live Membership plan configuration assertions passed.');
+
+assert.ok(!html.includes('data-plan="monthly"'), 'Sample membership plans must not be hard-coded when no active owner plan exists.');
