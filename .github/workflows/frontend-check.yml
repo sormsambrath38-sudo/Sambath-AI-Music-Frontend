@@ -50,7 +50,7 @@ jobs:
         run: node tests/feature-api-contract.test.js
       - name: Install Playwright browser test dependency
         run: |
-          npm install --no-save --no-package-lock playwright@1.57.0
+          npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Run real browser navigation tests
         run: node tests/browser-navigation.test.js
