@@ -51,5 +51,6 @@ android {
 }
 
 dependencies {
-    // Android WebView is provided by the platform; no browser-toolbar launcher dependency is needed.
+    // AndroidX back dispatcher supports Android 13+ predictive back gestures.
+    implementation 'androidx.activity:activity:1.10.1'
 }
