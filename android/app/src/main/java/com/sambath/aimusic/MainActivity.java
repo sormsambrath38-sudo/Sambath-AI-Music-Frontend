@@ -134,7 +134,10 @@ public final class MainActivity extends ComponentActivity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("image/*");
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"
+                });
                 try {
                     startActivityForResult(Intent.createChooser(intent, "ជ្រើសរើសរូបភាព"),
                             FILE_CHOOSER_REQUEST);
@@ -213,6 +216,29 @@ public final class MainActivity extends ComponentActivity {
                     try { output.close(); } catch (Exception ignored) { }
                 }
             }
+        }
+
+        @JavascriptInterface
+        public boolean shareText(String title, String message, String url) {
+            String safeTitle = title == null ? "SAMBATH AI MUSIC" : title.trim();
+            String safeMessage = message == null ? "" : message.trim();
+            String safeUrl = url == null ? "" : url.trim();
+            if (safeMessage.length() > 4000 || safeUrl.length() > 2048) return false;
+            if (safeMessage.isEmpty() && safeUrl.isEmpty()) return false;
+            String sharedText = safeMessage;
+            if (!safeUrl.isEmpty()) sharedText = sharedText.isEmpty() ? safeUrl : sharedText + "\\n" + safeUrl;
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
+            shareIntent.putExtra(Intent.EXTRA_TEXT, sharedText);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(Intent.createChooser(shareIntent, "Share SAMBATH Community Post"));
+                } catch (ActivityNotFoundException error) {
+                    Toast.makeText(MainActivity.this, "រកមិនឃើញកម្មវិធីសម្រាប់ចែករំលែកទេ។", Toast.LENGTH_LONG).show();
+                }
+            });
+            return true;
         }
 
         @JavascriptInterface
