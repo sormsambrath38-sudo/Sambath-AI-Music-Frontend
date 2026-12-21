@@ -2,10 +2,10 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]));
+const ids = new Set([...html.matchAll(/id=["']([^"']+)["']/g)].map(m => m[1]));
 
 function collectAttribute(name) {
-  return [...html.matchAll(new RegExp(name + '=["\\']([^"\\']+)["\\']', 'g'))].map(m => m[1]);
+  return [...html.matchAll(new RegExp(name + "=[\"']([^\"']+)[\"']", 'g'))].map(m => m[1]);
 }
 
 const views = collectAttribute('data-view');
