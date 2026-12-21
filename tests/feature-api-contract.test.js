@@ -99,3 +99,6 @@ requireText('renderMembershipSignedOut()', 'Reset membership summary after logou
 requireText('aria-expanded', 'Accessible expandable membership details');
 requireText('No active membership', 'Honest empty membership state');
 console.log('Membership Center contract tests passed.');
+
+requireText('e.status===404', 'Membership API pending deployment handling');
+requireText('Membership កំពុងរង់ចាំការភ្ជាប់ Backend', 'Clear Membership backend rollout status');
