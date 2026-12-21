@@ -6859,7 +6859,18 @@ async function loadCommunityFeed(){
     root.replaceChildren();
     if(!data.posts?.length){root.append(communityNode("div","cf-empty","🎼\n\nNo posts yet. Be the first to share your music!\nមិនទាន់មាន Post ទេ។ អ្នកអាចចែករំលែកមុនគេ!"));return;}
     data.posts.forEach(post=>root.append(renderCommunityPost(post)));
-  }catch(error){root.replaceChildren(communityNode("div","cf-error",error.message));}
+  }catch(error){
+    root.replaceChildren();
+    const status=Number(error.status||0);
+    const message=status===404
+      ? "Community API មិនទាន់មានលើ Backend ដែលកំពុងដំណើរការ (404)។ សូមឱ្យ Admin Deploy Backend កំណែ Community API រួចសាកល្បងម្ដងទៀត។"
+      : error.message || "មិនអាចភ្ជាប់ Community Feed បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយសាកល្បងម្ដងទៀត។";
+    root.append(communityNode("div","cf-error",message));
+    const retry=communityNode("button","cf-retry",getAppLanguage()==="en"?"↻ Retry":"↻ ព្យាយាមម្ដងទៀត");
+    retry.type="button";
+    retry.addEventListener("click",()=>loadCommunityFeed());
+    root.append(retry);
+  }
 }
 function renderCommunityPost(post){
   const card=communityNode("article","cf-post");card.dataset.postId=post.id;
