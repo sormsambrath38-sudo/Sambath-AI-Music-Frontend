@@ -59,6 +59,27 @@ async function main() {
           body: JSON.stringify({ ok: true, answer: 'AI TEST RESPONSE: ' + (body.action || 'unknown') })
         });
       }
+      if (url.includes('/api/v1/music/jobs/test-song-001/audio')) {
+        return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from([0, 1, 2, 3, 4, 5, 6, 7]) });
+      }
+      if (url.includes('/api/v1/music/jobs/test-song-001')) {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ ok: true, job_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', audio_url: '/api/v1/music/jobs/test-song-001/audio' })
+        });
+      }
+      if (url.includes('/api/v1/music/jobs')) {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ ok: true, jobs: [{ task_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', created_at: '2026-12-20T10:00:00.000Z' }] })
+        });
+      }
+      if (url.includes('/api/v1/music/library/') && url.endsWith('/favorite') && route.request().method() === 'PATCH') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, favorite: { is_favorite: true } }) });
+      }
+      if (url.includes('/api/v1/music/library/favorites')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, favorites: [] }) });
+      }
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -72,6 +93,9 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'community', 'create', 'songs', 'account'];
+    const dock = page.locator('#appBottomNavigation');
+    const initialDockBox = await dock.boundingBox();
+    await page.evaluate(() => window.scrollTo(0, 0));
     for (const destination of destinations) {
       await page.locator(`#appBottomNavigation button[data-view="${destination}"]`).click();
       await page.waitForFunction(id => {
@@ -79,10 +103,13 @@ async function main() {
         const button = document.querySelector(`#appBottomNavigation button[data-view="${id}"]`);
         return section?.classList.contains('active') && button?.getAttribute('aria-current') === 'page';
       }, destination);
+      const currentDockBox = await dock.boundingBox();
+      assert.ok(Math.abs(currentDockBox.y - initialDockBox.y) <= 1 &&
+        Math.abs(currentDockBox.height - initialDockBox.height) <= 1,
+        `Bottom navigation shifted after selecting ${destination}.`);
     }
 
     // The bottom dock must remain fixed and stationary while the document scrolls.
-    const dock = page.locator('#appBottomNavigation');
     const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
     assert.equal(dockStyle, 'fixed', 'The mobile navigation dock must be fixed to the viewport.');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -93,6 +120,59 @@ async function main() {
     const dockBottomAfter = dockBoxAfter.y + dockBoxAfter.height;
     assert.ok(Math.abs(dockBottomBefore - dockBottomAfter) <= 1,
       'The bottom dock moved when the document scrolled.');
+
+    // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
+    await page.locator('#appBottomNavigation button[data-view="songs"]').click();
+    await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
+    await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
+    await page.locator('#songsList [data-play-job="test-song-001"]').click();
+    await page.waitForFunction(() => {
+      const player = document.getElementById('miniPlayer');
+      return player?.classList.contains('active') && !!document.getElementById('miniPlayerTitle')?.textContent.includes('Test Khmer Song');
+    });
+    // Exercise Favorite and Play/Pause without allowing controls to resize the Mini Player.
+    await page.evaluate(() => {
+      const audio = document.querySelector('audio');
+      if (!audio) return;
+      window.__fakeAudioPaused = true;
+      Object.defineProperty(audio, 'paused', { configurable: true, get: () => window.__fakeAudioPaused });
+      audio.play = async () => { window.__fakeAudioPaused = false; audio.dispatchEvent(new Event('play')); };
+      audio.pause = () => { window.__fakeAudioPaused = true; audio.dispatchEvent(new Event('pause')); };
+    });
+    const mini = page.locator('#miniPlayer');
+    const miniBefore = await mini.boundingBox();
+    const controlsBefore = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
+    await page.locator('#miniPlayerFavorite').click();
+    await page.waitForFunction(() => document.getElementById('miniPlayerFavorite')?.getAttribute('aria-pressed') === 'true');
+    const miniAfterFavorite = await mini.boundingBox();
+    const controlsAfterFavorite = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
+    assert.ok(Math.abs(miniAfterFavorite.y-miniBefore.y)<=1 && Math.abs(miniAfterFavorite.height-miniBefore.height)<=1 &&
+      Math.abs(controlsAfterFavorite.x-controlsBefore.x)<=1 && Math.abs(controlsAfterFavorite.width-controlsBefore.width)<=1,
+      'Favorite state must not shift or resize the Mini Player controls.');
+    await page.locator('#miniPlayerPlayPause').click();
+    await page.waitForFunction(() => document.getElementById('miniPlayerPlayPause')?.textContent.includes('Ⅱ'));
+    const miniAfterPlay = await mini.boundingBox();
+    assert.ok(Math.abs(miniAfterPlay.y-miniBefore.y)<=1 && Math.abs(miniAfterPlay.height-miniBefore.height)<=1,
+      'Play/Pause state must not shift or resize the Mini Player.');
+    await page.locator('#miniPlayer .mini-player-top').click();
+    await page.waitForFunction(() => document.getElementById('fullPlayer')?.classList.contains('active'));
+    assert.equal(await page.locator('#fullPlayerTitle').textContent(), 'Test Khmer Song',
+      'Full Player must display the selected Library song.');
+    const fullPlayerBox = await page.locator('#fullPlayer').boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(fullPlayerBox && Math.abs(fullPlayerBox.x) <= 1 &&
+      Math.abs(fullPlayerBox.width - viewport.width) <= 2 &&
+      Math.abs(fullPlayerBox.height - viewport.height) <= 2,
+      'Full Player must cover the complete mobile viewport without horizontal clipping.');
+    assert.equal(await page.locator('#fullPlayer').evaluate(el => el.parentElement === document.body), true,
+      'Full Player must be outside constrained app containers.');
+    assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), true,
+      'Mini Player must be hidden while Full Player is open.');
+    await page.locator('#fullPlayerClose').click();
+    assert.equal(await page.locator('#fullPlayer').evaluate(el => el.classList.contains('active')), false,
+      'Close must return from Full Player.');
+    assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), false,
+      'Mini Player must return after closing Full Player.');
 
     // Exercise Home AI tools with a deterministic mocked assistant API.
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
