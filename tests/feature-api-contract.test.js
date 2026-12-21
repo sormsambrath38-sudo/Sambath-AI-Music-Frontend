@@ -35,12 +35,20 @@ for (const id of ['accountProfileEditor', 'saveAccountProfile', 'accountChangePa
 requireText('/api/v1/account/credits', 'Credit Wallet backend request');
 requireText('supabaseClient.auth.getSession()', 'Supabase session check');
 
-// Community: text publishing, feed, likes/comments/reports and explicit disabled media notice.
-for (const id of ['communityFeed', 'cfPostText', 'cfVisibility', 'cfStatus']) requireId(id);
-for (const route of ['/api/v1/community/posts', '/api/v1/community/reports', '/api/v1/community/blocks/']) {
+// Community: text/media publishing, post sharing and branded post actions.
+for (const id of ['communityFeed', 'cfPostText', 'cfVisibility', 'cfStatus', 'cfMediaInput', 'cfMediaPreview', 'cfActionSheet', 'cfSheetActions', 'cfEditDialog', 'cfReportDialog']) requireId(id);
+for (const route of ['/api/v1/community/posts', '/api/v1/community/posts/"+encodeURIComponent(postId)+"/media', '/api/v1/community/reports', '/api/v1/community/blocks/']) {
   requireText(route, 'Community API route ' + route);
 }
-requireText('Photo/video upload is not enabled yet', 'Honest Photo/Video availability notice');
+requireText('async function uploadCommunityPostMedia', 'Community media upload handler');
+requireText('image/jpeg,image/png,image/webp,video/mp4,video/webm', 'Supported Community media picker formats');
+requireText('function shareCommunityPost(post)', 'Community post sharing');
+requireText('SambathNativeDownload.shareText', 'Native Android Community share sheet');
+requireText('function communityPostMenu(post)', 'Branded Community post action menu');
+requireText('function openCommunityEdit(post)', 'Custom post edit dialog');
+requireText('function submitCommunityReport()', 'Custom report dialog');
+assert.ok(!html.includes('Type EDIT to edit or DELETE to remove this post.'), 'Community post menu must not use a browser prompt.');
+assert.ok(!html.includes('Photo/video upload is not enabled yet'), 'The enabled media picker must not show the old disabled notice.');
 requireText('error.status=response.status', 'Community HTTP status handling');
 requireText('cf-retry', 'Community Feed retry control');
 requireText('retry.addEventListener("click",()=>loadCommunityFeed())', 'Community Feed retry action');
