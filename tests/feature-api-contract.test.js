@@ -147,3 +147,10 @@ console.log('Player controls and signed-out account isolation assertions passed.
 requireText('id="sambath-android-safe-area-and-player-balance-v1"', 'Android status-bar safe area and centered Full Player favorite');
 requireText('justify-self:center!important', 'Centered Full Player favorite control');
 requireText('min-height:clamp(150px,20dvh,210px)!important', 'Expanded Full Player lyrics panel');
+
+requireText('let sambathPlaybackRequestId = 0;', 'Shared playback request sequencing');
+requireText('if (playbackRequestId !== sambathPlaybackRequestId) return false;', 'Ignore stale playlist audio responses');
+requireText('if (playbackRequestId !== sambathPlaybackRequestId) return;', 'Ignore stale My Songs audio responses');
+requireText('sambathQueue.splice(Math.min(selectedIndex, sambathQueue.length), 0, nextSong);', 'Restore a queued song when a newer playback request supersedes it');
+requireText('sambathPlaybackRequestId += 1;', 'Invalidate pending audio loads when signing out');
+console.log('Audio playback race-condition assertions passed.');
