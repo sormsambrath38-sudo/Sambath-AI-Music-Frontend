@@ -42,4 +42,21 @@ for (const route of ['/api/v1/community/posts', '/api/v1/community/reports', '/a
 }
 requireText('Photo/video upload is not enabled yet', 'Honest Photo/Video availability notice');
 
+
+// Bottom navigation: exactly five fixed tabs, including a five-column layout.
+requireText('grid-template-columns:repeat(5,minmax(0,1fr))!important', 'Five-tab fixed bottom navigation');
+requireText('#appBottomNavigation{position:fixed!important', 'Fixed bottom navigation positioning');
+
+// Playback continuity: remember the selected song and playback position without storing audio blobs.
+requireText('SAMBATH_PLAYBACK_STATE_KEY', 'Playback resume state key');
+requireText('function saveSambathPlaybackState', 'Playback state persistence');
+requireText('function getSambathPlaybackResumeTime', 'Playback resume lookup');
+requireText('window.addEventListener("pagehide"', 'Save playback state before page unload');
+requireText('miniAudio.currentTime = resumeAt', 'Restore playback position when the song is reloaded');
+
+// Song Description Builder must call the backend assistant and retain a safe error path.
+requireText('async function buildSongDescription()', 'Song Description Builder action');
+requireText('callSambathAI("generate_description"', 'Song Description AI backend action');
+requireText('target.value=previous', 'Preserve existing Song Description on cancellation/failure');
+
 console.log('Feature contract tests passed: unique IDs, My Songs, Player, Account, Wallet and Community wiring.');
