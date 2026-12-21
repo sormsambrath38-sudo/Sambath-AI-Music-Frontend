@@ -133,3 +133,24 @@ requireText('set("#membershipTitle",d.membershipTitle)', 'Membership section lan
 requireText('set("#accountDownloadsCard h3",d.downloads)', 'Download history language updates');
 requireText('set("#songDetailsPanel .song-menu-header h3",d.details)', 'Song Details language updates');
 requireText('set("#songDownloadStudio .song-menu-header h3",d.downloadStudio)', 'Download Studio language updates');
+
+// Android playback and account-session regressions.
+requireText('openSongMenu();', 'Full Player More opens the current song menu without passing the click event as a song');
+requireText('event.stopPropagation();\n    toggleCurrentSongFavorite(miniPlayerFavoriteButton);', 'Mini Player favorite tap is isolated from the player surface');
+requireText('function clearSignedOutAccountAndPlayerState()', 'Clear account-specific profile and playback presentation after logout');
+requireText('window.__sambathAccountId = null;', 'Clear previous account identity from the signed-out UI');
+requireText('image.removeAttribute("src")', 'Remove previous account profile and cover image URLs on logout');
+requireText('miniAudio.removeAttribute("src")', 'Stop and clear previous account audio on logout');
+requireText('const liveIndex = currentMiniJob', 'Reconcile playlist index with the currently selected song before next/previous');
+console.log('Player controls and signed-out account isolation assertions passed.');
+
+requireText('id="sambath-android-safe-area-and-player-balance-v1"', 'Android status-bar safe area and centered Full Player favorite');
+requireText('justify-self:center!important', 'Centered Full Player favorite control');
+requireText('min-height:clamp(150px,20dvh,210px)!important', 'Expanded Full Player lyrics panel');
+
+requireText('let sambathPlaybackRequestId = 0;', 'Shared playback request sequencing');
+requireText('if(playbackRequestId!==sambathPlaybackRequestId)return false;', 'Ignore stale playlist audio responses');
+requireText('if (playbackRequestId !== sambathPlaybackRequestId) return;', 'Ignore stale My Songs audio responses');
+requireText('sambathQueue.splice(Math.min(selectedIndex, sambathQueue.length), 0, nextSong);', 'Restore a queued song when a newer playback request supersedes it');
+requireText('sambathPlaybackRequestId += 1;', 'Invalidate pending audio loads when signing out');
+console.log('Audio playback race-condition assertions passed.');
