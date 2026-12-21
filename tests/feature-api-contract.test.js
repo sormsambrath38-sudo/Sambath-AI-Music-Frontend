@@ -149,7 +149,7 @@ requireText('justify-self:center!important', 'Centered Full Player favorite cont
 requireText('min-height:clamp(150px,20dvh,210px)!important', 'Expanded Full Player lyrics panel');
 
 requireText('let sambathPlaybackRequestId = 0;', 'Shared playback request sequencing');
-requireText('if (playbackRequestId !== sambathPlaybackRequestId) return false;', 'Ignore stale playlist audio responses');
+requireText('if(playbackRequestId!==sambathPlaybackRequestId)return false;', 'Ignore stale playlist audio responses');
 requireText('if (playbackRequestId !== sambathPlaybackRequestId) return;', 'Ignore stale My Songs audio responses');
 requireText('sambathQueue.splice(Math.min(selectedIndex, sambathQueue.length), 0, nextSong);', 'Restore a queued song when a newer playback request supersedes it');
 requireText('sambathPlaybackRequestId += 1;', 'Invalidate pending audio loads when signing out');
