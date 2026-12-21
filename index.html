@@ -1417,6 +1417,43 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 }
 </style>
 
+
+<style id="sambath-mobile-spacing-audit-v1">
+/* Compact mobile layout: reduce decorative whitespace without shrinking tap targets. */
+@media (max-width: 600px) {
+  main { padding: 18px 14px calc(118px + env(safe-area-inset-bottom, 0px)); }
+  .hero { padding: 26px 8px 22px; }
+  .hero h1 { margin: 14px 0 10px; line-height: 1.06; }
+  .hero p { line-height: 1.55; }
+  .hero .primary { margin-top: 16px; }
+  .cards { gap: 10px; margin: 10px 0 22px; }
+  .card, .builder { padding: 15px; }
+  .section-title { margin-bottom: 10px; }
+  .section-title h2 { font-size: 23px; }
+  .creation-intro { padding: 20px 8px 8px; }
+  .creation-grid { gap: 10px; margin: 16px auto 22px; }
+  .creation-card { min-height: 122px; padding: 14px; }
+  .community-feed { margin: 16px 0 24px; padding: 15px; }
+  .account-quick-menu { margin: 12px 0; padding: 14px; }
+  .account-settings-heading { margin-top: 16px; }
+  .library-toolbar { margin: 10px 0 !important; }
+  .library-song-card { margin-bottom: 12px; }
+  .full-player-lyrics { margin-top: 12px; }
+  .footer { margin-top: 24px; padding: 18px 10px; }
+  /* Ensure fixed navigation never covers the final content. */
+  .view { scroll-margin-bottom: 118px; }
+}
+@media (max-width: 380px) {
+  main { padding-inline: 11px; }
+  .hero { padding-inline: 4px; }
+  .hero h1 { font-size: clamp(30px, 9vw, 40px); }
+  .creation-grid { grid-template-columns: 1fr; }
+  .navlinks { gap: 2px; padding-inline: 6px; }
+  .navlinks button { padding-inline: 2px; }
+  .nav-icon { font-size: 19px; }
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
