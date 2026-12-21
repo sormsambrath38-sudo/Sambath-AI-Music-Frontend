@@ -1,0 +1,110 @@
+name: Build SAMBATH AI MUSIC final candidate
+
+on:
+  push:
+    branches:
+      - release/sambath-ai-music-final-candidate-2026-12-21
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  integrate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release candidate
+        uses: actions/checkout@v4
+        with:
+          ref: release/sambath-ai-music-final-candidate-2026-12-21
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Integrate reviewed feature pull requests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pr in 9 15 12 13 8 16; do
+            echo "Integrating frontend PR #${pr}"
+            git fetch origin "pull/${pr}/head:refs/remotes/origin/pr-${pr}"
+            if ! git merge --no-edit --no-ff "refs/remotes/origin/pr-${pr}"; then
+              if git ls-files -u -- .github/workflows/frontend-check.yml | grep -q .; then
+                git checkout --ours -- .github/workflows/frontend-check.yml
+                git add .github/workflows/frontend-check.yml
+              fi
+              if git ls-files -u -- index.html | grep -q .; then
+                git checkout --ours -- index.html
+                python3 scripts/resolve-generation-ui-conflict.py
+                git add index.html
+              fi
+              if git ls-files -u | grep -q .; then
+                echo "Unresolved application merge conflicts while integrating PR #${pr}."
+                git status --short
+                exit 1
+              fi
+              git commit -m "Integrate frontend PR #${pr}"
+            fi
+          done
+
+      - name: Refresh PWA cache version and add package guide
+        run: |
+          set -euo pipefail
+          sed -i 's/sambath-ai-music-v7/sambath-ai-music-v8/g' sw.js
+          cat > INSTALL-KM.txt <<'EOF'
+          SAMBATH AI MUSIC — PWA Package
+
+          ការដំឡើង App លើ Android:
+          1. បើក Chrome លើទូរស័ព្ទ។
+          2. ចូលទៅកាន់ https://sormsambrath38-sudo.github.io/Sambath-AI-Music-Frontend/
+          3. រង់ចាំឱ្យទំព័រផ្ទុករួច។
+          4. ចុច Install App ឬ Chrome menu > Add to Home screen។
+          5. បើ App ចាស់ត្រូវបានដំឡើងពី URL ដដែល សូមបិទ/បើក App ឡើងវិញ ហើយទទួលយក Update ប្រសិនបើមានសារ។
+
+          ចំណាំ:
+          - ZIP នេះជាកញ្ចប់ឯកសារ PWA មិនមែនជា APK។
+          - PWA auto-update ដំណើរការតាម HTTPS URL ដើម និង Service Worker។
+          - ការបើក index.html ពី File Manager មិនអាចដំឡើង PWA ឬ auto-update បានទេ។
+          - API, Login, Music generation និង Cloud data ត្រូវការអ៊ីនធឺណិត និង Backend/Supabase ដែលបានដំឡើងរួច។
+          EOF
+          git add sw.js
+          git commit -m "Prepare PWA cache version 8 and install guide" || true
+          git push origin HEAD:release/sambath-ai-music-final-candidate-2026-12-21
+
+      - name: Validate app files
+        run: |
+          node --check sw.js
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map(match => match[1]).filter(source => source.trim());
+          if (!scripts.length) throw new Error('No inline JavaScript found');
+          scripts.forEach((source, i) => new vm.Script(source, {filename: 'inline-' + (i+1) + '.js'}));
+          JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          console.log('Validated ' + scripts.length + ' inline scripts and the PWA manifest.');
+          NODE
+
+      - name: Build installable PWA source package
+        run: |
+          set -euo pipefail
+          mkdir -p dist/SAMBATH-AI-MUSIC
+          cp index.html sw.js manifest.webmanifest INSTALL-KM.txt dist/SAMBATH-AI-MUSIC/
+          cp -R icons dist/SAMBATH-AI-MUSIC/
+          cd dist
+          zip -r SAMBATH-AI-MUSIC-Final-Candidate.zip SAMBATH-AI-MUSIC
+
+      - name: Upload PWA package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAMBATH-AI-MUSIC-Final-Candidate
+          path: dist/SAMBATH-AI-MUSIC-Final-Candidate.zip
+          if-no-files-found: error
+          retention-days: 30

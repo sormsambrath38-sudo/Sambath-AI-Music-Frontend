@@ -39,7 +39,19 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.field{margin-top:15px}  
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
-.result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
+.result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}
+/* Account settings layout: compact cards, readable on small screens. */
+.account-settings-heading{margin-top:22px;padding:0 2px}
+.account-settings-heading h3{margin:0;color:#e6ce9d;font-size:19px}
+.account-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-settings-grid>.card{min-width:0;margin:0;padding:16px;border:1px solid rgba(212,175,115,.25);border-radius:16px;background:linear-gradient(145deg,#17130f,#0d0b09)}
+.account-info-row{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid rgba(212,175,115,.14);overflow-wrap:anywhere}
+.account-info-row span{font-size:12px;color:#a99c88}
+.account-info-row strong{font-size:14px;color:#f1e4ca;font-weight:650}
+#accountSettingsPanel[hidden]{display:none!important}
+@media(max-width:600px){.account-settings-grid{grid-template-columns:1fr}.account-settings-grid>.card{padding:14px}}
+/* The signed-in placeholder had no visible account details; keep its JS hooks but remove the empty card. */
+#signedInBox.show{display:none!important}.generation-status{font-size:13px;color:#c7bda9;margin-top:12px;line-height:1.55}.generation-card-head{display:flex;align-items:center;gap:13px}.generation-art{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3923,#1c1710);border:1px solid rgba(220,184,126,.38);font-size:25px;color:#f1d8a7}.generation-kicker{font-size:10px;letter-spacing:1.8px;color:#c8a96f;font-weight:800}.generation-title{font-size:17px;font-weight:800;color:#f5ead8;margin-top:3px}.generation-message{font-size:13px;line-height:1.65;color:#c9c0b2;margin:14px 0 12px}.generation-progress{height:5px;border-radius:9px;background:#30271b;overflow:hidden}.generation-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a98246,#f0d6a0);transform:translateX(-110%)}.generation-progress.is-active span{animation:generationSweep 1.6s ease-in-out infinite}.generation-progress.is-complete span{width:100%;transform:none;animation:none}.generation-progress.is-failed span{width:100%;transform:none;animation:none;background:#b96c60}.generation-step{font-size:11px;color:#9f927e;margin-top:9px}.generation-actions{display:flex;gap:8px;margin-top:14px}.generation-actions button{background:#c5a16b;color:#17120c;border:0;border-radius:10px;padding:10px 14px;font-weight:800}.generation-actions button[hidden]{display:none}@keyframes generationSweep{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(270%)}}.result-title{font-weight:800}.fake-player{margin-top:12px;background:#17141d;border:1px solid #302b39;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.play{width:42px;height:42px;border-radius:50%;border:0;background:#9b5cff;color:#fff}.bar{height:5px;background:#3b3544;border-radius:5px;flex:1}.actions{display:flex;gap:8px;margin-top:12px}.small{background:#17141d;border:1px solid #302b39;color:#fff;border-radius:9px;padding:9px 12px}  
 .empty{padding:35px 18px;text-align:center;color:var(--muted);border:1px dashed #393340;border-radius:16px}
 .library-song-card{position:relative;transition:border-color .2s,background .2s,box-shadow .2s}
 .library-song-card.is-playing{border-color:#d6b879!important;background:linear-gradient(145deg,#282116,#15120e)!important;box-shadow:0 0 0 1px rgba(214,184,121,.22),0 12px 28px rgba(0,0,0,.22)}
@@ -304,6 +316,26 @@ line-height: 1.4;
 
 /* ==========================================
 SAMBATH AI MUSIC - FULL PLAYER
+/* Premium My Songs cards */
+.library-song-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:13px;align-items:center;padding:13px;margin:0 0 12px;border:1px solid rgba(205,174,122,.22);border-radius:19px;background:linear-gradient(145deg,rgba(36,32,26,.96),rgba(18,16,13,.98));box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.library-song-cover{width:92px;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 25% 20%,#9d7545,transparent 56%),linear-gradient(145deg,#3b2e20,#17130f);border:1px solid rgba(222,190,137,.28);color:#e4c58f;font-size:38px}
+.library-song-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.library-song-content{min-width:0}
+.library-song-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.library-song-heading h3{margin:0;color:#f2e8d6;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.library-favorite-button,.library-more-button{flex:0 0 auto;border:0;background:transparent;color:#d6b982;font-size:24px;line-height:1;padding:4px 7px}
+.library-favorite-button.active{color:#ef6680}
+.library-song-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;color:#b9ad9b;font-size:11px}
+.library-status-pill{border-radius:20px;padding:4px 8px;background:rgba(198,163,108,.12);color:#ddc18e}
+.library-status-pill.completed{color:#b9d8b6;background:rgba(105,160,105,.12)}
+.library-status-pill.failed{color:#f0a0a0;background:rgba(190,75,75,.12)}
+.library-song-date{margin:6px 0 8px;color:#948979;font-size:10px}
+.library-song-actions{display:flex;align-items:center;gap:8px}
+.library-play-slot{display:inline-flex}
+.library-song-actions .library-play-button{border:0;border-radius:12px;padding:9px 13px;background:linear-gradient(145deg,#e3c994,#b38c53);color:#1b160f;font-weight:800;font-size:12px}
+.library-more-button{margin-left:auto;font-size:20px;letter-spacing:2px}
+@media(max-width:380px){.library-song-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}.library-song-cover{width:76px}.library-song-heading h3{font-size:13px}}
+
 DARK PREMIUM + CHAMPAGNE GOLD
 ========================================== */
 
@@ -601,6 +633,58 @@ padding: 10px 17px;
 
 font-size: 12px;
 }
+
+/* Timed lyric synchronization controls */
+.full-player-sync-tools {
+  margin: -6px 0 14px;
+  padding: 11px 12px;
+  border: 1px solid rgba(195,160,105,.22);
+  border-radius: 13px;
+  background: rgba(10,9,8,.38);
+}
+#fullPlayerSyncHint {
+  margin: 0 0 9px;
+  color: #b9aa90;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.full-player-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.full-player-sync-actions button {
+  border: 1px solid rgba(195,160,105,.35);
+  border-radius: 18px;
+  padding: 8px 12px;
+  background: #28231b;
+  color: #ead8b5;
+  font-size: 11px;
+  font-weight: 700;
+}
+.full-player-sync-actions button:disabled { opacity: .45; }
+#fullPlayerSyncFinish { background: linear-gradient(145deg,#e2c895,#ad8952); color:#17130d; }
+#fullPlayerLyricsContent .lyric-line {
+  display: block;
+  padding: 5px 3px;
+  border-radius: 8px;
+  color: #aaa092;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+#fullPlayerLyricsContent .lyric-line.active {
+  color: #f2d69e;
+  background: rgba(198,163,108,.13);
+  font-weight: 800;
+  transform: scale(1.015);
+}
+#fullPlayerLyricsContent .lyric-line.sync-target {
+  color: #fff0c9;
+  outline: 1px dashed #c6a36c;
+  background: rgba(198,163,108,.16);
+}
+#fullPlayerLanguage.sync-ready { color: #e6c88f; }
+#fullPlayerLanguage.sync-needed { color: #b7a68a; }
 
 /* SMALL SCREEN SUPPORT */
 
@@ -937,6 +1021,52 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #doctorOutput{padding:14px;border:1px solid rgba(212,175,115,.35);border-radius:12px;background:rgba(255,255,255,.035);line-height:1.7;overflow-wrap:anywhere}
 #creationAssistPanel[hidden],.home-tool[hidden]{display:none!important}
 
+/* Modern subscription cards — clear hierarchy, responsive and accessible. */
+.membership-section{margin-top:16px;padding:20px;border:1px solid rgba(214,184,121,.28);border-radius:24px;background:radial-gradient(ellipse at 90% 0%,rgba(170,128,65,.13),transparent 38%),linear-gradient(160deg,#19160f,#0e0d0b 72%);box-shadow:0 18px 45px #0005}
+.membership-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.membership-eyebrow{font-size:10px;letter-spacing:2.2px;color:#c7a66d;font-weight:800}
+.membership-heading h3{margin:5px 0;color:#f2dfb8;font-size:21px}
+.membership-heading p,.membership-section-title p{margin:0;color:#a99d8b;font-size:12px;line-height:1.6}
+.membership-mark{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;border:1px solid #8b7047;background:linear-gradient(145deg,#3c2e1b,#17130d);color:#f0d49c;font-size:27px}
+.membership-current{display:flex;align-items:center;gap:12px;margin:20px 0;padding:14px;border:1px solid rgba(214,184,121,.2);border-radius:16px;background:rgba(255,255,255,.035)}
+.membership-current-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#302519;color:#e8ca8d;font-size:20px}
+.membership-current>div:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.membership-current span{font-size:9px;letter-spacing:1.3px;color:#b79a68;font-weight:800}
+.membership-current strong{font-size:14px;color:#f3e6cf;overflow-wrap:anywhere}
+.membership-current small{font-size:11px;color:#a99d8b}
+.membership-current-arrow{font-size:25px;color:#9b835e}
+.membership-section-title{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:20px 0 10px}
+.membership-section-title h4{margin:0 0 3px;color:#f0e4cf;font-size:16px}
+.membership-safe-note{font-size:9px;color:#cdb37f;border:1px solid #655235;border-radius:30px;padding:5px 8px;white-space:nowrap}
+.modern-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.modern-plan{position:relative;display:flex;min-height:158px;flex-direction:column;gap:7px;padding:14px;border:1px solid #4c402d;border-radius:17px;background:linear-gradient(145deg,#211d16,#14120e);transition:border-color .18s,transform .18s,background .18s;cursor:pointer}
+.modern-plan:active{transform:scale(.985)}
+.modern-plan:focus-visible{outline:2px solid #e7c987;outline-offset:3px}
+.modern-plan.selected{border-color:#e5c786;background:linear-gradient(145deg,#342818,#19150f);box-shadow:0 0 0 1px #e5c78644,0 10px 24px #0005}
+.plan-topline{display:flex;align-items:center;justify-content:space-between}
+.plan-period{font-size:9px;letter-spacing:1.4px;color:#b99a68;font-weight:800}
+.plan-symbol{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#332818;color:#e8ca8d}
+.modern-plan>b{font-size:17px;color:#f3e2c1}
+.plan-description{font-size:11px;line-height:1.55;color:#a99d8b;flex:1}
+.plan-footer{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid #ffffff12}
+.plan-footer>strong{font-size:12px;color:#e4c88f}
+.plan-footer>span{font-size:10px;color:#cdb37f}
+.membership-selection{margin-top:13px;padding:11px 13px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;color:#c4b69e;font-size:12px;line-height:1.6}
+.membership-submit{width:100%;margin-top:12px;min-height:49px;border-radius:14px;font-weight:800}
+.membership-submit:disabled{opacity:.45;filter:saturate(.5);cursor:not-allowed}
+.membership-disclaimer{font-size:10px;line-height:1.7;color:#968b79;margin:10px 2px 0}
+.modern-credit-box{margin-top:18px;padding:16px;border-radius:17px;background:linear-gradient(145deg,#292216,#15120d);border:1px solid #665334}
+.credit-box-heading{display:flex;align-items:center;gap:10px}
+.credit-coin{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:#45351c;color:#f1d49a;font-size:22px}
+.credit-box-heading>div{display:flex;flex:1;flex-direction:column;gap:3px}
+.credit-box-heading strong{color:#f0d9ac;font-size:14px}
+.credit-box-heading small{color:#a99b84;font-size:10px}
+.credit-live-label{font-size:9px;letter-spacing:1px;color:#cdb37f}
+.credit-balance{margin:13px 0 4px;font-size:29px;font-weight:850;letter-spacing:-.5px;color:#f5e7cb}
+.credit-balance span{font-size:12px;color:#b9a98e;font-weight:500}
+.modern-credit-box .note{font-size:11px;line-height:1.6}
+#accountPlanStatus{margin-top:12px}
+@media(max-width:420px){.membership-section{padding:15px;border-radius:19px}.membership-heading h3{font-size:18px}.modern-plan-grid{gap:8px}.modern-plan{min-height:158px;padding:11px}.modern-plan>b{font-size:15px}.membership-section-title{align-items:flex-start;flex-direction:column}}
 /* ACCOUNT PLANS + PROFILE COVER */
 .account-cover{position:relative;min-height:168px;border:1px solid rgba(212,175,115,.5);border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#3a2c1b,#15120e);margin:14px 0 18px;display:flex;align-items:flex-end}
 .account-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
@@ -1048,6 +1178,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .account-avatar.has-image img{display:block;}
 .account-avatar.has-image #accountAvatarFallback{display:none;}
 .account-avatar-edit{position:absolute;right:0;bottom:2px;width:32px;height:32px;display:grid;place-items:center;margin:0;border:2px solid #17130d;border-radius:50%;background:#d6b879;color:#17130d;cursor:pointer;}
+.account-image-picker{cursor:pointer;touch-action:manipulation}.account-image-picker:focus-visible{outline:2px solid #e0c28b;outline-offset:4px}.account-cover-edit,.account-avatar-edit{pointer-events:none}
 .account-profile-identity{min-width:0;padding-top:10px;}
 .account-profile-identity h3{margin:0;color:#f5e8cd;font-size:clamp(17px,3vw,22px);overflow-wrap:anywhere;}
 .account-profile-identity p{margin:5px 0;color:#c8b895;font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
@@ -1092,6 +1223,20 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 body.sambath-keyboard-open #appBottomNavigation,body.sambath-keyboard-open #miniPlayer{display:none!important;pointer-events:none!important;}
 body.sambath-keyboard-open main{padding-bottom:24px!important;}
 @media(max-width:720px){body.sambath-keyboard-open .nav{position:sticky!important;top:0!important;}}
+
+/* Final candidate generation waiting screen */
+.result{margin-top:18px;padding:25px 20px;border-radius:22px;background:radial-gradient(circle at 50% 0%,rgba(214,184,121,.13),transparent 55%),linear-gradient(145deg,#1b1711,#0d0b09)}
+.result.show{text-align:center}
+.generation-card-head{flex-direction:column;align-items:center;gap:13px}
+.generation-art{width:66px;height:66px;flex-basis:66px;border-radius:50%;font-size:30px;animation:studioPulse 2.4s ease-in-out infinite}
+.generation-title{font-size:20px;margin-top:5px}
+.generation-message{max-width:360px;margin:13px auto 18px;line-height:1.75}
+.generation-progress{max-width:420px;height:4px;margin:0 auto}
+.generation-step{display:none!important}
+.generation-actions{justify-content:center;margin-top:18px}
+@keyframes studioPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 7px rgba(214,184,121,.055)}50%{transform:scale(1.045);box-shadow:0 0 0 12px rgba(214,184,121,.025)}}
+@media(prefers-reduced-motion:reduce){.generation-art,.generation-progress.is-active span{animation:none}}
+
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1200,6 +1345,66 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
  .nav-label{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
+
+<style id="sambath-stable-bottom-navigation-v1">
+/* Keep the four main tabs visually stable while the page is being swiped. */
+#appBottomNavigation{
+  position:fixed!important;
+  inset-inline:0!important;
+  inset-block-end:0!important;
+  inset-block-start:auto!important;
+  width:100%!important;
+  max-width:760px!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+  transform:translate3d(0,0,0)!important;
+  -webkit-transform:translate3d(0,0,0)!important;
+  will-change:transform;
+  contain:layout paint;
+  isolation:isolate;
+  transition:none!important;
+  touch-action:pan-y;
+}
+#appBottomNavigation button,
+#appBottomNavigation button:active,
+#appBottomNavigation button:focus{
+  transform:none!important;
+  -webkit-transform:none!important;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#appBottomNavigation button:active{
+  background:rgba(214,184,121,.12)!important;
+  box-shadow:inset 0 0 0 1px rgba(214,184,121,.2)!important;
+}
+#appBottomNavigation button .nav-icon,
+#appBottomNavigation button .nav-label{
+  pointer-events:none;
+}
+@media(max-width:720px){
+  #appBottomNavigation{
+    left:0!important;
+    right:0!important;
+    max-width:none!important;
+    min-height:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    border-radius:16px 16px 0 0!important;
+  }
+}
+@media(min-width:721px){
+  #appBottomNavigation{
+    left:50%!important;
+    right:auto!important;
+    width:min(100%,760px)!important;
+    transform:translate3d(-50%,0,0)!important;
+    -webkit-transform:translate3d(-50%,0,0)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #appBottomNavigation,#appBottomNavigation button{transition:none!important;animation:none!important}
+}
 </style>
 
 </head>  
@@ -1578,6 +1783,12 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 
 <div class="field">
+  <label>AI Music Model / ម៉ូដែលបង្កើតចម្រៀង</label>
+  <div style="padding:13px;border:1px solid #9b5cff;border-radius:11px;background:#17121f;color:#f0dfff;font-weight:800">HeartMuLa · Khmer Lyrics Music</div>
+  <small id="musicProviderHint" style="display:block;margin-top:6px;color:var(--muted)">កម្មវិធីប្រើ HeartMuLa តែមួយប៉ុណ្ណោះ។ ប្រើ 10 HeartMuLa credits ក្នុងមួយបទពីគណនីដែលភ្ជាប់នៅ Backend មិនមែន SAMBATH credits ទេ។ គាំទ្របទមាន Vocal និងរយៈពេលអតិបរមា 6 នាទី។</small>
+</div>
+
+<div class="field">
   <label id="songDurationLabel" for="songDuration">Song Duration</label>
   <select id="songDuration">
     <option value="0">AI Auto (based on lyrics)</option>
@@ -1635,6 +1846,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
   <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()" aria-label="Refresh songs" title="Refresh songs">↻</button>
   <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="applyLibraryFilters()" style="grid-column:1/-1">
     <option value="all">គ្រប់ស្ថានភាព</option>
+    <option value="favorites">♥ Favorites · ចម្រៀងចូលចិត្ត</option>
     <option value="completed">Completed · រួចរាល់</option>
     <option value="processing">Processing · កំពុងដំណើរការ</option>
     <option value="failed">Failed · បរាជ័យ</option>
@@ -1655,23 +1867,23 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
     </div>  
   </div>  
 </section>  <section id="account" class="view">  
-  <div class="section-title"><h2>👤 Account</h2></div>  
+  <div class="section-title"><h2>👤 Account</h2><button class="small" id="toggleAccountSettings" type="button" aria-controls="accountSettingsPanel" aria-expanded="false" disabled>⚙️ Settings</button></div>  
   <div class="builder">
     <div class="account-profile-shell">
-      <div class="account-cover" id="accountCover">
+      <div class="account-cover account-image-picker" id="accountCover" role="button" tabindex="0" aria-label="Choose profile cover photo">
         <img id="accountCoverImage" alt="Profile cover photo">
         <div class="account-cover-shade"></div>
-        <label class="account-cover-edit" for="accountCoverFile">📷 កែរូប Cover</label>
+        <span class="account-cover-edit" aria-hidden="true">📷 ប្ដូររូប Cover</span>
         <input id="accountCoverFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         <div class="account-cover-brand">SAMBATH AI MUSIC</div>
       </div>
       <div class="account-profile-main">
-        <div class="account-avatar-wrap">
+        <div class="account-avatar-wrap account-image-picker" id="accountAvatarPicker" role="button" tabindex="0" aria-label="Choose profile photo">
           <div class="account-avatar" id="accountAvatar">
             <img id="accountAvatarImage" alt="Profile photo">
             <span id="accountAvatarFallback">♫</span>
           </div>
-          <label class="account-avatar-edit" for="accountAvatarFile" aria-label="Change profile photo">📷</label>
+          <span class="account-avatar-edit" aria-hidden="true">📷</span>
           <input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         </div>
         <div class="account-profile-identity">
@@ -1719,35 +1931,70 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
         <button class="small" id="registerBtn">＋ Register</button>  
       </div>  
     </div>  
-    <div id="signedInBox" class="result">  
-      <div class="result-title">Account Overview · ព័ត៌មានគណនី</div>
-      <p id="signedInEmail" class="note"></p>  
-      <p id="signedInRole" class="note"></p>  
-      <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>  
-  
+    <div id="signedInBox" class="result" aria-hidden="true">
+      <p id="signedInEmail" class="note" hidden></p>
+      <p id="signedInRole" class="note" hidden></p>
+      <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>
     </div>  
   </div>
-  <div class="builder" style="margin-top:16px">
-    <h3 style="margin:0;color:#e6ce9d">💳 Membership & Credit Plans</h3>
-    <p class="note">ជ្រើសរើសរយៈពេលគម្រោង។ តម្លៃ និងការទូទាត់នឹងបង្ហាញតែពេល Owner កំណត់ផែនការ និង Payment Gateway ជាផ្លូវការ។ មិនមានការកាត់ប្រាក់ ឬ Credit ពេលចុចជ្រើសរើសទេ។</p>
-    <div class="account-plan-grid" id="accountPlanGrid">
-      <button type="button" class="account-plan" data-plan="monthly"><b>ប្រចាំខែ · 1 Month</b><span>បន្តសេវាកម្មរៀងរាល់ខែ</span></button>
-      <button type="button" class="account-plan" data-plan="quarterly"><b>3 Months</b><span>គម្រោងរយៈពេល 3 ខែ</span></button>
-      <button type="button" class="account-plan" data-plan="half_year"><b>6 Months</b><span>គម្រោងរយៈពេលកន្លះឆ្នាំ</span></button>
-      <button type="button" class="account-plan" data-plan="yearly"><b>1 Year</b><span>គម្រោងរយៈពេលមួយឆ្នាំ</span></button>
+  <section class="membership-section" aria-labelledby="membershipTitle">
+    <div class="membership-heading">
+      <div><span class="membership-eyebrow">SAMBATH MEMBERSHIP</span><h3 id="membershipTitle">💳 គម្រោងសមាជិកភាព</h3><p>ជ្រើសរើសរយៈពេលដែលសមស្របនឹងការបង្កើតតន្ត្រីរបស់អ្នក។</p></div>
+      <span class="membership-mark">♫</span>
     </div>
-    <button class="primary" id="submitPlanRequest" type="button" style="margin-top:14px;width:100%">Submit Plan Request</button>
-    <div id="accountPlanStatus" class="account-status" aria-live="polite">Please sign in and select a plan. This button does not charge money or deduct credits.</div>
-    <div class="account-credit-box">
-      <strong id="accountCreditWalletTitle">🪙 Credit Wallet</strong>
-      <div id="accountCreditBalance" style="font-size:22px;margin-top:5px">— Credits</div>
-      <div id="accountCreditStatus" class="note">Sign in to view your credit balance.</div>
-      <div id="accountCreditPolicy" class="note">Credits are only deducted after a generation is confirmed and approved by the backend. Failed jobs must be refunded through a backend ledger transaction.</div>
+    <div class="membership-current" id="membershipCurrent">
+      <div class="membership-current-icon">✦</div><div><span>YOUR MEMBERSHIP</span><strong id="membershipCurrentName">សូម Login ដើម្បីមើលស្ថានភាព</strong><small id="membershipCurrentMeta">Membership status will appear here.</small></div>
+      <div class="membership-current-arrow">›</div>
     </div>
-  </div>
+    <div class="membership-section-title"><div><h4>ជ្រើសរើសគម្រោង</h4><p>Plan options · រយៈពេលសមាជិកភាព</p></div><span class="membership-safe-note">មិនទាន់មានការទូទាត់</span></div>
+    <div class="account-plan-grid modern-plan-grid" id="accountPlanGrid" role="group" aria-label="Membership plans">
+      <button type="button" class="account-plan modern-plan" data-plan="monthly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">01 MONTH</span><span class="plan-symbol">♫</span></span><b>ប្រចាំខែ</b><span class="plan-description">សាកល្បង និងប្រើប្រាស់ជាប្រចាំខែ</span><span class="plan-footer"><strong>1 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+      <button type="button" class="account-plan modern-plan" data-plan="quarterly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">03 MONTHS</span><span class="plan-symbol">♫</span></span><b>3 ខែ</b><span class="plan-description">សម្រាប់អ្នកបង្កើតចម្រៀងជាបន្តបន្ទាប់</span><span class="plan-footer"><strong>3 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+      <button type="button" class="account-plan modern-plan" data-plan="half_year" aria-pressed="false"><span class="plan-topline"><span class="plan-period">06 MONTHS</span><span class="plan-symbol">♫</span></span><b>6 ខែ</b><span class="plan-description">សម្រាប់ការប្រើប្រាស់រយៈពេលវែង</span><span class="plan-footer"><strong>6 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+      <button type="button" class="account-plan modern-plan" data-plan="yearly" aria-pressed="false"><span class="plan-topline"><span class="plan-period">12 MONTHS</span><span class="plan-symbol">♫</span></span><b>ប្រចាំឆ្នាំ</b><span class="plan-description">សម្រាប់អ្នកប្រើប្រាស់ជាប្រចាំ</span><span class="plan-footer"><strong>12 ខែ</strong><span>ជ្រើសរើស <span aria-hidden="true">→</span></span></span></button>
+    </div>
+    <div class="membership-selection" id="membershipSelection" aria-live="polite">សូមជ្រើសរើសគម្រោងមួយ ដើម្បីមើលជម្រើសដែលអ្នកបានជ្រើសរើស។</div>
+    <button class="primary membership-submit" id="submitPlanRequest" type="button" disabled>បន្តជាមួយគម្រោងនេះ <span aria-hidden="true">→</span></button>
+    <p class="membership-disclaimer">តម្លៃ និង Credit នឹងបង្ហាញនៅពេល Owner កំណត់គម្រោងជាផ្លូវការ។ ការជ្រើសរើសនៅទីនេះមិនមែនជាការទិញ និងមិនកាត់ប្រាក់ ឬ Credit ទេ។</p>
+    <div class="account-credit-box modern-credit-box">
+      <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
+      <div id="accountCreditBalance" class="credit-balance">— <span>Credits</span></div>
+      <div id="accountCreditBreakdown" class="note" aria-live="polite">Wallet balances will load after sign-in.</div>
+      <div id="accountCreditStatus" class="note">សូម Login ដើម្បីមើល Credit Balance។</div>
+      <div id="accountCreditPolicy" class="note">Credit ត្រូវកាត់តែពេល Backend បញ្ជាក់ការបង្កើតចម្រៀង។ ការងារដែលបរាជ័យត្រូវមានប្រតិបត្តិការ Refund ត្រឹមត្រូវ។</div>
+    </div>
+    <div id="accountPlanStatus" class="account-status" aria-live="polite">សូម Login និងជ្រើសរើសគម្រោង។ មិនមានការទូទាត់ក្នុងជំហាននេះទេ។</div>
+  </section>
   <div class="card" id="rightsPolicy" style="margin-top:16px;border:1px solid var(--accent)"><h3>🛡️ Rights & Originality Policy</h3><p class="note" id="rightsPolicyIntro"></p><ul class="note" id="rightsPolicyRules" style="padding-left:20px;line-height:1.7"></ul><p class="note" id="rightsPolicyNote"></p></div>
   <div id="adminDashboard" class="result" style="margin-top:16px">  
-    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
+    <div class="result-title">🛡️ SAMBATH AI MUSIC — Admin Dashboard</div>
+    <section class="card" id="adminCreditCostPanel" style="margin:14px 0;padding:16px;border:1px solid rgba(212,175,115,.3);background:linear-gradient(145deg,#17130f,#0d0b09)">
+      <h3 style="margin:0 0 6px;color:#e6ce9d">🪙 Credit Cost Settings</h3>
+      <p class="note">Owner only · កំណត់ Credit តាមសេវា។ តម្លៃដំបូងមិនត្រូវបានកំណត់ដោយស្វ័យប្រវត្តិទេ។</p>
+      <div id="adminCreditCostFields" style="display:grid;gap:10px">
+        <div data-credit-cost="generation" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="flex:1;min-width:120px">Song Generation</strong>
+          <input id="adminCostGeneration" type="number" min="1" step="1" placeholder="Credits" style="width:105px">
+          <label><input id="adminCostGenerationEnabled" type="checkbox"> Enable</label>
+          <button type="button" class="small" onclick="saveAdminCreditCost('generation')">Save</button>
+        </div>
+        <div data-credit-cost="download" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:.55">
+          <strong style="flex:1;min-width:120px">MP3 Download · Coming soon</strong>
+          <input id="adminCostDownload" type="number" min="1" step="1" placeholder="Not active" style="width:105px" disabled>
+          <label><input id="adminCostDownloadEnabled" type="checkbox" disabled> Enable</label>
+          <button type="button" class="small" disabled>Not active</button>
+        </div>
+        <div data-credit-cost="song_doctor" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:.55">
+          <strong style="flex:1;min-width:120px">Song Doctor · Coming soon</strong>
+          <input id="adminCostDoctor" type="number" min="1" step="1" placeholder="Not active" style="width:105px" disabled>
+          <label><input id="adminCostDoctorEnabled" type="checkbox" disabled> Enable</label>
+          <button type="button" class="small" disabled>Not active</button>
+        </div>
+      </div>
+      <p class="note">Only Song Generation currently has a complete wallet charge/refund flow. Download and Song Doctor remain free and cannot be configured for Credit charges yet.</p>
+      <button type="button" class="small" id="loadAdminCreditCosts" style="margin-top:10px">↻ Refresh Credit Costs</button>
+      <p id="adminCreditCostStatus" class="note" aria-live="polite">Login as Owner/Admin to load cost settings.</p>
+    </section>  <p class="note">ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី</p>  
 
 <button class="small" id="loadAdminOverview" type="button">  
   🔄 Load Dashboard  
@@ -1831,11 +2078,23 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 <div id="adminUsersData"></div>  
   </div>  
   <hr style="margin:18px 0;border-color:#334155">  
-  <div class="cards" style="margin-top:16px">  
-    <div class="card" id="accountSecurityCard"><h3>🔒 Account Security</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><div class="actions"><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p></div>
+  <div id="accountSettingsPanel" hidden>
+    <div class="account-settings-heading">
+      <h3>⚙️ Account Settings · ការកំណត់គណនី</h3>
+      <p class="note">គ្រប់គ្រងព័ត៌មាន និងសុវត្ថិភាពគណនីរបស់អ្នកនៅទីនេះ។</p>
+    </div>
+    <div class="cards account-settings-grid" style="margin-top:16px">
+    <div class="card" id="accountInformationCard">
+      <h3>👤 Account Information · ព័ត៌មានគណនី</h3>
+      <div class="account-info-row"><span>Email</span><strong id="accountSettingsEmail">—</strong></div>
+      <div class="account-info-row"><span>Member since · ចូលរួមតាំងពី</span><strong id="accountSettingsCreated">—</strong></div>
+      <p class="note">Email ជាអត្តសញ្ញាណ Login របស់អ្នក។ កុំចែករំលែក Password ឬលេខកូដផ្ទៀងផ្ទាត់ជាមួយអ្នកដទៃ។</p>
+    </div>
+    <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
 <div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文（简体）</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ar">🇸🇦 العربية</option></select><p id="accountLanguageStatus" class="note">Auto detect uses your device language. Some sections may currently fall back to English while translations are being completed.</p></div>
 <div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
-  </div>  
+    </div>
+  </div>
 <div id="accountLogoutArea" class="account-logout-area" hidden>
     <div class="account-logout-divider"></div>
     <button class="account-logout-button" id="accountLogoutButton" type="button">↪ Logout</button>
@@ -1934,10 +2193,20 @@ aria-label="Playback progress"
 <button id="fullPlayerFavorite" type="button" aria-label="Favorite">♡</button>
 
   </div>    <div class="full-player-lyrics">  
-    <div class="full-player-section-title">  
-      <span>LYRICS · AUTO SCROLL</span>  
-      <span id="fullPlayerLanguage">AUTO</span>  
-    </div>  <div id="fullPlayerLyricsContent">  
+    <div class="full-player-section-title">
+      <span>LYRICS · SYNCED TO AUDIO</span>
+      <span id="fullPlayerLanguage">SYNC NEEDED</span>
+    </div>
+    <div class="full-player-sync-tools" id="fullPlayerSyncTools">
+      <p id="fullPlayerSyncHint" aria-live="polite">Sync lyrics once to make each line follow the actual song playback.</p>
+      <div class="full-player-sync-actions">
+        <button id="fullPlayerSyncStart" type="button">♫ Sync Lyrics</button>
+        <button id="fullPlayerSyncMark" type="button" hidden>Mark Next Line</button>
+        <button id="fullPlayerSyncFinish" type="button" hidden>Save Sync</button>
+        <button id="fullPlayerSyncCancel" type="button" hidden>Cancel</button>
+      </div>
+    </div>
+    <div id="fullPlayerLyricsContent">  
   <p class="lyrics-placeholder">  
     Lyrics will appear here when available.  
   </p>  
@@ -2367,9 +2636,9 @@ async function monitorGeneratedSong(jobId,accessToken){
       }
       setGenerationCard(
         "active",
-        generationLanguage("កំពុងបង្កើតតន្ត្រីរបស់អ្នក","Creating your music"),
-        generationLanguage("AI កំពុងរៀបចំ Melody, Vocal និង Arrangement។ អ្នកអាចទុកឱ្យប្រព័ន្ធដំណើរការបន្តបាន។","AI is preparing the melody, vocals and arrangement. You can leave this screen while it continues."),
-        generationLanguage("កំពុងដំណើរការ • សូមរង់ចាំ","In progress • Please wait")
+        generationLanguage("កំពុងបង្កើតចម្រៀងរបស់អ្នក","Creating your song"),
+        generationLanguage("សូមរង់ចាំបន្តិច... ចម្រៀងរបស់អ្នកកំពុងត្រូវបានរៀបចំ។","Your song is taking shape. This may take a little while."),
+        generationLanguage("សូមរង់ចាំបន្តិច...","Please wait a little...")
       );
     }catch(error){
       console.warn("[SAMBATH GENERATION] Status check:",error.message);
@@ -2377,13 +2646,50 @@ async function monitorGeneratedSong(jobId,accessToken){
   }
   setGenerationCard(
     "queued",
-    generationLanguage("សំណើត្រូវបានទទួលហើយ","Your request has been received"),
-    generationLanguage("បទចម្រៀងនៅតែអាចកំពុងដំណើរការនៅខាងក្រោយ។ សូមចូល My Songs ដើម្បី Refresh និងពិនិត្យស្ថានភាព។","Your song may still be processing in the background. Open My Songs and refresh to check its status."),
-    generationLanguage("កំពុងរង់ចាំលទ្ធផលពី Music Engine","Waiting for the music engine")
+    generationLanguage("ចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត","Your song is being created"),
+    generationLanguage("ចំណាយពេលបន្តិចទៀត។ អ្នកអាចចូល My Songs ដើម្បីពិនិត្យបទចម្រៀងរបស់អ្នក។","This is taking a little longer. You can check My Songs for your track."),
+    generationLanguage("កំពុងរៀបចំ...","Almost there...")
   );
   document.getElementById("status").textContent=generationLanguage("ការតាមដានស្វ័យប្រវត្តិបានឈប់។ សំណើរបស់អ្នកមិនត្រូវបានលុបទេ។","Automatic status checks have stopped. Your request has not been cancelled.");
   if(typeof loadSongs==="function")await loadSongs();
 }
+function estimateHeartMuLaDurationSeconds(lyrics){
+  const source=String(lyrics||"").trim();
+  if(!source)return 60;
+  const lines=source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).length;
+  let words=0;
+  try{
+    if(typeof Intl.Segmenter==="function"){
+      const segmenter=new Intl.Segmenter("km",{granularity:"word"});
+      words=Array.from(segmenter.segment(source)).filter(part=>part.isWordLike).length;
+    }
+  }catch(error){}
+  if(!words)words=source.split(/\s+/).filter(Boolean).length;
+  const singingSeconds=Math.max(lines*5.2,words*1.7);
+  return Math.min(360,Math.max(60,Math.ceil((singingSeconds+30)/30)*30));
+}
+let pendingGenerationKey = null;
+let pendingGenerationFingerprint = "";
+async function syncMusicProviderSettings(){
+  const provider="heartmula";
+  const duration=document.getElementById("songDuration");
+  const hint=document.getElementById("musicProviderHint");
+  if(!duration||!hint)return;
+  const heartmula=provider==="heartmula";
+  Array.from(duration.options).forEach(option=>{if(Number(option.value)>360&&option.value!=="0")option.disabled=heartmula;});
+  if(heartmula&&Number(duration.value)>360)duration.value="360";
+  hint.textContent="Checking HeartMuLa account (read-only; no credits used). / កំពុងពិនិត្យគណនី HeartMuLa...";
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    if(!session){hint.textContent="សូម Login មុនពេលប្រើ HeartMuLa / Please sign in first.";return;}
+    const response=await fetch(BACKEND_URL+"/api/v1/music/heartmula/account",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await readApiResponse(response);
+    if(!response.ok||data.ok!==true){hint.textContent=data.error||"HeartMuLa account is not ready. Check the API key and plan.";return;}
+    const balance=data.credits===null?"balance unavailable":Number(data.credits).toLocaleString()+" credits available";
+    hint.textContent=data.api_available===true ? "HeartMuLa ready · "+balance+" · 10 HeartMuLa credits per song. Uses your HeartMuLa account, not SAMBATH credits. Vocal songs only, up to 6 minutes." : "HeartMuLa account found, but API access is not enabled. Check your HeartMuLa plan. No credits were used.";
+  }catch(error){hint.textContent="Could not verify HeartMuLa right now. You can retry later; no credits were used.";}
+}
+document.addEventListener("DOMContentLoaded",()=>{syncMusicProviderSettings();});
 async function generateDemo(){
   const title=document.getElementById("title").value.trim();
   const lyrics=document.getElementById("lyrics").value.trim();
@@ -2391,6 +2697,8 @@ async function generateDemo(){
   const status=document.getElementById("status");
   const button=document.getElementById("generateBtn");
   const instrumental=getSelected("instrumental").includes("Instrumental Only");
+  const provider="heartmula";
+  if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("HeartMuLa មិនទាន់គាំទ្របទ Instrumental ទេ។ សូមជ្រើសរើស Vocal Song ដើម្បីបន្ត។","HeartMuLa does not currently support instrumental-only songs. Please choose a vocal song.");return;}
   if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
     return;
@@ -2410,6 +2718,39 @@ async function generateDemo(){
     status.textContent=generationLanguage("សូម Login ម្តងទៀត មុនពេលបង្កើតចម្រៀង។","Please sign in again before generating music.");
     return;
   }
+  // Show the exact owner-configured SAMBATH generation cost before any provider request.
+  // The backend still performs the authoritative atomic reservation.
+  let generationCreditCost=0;
+  try{
+    const walletResponse=await fetch(BACKEND_URL+"/api/v1/account/credits",{
+      headers:{Authorization:"Bearer "+session.access_token}
+    });
+    const walletData=await readApiResponse(walletResponse);
+    if(!walletResponse.ok||walletData.ok!==true){
+      status.textContent=walletData.error||generationLanguage("Credit Wallet មិនទាន់រួចរាល់ទេ។ មិនទាន់មានការផ្ញើសំណើទៅ AI ទេ។","Credit Wallet is not ready. No AI request has been sent.");
+      return;
+    }
+    const generationRule=(walletData.costs||[]).find(item=>item.credit_type==="generation"&&item.is_enabled===true);
+    if(!generationRule){
+      status.textContent=generationLanguage("Owner មិនទាន់កំណត់ Credit Cost សម្រាប់ការបង្កើតចម្រៀងទេ។ សូមរង់ចាំការកំណត់ពី Admin។","The Owner has not configured the generation credit cost yet. Please wait for the Admin to configure it.");
+      return;
+    }
+    generationCreditCost=Number(generationRule.credits_per_unit);
+    const generationWallet=(walletData.wallets||[]).find(item=>item.credit_type==="generation")||{};
+    const available=Number(generationWallet.available_plan_balance||0)+Number(generationWallet.available_purchased_balance||0);
+    if(!Number.isSafeInteger(generationCreditCost)||generationCreditCost<1){
+      status.textContent=generationLanguage("Credit Cost មិនត្រឹមត្រូវទេ។ សូមទាក់ទង Admin។","The configured generation credit cost is invalid. Please contact the Admin.");
+      return;
+    }
+    if(available<generationCreditCost){
+      status.textContent=generationLanguage("Credit មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ "+generationCreditCost+" Credits ប៉ុន្តែអ្នកមាន "+available+" Credits ប៉ុណ្ណោះ។","Not enough credits. This song requires "+generationCreditCost+" credits, but you have "+available+" available.");
+      return;
+    }
+  }catch(walletError){
+    console.warn("[GENERATION CREDIT PREFLIGHT]",walletError);
+    status.textContent=generationLanguage("មិនអាចពិនិត្យ Credit Wallet បានទេ។ មិនទាន់មានការផ្ញើសំណើទៅ AI ទេ។","Could not verify your Credit Wallet. No AI request has been sent.");
+    return;
+  }
   const tempoChoice=document.getElementById("tempo").value;
   const tempo=tempoChoice.startsWith("Slow")?65:tempoChoice.startsWith("Medium")?90:120;
   const vocal=getSelected("vocal").replace("🎤","").trim().toLowerCase();
@@ -2421,10 +2762,9 @@ async function generateDemo(){
     document.getElementById("vocalLanguage").value=languageChoice;
   }
   const durationChoice=Number(document.getElementById("songDuration").value);
-  const lyricLines=lyrics.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean).length;
-  const duration_seconds=durationChoice||Math.max(120,Math.min(600,Math.round((lyricLines*4.2+30)/30)*30));
+  const duration_seconds=durationChoice||estimateHeartMuLaDurationSeconds(lyrics);
   const payload={
-    title,lyrics,song_description:songDescription,vocal,
+    title,lyrics,song_description:songDescription,vocal,provider,
     mood:document.getElementById("mood").value,
     music_style:document.getElementById("style").value,
     vocal_language:languageChoice,tempo,duration_seconds,
@@ -2434,24 +2774,44 @@ async function generateDemo(){
   setGenerationCard(
     "active",
     generationLanguage("កំពុងរៀបចំបទចម្រៀងរបស់អ្នក","Preparing your song"),
-    generationLanguage("SAMBATH AI MUSIC កំពុងផ្ញើសំណើទៅ Music Engine។ សូមកុំបិទទំព័រនេះក្នុងពេលកំពុងភ្ជាប់។","SAMBATH AI MUSIC is sending your request to the music engine."),
-    generationLanguage("ជំហានទី ១ • ភ្ជាប់ Music Engine","Step 1 • Connecting to music engine")
+    generationLanguage("តម្លៃសេវា៖ "+generationCreditCost+" Credits។ Credit នឹងត្រូវកាត់បន្ទាប់ពី HeartMuLa បញ្ជាក់ថាបានទទួលសំណើ។","Service cost: "+generationCreditCost+" credits. Credits are settled only after HeartMuLa confirms acceptance."),
+    generationLanguage("កំពុងបង្កើតចម្រៀង...","Creating your song...")
   );
-  status.textContent=generationLanguage("កំពុងផ្ញើសំណើ...","Sending your request...");
+  status.textContent=generationLanguage("កំពុងបង្កើតចម្រៀង...","Creating your song...");
   button.disabled=true;
   const originalButtonText=button.textContent;
   button.textContent=generationLanguage("⏳ កំពុងបង្កើត...","⏳ Creating...");
   try{
+    const requestHeaders={"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`};
+    if(provider==="heartmula"){
+      const fingerprint=[title,lyrics,songDescription,provider,vocal,languageChoice,document.getElementById("mood").value,document.getElementById("style").value,String(tempo),String(duration_seconds),String(instrumental)].join("\u001f");
+      if(!pendingGenerationKey||pendingGenerationFingerprint!==fingerprint){
+        pendingGenerationKey=window.crypto?.randomUUID?window.crypto.randomUUID():"sambath-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+        pendingGenerationFingerprint=fingerprint;
+      }
+      requestHeaders["Idempotency-Key"]=pendingGenerationKey;
+    }
     const response=await fetch(`${BACKEND_URL}/api/v1/music/generate`,{
       method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`},
+      headers:requestHeaders,
       body:JSON.stringify(payload)
     });
     const data=await readApiResponse(response);
     if(!response.ok||data.ok!==true){
       console.error("[SAMBATH GENERATION] Request rejected:",{status:response.status,code:data.code,error:data.error});
       let message=generationLanguage("មិនអាចចាប់ផ្តើមបង្កើតចម្រៀងបានទេ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។","We could not start generating your song. Please try again later.");
-      if(response.status===403){
+      if(data.job_id){
+        message=data.message||generationLanguage("សំណើអាចត្រូវបានទទួលរួចហើយ។ សូមកុំចុច Generate ម្ដងទៀត ហើយពិនិត្យ My Songs ឬទាក់ទង Support ជាមួយ Job ID។","The provider may have accepted this request. Do not generate again; check My Songs or contact support with the Job ID.");
+      }else if(data.code==="IDEMPOTENCY_KEY_CLOSED"){
+        pendingGenerationKey=null;pendingGenerationFingerprint="";
+        message=generationLanguage("សំណើមុនត្រូវបានបិទរួចហើយ។ សូមចុច Generate ម្ដងទៀត ដើម្បីបង្កើតសំណើថ្មី។","The previous request is closed. Press Generate again to create a new request.");
+      }else if(data.code==="INSUFFICIENT_CREDITS"){
+        message=generationLanguage("Credit ក្នុង SAMBATH Wallet មិនគ្រប់គ្រាន់ទេ។ សូមពិនិត្យ Membership ឬ Credit Wallet។","Your SAMBATH Credit Wallet does not have enough credits. Please review your membership or wallet.");
+      }else if(response.status===402){
+        message=generationLanguage("គណនី HeartMuLa មិនមាន Plan ឬ Credit គ្រប់គ្រាន់ទេ។ សូមពិនិត្យគណនី HeartMuLa របស់អ្នក។","HeartMuLa requires an active API plan and enough provider credits. Please check your HeartMuLa account.");
+      }else if(response.status===429){
+        message=generationLanguage("HeartMuLa មានសំណើច្រើនពេក។ សូមរង់ចាំបន្តិចហើយសាកម្ដងទៀត។","HeartMuLa is rate-limiting requests. Please wait and try again.");
+      }else if(response.status===403){
         message=generationLanguage("សំណើត្រូវបានបដិសេធ ព្រោះមិនទាន់បញ្ជាក់សិទ្ធិប្រើប្រាស់សម្ភារៈ។","The request was rejected because usage rights were not confirmed.");
       }else if(response.status===400){
         const detail=typeof data.error==="string"?data.error:"";
@@ -2471,13 +2831,14 @@ async function generateDemo(){
       setGenerationCard("failed",generationLanguage("មិនទាន់ទទួលបានលេខសម្គាល់បទចម្រៀង","No song job ID received"),generationLanguage("Server បានទទួលការឆ្លើយតប ប៉ុន្តែមិនបានផ្ដល់ Job ID។ សូមពិនិត្យ My Songs មុនពេលសាកម្ដងទៀត។","The server responded without a song job ID. Check My Songs before retrying."),"សូមពិនិត្យ My Songs");
       return;
     }
+    pendingGenerationKey=null;pendingGenerationFingerprint="";
     setGenerationCard(
       "active",
       generationLanguage("បានទទួលសំណើហើយ","Request accepted"),
       generationLanguage("បទចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត។ យើងនឹងធ្វើបច្ចុប្បន្នភាពស្ថានភាពដោយស្វ័យប្រវត្តិ។","Your song is being generated. We will update its status automatically."),
-      generationLanguage("ជំហានទី ២ • កំពុងបង្កើត Melody និង Vocal","Step 2 • Generating melody and vocals")
+      generationLanguage("សូមរង់ចាំបន្តិច...","Please wait a little...")
     );
-    status.textContent=generationLanguage("សំណើបានចូលដំណើរការ។","Your request is now processing.");
+    status.textContent=generationLanguage("ចម្រៀងរបស់អ្នកកំពុងត្រូវបានបង្កើត...","Your song is being created...");
     await monitorGeneratedSong(data.job_id,session.access_token);
   }catch(error){
     console.error("[SAMBATH GENERATION] Network or response error:",error);
@@ -2549,23 +2910,167 @@ function applyAppLanguage(){
 }
 
 document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
+// Membership selection is local-only until official prices and payment processing are enabled.
+(function initMembershipSelection(){
+ const grid=document.getElementById("accountPlanGrid");
+ const submit=document.getElementById("submitPlanRequest");
+ const status=document.getElementById("accountPlanStatus");
+ const selectedText=document.getElementById("membershipSelection");
+ if(!grid||!submit)return;
+ const labels={monthly:"ប្រចាំខែ · 1 ខែ",quarterly:"3 ខែ",half_year:"6 ខែ",yearly:"ប្រចាំឆ្នាំ · 12 ខែ"};
+ let selected="";
+ grid.querySelectorAll("[data-plan]").forEach(card=>card.addEventListener("click",()=>{
+  selected=card.dataset.plan||"";
+  grid.querySelectorAll("[data-plan]").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));});
+  submit.disabled=!selected;
+  if(selectedText)selectedText.textContent="អ្នកបានជ្រើសរើស៖ "+(labels[selected]||selected)+". តម្លៃ និង Credit នឹងបង្ហាញពេលគម្រោងត្រូវបានកំណត់ជាផ្លូវការ។";
+  if(status)status.textContent="គម្រោងត្រូវបានជ្រើសរើសនៅលើទំព័រនេះប៉ុណ្ណោះ។ មិនទាន់មានការបញ្ជាទិញ ឬការទូទាត់ទេ។";
+ }));
+ submit.addEventListener("click",async()=>{
+  if(!selected)return;
+  if(typeof supabaseClient==="undefined"||!supabaseClient){if(status)status.textContent="សូម Login ជាមុនសិន។";return;}
+  submit.disabled=true;
+  submit.textContent="កំពុងពិនិត្យគណនី...";
+  try{
+   const {data,error}=await supabaseClient.auth.getSession();
+   if(error)throw error;
+   if(!data?.session?.user){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
+   if(status)status.textContent="អ្នកបានជ្រើសរើស "+(labels[selected]||selected)+"។ ការជ្រើសរើសនេះមិនទាន់បានផ្ញើជាសំណើទិញទេ ព្រោះ Payment Gateway មិនទាន់បើក។ មិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+  }catch(error){
+   if(status)status.textContent="មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }finally{
+   submit.disabled=!selected;
+   submit.textContent="បន្តជាមួយគម្រោងនេះ →";
+  }
+ });
+})();
+// Keep Account Settings in one dedicated gear-menu panel; do not expand it automatically on every login.
+document.getElementById("toggleAccountSettings")?.addEventListener("click",()=>{
+ const panel=document.getElementById("accountSettingsPanel");
+ const button=document.getElementById("toggleAccountSettings");
+ if(!panel||!button||button.disabled)return;
+ const opening=panel.hidden;
+ panel.hidden=!opening;
+ button.setAttribute("aria-expanded",String(opening));
+ button.textContent=opening?"✕ Close Settings":"⚙️ Settings";
+ if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
 // Supabase Auth password controls.
 function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
-document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
-document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{const email=document.getElementById("authEmail")?.value.trim()||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(!email)return setAccountSecurityMessage(getAppLanguage()==="en"?"Enter your account email in the Email field above first.":"សូមបញ្ចូល Email គណនីក្នុងប្រអប់ Email ខាងលើជាមុនសិន។",true);try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()==="en"?"If the account exists, reset instructions have been sent.":"ប្រសិនបើគណនីមានក្នុងប្រព័ន្ធ ការណែនាំ Reset Password ត្រូវបានផ្ញើទៅ Email ហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
+document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";const confirm=document.getElementById("accountConfirmPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);if(password!==confirm)return setAccountSecurityMessage(getAppLanguage()==="en"?"The passwords do not match.":"Password ទាំងពីរមិនដូចគ្នាទេ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";document.getElementById("accountConfirmPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
+document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);try{const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!session?.user?.email)throw new Error(getAppLanguage()==="en"?"Please log in again before requesting a reset email.":"សូម Login ម្តងទៀត មុនស្នើសុំ Reset Password។");const {error}=await supabaseClient.auth.resetPasswordForEmail(session.user.email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()==="en"?"Password reset instructions were sent to your account email.":"បានផ្ញើការណែនាំ Reset Password ទៅ Email គណនីរបស់អ្នកហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
+document.getElementById("accountTogglePassword")?.addEventListener("click",()=>{const fields=["accountNewPassword","accountConfirmPassword"].map(id=>document.getElementById(id)).filter(Boolean);const show=fields.some(field=>field.type==="password");fields.forEach(field=>field.type=show?"text":"password");const button=document.getElementById("accountTogglePassword");if(button){button.textContent=show?"🙈 Hide":"👁️ Show";button.setAttribute("aria-pressed",String(show));}});
  // Supabase Auth UI.  
 function setAuthMessage(message, kind="") {  
   const el = document.getElementById("authStatus");  
   el.textContent = message;  
   el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");  
 }  
-function showSignedOut() {  
+function showSignedOut() {
+  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=true;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}  
   document.getElementById("authForms").style.display = "block";
   document.getElementById("signedInBox").classList.remove("show");
   document.getElementById("adminDashboard").classList.remove("show");
   const authStatus=document.getElementById("authStatus");if(authStatus)authStatus.hidden=false;
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=true;  
 }  
+async function loadAdminCreditCosts(sessionOverride) {
+  const status=document.getElementById("adminCreditCostStatus");
+  if(status)status.textContent="Loading owner credit settings...";
+  try{
+    let session=sessionOverride;
+    if(!session){const result=await supabaseClient.auth.getSession();session=result.data?.session;}
+    if(!session?.access_token)throw new Error("Please sign in again.");
+    const response=await fetch(BACKEND_URL+"/api/v1/admin/credit-costs",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await response.json();
+    if(!response.ok||data.ok!==true)throw new Error(data.error||"Could not load credit costs.");
+    const fields={
+      generation:["adminCostGeneration","adminCostGenerationEnabled"],
+      download:["adminCostDownload","adminCostDownloadEnabled"],
+      song_doctor:["adminCostDoctor","adminCostDoctorEnabled"]
+    };
+    Object.entries(fields).forEach(([type,ids])=>{
+      const item=(data.costs||[]).find(cost=>cost.credit_type===type);
+      const input=document.getElementById(ids[0]),toggle=document.getElementById(ids[1]);
+      if(input)input.value=item?String(item.credits_per_unit):"";
+      if(toggle)toggle.checked=item?.is_enabled===true;
+    });
+    if(status)status.textContent=data.note||"Credit costs loaded. No value is configured unless shown above.";
+  }catch(error){if(status)status.textContent=error.message||"Credit settings are not available yet.";}
+}
+async function saveAdminCreditCost(type) {
+  const config={
+    generation:["adminCostGeneration","adminCostGenerationEnabled"],
+    download:["adminCostDownload","adminCostDownloadEnabled"],
+    song_doctor:["adminCostDoctor","adminCostDoctorEnabled"]
+  }[type];
+  const status=document.getElementById("adminCreditCostStatus");
+  if(!config)return;
+  const credits=Number(document.getElementById(config[0])?.value);
+  const enabled=document.getElementById(config[1])?.checked===true;
+  if(!Number.isSafeInteger(credits)||credits<1){if(status)status.textContent="Enter a positive whole-number Credit cost first.";return;}
+  if(!confirm("Save "+type+" cost as "+credits+" credits per operation?"))return;
+  try{
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error||!session)throw new Error("Please sign in again.");
+    const response=await fetch(BACKEND_URL+"/api/v1/admin/credit-costs/"+encodeURIComponent(type),{
+      method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({credits_per_unit:credits,is_enabled:enabled})
+    });
+    const result=await response.json();
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"Could not save the credit cost.");
+    if(status)status.textContent="Saved "+type+" cost. Enable status: "+(enabled?"ON":"OFF")+".";
+  }catch(error){if(status)status.textContent=error.message||"Could not save the credit cost.";}
+}
+document.getElementById("loadAdminCreditCosts")?.addEventListener("click",()=>loadAdminCreditCosts());
+async function loadAccountCreditWallet(session) {
+  const balance=document.getElementById("accountCreditBalance");
+  const status=document.getElementById("accountCreditStatus");
+  const breakdown=document.getElementById("accountCreditBreakdown");
+  if(!session?.access_token){if(status)status.textContent="សូម Login ដើម្បីមើល Credit Wallet។";return;}
+  if(status)status.textContent="កំពុងផ្ទុក Credit Wallet...";
+  if(breakdown)breakdown.textContent="";
+  try{
+    const response=await fetch(BACKEND_URL+"/api/v1/account/credits",{
+      headers:{Authorization:"Bearer "+session.access_token}
+    });
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok||data.ok!==true){
+      if(balance)balance.textContent="— Credits";
+      if(status)status.textContent=response.status===503
+        ?"Credit Wallet កំពុងរង់ចាំការរៀបចំ Database។ មិនទាន់មានការកាត់ Credit ទេ។"
+        :(data.error||"មិនអាចផ្ទុក Credit Wallet បានទេ។");
+      return;
+    }
+    const types=[
+      ["generation","បង្កើតចម្រៀង","Song Generation"],
+      ["download","ទាញយក MP3","Downloads"],
+      ["song_doctor","Song Doctor","Song Doctor"]
+    ];
+    const wallets=new Map((Array.isArray(data.wallets)?data.wallets:[]).map(item=>[item.credit_type,item]));
+    const total=types.reduce((sum,[key])=>{
+      const item=wallets.get(key);return sum+(item?Number(item.available_plan_balance||0)+Number(item.available_purchased_balance||0):0);
+    },0);
+    if(balance)balance.textContent=total.toLocaleString()+" Credits";
+    if(status)status.textContent="សមតុល្យខាងក្រោមបង្ហាញតាមប្រភេទសេវាដាច់ដោយឡែក។";
+    if(breakdown){
+      breakdown.replaceChildren(...types.map(([key,km,en])=>{
+        const item=wallets.get(key)||{};
+        const plan=Number(item.available_plan_balance||0);
+        const purchased=Number(item.available_purchased_balance||0);
+        const line=document.createElement("div");
+        line.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(212,175,115,.12)";
+        const label=document.createElement("span");label.textContent=getAppLanguage()==="en"?en:km;
+        const value=document.createElement("strong");value.textContent=(plan+purchased).toLocaleString()+" · Plan "+plan.toLocaleString()+" / Top-up "+purchased.toLocaleString();
+        line.append(label,value);return line;
+      }));
+    }
+  }catch(error){
+    console.warn("[ACCOUNT WALLET]",error);
+    if(status)status.textContent="មិនអាចភ្ជាប់ Credit Wallet បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }
+}
+
 async function refreshAuthState() {  
   if (!supabaseClient) {  
     setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");  
@@ -2583,6 +3088,9 @@ async function refreshAuthState() {
     return;  
   }  
   document.getElementById("authForms").style.display = "none";
+  const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=false;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}
+  const settingsEmail=document.getElementById("accountSettingsEmail");if(settingsEmail)settingsEmail.textContent=session.user.email||"—";
+  const settingsCreated=document.getElementById("accountSettingsCreated");if(settingsCreated){const created=session.user.created_at?new Date(session.user.created_at):null;settingsCreated.textContent=created&&!Number.isNaN(created.getTime())?created.toLocaleDateString(getAppLanguage()==="km"?"km-KH":"en-US",{year:"numeric",month:"short",day:"numeric"}):"—";}
   document.getElementById("signedInBox").classList.add("show");
   const authStatus=document.getElementById("authStatus");if(authStatus){authStatus.hidden=true;authStatus.textContent="";}
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=false;
@@ -2592,13 +3100,15 @@ async function refreshAuthState() {
     .from("profiles").select("role, credits").eq("id", session.user.id).maybeSingle();  
       const adminDashboard = document.getElementById("adminDashboard");  
   if (adminDashboard) {  
-    adminDashboard.classList.toggle("show", profile?.role === "admin");  
+    adminDashboard.classList.toggle("show", profile?.role === "admin");
+    if(profile?.role==="admin")loadAdminCreditCosts(session);  
   }  
   if (profile) roleText = "Role: " + profile.role + " • Credits: " + profile.credits;
   const creditBalanceElement = document.getElementById("accountCreditBalance");
   const creditStatusElement = document.getElementById("accountCreditStatus");
   if (creditBalanceElement) creditBalanceElement.textContent = (Number(profile?.credits) || 0).toLocaleString() + " Credits";
-  if (creditStatusElement) creditStatusElement.textContent = "Credit ដែលអ្នកអាចប្រើសម្រាប់បង្កើតចម្រៀង។";
+  if (creditStatusElement) creditStatusElement.textContent = "កំពុងពិនិត្យសមតុល្យពី Credit Wallet របស់ Backend...";
+  await loadAccountCreditWallet(session);
   const accountNameElement = document.getElementById("accountDisplayName");
   const profileName = session.user.user_metadata?.full_name || "SAMBATH AI MUSIC MEMBER";
   const profileBio = session.user.user_metadata?.bio || "Your Story. Your Emotion. Your Music.";
@@ -3102,21 +3612,21 @@ function applyLibraryFilters() {
   const statusFilter = document.getElementById("libraryStatusFilter")?.value || "all";
   const sortMode = document.getElementById("librarySort")?.value || "newest";
   const cards = Array.from(list.querySelectorAll("[data-job-card]"));
-  cards.sort((a, b) => {
+  cards.sort((a,b) => {
     if (sortMode === "title") return (a.dataset.libraryTitle || "").localeCompare(b.dataset.libraryTitle || "");
-    const av = Number(a.dataset.libraryCreated || 0), bv = Number(b.dataset.libraryCreated || 0);
-    return sortMode === "oldest" ? av - bv : bv - av;
+    const av=Number(a.dataset.libraryCreated||0), bv=Number(b.dataset.libraryCreated||0);
+    return sortMode==="oldest" ? av-bv : bv-av;
   });
   cards.forEach(card => {
-    const titleMatch = (card.dataset.libraryTitle || "").includes(search);
-    const rawStatus = String(card.dataset.libraryStatus || "").toLowerCase();
-    const normalized = /complete|success|done/.test(rawStatus) ? "completed"
-      : /fail|error|cancel/.test(rawStatus) ? "failed" : "processing";
-    card.hidden = !titleMatch || (statusFilter !== "all" && normalized !== statusFilter);
+    const titleMatch=(card.dataset.libraryTitle||"").includes(search);
+    const raw=String(card.dataset.libraryStatus||"").toLowerCase();
+    const normalized=/complete|success|done/.test(raw)?"completed":/fail|error|cancel/.test(raw)?"failed":"processing";
+    const statusMatch=statusFilter==="all"||statusFilter==="favorites"||normalized===statusFilter;
+    const favoriteMatch=statusFilter!=="favorites"||card.dataset.libraryFavorite==="true";
+    card.hidden=!titleMatch||!statusMatch||!favoriteMatch;
     list.appendChild(card);
   });
-  const visible = cards.filter(card => !card.hidden).length;
-  updateLibraryCount(visible,cards.length);
+  updateLibraryCount(cards.filter(card=>!card.hidden).length,cards.length);
 }
 
 async function loadSongs() {  
@@ -3202,12 +3712,13 @@ async function loadSongs() {
   
   let button = card.querySelector("[data-play-job]");  
   
-  if (!button) {  
-    button = document.createElement("button");  
-    button.type = "button";  
-    button.setAttribute("data-play-job", job.task_id);  
+  if (!button) {
+    button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("data-play-job", job.task_id);
     button.className = "library-play-button";
-    card.appendChild(button);  
+    const slot=card.querySelector(".library-play-slot")||card.querySelector(".library-song-actions")||card;
+    slot.appendChild(button);
   }  
   
   const syncButton = () => {
@@ -3305,33 +3816,45 @@ async function loadSongs() {
   };
 }  
   
-    // បង្ហាញបញ្ជីចម្រៀងភ្លាមៗ។  
-    list.innerHTML = jobs.map(job => {  
-      const taskId = safe(job.task_id);  
-      const title = safe(job.title || "Untitled Song");  
-      const songStatus = safe(job.status || "unknown");  
-  
-      const audioStatus = job.audio_url
-        ? (getAppLanguage() === "en" ? "MP3 ready" : "MP3 រួចរាល់")
-        : (getAppLanguage() === "en" ? "MP3 not ready yet" : "MP3 មិនទាន់រួចរាល់");  
-  
-      const created = job.created_at  
-        ? safe(new Date(job.created_at).toLocaleString())  
-        : "";  
-  
-      return `  
-        <div class="card library-song-card"  
-             style="margin-bottom:12px;"  
-             data-job-card="${taskId}"
-             data-library-title="${title.toLowerCase()}"
-             data-library-status="${songStatus.toLowerCase()}"
-             data-library-created="${job.created_at ? new Date(job.created_at).getTime() : 0}">  
-          <h3>🎵 ${title}</h3>  
-          <p>Status: <span data-job-status>${songStatus}</span></p>  
-          <p>Audio: <span data-audio-status>${audioStatus}</span></p>  
-          <p class="note">${created}</p>  
-        </div>  
-      `;  
+    let favoriteTaskIds = new Set();
+    try {
+      const favoritesResponse = await fetch(`${BACKEND_URL}/api/v1/music/library/favorites`, {
+        headers: { Authorization: `Bearer ${session.access_token}` }
+      });
+      if (favoritesResponse.ok) {
+        const favoritesResult = await favoritesResponse.json();
+        favoriteTaskIds = new Set((favoritesResult.favorites || []).map(item => String(item.task_id)));
+      }
+    } catch (favoriteError) {
+      console.warn("[SAMBATH LIBRARY] Favorites unavailable:", favoriteError);
+    }
+
+    list.innerHTML = jobs.map(job => {
+      const taskId=safe(job.task_id), title=safe(job.title||"Untitled Song"), songStatus=safe(job.status||"unknown");
+      const isFavorite=favoriteTaskIds.has(String(job.task_id));
+      const created=job.created_at?safe(new Date(job.created_at).toLocaleString()):"";
+      const artworkUrl=[job.artwork_url,job.cover_url,job.album_art_url,job.image_url].find(value=>typeof value==="string" && /^https?:\/\//i.test(value))||"";
+      const cover=artworkUrl?`<img src="${safe(artworkUrl)}" alt="" loading="lazy">`:`<span aria-hidden="true">♫</span>`;
+      const audioStatus=job.audio_url?(getAppLanguage()==="en"?"MP3 ready":"MP3 រួចរាល់"):(getAppLanguage()==="en"?"Preparing audio":"កំពុងរៀបចំសំឡេង");
+      const statusLabel=/complete|success|done/i.test(songStatus)?(getAppLanguage()==="en"?"Completed":"រួចរាល់"):/fail|error|cancel/i.test(songStatus)?(getAppLanguage()==="en"?"Failed":"បរាជ័យ"):(getAppLanguage()==="en"?"Processing":"កំពុងដំណើរការ");
+      const statusClass=/complete|success|done/i.test(songStatus)?"completed":/fail|error|cancel/i.test(songStatus)?"failed":"processing";
+      return `
+        <article class="library-song-card" data-job-card="${taskId}"
+          data-library-title="${title.toLowerCase()}" data-library-status="${songStatus.toLowerCase()}"
+          data-library-favorite="${isFavorite?"true":"false"}"
+          data-library-created="${job.created_at?new Date(job.created_at).getTime():0}">
+          <div class="library-song-cover">${cover}</div>
+          <div class="library-song-content">
+            <div class="library-song-heading"><h3>${title}</h3>
+              <button class="library-favorite-button ${isFavorite?"active":""}" type="button" data-favorite-job="${taskId}" aria-pressed="${String(isFavorite)}" aria-label="Toggle favorite">${isFavorite?"♥":"♡"}</button>
+            </div>
+            <div class="library-song-meta"><span class="library-status-pill ${statusClass}">${statusLabel}</span><span data-audio-status>${audioStatus}</span></div>
+            <p class="library-song-date">${created}</p>
+            <div class="library-song-actions"><span class="library-play-slot"></span>
+              <button class="library-more-button" type="button" data-song-menu-job="${taskId}" aria-label="Song options">•••</button>
+            </div>
+          </div>
+        </article>`;
     }).join("");  
   
     // បន្ថែមប៊ូតុង Play សម្រាប់បទដែលមាន MP3 រួចហើយ។  
@@ -3351,6 +3874,22 @@ async function loadSongs() {
       `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
     applyLibraryFilters();  
   
+    jobs.forEach(job => {
+      const card=Array.from(list.querySelectorAll("[data-job-card]")).find(item=>item.dataset.jobCard===String(job.task_id));
+      if(!card)return;
+      card.querySelector("[data-favorite-job]")?.addEventListener("click",async event=>{
+        const button=event.currentTarget;button.disabled=true;
+        try{
+          const {data:{session:freshSession},error}=await supabaseClient.auth.getSession();if(error)throw error;if(!freshSession)throw new Error("សូម Login ម្ដងទៀត។");
+          const next=button.getAttribute("aria-pressed")!=="true";
+          const response=await fetch(`${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(job.task_id)}/favorite`,{method:"PATCH",headers:{Authorization:`Bearer ${freshSession.access_token}`,"Content-Type":"application/json"},body:JSON.stringify({is_favorite:next})});
+          const result=await response.json();if(!response.ok||!result.favorite)throw new Error(result.error||"Favorite update failed.");
+          const value=!!result.favorite.is_favorite;button.setAttribute("aria-pressed",String(value));button.textContent=value?"♥":"♡";button.classList.toggle("active",value);card.dataset.libraryFavorite=String(value);applyLibraryFilters();
+        }catch(error){alert(error.message);}finally{button.disabled=false;}
+      });
+      card.querySelector("[data-song-menu-job]")?.addEventListener("click",()=>openSongMenu(job));
+    });
+
     // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។  
     // មិនរារាំងការបង្ហាញបញ្ជីចម្រៀងទេ។  
     Promise.all(jobs.map(async job => {  
@@ -4021,14 +4560,13 @@ function updateFullPlayerProgress() {
 }  
   
 // Open Full Player  
-function openFullPlayer() {  
-  if (!fullPlayer || !currentMiniJob) return;  
-  
-  updateFullPlayerInfo();  
-  updateFullPlayerProgress();  
-  
-  fullPlayer.classList.add("active");  
-  fullPlayer.setAttribute("aria-hidden", "false");  
+function openFullPlayer() {
+  if (!fullPlayer || !currentMiniJob) return;
+  updateFullPlayerInfo();
+  updateFullPlayerProgress();
+  fullPlayer.classList.add("active");
+  fullPlayer.setAttribute("aria-hidden", "false");
+  loadFullPlayerLyricsData();
 }  
   
 // Close Full Player without stopping music  
@@ -4963,13 +5501,13 @@ if (playingQueueClearButton) {
 // SONG MENU OPEN / CLOSE
 // ==========================================
 
-function openSongMenu() {
-  if (!currentMiniJob) {
-    alert("សូមចាក់បទចម្រៀងមួយជាមុនសិន។");
+function openSongMenu(job = currentMiniJob) {
+  if (!job || !job.task_id) {
+    alert("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
     return;
   }
 
-  sambathSelectedSong = currentMiniJob;
+  sambathSelectedSong = job;
 
   if (songMenuElement) {
     songMenuElement.classList.add("active");
@@ -5002,6 +5540,16 @@ if (songMenuCloseButton) {
     const songMenuShareButton =
   document.getElementById("songMenuShare");
 
+async function resolveSelectedSongAudioUrl(song, session) {
+  if (!song?.task_id || !session?.access_token) throw new Error("សូម Login និងជ្រើសបទចម្រៀងជាមុនសិន។");
+  if (song.audio_url) return song.audio_url;
+  const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}`,{headers:{Authorization:`Bearer ${session.access_token}`}});
+  const result=await response.json();
+  if(!response.ok || !result.ok || !result.audio_url)throw new Error(result.error||"បទនេះមិនទាន់មាន MP3 រួចរាល់ទេ។");
+  song.audio_url=result.audio_url;
+  return result.audio_url;
+}
+
 let preparedShareFile = null;
 let preparedShareSongKey = "";
 let preparedShareTitle = "";
@@ -5020,11 +5568,14 @@ if (songMenuShareButton) {
 
     const title = song.title || "Untitled Song";
     const artist = song.artist || "SAMBATH AI MUSIC";
-    const audioUrl = song.audio_url || currentMiniJob?.audio_url;
-
+    let audioUrl = song.audio_url || "";
     if (!audioUrl) {
-      alert("បទចម្រៀងនេះមិនទាន់មាន MP3 ទេ។");
-      return;
+      try {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+        audioUrl = await resolveSelectedSongAudioUrl(song, session);
+      } catch (error) { alert(error.message); return; }
     }
 
     const songKey = String(
@@ -5463,8 +6014,9 @@ async function getSongDetailsForMenu() {
     throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");
   }
 
-  if (!currentMiniJob || !currentMiniJob.task_id) {
-    throw new Error("សូមចាក់បទចម្រៀងមួយជាមុនសិន។");
+  const selectedSong = sambathSelectedSong || currentMiniJob;
+  if (!selectedSong || !selectedSong.task_id) {
+    throw new Error("សូមជ្រើសរើសបទចម្រៀងមួយជាមុនសិន។");
   }
 
   const { data: { session }, error } =
@@ -5474,7 +6026,7 @@ async function getSongDetailsForMenu() {
   if (!session) throw new Error("សូម Login ម្ដងទៀត។");
 
   const response = await fetch(
-    `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/details`,
+    `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(selectedSong.task_id)}/details`,
     {
       method: "GET",
       headers: {
@@ -5639,7 +6191,7 @@ async function saveSongMetadataChanges() {
     };
 
     const response = await fetch(
-      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/metadata`,
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent((sambathSelectedSong || currentMiniJob).task_id)}/metadata`,
       {
         method: "PATCH",
         headers: {
@@ -5656,12 +6208,20 @@ async function saveSongMetadataChanges() {
       throw new Error(result.error || "មិនអាចរក្សាទុក Metadata បានទេ។");
     }
 
-    currentMiniJob.lyrics = result.metadata.lyrics;
-    currentMiniJob.song_description =
-      result.metadata.song_description;
-
-    currentMiniJob.current_version_number =
-      result.metadata.current_version_number;
+    const editedSong = sambathSelectedSong || currentMiniJob;
+    if (editedSong) {
+      editedSong.lyrics = result.metadata.lyrics;
+      editedSong.song_description = result.metadata.song_description;
+      editedSong.current_version_number = result.metadata.current_version_number;
+    }
+    if (currentMiniJob && editedSong && String(currentMiniJob.task_id) === String(editedSong.task_id)) {
+      currentMiniJob.lyrics = result.metadata.lyrics;
+      currentMiniJob.song_description = result.metadata.song_description;
+      currentMiniJob.current_version_number = result.metadata.current_version_number;
+      fullPlayerLyricTimings = [];
+      renderFullPlayerLyrics(currentMiniJob.lyrics || "");
+      updateFullPlayerSyncStatus("Lyrics were edited. Please sync this updated version again.");
+    }
 
     songMetadataEditorStatus.textContent =
       `បានរក្សាទុកជោគជ័យ! Version ${result.metadata.current_version_number}`;
@@ -5721,16 +6281,11 @@ document.getElementById("songMenuDownload")
 
     try {
       const selectedDownloadSong = sambathSelectedSong || currentMiniJob;
-      const selectedDownloadUrl = selectedDownloadSong?.audio_url || currentMiniJob?.audio_url;
-      if (!selectedDownloadSong || !selectedDownloadUrl) {
-        throw new Error("សូមជ្រើសរើសបទចម្រៀងដែលមាន MP3 ជាមុនសិន។");
-      }
-
-      const { data: { session }, error } =
-        await supabaseClient.auth.getSession();
-
+      if (!selectedDownloadSong) throw new Error("សូមជ្រើសរើសបទចម្រៀងជាមុនសិន។");
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
       if (error) throw error;
       if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+      const selectedDownloadUrl = await resolveSelectedSongAudioUrl(selectedDownloadSong, session);
 
       const button = document.getElementById("songMenuDownload");
 
@@ -5801,7 +6356,8 @@ function closeSongVersionHistory() {
 
 async function openSongVersionHistory() {
   try {
-    if (!currentMiniJob?.task_id) {
+    const selectedVersionSong = sambathSelectedSong || currentMiniJob;
+    if (!selectedVersionSong?.task_id) {
       throw new Error("មិនមានព័ត៌មានបទចម្រៀងទេ។");
     }
 
@@ -5822,7 +6378,7 @@ async function openSongVersionHistory() {
 songVersionHistory.setAttribute("aria-hidden", "false");
 
     const response = await fetch(
-      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/versions`,
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(selectedVersionSong.task_id)}/versions`,
       {
         headers: {
           "Authorization": `Bearer ${session.access_token}`
@@ -6316,7 +6872,16 @@ function renderCommunityPost(post){
     menu.addEventListener("click",()=>communityPostMenu(post));head.append(menu);
   }else{
     const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
-    report.addEventListener("click",()=>reportCommunityPost(post.id));head.append(report);
+    report.addEventListener("click",()=>reportCommunityPost(post.id));
+    const block=communityNode("button","cf-menu","🚫");block.type="button";block.title="Block this account";
+    block.addEventListener("click",async()=>{
+      if(!confirm("Block this account? Its posts will be hidden from your Community Feed."))return;
+      block.disabled=true;
+      try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});communityStatus("Account blocked. Its posts are now hidden from your feed.");await loadCommunityFeed();}
+      catch(error){communityStatus(error.message,true);}
+      finally{block.disabled=false;}
+    });
+    head.append(report,block);
   }
   const content=communityNode("p","cf-content",post.body);
   card.append(head,content);
@@ -6614,77 +7179,67 @@ document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?win
 </script>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
-// Account profile editor and safe local image previews.
-function previewAccountImage(inputId,imageId,containerId){
- const input=document.getElementById(inputId);
- if(!input)return;
- input.addEventListener("change",()=>{
-  const file=input.files?.[0];if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
-   alert("សូមប្រើ JPG, PNG ឬ WEBP ទំហំមិនលើស 5MB។");
-   input.value="";return;
-  }
-  const reader=new FileReader();
-  reader.onload=()=>{
-   const image=document.getElementById(imageId),container=document.getElementById(containerId);
-   if(image&&container){image.src=reader.result;container.classList.add("has-image");}
-   const status=document.getElementById("accountProfileStatus");
-   if(status)status.textContent="បានជ្រើសរើសរូបភាព។ សូមចុច រក្សាទុក Profile ដើម្បីរក្សាទុកព័ត៌មានរបស់អ្នក។";
-  };
-  reader.readAsDataURL(file);
- });
-}
-previewAccountImage("accountCoverFile","accountCoverImage","accountCover");
-previewAccountImage("accountAvatarFile","accountAvatarImage","accountAvatar");
-const profileEditor=document.getElementById("accountProfileEditor");
-document.getElementById("toggleProfileEditor")?.addEventListener("click",()=>{
- if(!profileEditor)return;
- profileEditor.hidden=!profileEditor.hidden;
-});
-document.getElementById("cancelAccountProfile")?.addEventListener("click",()=>{
- if(profileEditor)profileEditor.hidden=true;
-});
-document.getElementById("saveAccountProfile")?.addEventListener("click",async()=>{
+// Account profile editor, direct image pickers and reliable save errors.
+ const profileEditor=document.getElementById("accountProfileEditor");
  const status=document.getElementById("accountProfileStatus");
- const name=document.getElementById("accountNameInput")?.value.trim()||"";
- const bio=document.getElementById("accountBioInput")?.value.trim()||"";
- const birthday=document.getElementById("accountBirthdayInput")?.value||"";
- const showBirthday=document.getElementById("accountBirthdayVisible")?.checked===true;
- if(birthday&&Number.isNaN(Date.parse(birthday+"T00:00:00"))){if(status)status.textContent="សូមពិនិត្យថ្ងៃខែឆ្នាំកំណើតម្ដងទៀត។";return;}
- if(!name){if(status)status.textContent="សូមបញ្ចូល Display Name ជាមុនសិន។";return;}
- if(!supabaseClient){if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ។ សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";return;}
- const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){if(status)status.textContent="សូម Login ជាមុនសិន ដើម្បីរក្សាទុក Profile។";return;}
- const button=document.getElementById("saveAccountProfile");
- if(button)button.disabled=true;
- if(status)status.textContent="កំពុងរក្សាទុក Profile...";
- try{
-  const currentMeta=(await supabaseClient.auth.getUser()).data.user?.user_metadata||{};
-  const mediaUpdates={};
-  async function uploadAccountImage(inputId,kind){
-    const file=document.getElementById(inputId)?.files?.[0];
-    if(!file)return currentMeta[kind+"_url"]||"";
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("រូបភាពត្រូវជា JPG/PNG/WEBP និងមិនលើស 5MB។");
-    const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-    const path=session.user.id+"/"+kind+"-"+Date.now()+"."+extension;
-    const {error:uploadError}=await supabaseClient.storage.from("account-media").upload(path,file,{upsert:true,contentType:file.type});
-    if(uploadError)throw uploadError;
-    return supabaseClient.storage.from("account-media").getPublicUrl(path).data.publicUrl;
-  }
-  const avatarUrl=await uploadAccountImage("accountAvatarFile","avatar");
-  const coverUrl=await uploadAccountImage("accountCoverFile","cover");
-  const {error}=await supabaseClient.auth.updateUser({data:{full_name:name,bio,birthday,show_birthday:showBirthday,avatar_url:avatarUrl,cover_url:coverUrl}});
-  if(error)throw error;
-  document.getElementById("accountDisplayName").textContent=name;
-  document.getElementById("accountProfileBio").textContent=bio||"Your Story. Your Emotion. Your Music.";
-  const birthdayDisplay=document.getElementById("accountBirthdayDisplay");if(birthdayDisplay){birthdayDisplay.hidden=!(birthday&&showBirthday);birthdayDisplay.textContent=birthdayDisplay.hidden?"":"🎂 "+birthday;}
-  if(status)status.textContent="បានរក្សាទុកព័ត៌មាន Profile របស់អ្នក។";
-  if(profileEditor)profileEditor.hidden=true;
- }catch(error){
-  if(status)status.textContent="មិនអាចរក្សាទុក Profile បានទេ។ សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិត ហើយព្យាយាមម្ដងទៀត។";
- }finally{if(button)button.disabled=false;}
-});
-let selectedAccountPlan="";
+ const say=message=>{if(status)status.textContent=message;};
+ const openEditor=()=>{if(profileEditor)profileEditor.hidden=false;};
+ const coverInput=document.getElementById("accountCoverFile"),avatarInput=document.getElementById("accountAvatarFile");
+ function bindPicker(surface,input){
+  if(!surface||!input)return;
+  input.addEventListener("click",event=>event.stopPropagation());
+  const open=()=>{openEditor();input.click();};
+  surface.addEventListener("click",open);
+  surface.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+ }
+ bindPicker(document.getElementById("accountCover"),coverInput);
+ bindPicker(document.getElementById("accountAvatarPicker"),avatarInput);
+ function preview(input,imageId,wrapId){
+  if(!input)return;
+  input.addEventListener("change",()=>{
+   const file=input.files?.[0];if(!file)return;
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){say("សូមប្រើរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 5MB។");input.value="";return;}
+   const reader=new FileReader();
+   reader.onerror=()=>say("មិនអាចអានរូបភាពនេះបានទេ។ សូមជ្រើសរើសរូបផ្សេង។");
+   reader.onload=()=>{const img=document.getElementById(imageId),wrap=document.getElementById(wrapId);if(img&&wrap){img.src=reader.result;wrap.classList.add("has-image");}openEditor();say("បានជ្រើសរើសរូបភាពហើយ។ សូមចុច Save Profile ដើម្បីរក្សាទុក។");};
+   reader.readAsDataURL(file);
+  });
+ }
+ preview(coverInput,"accountCoverImage","accountCover");preview(avatarInput,"accountAvatarImage","accountAvatar");
+ document.getElementById("toggleProfileEditor")?.addEventListener("click",()=>{if(profileEditor)profileEditor.hidden=!profileEditor.hidden;});
+ document.getElementById("cancelAccountProfile")?.addEventListener("click",()=>{if(profileEditor)profileEditor.hidden=true;});
+ document.getElementById("saveAccountProfile")?.addEventListener("click",async()=>{
+  const name=document.getElementById("accountNameInput")?.value.trim()||"",bio=document.getElementById("accountBioInput")?.value.trim()||"",birthday=document.getElementById("accountBirthdayInput")?.value||"",showBirthday=document.getElementById("accountBirthdayVisible")?.checked===true,button=document.getElementById("saveAccountProfile");
+  if(birthday&&Number.isNaN(Date.parse(birthday+"T00:00:00"))){say("សូមពិនិត្យថ្ងៃខែឆ្នាំកំណើតម្ដងទៀត។");return;}
+  if(!name){say("សូមបញ្ចូល Display Name ជាមុនសិន។");document.getElementById("accountNameInput")?.focus();return;}
+  if(!supabaseClient){say("មិនទាន់ភ្ជាប់ Supabase ទេ។ សូម Refresh ហើយ Login ម្ដងទៀត។");return;}
+  if(button?.disabled)return;if(button)button.disabled=true;say("កំពុងរក្សាទុកព័ត៌មាន និងរូបភាព Profile...");
+  try{
+   const {data:sd,error:se}=await supabaseClient.auth.getSession();if(se)throw new Error("ពិនិត្យ Login មិនបាន៖ "+se.message);
+   const session=sd?.session;if(!session)throw new Error("Session ផុតកំណត់។ សូម Login ម្ដងទៀត។");
+   const {data:ud,error:ue}=await supabaseClient.auth.getUser();if(ue)throw new Error("អានព័ត៌មានគណនីមិនបាន៖ "+ue.message);
+   const meta=ud?.user?.user_metadata||session.user.user_metadata||{};
+   async function upload(input,kind){
+    const file=input?.files?.[0];if(!file)return meta[kind+"_url"]||"";
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("រូប "+kind+" ត្រូវជា JPG, PNG ឬ WEBP និងមិនលើស 5MB។");
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=session.user.id+"/"+kind+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+    const {error}=await supabaseClient.storage.from("account-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+    if(error){const m=error.message||String(error);if(/bucket/i.test(m))throw new Error("រកមិនឃើញ Storage bucket 'account-media'។ សូមពិនិត្យ Supabase Storage > Buckets។");if(/row-level security|permission|not allowed|unauthorized|403/i.test(m))throw new Error("Storage បដិសេធសិទ្ធិ Upload។ សូមពិនិត្យ Policy របស់ bucket account-media។");throw new Error("Upload រូប "+kind+" បរាជ័យ៖ "+m);}
+    const url=supabaseClient.storage.from("account-media").getPublicUrl(path)?.data?.publicUrl;if(!url)throw new Error("មិនអាចទទួលបាន URL រូបភាពក្រោយ Upload។");return url;
+   }
+   const avatarUrl=await upload(avatarInput,"avatar"),coverUrl=await upload(coverInput,"cover");
+   const {data:updated,error:updateError}=await supabaseClient.auth.updateUser({data:{full_name:name,bio,birthday,show_birthday:showBirthday,avatar_url:avatarUrl,cover_url:coverUrl}});
+   if(updateError)throw new Error("Upload រួច ប៉ុន្តែ Save Profile មិនបាន៖ "+updateError.message);
+   const saved=updated?.user?.user_metadata||{},av=saved.avatar_url||avatarUrl,cv=saved.cover_url||coverUrl;
+   const dn=document.getElementById("accountDisplayName"),db=document.getElementById("accountProfileBio");if(dn)dn.textContent=saved.full_name||name;if(db)db.textContent=saved.bio||bio||"Your Story. Your Emotion. Your Music.";
+   const bd=document.getElementById("accountBirthdayDisplay");if(bd){bd.hidden=!(birthday&&showBirthday);bd.textContent=bd.hidden?"":"🎂 "+birthday;}
+   const ai=document.getElementById("accountAvatarImage"),aw=document.getElementById("accountAvatar"),ci=document.getElementById("accountCoverImage"),cw=document.getElementById("accountCover");
+   if(ai&&aw&&av){ai.src=av;aw.classList.add("has-image");}if(ci&&cw&&cv){ci.src=cv;cw.classList.add("has-image");}
+   if(avatarInput)avatarInput.value="";if(coverInput)coverInput.value="";say("✓ បានរក្សាទុក Profile និងរូបភាពដោយជោគជ័យ។");if(profileEditor)profileEditor.hidden=true;
+  }catch(error){console.error("Profile save failed:",error);say("មិនអាចរក្សាទុកបានទេ៖ "+(error?.message||"កំហុសមិនស្គាល់"));}
+  finally{if(button)button.disabled=false;}
+ });
+ let selectedAccountPlan="";
 document.querySelectorAll(".account-plan").forEach(button=>button.addEventListener("click",()=>{
  selectedAccountPlan=button.dataset.plan||"";
  document.querySelectorAll(".account-plan").forEach(item=>item.classList.toggle("selected",item===button));
@@ -6701,33 +7256,175 @@ document.getElementById("submitPlanRequest")?.addEventListener("click",()=>{
 /* Readable Auto Lyrics: estimated line progression when timestamped lyric data is unavailable. */
 let fullPlayerLyricLines=[];
 let activeFullPlayerLyricIndex=-1;
+let fullPlayerLyricTimings = [];
+let fullPlayerSyncDraft = [];
+let fullPlayerSyncCursor = 0;
+let fullPlayerSyncMode = false;
+let fullPlayerLyricsLoadTask = "";
+
+function updateFullPlayerSyncStatus(message) {
+ const label=document.getElementById("fullPlayerLanguage");
+ const hint=document.getElementById("fullPlayerSyncHint");
+ const start=document.getElementById("fullPlayerSyncStart");
+ const mark=document.getElementById("fullPlayerSyncMark");
+ const finish=document.getElementById("fullPlayerSyncFinish");
+ const cancel=document.getElementById("fullPlayerSyncCancel");
+ const ready=fullPlayerLyricTimings.length>0 && !fullPlayerSyncMode;
+ if(label){
+  label.textContent=fullPlayerSyncMode
+   ? "SYNCING "+Math.min(fullPlayerSyncCursor+1,fullPlayerLyricLines.length)+" / "+fullPlayerLyricLines.length
+   : ready ? "AUTO SYNC" : "SYNC NEEDED";
+  label.classList.toggle("sync-ready",ready);
+  label.classList.toggle("sync-needed",!ready);
+ }
+ if(hint && message)hint.textContent=message;
+ if(start)start.hidden=fullPlayerSyncMode;
+ if(mark)mark.hidden=!fullPlayerSyncMode;
+ if(finish)finish.hidden=!fullPlayerSyncMode;
+ if(cancel)cancel.hidden=!fullPlayerSyncMode;
+ if(mark)mark.disabled=!fullPlayerSyncMode || fullPlayerSyncCursor>=fullPlayerLyricLines.length;
+ if(finish)finish.disabled=!fullPlayerSyncMode || fullPlayerSyncCursor<fullPlayerLyricLines.length;
+}
+
 function renderFullPlayerLyrics(rawLyrics){
  const container=document.getElementById("fullPlayerLyricsContent");
  if(!container)return;
- const text=String(rawLyrics||"").trim();
  container.replaceChildren();
- fullPlayerLyricLines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ fullPlayerLyricLines=String(rawLyrics||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  activeFullPlayerLyricIndex=-1;
  if(!fullPlayerLyricLines.length){
-  const empty=document.createElement("p");empty.className="lyrics-placeholder";empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);return;
+  const empty=document.createElement("p");empty.className="lyrics-placeholder";
+  empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);
+  fullPlayerLyricTimings=[];updateFullPlayerSyncStatus("This song has no saved lyrics to synchronize.");return;
  }
  fullPlayerLyricLines.forEach((line,index)=>{
-  const el=document.createElement("span");el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;container.appendChild(el);
+  const el=document.createElement("span");
+  el.className="lyric-line";el.dataset.lyricIndex=String(index);el.textContent=line;
+  el.title="Tap to jump to this line after synchronization";
+  el.addEventListener("click",()=>{
+   const timing=fullPlayerLyricTimings.find(item=>Number(item.line_index)===index);
+   if(timing && Number.isFinite(Number(timing.start_seconds)))miniAudio.currentTime=Number(timing.start_seconds);
+  });
+  container.appendChild(el);
  });
+ updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
+  ? "Lyrics are synchronized. The highlighted line follows the saved audio timestamps."
+  : "Sync lyrics once: play the song and tap “Mark Next Line” as each sung line begins.");
 }
 window.renderFullPlayerLyrics = renderFullPlayerLyrics;
+
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
- const duration=Number(miniAudio.duration),time=Number(miniAudio.currentTime);
- if(!container||!fullPlayerLyricLines.length||!Number.isFinite(duration)||duration<=0)return;
- const next=Math.min(fullPlayerLyricLines.length-1,Math.floor((time/duration)*fullPlayerLyricLines.length));
+ if(!container||!fullPlayerLyricLines.length||!fullPlayerLyricTimings.length||fullPlayerSyncMode)return;
+ const time=Number(miniAudio.currentTime);
+ if(!Number.isFinite(time))return;
+ let next=-1;
+ for(const item of fullPlayerLyricTimings){
+  if(Number(item.start_seconds)<=time)next=Number(item.line_index);
+  else break;
+ }
  if(next===activeFullPlayerLyricIndex)return;
  activeFullPlayerLyricIndex=next;
  const lines=container.querySelectorAll(".lyric-line");
  lines.forEach((line,index)=>line.classList.toggle("active",index===next));
- const active=lines[next];
+ const active=next>=0?lines[next]:null;
  if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
 }
+
+async function loadFullPlayerLyricsData(){
+ const song=currentMiniJob;
+ if(!song?.task_id || !supabaseClient)return;
+ const taskId=String(song.task_id);
+ fullPlayerLyricsLoadTask=taskId;
+ try{
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+  const headers={Authorization:"Bearer "+session.access_token};
+  const [detailsResponse,timingResponse]=await Promise.all([
+   fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/details`,{headers}),
+   fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/lyrics-timing`,{headers})
+  ]);
+  const details=await detailsResponse.json();
+  const timing=await timingResponse.json();
+  if(String(currentMiniJob?.task_id)!==taskId || fullPlayerLyricsLoadTask!==taskId)return;
+  if(detailsResponse.ok && details.ok && details.song){
+   currentMiniJob.lyrics=details.song.lyrics||"";
+   renderFullPlayerLyrics(currentMiniJob.lyrics);
+  }else{
+   renderFullPlayerLyrics("");
+   updateFullPlayerSyncStatus("Could not load the saved lyrics for this song.");
+  }
+  if(timingResponse.ok && timing.ok && Array.isArray(timing.timings)){
+   fullPlayerLyricTimings=timing.timings.slice().sort((a,b)=>Number(a.line_index)-Number(b.line_index));
+   updateAutoLyrics();
+   updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
+    ? "Saved synchronization loaded. Lyrics follow the song as it plays."
+    : "No timing saved yet. Use Sync Lyrics to mark each line while listening.");
+  }else{
+   fullPlayerLyricTimings=[];
+   updateFullPlayerSyncStatus("Lyric sync storage is not ready yet. The backend migration must be applied first.");
+  }
+ }catch(error){
+  console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
+  updateFullPlayerSyncStatus("Could not load synchronized lyrics. Please refresh or try again.");
+ }
+}
+
+document.getElementById("fullPlayerSyncStart")?.addEventListener("click",async()=>{
+ if(!currentMiniJob?.task_id || !fullPlayerLyricLines.length){alert("សូមបើកបទដែលមាន Lyrics ជាមុនសិន។");return;}
+ if(fullPlayerLyricTimings.length && !confirm("ចាប់ផ្ដើម Sync ថ្មីនឹងជំនួសពេលវេលាចាស់។ បន្តទេ?"))return;
+ fullPlayerSyncMode=true;fullPlayerSyncDraft=[];fullPlayerSyncCursor=0;
+ miniAudio.currentTime=0;
+ updateFullPlayerSyncStatus("ចាក់បទចម្រៀង ហើយចុច Mark Next Line រាល់ពេលចាប់ផ្ដើមបន្ទាត់ថ្មី។");
+ try{await miniAudio.play();}catch(error){updateFullPlayerSyncStatus("ចុច Play ដើម្បីចាប់ផ្ដើមសំឡេង រួចសម្គាល់បន្ទាត់តាមពេលច្រៀង។");}
+ updateFullPlayerSyncStatus("កំពុង Sync៖ ស្តាប់ ហើយចុច Mark Next Line នៅពេលចាប់ផ្ដើមបន្ទាត់ទី 1។");
+});
+
+document.getElementById("fullPlayerSyncMark")?.addEventListener("click",()=>{
+ if(!fullPlayerSyncMode || fullPlayerSyncCursor>=fullPlayerLyricLines.length)return;
+ const seconds=Math.max(0,Number(miniAudio.currentTime)||0);
+ const previous=fullPlayerSyncDraft[fullPlayerSyncDraft.length-1];
+ if(previous && seconds<previous.start_seconds){alert("ពេលវេលាត្រូវតែទៅមុខតាមលំដាប់ Lyrics។");return;}
+ fullPlayerSyncDraft.push({line_index:fullPlayerSyncCursor,start_seconds:Math.round(seconds*100)/100});
+ fullPlayerSyncCursor++;
+ const container=document.getElementById("fullPlayerLyricsContent");
+ container?.querySelectorAll(".lyric-line").forEach((line,index)=>{
+  line.classList.toggle("sync-target",index===fullPlayerSyncCursor);
+  if(index===fullPlayerSyncCursor)line.scrollIntoView({behavior:"smooth",block:"center"});
+ });
+ updateFullPlayerSyncStatus(fullPlayerSyncCursor>=fullPlayerLyricLines.length
+  ? "សម្គាល់គ្រប់បន្ទាត់ហើយ។ ចុច Save Sync ដើម្បីរក្សាទុក។"
+  : "បានសម្គាល់ "+fullPlayerSyncCursor+" / "+fullPlayerLyricLines.length+" បន្ទាត់។ បន្តចុច Mark Next Line នៅពេលបន្ទាត់បន្ទាប់ចាប់ផ្ដើម។");
+});
+
+document.getElementById("fullPlayerSyncFinish")?.addEventListener("click",async()=>{
+ if(!fullPlayerSyncMode || !fullPlayerSyncDraft.length || !currentMiniJob?.task_id)return;
+ const button=document.getElementById("fullPlayerSyncFinish");
+ button.disabled=true;button.textContent="Saving...";
+ try{
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+  const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/lyrics-timing`,{
+   method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+   body:JSON.stringify({timings:fullPlayerSyncDraft})
+  });
+  const result=await response.json();
+  if(!response.ok || !result.ok)throw new Error(result.error||"Could not save lyric timing.");
+  fullPlayerLyricTimings=result.timings||fullPlayerSyncDraft;
+  fullPlayerSyncMode=false;fullPlayerSyncDraft=[];fullPlayerSyncCursor=0;
+  document.getElementById("fullPlayerLyricsContent")?.querySelectorAll(".lyric-line").forEach(line=>line.classList.remove("sync-target"));
+  updateAutoLyrics();
+  updateFullPlayerSyncStatus("បានរក្សាទុក Sync រួចរាល់។ ពេលចាក់បទនេះម្ដងទៀត Lyrics នឹងរត់តាមសំឡេង។");
+ }catch(error){alert(error.message);updateFullPlayerSyncStatus("Save failed. Your sync marks are still available; try Save Sync again.");}
+ finally{button.disabled=false;button.textContent="Save Sync";}
+});
+
+document.getElementById("fullPlayerSyncCancel")?.addEventListener("click",()=>{
+ fullPlayerSyncMode=false;fullPlayerSyncDraft=[];fullPlayerSyncCursor=0;
+ document.getElementById("fullPlayerLyricsContent")?.querySelectorAll(".lyric-line").forEach(line=>line.classList.remove("sync-target"));
+ updateFullPlayerSyncStatus("Sync cancelled. Previously saved timing remains unchanged.");
+});
 miniAudio.addEventListener("timeupdate",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata", () => {
