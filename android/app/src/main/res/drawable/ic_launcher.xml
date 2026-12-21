@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#080807"
+        android:pathData="M18,2h72a16,16 0,0 1,16 16v72a16,16 0,0 1,-16 16h-72a16,16 0,0 1,-16 -16v-72a16,16 0,0 1,16 -16z"/>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8F7447"
+        android:strokeWidth="1.1"
+        android:pathData="M18,2h72a16,16 0,0 1,16 16v72a16,16 0,0 1,-16 16h-72a16,16 0,0 1,-16 -16v-72a16,16 0,0 1,16 -16z"/>
+    <!-- Centered, joined double-note mark matching the original black-and-gold app icon. -->
+    <path
+        android:fillColor="#D8BD7E"
+        android:pathData="M39,17h17v43c4,-3 8,-4 12,-3 7,1 11,6 11,13 0,9 -7,16 -16,16 -9,0 -16,-6 -16,-15V34l-8,2z"/>
+    <path
+        android:fillColor="#D8BD7E"
+        android:pathData="M39,17h17v42c-4,-2 -8,-2 -12,0V34l-8,2z"/>
+    <path
+        android:fillColor="#D8BD7E"
+        android:pathData="M39,67c-8,0 -14,5 -14,12 0,7 6,12 14,12 8,0 14,-5 14,-12 0,-7 -6,-12 -14,-12z"/>
+    <!-- Small SAMBATH wordmark, rendered as vector strokes for launcher compatibility. -->
+    <path android:fillColor="#00000000" android:strokeColor="#D8BD7E" android:strokeWidth="1.35" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,96c-2,-2 -1,-4 2,-4h3c3,0 4,2 2,4h-4c-3,0 -3,3 0,3h4 M39,99l3,-7 3,7m-5,-3h4 M49,99v-7l4,5 4,-5v7 M62,92v7m0,-7h4c3,0 3,4 0,4h-4m4,0c3,0 3,3 0,3h-4 M74,92h7m-3.5,0v7 M85,92v7m0,-7h7m-3.5,0v7"/>
+</vector>
