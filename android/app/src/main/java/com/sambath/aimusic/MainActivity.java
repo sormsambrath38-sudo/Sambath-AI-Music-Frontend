@@ -5,9 +5,18 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.content.ContentValues;
+import android.util.Base64;
+import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import android.media.MediaScannerConnection;
 import android.os.Environment;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -55,6 +64,7 @@ public final class MainActivity extends ComponentActivity {
         webView.setBackgroundColor(Color.rgb(9, 9, 8));
         setContentView(webView);
         configureWebView();
+        webView.addJavascriptInterface(new AndroidDownloadBridge(), "SambathNativeDownload");
         if (savedInstanceState == null) {
             webView.loadUrl(APP_URL);
         } else {
@@ -137,6 +147,70 @@ public final class MainActivity extends ComponentActivity {
 
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) ->
                 enqueueDownload(url, userAgent, contentDisposition, mimeType));
+    }
+
+
+    /**
+     * Saves authenticated audio bytes already fetched by the web app.
+     * The WebView is restricted to the first-party HTTPS app host; external URLs
+     * are opened outside the WebView. Files are written only to Downloads/SAMBATH AI MUSIC.
+     */
+    private final class AndroidDownloadBridge {
+        @JavascriptInterface
+        public boolean saveBase64(String requestedName, String mimeType, String encoded) {
+            if (encoded == null || encoded.length() > 140_000_000) return false;
+            String safeName = requestedName == null ? "SAMBATH-AI-MUSIC-audio" : requestedName;
+            safeName = safeName.replaceAll("[^A-Za-z0-9._\\-\\u1780-\\u17FF ]", "_").trim();
+            if (safeName.isEmpty()) safeName = "SAMBATH-AI-MUSIC-audio";
+            String safeMime = (mimeType == null || mimeType.isEmpty()) ? "application/octet-stream" : mimeType;
+            OutputStream output = null;
+            android.net.Uri itemUri = null;
+            try {
+                byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                if (bytes.length == 0 || bytes.length > 100 * 1024 * 1024) return false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SAMBATH AI MUSIC");
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    itemUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (itemUri == null) return false;
+                    output = getContentResolver().openOutputStream(itemUri);
+                    if (output == null) throw new IllegalStateException("Cannot open Downloads output.");
+                    output.write(bytes);
+                    output.flush();
+                    output.close();
+                    output = null;
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(itemUri, ready, null, null);
+                } else {
+                    File directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    if (directory == null) return false;
+                    File target = new File(directory, safeName);
+                    output = new FileOutputStream(target);
+                    output.write(bytes);
+                    output.flush();
+                    output.close();
+                    output = null;
+                    MediaScannerConnection.scanFile(MainActivity.this,
+                            new String[]{target.getAbsolutePath()}, new String[]{safeMime}, null);
+                }
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "បានរក្សាទុកក្នុង Downloads/SAMBATH AI MUSIC", Toast.LENGTH_LONG).show());
+                return true;
+            } catch (Exception error) {
+                if (itemUri != null) getContentResolver().delete(itemUri, null, null);
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "មិនអាចរក្សាទុកឯកសារបានទេ។", Toast.LENGTH_LONG).show());
+                return false;
+            } finally {
+                if (output != null) {
+                    try { output.close(); } catch (Exception ignored) { }
+                }
+            }
+        }
     }
 
     private boolean routeUrl(Uri uri) {
