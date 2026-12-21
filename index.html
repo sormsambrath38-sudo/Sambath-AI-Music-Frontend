@@ -6970,6 +6970,21 @@ function resolveCreateLanguage(){
  return detected;
 }
 let pendingLyricsDraft="";
+function clearLyricsAssistantFeedback(){
+ ["lyricsGuideOutput","hookImprovementOutput","vocalDirectionOutput"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="";});
+}
+function assistantFriendlyError(error){
+ const status=Number(error?.status||0);
+ if(status===401)return assistantUiText("សូម Login ម្តងទៀត រួចសាកល្បងម្តងទៀត។","Please sign in again and retry.");
+ if(status===404)return assistantUiText("មុខងារជំនួយ AI មិនទាន់អាចប្រើបាននៅពេលនេះទេ។ សូមសាកល្បងពេលក្រោយ។","This AI assistant feature is not available yet. Please try again later.");
+ if(status===503)return assistantUiText("សេវា AI មិនទាន់រួចរាល់ទេ។ សូមសាកល្បងពេលក្រោយ។","The AI service is temporarily unavailable. Please try again later.");
+ return assistantUiText("មិនអាចបញ្ចប់សំណើនេះបានទេ។ សូមសាកល្បងម្តងទៀត។","We couldn't complete this request. Please try again.");
+}
+function setAssistantButtonBusy(id,busy){
+ const button=document.getElementById(id);if(!button)return;
+ button.disabled=!!busy;
+ if(busy)button.setAttribute("aria-busy","true");else button.removeAttribute("aria-busy");
+}
 function applyPendingLyricsDraft(){
  const target=document.getElementById("lyrics"),panel=document.getElementById("lyricsDraftReview");
  if(!pendingLyricsDraft||!target)return;
@@ -6989,70 +7004,68 @@ function discardPendingLyricsDraft(){
  if(out)out.textContent="Original lyrics kept unchanged. The draft was discarded.";
 }
 async function buildLyricsGuide(){
+ clearLyricsAssistantFeedback();
  const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
  if(!idea){out.textContent="សូមសរសេររឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
- const language=resolveCreateLanguage();
- out.textContent="⏳ Sambath AI កំពុងវិភាគរឿងរ៉ាវ និងរៀបចំ Lyrics Blueprint...";
- try { out.textContent=await callSambathAI("lyrics_guide",{story:idea,language}); }
- catch(error){out.textContent=(error.status===503?"⚙️ AI Model មិនទាន់បានកំណត់នៅ Backend ទេ។ ":"មិនអាចទទួលចម្លើយ AI បានទេ។ ")+error.message+"\n\nសូមរក្សាគំនិតរបស់អ្នក។ មិនមាន Lyrics ណាមួយត្រូវបានជំនួសទេ។";}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("lyricsGuideButton",true);
+ out.textContent="⏳ Sambath AI កំពុងរៀបចំ Lyrics Guide...";
+ try{out.textContent=await callSambathAI("lyrics_guide",{story:idea,language});}
+ catch(error){out.textContent=assistantFriendlyError(error)+"\n\nគំនិតរបស់អ្នកនៅដដែល។";}
+ finally{setAssistantButtonBusy("lyricsGuideButton",false);}
 }
 async function generateLyricsWithAI(){
+ clearLyricsAssistantFeedback();
  const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
  if(!idea){out.textContent="សូមបញ្ចូលរឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
- const language=resolveCreateLanguage();
- out.textContent="⏳ AI កំពុងសរសេរ Lyrics Draft ជាភាសា "+language+"...";
- try {
+ const language=resolveCreateLanguage();setAssistantButtonBusy("lyricsDraftButton",true);
+ out.textContent="⏳ AI កំពុងរៀបចំ Lyrics Draft ជាភាសា "+language+"...";
+ try{
   const answer=await callSambathAI("generate_lyrics",{story:idea,language,structure:document.getElementById("lyricsStructure").value});
-  const split=answer.split(/(?:^|\n)\s*(?:#{1,6}\s*)?(?:\*\*)?Writer's Notes(?:\*\*)?\s*:?\s*(?:\n|$)/i);
-  const draft=split[0].trim();
-  if(!draft){out.textContent="AI មិនបានបង្កើត Lyrics ត្រឹមត្រូវទេ។";return;}
+  const split=answer.split(/(?:^|\n)\s*(?:#{1,6}\s*)?(?:\*\*)?Writer's Notes(?:\*\*)?\s*:?\s*(?:\n|$)/i),draft=split[0].trim();
+  if(!draft){out.textContent="AI មិនទាន់អាចបង្កើត Draft បានទេ។";return;}
   pendingLyricsDraft=draft;
-  const panel=document.getElementById("lyricsDraftReview");
-  const preview=document.getElementById("lyricsDraftPreview");
-  if(preview)preview.textContent=draft;
-  if(panel)panel.hidden=false;
-  out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យ Draft ខាងក្រោម។ Lyrics ដើមមិនទាន់ត្រូវបានប៉ះពាល់ទេ។";
+  const panel=document.getElementById("lyricsDraftReview"),preview=document.getElementById("lyricsDraftPreview");
+  if(preview)preview.textContent=draft;if(panel)panel.hidden=false;
+  out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យមុន Apply។ Lyrics ដើមនៅដដែល។";
   panel?.scrollIntoView({behavior:"smooth",block:"nearest"});
- } catch(error){
-  const message=error.status===503
-   ?"AI Writing Provider មិនទាន់បានកំណត់នៅ Backend ទេ។ សូមឱ្យអ្នកគ្រប់គ្រងពិនិត្យ AI_CHAT_API_URL, AI_CHAT_API_KEY និង AI_CHAT_MODEL នៅ Render។"
-   :error.status===502
-    ?"AI Writing Service មិនអាចឆ្លើយតបបាននៅពេលនេះ។ សូមពិនិត្យ AI Provider Logs នៅ Render ហើយសាកម្ដងទៀត។"
-    :"មិនអាចទទួលចម្លើយពី AI Writing Service បានទេ៖ "+error.message;
-  out.textContent="⚠️ "+message+"\\n\\nStory និង Lyrics ដើមរបស់អ្នកនៅដដែល។";
- }
+ }catch(error){out.textContent=assistantFriendlyError(error)+"\n\nStory និង Lyrics ដើមរបស់អ្នកនៅដដែល។";}
+ finally{setAssistantButtonBusy("lyricsDraftButton",false);}
 }
 async function reviewCurrentLyrics(){
+ clearLyricsAssistantFeedback();
  const lyrics=document.getElementById("lyrics").value.trim(),out=document.getElementById("lyricsGuideOutput");
  if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលពិនិត្យ។","Please enter lyrics before reviewing.");return;}
- const language=resolveCreateLanguage();
- out.textContent=assistantUiText("⏳ Sambath AI កំពុងពិនិត្យអត្ថន័យ រចនាសម្ព័ន្ធ និងភាពងាយស្រួលក្នុងការច្រៀង...","⏳ Sambath AI is reviewing meaning, structure and singability...");
+ const language=resolveCreateLanguage();setAssistantButtonBusy("reviewLyricsButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងពិនិត្យ Lyrics...","⏳ Reviewing lyrics...");
  try{
   const report=await callSambathAI("review_lyrics",{lyrics,language});
-  out.textContent=report+"\n\n"+assistantUiText("✓ Review only: Lyrics របស់អ្នកមិនត្រូវបានកែប្រែទេ។","✓ Review only: your lyrics have not been changed.");
- }catch(error){out.textContent=assistantUiText("មិនអាចពិនិត្យ Lyrics បានទេ៖ ","Could not review lyrics: ")+error.message;}
+  out.textContent=report+"\n\n"+assistantUiText("✓ ការពិនិត្យប៉ុណ្ណោះ។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ Review only. Your original lyrics have not been changed.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("reviewLyricsButton",false);}
 }
 async function improveSongHook(){
- const lyrics=document.getElementById("lyrics").value.trim();
- const out=document.getElementById("hookImprovementOutput");
+ clearLyricsAssistantFeedback();
+ const lyrics=document.getElementById("lyrics").value.trim(),out=document.getElementById("hookImprovementOutput");
  if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនសិន។","Please enter your lyrics first.");return;}
- const language=resolveCreateLanguage();
- out.textContent=assistantUiText("⏳ AI កំពុងសិក្សា Chorus និងរៀបចំ Hook ជម្រើស ៣...","⏳ AI is analyzing the chorus and preparing three hook options...");
+ const language=resolveCreateLanguage();setAssistantButtonBusy("hookImproveButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងកែលម្អ Chorus Hook...","⏳ Improving the chorus hook...");
  try{
   const report=await callSambathAI("hook_improvement",{lyrics,language});
-  out.textContent=report+"\n\n"+assistantUiText("✓ នេះជាការណែនាំប៉ុណ្ណោះ។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ Suggestions only. Your original lyrics have not been changed.");
- }catch(error){out.textContent=assistantUiText("មិនអាចកែលម្អ Hook បានទេ៖ ","Could not improve the hook: ")+error.message;}
+  out.textContent=report+"\n\n"+assistantUiText("✓ ជាការណែនាំប៉ុណ្ណោះ។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ Suggestions only. Your original lyrics have not been changed.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("hookImproveButton",false);}
 }
 async function buildVocalDirection(){
- const lyrics=document.getElementById("lyrics").value.trim();
- const out=document.getElementById("vocalDirectionOutput");
+ clearLyricsAssistantFeedback();
+ const lyrics=document.getElementById("lyrics").value.trim(),out=document.getElementById("vocalDirectionOutput");
  if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនសិន។","Please enter your lyrics first.");return;}
- const language=resolveCreateLanguage();
- out.textContent=assistantUiText("⏳ AI កំពុងរៀបចំការណែនាំ Vocal តាម Verse, Chorus និង Bridge...","⏳ AI is preparing vocal guidance for the verse, chorus and bridge...");
+ const language=resolveCreateLanguage();setAssistantButtonBusy("vocalDirectionButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងរៀបចំការណែនាំការច្រៀង...","⏳ Preparing vocal guidance...");
  try{
   const report=await callSambathAI("vocal_direction",{lyrics,language});
-  out.textContent=report+"\n\n"+assistantUiText("✓ Vocal direction ជាការណែនាំជាអក្សរ។ ត្រូវសាកល្បងសំឡេងចម្រៀងពិត ដើម្បីវាយតម្លៃលទ្ធផល។","✓ This is text guidance only. Test generated audio to evaluate the actual singing result.");
- }catch(error){out.textContent=assistantUiText("មិនអាចបង្កើត Vocal Direction បានទេ៖ ","Could not create vocal direction: ")+error.message;}
+  out.textContent=report+"\n\n"+assistantUiText("✓ នេះជាការណែនាំជាអក្សរ។ សូមសាកល្បងសំឡេងចម្រៀងពិតដើម្បីវាយតម្លៃ។","✓ Text guidance only. Test generated audio to evaluate the actual singing.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("vocalDirectionButton",false);}
 }
 document.getElementById("applyLyricsDraftButton")?.addEventListener("click",applyPendingLyricsDraft);
 document.getElementById("discardLyricsDraftButton")?.addEventListener("click",discardPendingLyricsDraft);
