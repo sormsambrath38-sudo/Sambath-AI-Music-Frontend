@@ -53,4 +53,5 @@ android {
 dependencies {
     // AndroidX back dispatcher supports Android 13+ predictive back gestures.
     implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.15.0'
 }
