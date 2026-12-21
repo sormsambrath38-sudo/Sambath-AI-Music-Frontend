@@ -7463,7 +7463,11 @@ async function communityRequest(path, options={}){
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,...(options.headers||{})}
   });
   let data={};try{data=await response.json();}catch{}
-  if(!response.ok||data.ok!==true)throw new Error(data.error||"Community request failed ("+response.status+").");
+  if(!response.ok||data.ok!==true){
+    const error=new Error(data.error||"Community request failed ("+response.status+").");
+    error.status=response.status;
+    throw error;
+  }
   return data;
 }
 function communityStatus(message,isError=false){
@@ -7480,7 +7484,22 @@ async function loadCommunityFeed(){
     root.replaceChildren();
     if(!data.posts?.length){root.append(communityNode("div","cf-empty","🎼\n\nNo posts yet. Be the first to share your music!\nមិនទាន់មាន Post ទេ។ អ្នកអាចចែករំលែកមុនគេ!"));return;}
     data.posts.forEach(post=>root.append(renderCommunityPost(post)));
-  }catch(error){const message=/404/.test(String(error.message))?"Community Feed API មិនទាន់មាននៅលើ Backend បច្ចុប្បន្នទេ។ ត្រូវការកំណែ Backend ដែលមាន Community API និង Database migrations ត្រូវគ្នា។ / Community Feed API is not available on the current backend yet. The matching backend release and database migrations are required.":error.message;root.replaceChildren(communityNode("div","cf-error",message));}
+  }catch(error){
+    root.replaceChildren();
+    const status=Number(error.status||0);
+    const message=status===404
+      ? (getAppLanguage()==="en"
+        ? "Community is temporarily unavailable. Please try again in a moment."
+        : "សហគមន៍មិនទាន់អាចប្រើបាននៅពេលនេះទេ។ សូមព្យាយាមម្ដងទៀតបន្តិចទៀត។")
+      : (error.message || (getAppLanguage()==="en"
+        ? "Could not load Community. Check your connection and try again."
+        : "មិនអាចបើក Community បានទេ។ សូមពិនិត្យ Internet ហើយសាកល្បងម្ដងទៀត។"));
+    root.append(communityNode("div","cf-error",message));
+    const retry=communityNode("button","cf-retry",getAppLanguage()==="en"?"↻ Retry":"↻ ព្យាយាមម្ដងទៀត");
+    retry.type="button";
+    retry.addEventListener("click",()=>loadCommunityFeed());
+    root.append(retry);
+  }
 }
 function renderCommunityPost(post){
   const card=communityNode("article","cf-post");card.dataset.postId=post.id;
