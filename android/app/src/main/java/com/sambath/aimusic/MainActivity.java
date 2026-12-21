@@ -20,6 +20,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.ComponentActivity;
+import androidx.core.view.WindowCompat;
 import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
 
@@ -63,6 +64,8 @@ public final class MainActivity extends ComponentActivity {
 
     private void configureSystemBars() {
         Window window = getWindow();
+        // Keep WebView content below Android system bars on Android 15/16 edge-to-edge devices.
+        WindowCompat.setDecorFitsSystemWindows(window, true);
         window.setStatusBarColor(Color.rgb(9, 9, 8));
         window.setNavigationBarColor(Color.rgb(9, 9, 8));
         window.getDecorView().setSystemUiVisibility(0);
