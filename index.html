@@ -1775,6 +1775,32 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
 #miniPlayer,#miniPlayer *{animation:none!important;transition:color .12s ease,background-color .12s ease,border-color .12s ease!important}
 #miniPlayer .mini-player-btn:active{transform:none!important;box-shadow:none!important}
 </style>
+<style id="sambath-android-safe-area-and-player-balance-v1">
+/* Keep the brand row and language selector below Android's status bar. */
+.nav{
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:calc(68px + env(safe-area-inset-top,0px))!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 20px 8px!important;
+  scroll-margin-top:env(safe-area-inset-top,0px);
+}
+@media(max-width:720px){
+  .nav{
+    min-height:calc(60px + env(safe-area-inset-top,0px))!important;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px!important;
+  }
+}
+/* Center Favorite between the song identity and the Lyrics panel. */
+#fullPlayer #fullPlayerFavorite{
+  justify-self:center!important;
+  align-self:center!important;
+  margin:0 auto!important;
+}
+/* Give synchronized lyrics a little more room without changing side gutters. */
+#fullPlayer .full-player-lyrics{
+  min-height:clamp(150px,20dvh,210px)!important;
+}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
