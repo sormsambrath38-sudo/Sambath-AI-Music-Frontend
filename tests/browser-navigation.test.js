@@ -132,6 +132,14 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('fullPlayer')?.classList.contains('active'));
     assert.equal(await page.locator('#fullPlayerTitle').textContent(), 'Test Khmer Song',
       'Full Player must display the selected Library song.');
+    const fullPlayerBox = await page.locator('#fullPlayer').boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(fullPlayerBox && Math.abs(fullPlayerBox.x) <= 1 &&
+      Math.abs(fullPlayerBox.width - viewport.width) <= 2 &&
+      Math.abs(fullPlayerBox.height - viewport.height) <= 2,
+      'Full Player must cover the complete mobile viewport without horizontal clipping.');
+    assert.equal(await page.locator('#fullPlayer').evaluate(el => el.parentElement === document.body), true,
+      'Full Player must be outside constrained app containers.');
     assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), true,
       'Mini Player must be hidden while Full Player is open.');
     await page.locator('#fullPlayerClose').click();
