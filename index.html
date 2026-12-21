@@ -1285,6 +1285,16 @@ body.sambath-keyboard-open main{padding-bottom:24px!important;}
 @keyframes studioPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 7px rgba(214,184,121,.055)}50%{transform:scale(1.045);box-shadow:0 0 0 12px rgba(214,184,121,.025)}}
 @media(prefers-reduced-motion:reduce){.generation-art,.generation-progress.is-active span{animation:none}}
 
+/* Prevent Android touch focus from drawing a highlight across the Mini Player. */
+#miniPlayer .mini-player-controls>button:focus:not(:focus-visible){
+  outline:none!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#miniPlayer .mini-player-controls>button{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -4084,12 +4094,7 @@ async function loadMiniPlayerFavoriteStatus(job) {
       item => String(item.task_id) === String(job.task_id)  
     );  
   
-    if (  
-      currentMiniJob &&  
-      String(currentMiniJob.task_id) === String(job.task_id)  
-    ) {  
-      updateMiniPlayerFavoriteButton(isFavorite);  
-    }  
+    updateBothFavoriteButtons(isFavorite, job.task_id);  
   
   } catch (error) {  
     console.warn("Favorite status error:", error);  
@@ -5524,37 +5529,27 @@ miniAudio.addEventListener("ended", () => {
 // MINI PLAYER <-> FULL PLAYER FAVORITE SYNC  
 // ==========================================  
   
-function updateBothFavoriteButtons(isFavorite) {  
-  const buttons = [  
-    miniPlayerFavoriteButton,  
-    fullPlayerFavoriteButton,  
-    songMenuFavoriteButton  
-  ];  
-  
-  buttons.forEach(button => {  
-    if (!button) return;  
-  
-    button.classList.toggle("active", isFavorite);  
-  
-    if (button === songMenuFavoriteButton) {  
-      button.textContent = isFavorite  
-        ? "♥ Favorite"  
-        : "♡ Favorite";  
-    } else {  
-      button.textContent = isFavorite ? "♥" : "♡";  
-    }  
-  
-    button.setAttribute(  
-      "aria-pressed",  
-      String(isFavorite)  
-    );  
-  });  
+function updateBothFavoriteButtons(isFavorite, taskId = currentMiniJob?.task_id) {
+  const sameSong = (song) => Boolean(song?.task_id && taskId && String(song.task_id) === String(taskId));
+  const updateButton = (button, menu = false) => {
+    if (!button) return;
+    button.classList.toggle("active", Boolean(isFavorite));
+    button.textContent = menu ? (isFavorite ? "♥ Favorite" : "♡ Favorite") : (isFavorite ? "♥" : "♡");
+    button.setAttribute("aria-pressed", String(Boolean(isFavorite)));
+  };
+  if (sameSong(currentMiniJob)) {
+    updateButton(miniPlayerFavoriteButton);
+    updateButton(fullPlayerFavoriteButton);
+  }
+  if (sameSong(sambathSelectedSong)) updateButton(songMenuFavoriteButton, true);
 }  
   
-if (fullPlayerFavoriteButton) {  
-  fullPlayerFavoriteButton.addEventListener("click", () => {  
-    toggleCurrentSongFavorite(fullPlayerFavoriteButton);  
-  });  
+if (fullPlayerFavoriteButton) {
+  fullPlayerFavoriteButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleCurrentSongFavorite(fullPlayerFavoriteButton);
+  });
 }  
 // ==========================================
 // SAMBATH AI MUSIC - SONG COVER ARTWORK
@@ -5702,10 +5697,12 @@ if (songArtworkUploadButton && songArtworkFileInput) {
 // ==========================================
   
 // Song Menu Favorite  
-if (songMenuFavoriteButton) {  
-  songMenuFavoriteButton.addEventListener("click", () => {  
-    toggleCurrentSongFavorite(songMenuFavoriteButton);  
-  });  
+if (songMenuFavoriteButton) {
+  songMenuFavoriteButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleCurrentSongFavorite(songMenuFavoriteButton);
+  });
 }  
   
 // ==========================================  
@@ -6317,6 +6314,7 @@ function openSongMenu(job = currentMiniJob) {
   }
 
   sambathSelectedSong = job;
+  loadMiniPlayerFavoriteStatus(job);
 
   if (songMenuElement) {
     songMenuElement.classList.add("active");
