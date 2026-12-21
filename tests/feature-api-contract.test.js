@@ -170,3 +170,5 @@ requireText('No membership plans are active yet.', 'Honest empty Membership stat
 requireText('grid.addEventListener("click",event=>', 'Delegated Membership plan selection for live API-rendered cards');
 requireText('Checkout is not enabled', 'Membership selection must not imply a purchase or payment');
 console.log('Live Membership plan configuration assertions passed.');
+
+assert.ok(!html.includes('data-plan="monthly"'), 'Sample membership plans must not be hard-coded when no active owner plan exists.');
