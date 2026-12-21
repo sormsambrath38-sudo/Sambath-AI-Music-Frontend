@@ -20,12 +20,12 @@ public final class MainActivity extends Activity {
             CustomTabsIntent customTabs = new CustomTabsIntent.Builder().build();
             customTabs.launchUrl(this, APP_URL);
             finish();
-        } catch (ActivityNotFoundException | RuntimeException error) {
+        } catch (RuntimeException error) {
             try {
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW, APP_URL);
                 startActivity(browserIntent);
                 finish();
-            } catch (ActivityNotFoundException | RuntimeException fallbackError) {
+            } catch (RuntimeException fallbackError) {
                 Toast.makeText(this, "សូមដំឡើង ឬបើកកម្មវិធី Browser មុនសិន។", Toast.LENGTH_LONG).show();
                 finish();
             }
