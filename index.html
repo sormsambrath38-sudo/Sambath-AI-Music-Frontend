@@ -5015,7 +5015,20 @@ function openFullPlayer() {
   fullPlayer.classList.add("active");
   fullPlayer.setAttribute("aria-hidden", "false");
   document.body.classList.add("sambath-full-player-open");
-  loadFullPlayerLyricsData();
+  // Lyrics loading is optional: older builds may not include this helper.
+  // Never let a missing lyrics helper break the core Full Player experience.
+  if (typeof loadFullPlayerLyricsData === "function") {
+    try {
+      loadFullPlayerLyricsData();
+    } catch (error) {
+      console.warn("[SAMBATH PLAYER] Lyrics panel could not be loaded:", error);
+      const hint = document.getElementById("fullPlayerSyncHint");
+      if (hint) hint.textContent = "មិនអាចទាញយក Lyrics បានទេ ប៉ុន្តែអ្នកនៅតែអាចស្ដាប់ចម្រៀងបាន។";
+    }
+  } else {
+    const hint = document.getElementById("fullPlayerSyncHint");
+    if (hint) hint.textContent = "មុខងារ Lyrics មិនទាន់មាននៅក្នុង Version នេះទេ។ អ្នកនៅតែអាចស្ដាប់ចម្រៀងបាន។";
+  }
   return true;
 }
 
