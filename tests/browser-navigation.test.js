@@ -250,7 +250,7 @@ async function main() {
       'Unsupported Instrumental generation must show an availability notice.');
 
     // Logout must clear profile, cover/avatar, song library and playback from the device UI.
-    await page.evaluate(() => showSignedOut());
+    await page.evaluate(() => clearSignedOutProfileFields());
     assert.equal(await page.locator('#accountDisplayName').textContent(), 'SAMBATH AI MUSIC MEMBER');
     assert.equal(await page.locator('#accountProfileBio').textContent(), 'Your Story. Your Emotion. Your Music.');
     assert.equal(await page.locator('#accountAvatarImage').getAttribute('src'), null);
