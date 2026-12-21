@@ -2,7 +2,7 @@ name: Deploy SAMBATH AI MUSIC to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/sambath-ai-music-final-candidate-2026-12-21]
   workflow_dispatch:
 
 permissions:

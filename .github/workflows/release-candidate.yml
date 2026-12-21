@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for pr in 9 15 12 13 8 16; do
+          for pr in 9 15 12 13 8 16 36; do
             echo "Integrating frontend PR #${pr}"
             git fetch origin "pull/${pr}/head:refs/remotes/origin/pr-${pr}"
             if ! git merge --no-edit --no-ff "refs/remotes/origin/pr-${pr}"; then
