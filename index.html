@@ -5555,10 +5555,10 @@ if (fullPlayerFavoriteButton) {
 // SAMBATH AI MUSIC - SONG COVER ARTWORK
 // ==========================================
 
-async function loadCurrentSongArtwork() {
-  if (!currentMiniJob?.task_id || !supabaseClient) return;
+async function loadCurrentSongArtwork(song = currentMiniJob) {
+  if (!song?.task_id || !supabaseClient) return;
 
-  const requestedTaskId = String(currentMiniJob.task_id);
+  const requestedTaskId = String(song.task_id);
 
   try {
     const {
@@ -5586,6 +5586,8 @@ async function loadCurrentSongArtwork() {
       !currentMiniJob ||
       String(currentMiniJob.task_id) !== requestedTaskId
     ) return;
+
+    song.artwork_url = result.artwork_url;
 
     ["miniPlayerArtwork", "fullPlayerArtwork"].forEach(id => {
       const image = document.getElementById(id);
@@ -5616,11 +5618,13 @@ const songArtworkUploadButton =
 
 const songArtworkFileInput =
   document.getElementById("songArtworkFile");
+let songArtworkTarget = null;
 
 if (songArtworkUploadButton && songArtworkFileInput) {
 
   songArtworkUploadButton.addEventListener("click", () => {
-    if (!currentMiniJob?.task_id) {
+    songArtworkTarget = sambathSelectedSong || currentMiniJob;
+    if (!songArtworkTarget?.task_id) {
       alert("សូមជ្រើសបទចម្រៀងមួយជាមុនសិន។");
       return;
     }
@@ -5635,12 +5639,15 @@ if (songArtworkUploadButton && songArtworkFileInput) {
     songArtworkFileInput.value = "";
 
     if (!imageFile) return;
+    const targetSong = songArtworkTarget;
+    songArtworkTarget = null;
+    if (!targetSong?.task_id) { alert("សូមជ្រើសបទចម្រៀងម្ដងទៀត។"); return; }
 
     if (
-      !["image/jpeg", "image/png"].includes(imageFile.type) ||
-      imageFile.size > 4 * 1024 * 1024
+      !["image/jpeg", "image/png", "image/webp"].includes(imageFile.type) ||
+      imageFile.size > 5 * 1024 * 1024
     ) {
-      alert("សូមជ្រើសរូបភាព JPG ឬ PNG ដែលមានទំហំមិនលើស 4 MB។");
+      alert("សូមជ្រើសរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 5 MB។");
       return;
     }
 
@@ -5656,7 +5663,7 @@ if (songArtworkUploadButton && songArtworkFileInput) {
       }
 
       const response = await fetch(
-        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/artwork`,
+        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(targetSong.task_id)}/artwork`,
         {
           method: "PUT",
 
@@ -5677,8 +5684,10 @@ if (songArtworkUploadButton && songArtworkFileInput) {
         );
       }
 
-      await loadCurrentSongArtwork();
-
+      targetSong.artwork_url = result.artwork_url || "";
+      if (currentMiniJob?.task_id && String(currentMiniJob.task_id) === String(targetSong.task_id)) {
+        await loadCurrentSongArtwork(targetSong);
+      }
       alert("បានរក្សាទុក Cover Artwork រួចរាល់។");
 
     } catch (error) {
