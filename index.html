@@ -18,17 +18,17 @@
 <style>  
 :root{  
   --bg:#07060b;--panel:#111018;--panel2:#17151f;--text:#fff;  
-  --muted:#aaa5b5;--accent:#9b5cff;--accent2:#6b36d9;--border:#292632;  
+  --muted:#aaa08e;--accent:#d6b879;--accent2:#a98246;--border:#30291e;  
 }  
 *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#342817 0,#090908 48%);color:var(--text);font-family:Arial,"Noto Sans Khmer",sans-serif;min-height:100vh}  
 button,input,textarea,select{font:inherit} button{cursor:pointer}  
 .nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1a24;background:rgba(7,6,11,.78);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}  
-.logo{font-weight:900;letter-spacing:.4px}.logo span{color:#b87cff}  
+.logo{font-weight:900;letter-spacing:.4px}.logo span{color:#d6b879}  
 .navlinks{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);height:calc(72px + env(safe-area-inset-bottom));padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;gap:5px;background:rgba(16,14,12,.97);border:1px solid rgba(212,175,115,.32);border-bottom:0;border-radius:18px 18px 0 0;backdrop-filter:blur(16px);box-shadow:0 -8px 28px rgba(0,0,0,.48);z-index:1200}.navlinks button,.lang button{background:transparent;border:0;color:var(--muted);padding:9px 11px;border-radius:9px}.navlinks button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;font-size:11px}.nav-icon{font-size:20px;line-height:1.1}.nav-label{font-size:11px;line-height:1.2}.navlinks button.active,.lang button.active{color:#f2d7a2;background:rgba(212,175,115,.14)}  
 main{max-width:1050px;margin:auto;padding:30px 18px 125px}  
 .view{display:none}.view.active{display:block}  
-.hero{text-align:center;padding:50px 10px 34px}.badge{display:inline-block;border:1px solid #3c2c54;background:#120d1b;color:#d8c4ef;border-radius:999px;padding:7px 12px;font-size:12px}  
-h1{font-size:clamp(34px,8vw,62px);line-height:1.03;margin:18px 0 12px} h1 span{color:#b87cff}  
+.hero{text-align:center;padding:50px 10px 34px}.badge{display:inline-block;border:1px solid rgba(214,184,121,.35);background:#211b12;color:#e6ce9d;border-radius:999px;padding:7px 12px;font-size:12px}  
+h1{font-size:clamp(34px,8vw,62px);line-height:1.03;margin:18px 0 12px} h1 span{color:#d6b879}  
 .hero p{color:var(--muted);max-width:670px;margin:auto;line-height:1.7;font-size:16px}  
 .primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));padding:14px 20px;border-radius:13px;font-weight:800;box-shadow:0 12px 30px #6e3cba33}  
 .hero .primary{margin-top:24px}  
@@ -40,6 +40,16 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
 .result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}
+/* Account quick navigation — accessible, mobile-first shortcuts to real settings sections. */
+.account-quick-menu{margin:18px 0;padding:18px;border:1px solid rgba(214,184,121,.28);border-radius:18px;background:linear-gradient(145deg,#191611,#100f0d)}
+.account-quick-menu h3{margin:0;color:#f2dfb8;font-size:19px}
+.account-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.account-quick-item{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:12px;border:1px solid rgba(214,184,121,.18);border-radius:13px;background:#211c14;color:#f6ead4;cursor:pointer;min-width:0}
+.account-quick-item>span{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#302719;color:#e6ce9d;font-size:19px}
+.account-quick-item strong{font-size:14px;overflow-wrap:anywhere}
+.account-quick-item small{font-size:11px;line-height:1.4;color:#b9ad98;overflow-wrap:anywhere}
+.account-quick-item:focus-visible{outline:2px solid #d6b879;outline-offset:3px}
+@media(max-width:420px){.account-quick-grid{grid-template-columns:1fr}.account-quick-item{padding:11px}}
 /* Account settings layout: compact cards, readable on small screens. */
 .account-settings-heading{margin-top:22px;padding:0 2px}
 .account-settings-heading h3{margin:0;color:#e6ce9d;font-size:19px}
@@ -1421,8 +1431,9 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 <div class="navlinks" id="appBottomNavigation" role="navigation" aria-label="Main navigation">
   <button class="active" type="button" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">🌐</span><span class="nav-label">Feed</span></button>
   <button type="button" data-view="create"><span class="nav-icon" aria-hidden="true">🎵</span><span class="nav-label">Create</span></button>
-  <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">🎼</span><span class="nav-label">My Songs</span></button>
+  <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">🎼</span><span class="nav-label">Library</span></button>
   <button type="button" data-view="account"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-label">Account</span></button>
 </div>
 <main>  <section id="home" class="view active">    <div class="hero">  
@@ -1482,7 +1493,10 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
     <p class="note">អ្វីដែលវាមិនអាចវិនិច្ឆ័យបាន៖ melody, vocal pronunciation ពិត, tuning, mixing/mastering និងសំឡេង MP3។ ផ្នែកទាំងនេះត្រូវការឯកសារសំឡេង និងប្រព័ន្ធ Audio Analysis ដាច់ដោយឡែក។</p>
   </section>  
 
-<!-- ===== COMMUNITY FEED — HOME ===== -->
+
+</section>
+  <section id="community" class="view">
+    <!-- ===== COMMUNITY FEED — HOME ===== -->
 <section class="community-feed" id="communityFeed">
 
   <div class="cf-head">
@@ -1560,7 +1574,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 
 </section>
 <!-- ===== END COMMUNITY FEED ===== -->
-</section>  
+  </section>
   <section id="create" class="view">  
     <!-- ===== CREATE STUDIO: CHOOSE CREATION ===== -->    <div id="chooseCreation">  <div class="creation-intro">  
   <div class="badge">SAMBATH INTELLIGENCE</div>  
@@ -1573,37 +1587,24 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
   </p>  
 </div>  
 
-<div class="creation-grid">  
-
-  <button type="button" class="creation-card"  
-    onclick="selectCreation('lyrics')">  
-    <div class="creation-icon">✍️</div>  
-    <strong>I Already Have Lyrics</strong>  
-    <span>ខ្ញុំមាន Lyrics រួចហើយ ចង់បង្កើតជាបទចម្រៀង។</span>  
-  </button>  
-
-  <button type="button" class="creation-card"  
-    onclick="selectCreation('story')">  
-    <div class="creation-icon">💭</div>  
-    <strong>I Have a Story</strong>  
-    <span>ខ្ញុំមានរឿងរ៉ាវ និងអារម្មណ៍ ចង់ឱ្យ AI ជួយបង្កើត Lyrics។</span>  
-  </button>  
-
-  <button type="button" class="creation-card"  
-    onclick="selectCreation('manual')">  
-    <div class="creation-icon">🎨</div>  
-    <strong>Create Manually</strong>  
-    <span>ខ្ញុំចង់កំណត់ Lyrics, Vocal និង Music Style ដោយខ្លួនឯង។</span>  
-  </button>  
-
-  <button type="button" class="creation-card"  
-    onclick="selectCreation('ai')">  
-    <div class="creation-icon">🤖</div>  
-    <strong>AI Help Me Choose</strong>  
-    <span>ខ្ញុំចង់ឱ្យ AI ណែនាំជំហានបង្កើតចម្រៀង។</span>  
-  </button>  
-
+<div class="creation-grid">
+  <button type="button" class="creation-card" onclick="selectCreation('lyrics')">
+    <div class="creation-icon">✍️</div>
+    <strong>ខ្ញុំមាន Lyrics រួចហើយ</strong>
+    <span>Paste Lyrics របស់អ្នក រួចជ្រើស Vocal និង Music Style ដើម្បីបង្កើតបទចម្រៀង។</span>
+  </button>
+  <button type="button" class="creation-card" onclick="selectCreation('story')">
+    <div class="creation-icon">☁️</div>
+    <strong>បង្កើត Lyrics ដោយ AI</strong>
+    <span>ប្រាប់រឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ Sambath AI នឹងជួយរៀបចំ Lyrics ជាភាសាដែលអ្នកជ្រើសរើស។</span>
+  </button>
+  <button type="button" class="creation-card" onclick="selectCreation('instrumental')">
+    <div class="creation-icon">🎼</div>
+    <strong>Instrumental</strong>
+    <span>បង្កើតតន្ត្រីគ្មានសំឡេងច្រៀង។ មុខងារនេះកំពុងរង់ចាំការគាំទ្រពី Music Provider។</span>
+  </button>
 </div>
+<p id="creationModeNotice" class="note" role="status" aria-live="polite" hidden></p>
 <div id="creationAssistPanel" class="card" hidden style="max-width:760px;margin:0 auto 24px">
   <h3 id="creationAssistTitle">💭 Story Assistant</h3>
   <p id="creationAssistHelp" class="note"></p>
@@ -1937,6 +1938,19 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
       <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>
     </div>  
   </div>
+  <section class="account-quick-menu" aria-labelledby="accountQuickMenuTitle">
+    <h3 id="accountQuickMenuTitle">Account Menu</h3>
+    <p class="note">ចូលទៅកាន់ការកំណត់ និងព័ត៌មានគណនីរបស់អ្នក។</p>
+    <div class="account-quick-grid">
+      <button type="button" class="account-quick-item" data-account-target="accountProfileEditor"><span aria-hidden="true">👤</span><strong>My Profile</strong><small>ឈ្មោះ ប Bio និងរូបភាព</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountCreditWalletTitle"><span aria-hidden="true">◈</span><strong>Credits & Wallet</strong><small>សមតុល្យ និងប្រវត្តិ Credit</small></button>
+      <button type="button" class="account-quick-item" data-account-target="membershipTitle"><span aria-hidden="true">♛</span><strong>Subscription Plans</strong><small>ជ្រើសរើសគម្រោងសមាជិកភាព</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountSecurityCard"><span aria-hidden="true">🛡️</span><strong>Security & Privacy</strong><small>ពាក្យសម្ងាត់ និងការកំណត់ឯកជនភាព</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountLanguageCard"><span aria-hidden="true">🌐</span><strong>Language</strong><small>ជ្រើសរើសភាសាកម្មវិធី</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountPrivacyCard"><span aria-hidden="true">🔒</span><strong>Privacy</strong><small>គ្រប់គ្រងការបង្ហាញព័ត៌មាន</small></button>
+    </div>
+    <p class="note" id="accountQuickMenuStatus" role="status" aria-live="polite">ចំណាំ៖ Payment History និង Notifications នឹងបង្ហាញនៅពេល Backend មានទិន្នន័យ និង API គាំទ្រពេញលេញ។</p>
+  </section>
   <section class="membership-section" aria-labelledby="membershipTitle">
     <div class="membership-heading">
       <div><span class="membership-eyebrow">SAMBATH MEMBERSHIP</span><h3 id="membershipTitle">💳 គម្រោងសមាជិកភាព</h3><p>ជ្រើសរើសរយៈពេលដែលសមស្របនឹងការបង្កើតតន្ត្រីរបស់អ្នក។</p></div>
@@ -2413,6 +2427,9 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     document.querySelectorAll('.navlinks button').forEach(b=>{const active=b.dataset.view===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});  
     window.scrollTo({top:0,behavior:'smooth'});  
   
+    if (id === 'community' && typeof loadCommunityFeed === 'function') {
+      loadCommunityFeed();
+    }
     if(id === 'create' && typeof updateCreateStatus === 'function'){  
       updateCreateStatus();  
     }  
@@ -2432,7 +2449,17 @@ function getSelected(id){
   return el ? el.textContent.trim() : '';  
 }  
     
-function selectCreation(type) {  
+function selectCreation(type) {
+  const modeNotice = document.getElementById('creationModeNotice');
+  if (modeNotice) { modeNotice.hidden = true; modeNotice.textContent = ''; }
+  if (type === 'instrumental') {
+    if (modeNotice) {
+      modeNotice.textContent = '🎼 Instrumental មិនទាន់អាច Generate បានទេ ព្រោះ HeartMuLa Provider ដែលភ្ជាប់បច្ចុប្បន្នមិនទាន់គាំទ្រ instrumental។ យើងនឹងបើកមុខងារនេះក្រោយពេលភ្ជាប់ និងតេស្ត Provider ដែលគាំទ្រ។';
+      modeNotice.hidden = false;
+      modeNotice.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    return;
+  }  
   const chooser = document.getElementById('chooseCreation');  
   const hero = document.querySelector('#create .hero');  
   const cards = document.querySelector('#create > .cards');  
@@ -3605,6 +3632,29 @@ function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
  status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
 }
+function accountJumpTo(targetId) {
+  const target = document.getElementById(targetId);
+  const status = document.getElementById("accountQuickMenuStatus");
+  if (!target) {
+    if (status) status.textContent = "ផ្នែកនេះមិនទាន់មាននៅក្នុង Version បច្ចុប្បន្នទេ។";
+    return;
+  }
+  const settingsPanel = target.closest("#accountSettingsPanel");
+  if (settingsPanel && settingsPanel.hidden) {
+    const settingsToggle = document.getElementById("toggleAccountSettings");
+    if (settingsToggle && !settingsToggle.disabled) settingsToggle.click();
+  }
+  if (targetId === "accountProfileEditor" && target.hidden) {
+    const profileToggle = document.getElementById("toggleProfileEditor");
+    if (profileToggle) profileToggle.click();
+  }
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  if (status) status.textContent = "បានបើកផ្នែក " + (target.getAttribute("aria-label") || targetId) + "។";
+}
+document.querySelectorAll("[data-account-target]").forEach((button) => {
+  button.addEventListener("click", () => accountJumpTo(button.dataset.accountTarget));
+});
+
 function applyLibraryFilters() {
   const list = document.getElementById("songsList");
   if (!list) return;

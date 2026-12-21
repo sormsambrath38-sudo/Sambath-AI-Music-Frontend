@@ -4,11 +4,15 @@ on:
   push:
     branches:
       - main
-      - feat/heartmula-generation-provider-2026-12-20
-      - feat/full-player-synced-lyrics-my-songs-2026-12-20
+      - 'feat/**'
+      - 'fix/**'
+      - 'release/**'
   pull_request:
     branches:
       - main
+      - 'feat/**'
+      - 'fix/**'
+      - 'release/**'
 
 jobs:
   validate:
