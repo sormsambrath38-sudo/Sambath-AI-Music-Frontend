@@ -59,6 +59,24 @@ async function main() {
           body: JSON.stringify({ ok: true, answer: 'AI TEST RESPONSE: ' + (body.action || 'unknown') })
         });
       }
+      if (url.includes('/api/v1/music/jobs/test-song-001/audio')) {
+        return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from([0, 1, 2, 3, 4, 5, 6, 7]) });
+      }
+      if (url.includes('/api/v1/music/jobs/test-song-001')) {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ ok: true, job_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', audio_url: '/api/v1/music/jobs/test-song-001/audio' })
+        });
+      }
+      if (url.includes('/api/v1/music/jobs')) {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ ok: true, jobs: [{ task_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', created_at: '2026-12-20T10:00:00.000Z' }] })
+        });
+      }
+      if (url.includes('/api/v1/music/library/favorites')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, favorites: [] }) });
+      }
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -100,6 +118,27 @@ async function main() {
     const dockBottomAfter = dockBoxAfter.y + dockBoxAfter.height;
     assert.ok(Math.abs(dockBottomBefore - dockBottomAfter) <= 1,
       'The bottom dock moved when the document scrolled.');
+
+    // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
+    await page.locator('#appBottomNavigation button[data-view="songs"]').click();
+    await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
+    await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
+    await page.locator('#songsList [data-play-job="test-song-001"]').click();
+    await page.waitForFunction(() => {
+      const player = document.getElementById('miniPlayer');
+      return player?.classList.contains('active') && !!document.getElementById('miniPlayerTitle')?.textContent.includes('Test Khmer Song');
+    });
+    await page.locator('#miniPlayer .mini-player-top').click();
+    await page.waitForFunction(() => document.getElementById('fullPlayer')?.classList.contains('active'));
+    assert.equal(await page.locator('#fullPlayerTitle').textContent(), 'Test Khmer Song',
+      'Full Player must display the selected Library song.');
+    assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), true,
+      'Mini Player must be hidden while Full Player is open.');
+    await page.locator('#fullPlayerClose').click();
+    assert.equal(await page.locator('#fullPlayer').evaluate(el => el.classList.contains('active')), false,
+      'Close must return from Full Player.');
+    assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), false,
+      'Mini Player must return after closing Full Player.');
 
     // Exercise Home AI tools with a deterministic mocked assistant API.
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
