@@ -1225,7 +1225,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 }
 
 /* FINAL FIX: bottom navigation is a direct body child, outside the header */
-#appBottomNavigation{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;transform:none!important;z-index:2147483000!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;gap:4px!important;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;min-height:calc(82px + env(safe-area-inset-bottom))!important;background:rgba(10,9,8,.98)!important;border:1px solid rgba(212,175,115,.42)!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 28px rgba(0,0,0,.55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#appBottomNavigation{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;transform:none!important;z-index:2147483000!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:4px!important;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;min-height:calc(82px + env(safe-area-inset-bottom))!important;background:rgba(10,9,8,.98)!important;border:1px solid rgba(212,175,115,.42)!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 28px rgba(0,0,0,.55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #appBottomNavigation button{min-width:0!important;min-height:64px!important;padding:7px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
 @media(max-width:720px){main{padding-bottom:calc(125px + env(safe-area-inset-bottom))!important}}
 @media(min-width:721px){#appBottomNavigation{left:50%!important;right:auto!important;width:min(100%,760px)!important;transform:translateX(-50%)!important}}
@@ -1454,8 +1454,8 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 }
 </style>
 
-<style id="sambath-four-tab-navigation-fix-v1">
-/* Exactly four stable bottom tabs: Home, Feed, My Songs, Account. */
+<style id="sambath-five-tab-navigation-fix-v2">
+/* Exactly five stable bottom tabs: Home, Feed, Create, Library, Account. */
 #appBottomNavigation{
   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
   align-items:stretch!important;justify-content:stretch!important;gap:4px!important;
@@ -1482,8 +1482,9 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 <div class="navlinks" id="appBottomNavigation" role="navigation" aria-label="Main navigation">
   <button class="active" type="button" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
-  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">🌐</span><span class="nav-label">Feed</span></button>
-  <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">🎵</span><span class="nav-label">My Songs</span></button>
+  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Feed</span></button>
+  <button type="button" data-view="create"><span class="nav-icon" aria-hidden="true">🎵</span><span class="nav-label">Create</span></button>
+  <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">Library</span></button>
   <button type="button" data-view="account"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-label">Account</span></button>
 </div>
 <main>  <section id="home" class="view active">    <div class="hero">  
@@ -2973,10 +2974,10 @@ function applyAppLanguage(){
  document.getElementById("appLangKm")?.setAttribute("aria-pressed",String(language==="km"));
  document.getElementById("appLangEn")?.setAttribute("aria-pressed",String(language==="en"));
  const labels=language==="en"
- ?{home:"Home",feed:"Feed",songs:"My Songs",account:"Account",search:"Search song titles...",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
- :{home:"Home",feed:"សហគមន៍",songs:"ចម្រៀងខ្ញុំ",account:"គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
+ ?{home:"Home",feed:"Feed",create:"Create",library:"Library",account:"Account",search:"Search song titles...",all:"All statuses",completed:"Completed",processing:"Processing",failed:"Failed",newest:"Sort: Newest first",oldest:"Sort: Oldest first",title:"Sort: Title A–Z"}
+ :{home:"Home",feed:"សហគមន៍",create:"បង្កើត",library:"បណ្ណាល័យ",account:"គណនី",search:"ស្វែងរកចំណងជើងបទចម្រៀង...",all:"គ្រប់ស្ថានភាព",completed:"Completed · រួចរាល់",processing:"Processing · កំពុងដំណើរការ",failed:"Failed · បរាជ័យ",newest:"តម្រៀប៖ ថ្មីបំផុតមុន",oldest:"តម្រៀប៖ ចាស់បំផុតមុន",title:"តម្រៀប៖ តាមចំណងជើង A–Z"};
  const nav=document.querySelectorAll(".navlinks [data-view]");
- ["home","feed","songs","account"].forEach((key,i)=>{const el=nav[i]?.querySelector(".nav-label");if(el)el.textContent=labels[key];});
+ ["home","feed","create","library","account"].forEach((key,i)=>{const el=nav[i]?.querySelector(".nav-label");if(el)el.textContent=labels[key];});
  const search=document.getElementById("librarySearch");if(search)search.placeholder="🔎 "+labels.search;
  document.getElementById("refreshLibraryBtn")?.remove();
  const filter=document.getElementById("libraryStatusFilter");if(filter&&filter.options.length>=4)[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);
@@ -7182,7 +7183,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 (function(){
  const dictionaries={
   en:{
-   navHome:"Home",navFeed:"Feed",navSongs:"My Songs",navAccount:"Account",
+   navHome:"Home",navFeed:"Feed",navCreate:"Create",navLibrary:"Library",navAccount:"Account",
    back:"← Back to creation options",createTitle:"🎼 Create Your Music",
    songTitle:"Song Title",titlePlaceholder:"e.g. Drunk to Forget, Still Missing You",
    lyrics:"Lyrics",lyricsPlaceholder:"Paste your lyrics here...",
@@ -7220,7 +7221,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    lyricsLanguageHint:"Auto-detect estimates the language from your story and lyrics. You can always choose a language manually."
   },
   km:{
-   navHome:"Home",navFeed:"សហគមន៍",navSongs:"ចម្រៀងខ្ញុំ",navAccount:"គណនី",
+   navHome:"Home",navFeed:"សហគមន៍",navCreate:"បង្កើត",navLibrary:"បណ្ណាល័យ",navAccount:"គណនី",
    back:"← ត្រឡប់ទៅជ្រើសរើស",createTitle:"🎼 បង្កើតចម្រៀង",
    songTitle:"ចំណងជើងបទចម្រៀង",titlePlaceholder:"ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន",
    lyrics:"Lyrics",lyricsPlaceholder:"Paste Lyrics របស់អ្នកនៅទីនេះ...",
@@ -7266,7 +7267,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   document.getElementById("appLangKm")?.classList.toggle("active",lang==="km");
   document.getElementById("appLangEn")?.classList.toggle("active",lang==="en");
   const nav=document.querySelectorAll(".navlinks [data-view]");
-  [d.navHome,d.navFeed,d.navSongs,d.navAccount].forEach((v,i)=>{const n=nav[i]?.querySelector(".nav-label");if(n)n.textContent=v;});
+  [d.navHome,d.navFeed,d.navCreate,d.navLibrary,d.navAccount].forEach((v,i)=>{const n=nav[i]?.querySelector(".nav-label");if(n)n.textContent=v;});
   text("#createBackButton",d.back);text("#createHeading",d.createTitle);
   text("#createTitleLabel",d.songTitle);text("#createLyricsLabel",d.lyrics);
   text("#lyricsAssistant h3",d.assistant);text("#lyricsAssistant > .note",d.assistantHelp);
