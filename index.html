@@ -1125,7 +1125,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #fullPlayerArtwork{width:100%;height:100%;object-fit:cover}
 .full-player-lyrics{width:100%;max-width:100%;min-width:0}
 #fullPlayerLyricsContent .lyric-line{display:block;padding:3px 4px;color:#bdb4a4;transition:color .2s,transform .2s}
-#fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;transform:scale(1.025);text-shadow:0 0 16px #d6b87955}
+#fullPlayerLyricsContent .lyric-line.active{color:#f1d49a;font-weight:800;text-shadow:0 0 16px #d6b87955}
 
 
 /* SAMBATH DOWNLOAD STUDIO */
@@ -7951,7 +7951,16 @@ function updateAutoLyrics(){
  const lines=container.querySelectorAll(".lyric-line");
  lines.forEach((line,index)=>line.classList.toggle("active",index===next));
  const active=next>=0?lines[next]:null;
- if(active)active.scrollIntoView({behavior:"smooth",block:"center"});
+ if(active){
+  const scrollPanel=container.closest(".full-player-lyrics");
+  if(scrollPanel){
+   const panelRect=scrollPanel.getBoundingClientRect();
+   const activeRect=active.getBoundingClientRect();
+   const targetTop=scrollPanel.scrollTop+activeRect.top-panelRect.top-(scrollPanel.clientHeight-activeRect.height)/2;
+   const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   scrollPanel.scrollTo({top:Math.max(0,targetTop),behavior:reduceMotion?"auto":"smooth"});
+  }
+ }
 }
 
 async function loadFullPlayerLyricsData(){
