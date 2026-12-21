@@ -1,95 +1,212 @@
 package com.sambath.aimusic;
 
-import android.app.Activity;
-import android.os.Bundle;
-import android.content.ComponentName;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
+import android.os.Environment;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.graphics.Color;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
 
-import androidx.browser.customtabs.CustomTabsClient;
-import androidx.browser.customtabs.CustomTabsIntent;
-import androidx.browser.customtabs.CustomTabsServiceConnection;
-import androidx.browser.customtabs.CustomTabsSession;
-import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
+public final class MainActivity extends ComponentActivity {
+    private static final String APP_URL =
+            "https://sormsambrath38-sudo.github.io/Sambath-AI-Music-Frontend/";
+    private static final String APP_HOST = "sormsambrath38-sudo.github.io";
+    private static final int FILE_CHOOSER_REQUEST = 4107;
 
-/**
- * Trusted Web Activity launcher.
- *
- * A real CustomTabsSession is required by AndroidX before a TWA can be built.
- * Fullscreen verification also requires the deployed origin's Digital Asset Links
- * file to contain the SHA-256 fingerprint of the installed APK's signing key.
- */
-public final class MainActivity extends Activity {
-    private static final Uri START_URL = Uri.parse(
-        "https://sormsambrath38-sudo.github.io/Sambath-AI-Music-Frontend/"
-    );
-
-    private boolean launchHandled = false;
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        bindBrowserAndLaunch();
-    }
-
-    private void bindBrowserAndLaunch() {
-        String browserPackage = CustomTabsClient.getPackageName(this, null);
-        if (browserPackage == null) {
-            launchFallback();
-            return;
-        }
-
-        boolean bound = CustomTabsClient.bindCustomTabsService(
-            this,
-            browserPackage,
-            new CustomTabsServiceConnection() {
-                @Override
-                public void onCustomTabsServiceConnected(
-                    ComponentName componentName,
-                    CustomTabsClient client
-                ) {
-                    try {
-                        client.warmup(0L);
-                        CustomTabsSession session = client.newSession(null);
-                        if (session == null) {
-                            launchFallback();
-                            return;
-                        }
-
-                        new TrustedWebActivityIntentBuilder(START_URL)
-                            .build(session)
-                            .launchTrustedWebActivity(MainActivity.this);
-                        launchHandled = true;
-                        finish();
-                    } catch (Exception error) {
-                        launchFallback();
-                    }
-                }
-
-                @Override
-                public void onServiceDisconnected(ComponentName componentName) {
-                    if (!launchHandled) launchFallback();
+        configureSystemBars();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (webView != null && webView.canGoBack()) {
+                    webView.goBack();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
                 }
             }
-        );
-
-        if (!bound) launchFallback();
+        });
+        webView = new WebView(this);
+        webView.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        webView.setBackgroundColor(Color.rgb(9, 9, 8));
+        setContentView(webView);
+        configureWebView();
+        if (savedInstanceState == null) {
+            webView.loadUrl(APP_URL);
+        } else {
+            webView.restoreState(savedInstanceState);
+        }
     }
 
-    private void launchFallback() {
-        if (launchHandled || isFinishing()) return;
-        launchHandled = true;
-        try {
-            new CustomTabsIntent.Builder()
-                .build()
-                .launchUrl(this, START_URL);
-        } catch (Exception error) {
-            Toast.makeText(
-                this,
-                "សូមដំឡើង ឬបើក Google Chrome ដើម្បីប្រើ SAMBATH AI MUSIC",
-                Toast.LENGTH_LONG
-            ).show();
+    private void configureSystemBars() {
+        Window window = getWindow();
+        window.setStatusBarColor(Color.rgb(9, 9, 8));
+        window.setNavigationBarColor(Color.rgb(9, 9, 8));
+        window.getDecorView().setSystemUiVisibility(0);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+    }
+
+    @SuppressWarnings("SetJavaScriptEnabled")
+    private void configureWebView() {
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(webView, false);
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return routeUrl(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return routeUrl(Uri.parse(url));
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                                        WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    Toast.makeText(MainActivity.this,
+                            "មិនអាចភ្ជាប់ SAMBATH AI MUSIC បានទេ។ សូមពិនិត្យ Internet ហើយសាកល្បងម្ដងទៀត។",
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("image/*");
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "ជ្រើសរើសរូបភាព"),
+                            FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException error) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "រកមិនឃើញកម្មវិធីជ្រើសរើសរូបភាពទេ។",
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+        });
+
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) ->
+                enqueueDownload(url, userAgent, contentDisposition, mimeType));
+    }
+
+    private boolean routeUrl(Uri uri) {
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+        String host = uri.getHost() == null ? "" : uri.getHost();
+        if ("https".equalsIgnoreCase(scheme) && APP_HOST.equalsIgnoreCase(host)) {
+            return false;
         }
-        finish();
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)
+                || "mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(this, "មិនមានកម្មវិធីសម្រាប់បើកតំណនេះទេ។",
+                        Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
+        return true;
+    }
+
+    private void enqueueDownload(String url, String userAgent, String disposition, String mimeType) {
+        try {
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle("SAMBATH AI MUSIC");
+            request.setDescription("កំពុងទាញយកឯកសារចម្រៀង...");
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                    "SAMBATH-" + System.currentTimeMillis() + ".mp3");
+            request.addRequestHeader("User-Agent", userAgent);
+            String cookies = CookieManager.getInstance().getCookie(url);
+            if (cookies != null) request.addRequestHeader("Cookie", cookies);
+            if (mimeType != null && !mimeType.isEmpty()) request.setMimeType(mimeType);
+            ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
+            Toast.makeText(this, "បានចាប់ផ្ដើមទាញយក។", Toast.LENGTH_SHORT).show();
+        } catch (RuntimeException error) {
+            Toast.makeText(this, "មិនអាចទាញយកឯកសារបានទេ។", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                results = new Uri[]{data.getData()};
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (webView != null) webView.saveState(outState);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
+        if (webView != null) {
+            webView.stopLoading();
+            webView.setWebChromeClient(null);
+            webView.setWebViewClient(null);
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
     }
 }
