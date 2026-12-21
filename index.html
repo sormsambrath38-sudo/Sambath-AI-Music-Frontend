@@ -1219,7 +1219,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .navlinks{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important}
 @media(max-width:720px){
-  .navlinks{width:100%!important;max-width:none!important;min-height:calc(82px + env(safe-area-inset-bottom));height:auto!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;border-radius:0!important}
+  .navlinks{width:100%!important;max-width:none!important;min-height:calc(82px + env(safe-area-inset-bottom));height:auto!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;border-radius:0!important}
   .navlinks button{min-height:64px!important;padding:6px 2px!important}
   main{padding-bottom:calc(125px + env(safe-area-inset-bottom))!important}
 }
@@ -3295,6 +3295,33 @@ if (supabaseClient) {
   });  
 }  
   
+// Persist only playback identity and position; never store audio blobs or signed URLs.
+const SAMBATH_PLAYBACK_STATE_KEY = "sambath_ai_music_playback_v1";
+let sambathLastPlaybackSave = 0;
+function saveSambathPlaybackState(force = false) {
+  if (!currentMiniJob?.task_id || !miniAudio.src) return;
+  const now = Date.now();
+  if (!force && now - sambathLastPlaybackSave < 5000) return;
+  sambathLastPlaybackSave = now;
+  try {
+    localStorage.setItem(SAMBATH_PLAYBACK_STATE_KEY, JSON.stringify({
+      task_id: String(currentMiniJob.task_id),
+      title: String(currentMiniJob.title || "Untitled Song"),
+      current_time: Number.isFinite(miniAudio.currentTime) ? Math.max(0, miniAudio.currentTime) : 0,
+      was_playing: !miniAudio.paused,
+      saved_at: now
+    }));
+  } catch (error) { console.warn("[SAMBATH PLAYER] Could not save playback position:", error); }
+}
+function getSambathPlaybackResumeTime(taskId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAMBATH_PLAYBACK_STATE_KEY) || "null");
+    if (!saved || String(saved.task_id) !== String(taskId) || !Number.isFinite(saved.current_time)) return 0;
+    // Ignore stale playback positions older than 14 days.
+    if (!Number.isFinite(saved.saved_at) || Date.now() - saved.saved_at > 14 * 86400000) return 0;
+    return Math.max(0, saved.current_time);
+  } catch (_) { return 0; }
+}
 // SAMBATH AI MUSIC - Global Mini Player  
 const miniAudio = new Audio();  
 let miniAudioObjectUrl = null;  
@@ -3401,7 +3428,10 @@ function updateMiniPlayerProgress() {
   }  
 }  
     
-miniAudio.addEventListener("timeupdate", updateMiniPlayerProgress);  
+miniAudio.addEventListener("timeupdate", updateMiniPlayerProgress);
+miniAudio.addEventListener("timeupdate", () => saveSambathPlaybackState(false));
+miniAudio.addEventListener("pause", () => saveSambathPlaybackState(true));
+window.addEventListener("pagehide", () => saveSambathPlaybackState(true));  
 miniAudio.addEventListener("durationchange", updateMiniPlayerProgress);  
     
 const miniPlayPauseButton =  
@@ -3876,7 +3906,19 @@ async function loadSongs() {
         URL.createObjectURL(audioBlob);  
   
       currentMiniJob = currentJob;  
-      miniAudio.src = miniAudioObjectUrl;  
+      miniAudio.src = miniAudioObjectUrl;
+      const resumeAt = getSambathPlaybackResumeTime(currentJob.task_id);
+      if (resumeAt > 0) {
+        await new Promise(resolve => {
+          const done = () => resolve();
+          miniAudio.addEventListener("loadedmetadata", done, { once: true });
+          miniAudio.addEventListener("error", done, { once: true });
+          miniAudio.load();
+        });
+        if (Number.isFinite(miniAudio.duration) && resumeAt < miniAudio.duration) {
+          miniAudio.currentTime = resumeAt;
+        }
+      }
   
       showMiniPlayer(currentJob);
       button.title = getAppLanguage() === "en"
