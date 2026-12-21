@@ -6953,7 +6953,7 @@ document.getElementById("songMetadataEditorCancel")
   const chunks=[];
   for(const [id,value] of infoFields){
    if(!value)continue;
-   const valueBytes=encoder.encode(String(value)+"\\0");
+   const valueBytes=encoder.encode(String(value)+"\0");
    const chunk=new Uint8Array(8+valueBytes.length+(valueBytes.length%2));
    for(let i=0;i<4;i++)chunk[i]=id.charCodeAt(i);
    new DataView(chunk.buffer).setUint32(4,valueBytes.length,true);
@@ -6997,14 +6997,14 @@ document.getElementById("songMetadataEditorCancel")
    id3TextFrame("TALB",metadata.album),id3TextFrame("TCON",metadata.genre),
    id3TextFrame("TRCK",metadata.track),id3TextFrame("TYER",metadata.year)
   ];
-  let artworkUrl=[song?.artwork_url,song?.cover_url,song?.album_art_url,song?.image_url].find(value=>typeof value==="string"&&/^https?:\\/\\//i.test(value));
+  let artworkUrl=[song?.artwork_url,song?.cover_url,song?.album_art_url,song?.image_url].find(value=>typeof value==="string"&&/^https?:\/\//i.test(value));
   if(!artworkUrl)artworkUrl=new URL("icons/sambath-official-original.jpg",window.location.href).href;
   try{
    const response=await fetch(artworkUrl,{mode:"cors"});
    if(response.ok){
     const imageBlob=await response.blob();
-    if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&/^image\\//i.test(imageBlob.type)){
-     const mime=new TextEncoder().encode(imageBlob.type+"\\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
+    if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&/^image\//i.test(imageBlob.type)){
+     const mime=new TextEncoder().encode(imageBlob.type+"\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
      const payload=new Uint8Array(1+mime.length+1+1+picture.length);
      let p=0;payload[p++]=0;payload.set(mime,p);p+=mime.length;payload[p++]=3;payload[p++]=0;payload.set(picture,p);
      frames.push(id3Frame("APIC",payload));
