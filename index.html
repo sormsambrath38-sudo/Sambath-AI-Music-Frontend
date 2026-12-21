@@ -3859,10 +3859,15 @@ function getSambathPlaybackResumeTime(taskId) {
 }
 // SAMBATH AI MUSIC - Global Mini Player  
 const miniAudio = new Audio();
+miniAudio.id = "sambathGlobalAudio";
 miniAudio.preload = "auto";
 miniAudio.playsInline = true;
 miniAudio.loop = false;
 miniAudio.playbackRate = 1;
+miniAudio.hidden = true;
+miniAudio.setAttribute("aria-hidden", "true");
+// Keep one real, inspectable audio element in the document for Android WebView/media controls.
+document.body.appendChild(miniAudio);
 let sambathTrackSwitchBusy = false;
 let miniAudioObjectUrl = null;  
 let currentMiniJob = null;  
