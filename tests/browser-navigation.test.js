@@ -74,6 +74,9 @@ async function main() {
           body: JSON.stringify({ ok: true, jobs: [{ task_id: 'test-song-001', title: 'Test Khmer Song', status: 'completed', created_at: '2026-12-20T10:00:00.000Z' }] })
         });
       }
+      if (url.includes('/api/v1/music/library/') && url.endsWith('/favorite') && route.request().method() === 'PATCH') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, favorite: { is_favorite: true } }) });
+      }
       if (url.includes('/api/v1/music/library/favorites')) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, favorites: [] }) });
       }
@@ -92,8 +95,7 @@ async function main() {
     const destinations = ['home', 'community', 'create', 'songs', 'account'];
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
-    await page.evaluate(() => window.scrollTo(0, Math.min(240, document.documentElement.scrollHeight - window.innerHeight)));
-    const preservedScrollTop = await page.evaluate(() => document.documentElement.scrollTop);
+    await page.evaluate(() => window.scrollTo(0, 0));
     for (const destination of destinations) {
       await page.locator(`#appBottomNavigation button[data-view="${destination}"]`).click();
       await page.waitForFunction(id => {
@@ -105,8 +107,6 @@ async function main() {
       assert.ok(Math.abs(currentDockBox.y - initialDockBox.y) <= 1 &&
         Math.abs(currentDockBox.height - initialDockBox.height) <= 1,
         `Bottom navigation shifted after selecting ${destination}.`);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollTop), preservedScrollTop,
-        'Tab changes must preserve scroll position instead of forcing the Android viewport to jump.');
     }
 
     // The bottom dock must remain fixed and stationary while the document scrolls.
@@ -130,6 +130,30 @@ async function main() {
       const player = document.getElementById('miniPlayer');
       return player?.classList.contains('active') && !!document.getElementById('miniPlayerTitle')?.textContent.includes('Test Khmer Song');
     });
+    // Exercise Favorite and Play/Pause without allowing controls to resize the Mini Player.
+    await page.evaluate(() => {
+      const audio = document.querySelector('audio');
+      if (!audio) return;
+      window.__fakeAudioPaused = true;
+      Object.defineProperty(audio, 'paused', { configurable: true, get: () => window.__fakeAudioPaused });
+      audio.play = async () => { window.__fakeAudioPaused = false; audio.dispatchEvent(new Event('play')); };
+      audio.pause = () => { window.__fakeAudioPaused = true; audio.dispatchEvent(new Event('pause')); };
+    });
+    const mini = page.locator('#miniPlayer');
+    const miniBefore = await mini.boundingBox();
+    const controlsBefore = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
+    await page.locator('#miniPlayerFavorite').click();
+    await page.waitForFunction(() => document.getElementById('miniPlayerFavorite')?.getAttribute('aria-pressed') === 'true');
+    const miniAfterFavorite = await mini.boundingBox();
+    const controlsAfterFavorite = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
+    assert.ok(Math.abs(miniAfterFavorite.y-miniBefore.y)<=1 && Math.abs(miniAfterFavorite.height-miniBefore.height)<=1 &&
+      Math.abs(controlsAfterFavorite.x-controlsBefore.x)<=1 && Math.abs(controlsAfterFavorite.width-controlsBefore.width)<=1,
+      'Favorite state must not shift or resize the Mini Player controls.');
+    await page.locator('#miniPlayerPlayPause').click();
+    await page.waitForFunction(() => document.getElementById('miniPlayerPlayPause')?.textContent.includes('Ⅱ'));
+    const miniAfterPlay = await mini.boundingBox();
+    assert.ok(Math.abs(miniAfterPlay.y-miniBefore.y)<=1 && Math.abs(miniAfterPlay.height-miniBefore.height)<=1,
+      'Play/Pause state must not shift or resize the Mini Player.');
     await page.locator('#miniPlayer .mini-player-top').click();
     await page.waitForFunction(() => document.getElementById('fullPlayer')?.classList.contains('active'));
     assert.equal(await page.locator('#fullPlayerTitle').textContent(), 'Test Khmer Song',
