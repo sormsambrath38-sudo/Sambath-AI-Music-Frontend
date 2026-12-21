@@ -5,6 +5,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const ids = new Set([...html.matchAll(/id=["']([^"']+)["']/g)].map(m => m[1]));
 const nav = html.match(/<div class="navlinks" id="appBottomNavigation"[\s\S]*?<\/div>/);
 assert.ok(nav, 'Main bottom navigation container is missing.');
+assert.equal((html.match(/id=[\"']appBottomNavigation[\"']/g)||[]).length, 1, 'Expected exactly one bottom navigation container.');
 
 const targets = [...nav[0].matchAll(/data-view=["']([^"']+)["']/g)].map(m => m[1]);
 assert.equal(targets.length, 5, 'Expected exactly five main navigation destinations: Home, Community, Create, My Songs, Account.');

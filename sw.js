@@ -1,4 +1,4 @@
-const CACHE_NAME = "sambath-ai-music-v9";
+const CACHE_NAME = "sambath-ai-music-v11";
 const APP_SHELL = [
   "./",
   "./index.html",

@@ -60,3 +60,16 @@ requireText('callSambathAI("generate_description"', 'Song Description AI backend
 requireText('target.value=previous', 'Preserve existing Song Description on cancellation/failure');
 
 console.log('Feature contract tests passed: unique IDs, My Songs, Player, Account, Wallet and Community wiring.');
+
+
+// User-facing generation UI must not expose provider names, account probes, or raw backend diagnostics.
+assert.ok(!html.includes('AI Music Model / ម៉ូដែលបង្កើតចម្រៀង'), 'Provider implementation must remain hidden from users.');
+assert.ok(!html.includes('HeartMuLa · Khmer Lyrics Music'), 'Provider name must not appear in the song creation UI.');
+assert.ok(!html.includes('Could not verify HeartMuLa right now'), 'Technical provider verification errors must not be user-visible.');
+assert.ok(!html.includes('musicProviderHint'), 'Provider readiness diagnostics must not be rendered.');
+assert.ok(!html.includes('Lyric sync storage is not ready yet. The backend migration must be applied first.'), 'Backend migration details must not be user-visible.');
+
+assert.ok(!html.includes('HeartMuLa confirms acceptance'), 'Provider name must not appear in user-facing generation messages.');
+assert.ok(!html.includes('HeartMuLa បញ្ជាក់ថាបានទទួលសំណើ'), 'Provider name must not appear in Khmer generation messages.');
+assert.ok(!html.includes('AI Music Model ដែលបានជ្រើស'), 'Internal model implementation details must not appear in user guidance.');
+assert.ok(!html.includes('API route /api/v1/assistant មិនត្រូវបានរកឃើញ'), 'Backend route diagnostics must not appear in assistant messages.');
