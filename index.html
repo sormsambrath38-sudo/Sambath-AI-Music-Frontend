@@ -7942,6 +7942,10 @@ async function loadCommunityFeed(){
     root.replaceChildren();
     if(!data.posts?.length){root.append(communityNode("div","cf-empty","🎼\n\nNo posts yet. Be the first to share your music!\nមិនទាន់មាន Post ទេ។ អ្នកអាចចែករំលែកមុនគេ!"));return;}
     data.posts.forEach(post=>root.append(renderCommunityPost(post)));
+    if(window.location.hash.startsWith("#community-post-")){
+      const targetId=decodeURIComponent(window.location.hash.slice("#community-post-".length));
+      setTimeout(()=>Array.from(root.querySelectorAll(".cf-post")).find(card=>card.dataset.postId===targetId)?.scrollIntoView({behavior:"smooth",block:"center"}),120);
+    }
   }catch(error){
     root.replaceChildren();
     const status=Number(error.status||0);
@@ -8054,7 +8058,7 @@ async function submitCommunityReport(){
   try{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:communityActivePost.id,reason:document.getElementById("cfReportReason").value,details:document.getElementById("cfReportDetails").value.trim()})});closeCommunitySheet("cfReportDialog");communityStatus(getAppLanguage()==="en"?"Report submitted. Thank you for helping keep the community safe.":"បានផ្ញើរបាយការណ៍រួចរាល់។ អរគុណដែលជួយរក្សាសហគមន៍ឱ្យមានសុវត្ថិភាព។");}
   catch(e){communityStatus(e.message,true);}finally{button.disabled=false;}
 }
-function communityPostUrl(post){const url=new URL(window.location.href);url.hash="community";return url.toString();}
+function communityPostUrl(post){const url=new URL(window.location.href);url.hash="community-post-"+encodeURIComponent(post.id);return url.toString();}
 async function shareCommunityPost(post){
   if(post.visibility!=="public"){communityStatus(getAppLanguage()==="en"?"Private posts can only be shared inside your account.":"Post ឯកជនអាចមើលបានតែក្នុងគណនីរបស់អ្នកប៉ុណ្ណោះ។",true);return;}
   const en=getAppLanguage()==="en",url=communityPostUrl(post),title=en?"SAMBATH Music Community":"សហគមន៍តន្ត្រី SAMBATH";
@@ -8161,7 +8165,7 @@ async function previewCommunityPost(){
 function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus(getAppLanguage()==="en"?"Choose a song in My Songs to share it here.":"សូមជ្រើសបទចម្រៀងក្នុង My Songs ដើម្បីចែករំលែកនៅទីនេះ។");}
 async function initCommunityFeed(){
   if(!supabaseClient)return;
-  try{const {data:{session}}=await supabaseClient.auth.getSession();communityCurrentUserId=session?.user?.id||null;if(session)await loadCommunityFeed();}
+  try{const {data:{session}}=await supabaseClient.auth.getSession();communityCurrentUserId=session?.user?.id||null;if(session){if(window.location.hash.startsWith("#community-post-"))document.querySelector('[data-view="community"]')?.click();await loadCommunityFeed();}}
   catch(error){communityStatus(error.message,true);}
 }
 if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,session)=>{communityCurrentUserId=session?.user?.id||null;if(session)setTimeout(loadCommunityFeed,0);});
