@@ -40,6 +40,16 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .choice{display:flex;flex-wrap:wrap;gap:8px}.choice button{background:#17141d;border:1px solid #332e3b;color:#d5d0dc;border-radius:10px;padding:10px 12px}.choice button.selected{background:#27163d;border-color:#9b5cff;color:#fff}  
 .generate{width:100%;margin-top:19px}.note{font-size:12px;color:#8f8998;margin-top:10px;line-height:1.5}  
 .result{display:none;margin-top:16px;border:1px solid rgba(212,175,115,.25);border-radius:18px;padding:18px;background:linear-gradient(145deg,#17130f,#0d0b09);box-shadow:0 14px 38px rgba(0,0,0,.24)}.result.show{display:block}
+/* Account quick navigation — accessible, mobile-first shortcuts to real settings sections. */
+.account-quick-menu{margin:18px 0;padding:18px;border:1px solid rgba(214,184,121,.28);border-radius:18px;background:linear-gradient(145deg,#191611,#100f0d)}
+.account-quick-menu h3{margin:0;color:#f2dfb8;font-size:19px}
+.account-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.account-quick-item{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:12px;border:1px solid rgba(214,184,121,.18);border-radius:13px;background:#211c14;color:#f6ead4;cursor:pointer;min-width:0}
+.account-quick-item>span{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#302719;color:#e6ce9d;font-size:19px}
+.account-quick-item strong{font-size:14px;overflow-wrap:anywhere}
+.account-quick-item small{font-size:11px;line-height:1.4;color:#b9ad98;overflow-wrap:anywhere}
+.account-quick-item:focus-visible{outline:2px solid #d6b879;outline-offset:3px}
+@media(max-width:420px){.account-quick-grid{grid-template-columns:1fr}.account-quick-item{padding:11px}}
 /* Account settings layout: compact cards, readable on small screens. */
 .account-settings-heading{margin-top:22px;padding:0 2px}
 .account-settings-heading h3{margin:0;color:#e6ce9d;font-size:19px}
@@ -1928,6 +1938,19 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
       <button class="small" id="checkBackendBtn" type="button" style="display:none">🔌 សាកល្បង Backend Login</button>
     </div>  
   </div>
+  <section class="account-quick-menu" aria-labelledby="accountQuickMenuTitle">
+    <h3 id="accountQuickMenuTitle">Account Menu</h3>
+    <p class="note">ចូលទៅកាន់ការកំណត់ និងព័ត៌មានគណនីរបស់អ្នក។</p>
+    <div class="account-quick-grid">
+      <button type="button" class="account-quick-item" data-account-target="accountProfileEditor"><span aria-hidden="true">👤</span><strong>My Profile</strong><small>ឈ្មោះ ប Bio និងរូបភាព</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountCreditWalletTitle"><span aria-hidden="true">◈</span><strong>Credits & Wallet</strong><small>សមតុល្យ និងប្រវត្តិ Credit</small></button>
+      <button type="button" class="account-quick-item" data-account-target="membershipTitle"><span aria-hidden="true">♛</span><strong>Subscription Plans</strong><small>ជ្រើសរើសគម្រោងសមាជិកភាព</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountSecurityCard"><span aria-hidden="true">🛡️</span><strong>Security & Privacy</strong><small>ពាក្យសម្ងាត់ និងការកំណត់ឯកជនភាព</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountLanguageCard"><span aria-hidden="true">🌐</span><strong>Language</strong><small>ជ្រើសរើសភាសាកម្មវិធី</small></button>
+      <button type="button" class="account-quick-item" data-account-target="accountPrivacyCard"><span aria-hidden="true">🔒</span><strong>Privacy</strong><small>គ្រប់គ្រងការបង្ហាញព័ត៌មាន</small></button>
+    </div>
+    <p class="note" id="accountQuickMenuStatus" role="status" aria-live="polite">ចំណាំ៖ Payment History និង Notifications នឹងបង្ហាញនៅពេល Backend មានទិន្នន័យ និង API គាំទ្រពេញលេញ។</p>
+  </section>
   <section class="membership-section" aria-labelledby="membershipTitle">
     <div class="membership-heading">
       <div><span class="membership-eyebrow">SAMBATH MEMBERSHIP</span><h3 id="membershipTitle">💳 គម្រោងសមាជិកភាព</h3><p>ជ្រើសរើសរយៈពេលដែលសមស្របនឹងការបង្កើតតន្ត្រីរបស់អ្នក។</p></div>
@@ -3609,6 +3632,24 @@ function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
  status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
 }
+function accountJumpTo(targetId) {
+  const target = document.getElementById(targetId);
+  const status = document.getElementById("accountQuickMenuStatus");
+  if (!target) {
+    if (status) status.textContent = "ផ្នែកនេះមិនទាន់មាននៅក្នុង Version បច្ចុប្បន្នទេ។";
+    return;
+  }
+  if (targetId === "accountProfileEditor" && target.hidden) {
+    const toggle = document.getElementById("toggleProfileEditor");
+    if (toggle) toggle.click();
+  }
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  if (status) status.textContent = "បានបើកផ្នែក " + (target.getAttribute("aria-label") || targetId) + "។";
+}
+document.querySelectorAll("[data-account-target]").forEach((button) => {
+  button.addEventListener("click", () => accountJumpTo(button.dataset.accountTarget));
+});
+
 function applyLibraryFilters() {
   const list = document.getElementById("songsList");
   if (!list) return;
