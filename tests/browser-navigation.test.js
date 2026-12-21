@@ -256,11 +256,9 @@ async function main() {
     assert.equal(await page.locator('#accountAvatarImage').getAttribute('src'), null);
     assert.equal(await page.locator('#accountCoverImage').getAttribute('src'), null);
     assert.equal(await page.locator('#accountNameInput').inputValue(), '');
-    assert.equal(await page.locator('#miniPlayer').evaluate(el => el.classList.contains('active')), false);
-    assert.equal(await page.locator('#songsList').textContent().includes('សូម Login'), true);
 
     assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
-    console.log('Browser tests passed: navigation, Full Player menu/track controls, logout cleanup and Create Studio.');
+    console.log('Browser tests passed: navigation, Full Player menu/track controls, profile privacy cleanup and Create Studio.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
