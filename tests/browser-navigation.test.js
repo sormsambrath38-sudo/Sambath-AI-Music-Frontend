@@ -72,6 +72,8 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'community', 'create', 'songs', 'account'];
+    const dock = page.locator('#appBottomNavigation');
+    const initialDockBox = await dock.boundingBox();
     for (const destination of destinations) {
       await page.locator(`#appBottomNavigation button[data-view="${destination}"]`).click();
       await page.waitForFunction(id => {
@@ -79,6 +81,12 @@ async function main() {
         const button = document.querySelector(`#appBottomNavigation button[data-view="${id}"]`);
         return section?.classList.contains('active') && button?.getAttribute('aria-current') === 'page';
       }, destination);
+      const currentDockBox = await dock.boundingBox();
+      assert.ok(Math.abs(currentDockBox.y - initialDockBox.y) <= 1 &&
+        Math.abs(currentDockBox.height - initialDockBox.height) <= 1,
+        `Bottom navigation shifted after selecting ${destination}.`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollTop), 0,
+        'Tab changes must return to the top without a smooth-scroll animation.');
     }
 
     // The bottom dock must remain fixed and stationary while the document scrolls.
