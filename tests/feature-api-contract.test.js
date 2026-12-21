@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const idSet = new Set(ids);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs make controls ambiguous.');
@@ -43,8 +43,8 @@ for (const route of ['/api/v1/community/posts', '/api/v1/community/reports', '/a
 requireText('Photo/video upload is not enabled yet', 'Honest Photo/Video availability notice');
 
 // A button with an unavailable action must be disabled or explicitly announce the limitation.
-const buttons = [...html.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/gi)];
-const disabledButtons = buttons.filter(m => /\\bdisabled(?:\\s|=|>)/i.test(m[1])).length;
+const buttons = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)];
+const disabledButtons = buttons.filter(m => /\bdisabled(?:\s|=|>)/i.test(m[1])).length;
 assert.ok(disabledButtons > 0, 'Expected unavailable controls to be disabled instead of pretending to work.');
 
 console.log('Feature contract tests passed: unique IDs, My Songs, Player, Account, Wallet and Community wiring.');
