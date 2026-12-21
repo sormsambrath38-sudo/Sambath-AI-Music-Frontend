@@ -7963,33 +7963,30 @@ function renderCommunityPost(post){
   const card=communityNode("article","cf-post");card.dataset.postId=post.id;
   const head=communityNode("div","cf-post-head"),avatar=communityNode("div","cf-avatar",(post.author_display_name||"♫").trim().charAt(0).toUpperCase());
   const who=communityNode("div","cf-who"),name=communityNode("b","",post.author_display_name||"SAMBATH AI MUSIC MEMBER");
-  const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
+  const edited=post.edited_at? (getAppLanguage()==="en"?" · Edited":" · បានកែ"):"";
+  const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString()+edited);
   who.append(name,meta);head.append(avatar,who);
-  if(post.user_id===communityCurrentUserId){
-    const menu=communityNode("button","cf-menu","⋯");menu.type="button";menu.setAttribute("aria-label","Post options");
-    menu.addEventListener("click",()=>communityPostMenu(post));head.append(menu);
-  }else{
-    const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
-    report.addEventListener("click",()=>reportCommunityPost(post.id));
-    const block=communityNode("button","cf-menu","🚫");block.type="button";block.title="Block this account";
-    block.addEventListener("click",async()=>{
-      if(!confirm("Block this account? Its posts will be hidden from your Community Feed."))return;
-      block.disabled=true;
-      try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});communityStatus("Account blocked. Its posts are now hidden from your feed.");await loadCommunityFeed();}
-      catch(error){communityStatus(error.message,true);}
-      finally{block.disabled=false;}
-    });
-    head.append(report,block);
+  const menu=communityNode("button","cf-menu","⋯");menu.type="button";menu.setAttribute("aria-label",getAppLanguage()==="en"?"Post options":"ជម្រើស Post");
+  menu.addEventListener("click",()=>communityPostMenu(post));head.append(menu);
+  const content=communityNode("p","cf-content",post.body);card.append(head,content);
+  if(post.media_url){
+    const media=communityNode("div","cf-media");
+    if(String(post.media_mime_type||"").startsWith("video/")){
+      const video=communityNode("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=post.media_url;
+      video.setAttribute("aria-label","Community post video");media.append(video);
+    }else{
+      const img=communityNode("img");img.src=post.media_url;img.alt=getAppLanguage()==="en"?"Photo shared with the community":"រូបភាពដែលបានចែករំលែកក្នុងសហគមន៍";img.loading="lazy";media.append(img);
+    }
+    card.append(media);
   }
-  const content=communityNode("p","cf-content",post.body);
-  card.append(head,content);
   if(post.song_task_id)card.append(communityNode("div","cf-song","🎵 Shared song · "+post.song_task_id));
   const counts=communityNode("div","cf-counts",(post.like_count||0)+" Likes · "+(post.comment_count||0)+" Comments");
   const actions=communityNode("div","cf-actions");
   const like=communityNode("button",post.is_liked?"active":"",post.is_liked?"♥ Liked":"♡ Like");like.type="button";
   like.addEventListener("click",async()=>{like.disabled=true;try{const r=await communityRequest("/api/v1/community/posts/"+post.id+"/like",{method:"PUT",body:JSON.stringify({is_liked:!post.is_liked})});post.is_liked=r.is_liked;post.like_count=r.like_count;like.textContent=post.is_liked?"♥ Liked":"♡ Like";like.classList.toggle("active",post.is_liked);counts.textContent=post.like_count+" Likes · "+(post.comment_count||0)+" Comments";}catch(e){communityStatus(e.message,true);}finally{like.disabled=false;}});
   const commentsBtn=communityNode("button","","💬 Comment");commentsBtn.type="button";
-  actions.append(like,commentsBtn);card.append(counts,actions);
+  const share=communityNode("button","","↗ Share");share.type="button";share.addEventListener("click",()=>shareCommunityPost(post));
+  actions.append(like,commentsBtn,share);card.append(counts,actions);
   const comments=communityNode("div","cf-comments");comments.hidden=true;card.append(comments);
   commentsBtn.addEventListener("click",async()=>{comments.hidden=!comments.hidden;if(!comments.hidden)await loadCommunityComments(post.id,comments);});
   return card;
@@ -8010,22 +8007,78 @@ async function loadCommunityComments(postId,container){
     row.append(input,send);container.append(row);
   }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
 }
-function communityPostMenu(post){
-  const action=prompt("Type EDIT to edit or DELETE to remove this post.");
-  if(!action)return;
-  if(action.toUpperCase()==="EDIT"){
-    const body=prompt("Edit your post:",post.body);if(body===null)return;
-    communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body})}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
-  }else if(action.toUpperCase()==="DELETE"){
-    if(confirm("Delete this post?"))communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
-  }
+let communityActivePost=null;
+function closeCommunitySheet(id){const el=document.getElementById(id);if(el){el.classList.remove("active");el.setAttribute("aria-hidden","true");}}
+function openCommunitySheet(id){const el=document.getElementById(id);if(el){el.classList.add("active");el.setAttribute("aria-hidden","false");}}
+function communityActionButton(icon,label,handler,danger=false){
+  const button=communityNode("button","cf-sheet-action"+(danger?" danger":""));button.type="button";
+  const mark=communityNode("span","",icon),text=communityNode("span","",label);button.append(mark,text);
+  button.addEventListener("click",handler);return button;
 }
-async function reportCommunityPost(postId){
-  const reason=prompt("Report reason: spam, harassment, hate, sexual, violence, copyright, other","other");
-  if(!reason)return;
-  try{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason:reason.toLowerCase()})});communityStatus("Report submitted. Thank you for helping keep the community safe.");}
+function communityPostMenu(post){
+  communityActivePost=post;
+  const actions=document.getElementById("cfSheetActions"),title=document.getElementById("cfSheetTitle");
+  if(!actions)return;actions.replaceChildren();
+  const en=getAppLanguage()==="en";
+  title.textContent=en?"SAMBATH POST OPTIONS":"ជម្រើសសម្រាប់ Post";
+  actions.append(communityActionButton("↗",en?"Share post":"ចែករំលែក Post",()=>{closeCommunitySheet("cfActionSheet");shareCommunityPost(post);}));
+  actions.append(communityActionButton("⧉",en?"Copy post link":"ចម្លងតំណ Post",async()=>{closeCommunitySheet("cfActionSheet");await copyCommunityPostLink(post);}));
+  if(post.user_id===communityCurrentUserId){
+    actions.append(communityActionButton("✎",en?"Edit post":"កែសម្រួល Post",()=>{closeCommunitySheet("cfActionSheet");openCommunityEdit(post);}));
+    actions.append(communityActionButton("⌫",en?"Delete post":"លុប Post",async()=>{closeCommunitySheet("cfActionSheet");if(!window.confirm(en?"Delete this post permanently from the feed?":"តើបងចង់លុប Post នេះចេញពី Feed មែនទេ?"))return;try{await communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"});communityStatus(en?"Post deleted.":"បានលុប Post រួចរាល់។");await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}},true));
+  }else{
+    actions.append(communityActionButton("⚑",en?"Report post":"រាយការណ៍ Post",()=>{closeCommunitySheet("cfActionSheet");openCommunityReport(post);}));
+    actions.append(communityActionButton("🚫",en?"Block creator":"បិទគណនី Creator",async()=>{closeCommunitySheet("cfActionSheet");if(!window.confirm(en?"Block this creator and hide their posts?":"តើបងចង់បិទគណនី Creator នេះ និងលាក់ Post របស់គាត់ទេ?"))return;try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});communityStatus(en?"Creator blocked.":"បានបិទគណនី Creator។");await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}},true));
+  }
+  openCommunitySheet("cfActionSheet");
+}
+function openCommunityEdit(post){
+  communityActivePost=post;const input=document.getElementById("cfEditText");if(input)input.value=post.body||"";
+  document.getElementById("cfEditTitle").textContent=getAppLanguage()==="en"?"Edit your post":"កែសម្រួល Post របស់អ្នក";
+  openCommunitySheet("cfEditDialog");input?.focus();
+}
+async function saveCommunityEdit(){
+  if(!communityActivePost)return;const input=document.getElementById("cfEditText"),body=input?.value.trim()||"";
+  if(!body||body.length>5000){communityStatus(getAppLanguage()==="en"?"Write 1–5000 characters.":"សូមសរសេរចន្លោះពី ១ ដល់ ៥០០០ តួអក្សរ។",true);return;}
+  const button=document.getElementById("cfEditSave");button.disabled=true;
+  try{await communityRequest("/api/v1/community/posts/"+communityActivePost.id,{method:"PATCH",body:JSON.stringify({body})});closeCommunitySheet("cfEditDialog");communityStatus(getAppLanguage()==="en"?"Post updated.":"បានកែ Post រួចរាល់។");await loadCommunityFeed();}
+  catch(e){communityStatus(e.message,true);}finally{button.disabled=false;}
+}
+function openCommunityReport(post){
+  communityActivePost=post;document.getElementById("cfReportReason").value="other";document.getElementById("cfReportDetails").value="";
+  document.getElementById("cfReportTitle").textContent=getAppLanguage()==="en"?"Report this post":"រាយការណ៍ Post នេះ";
+  openCommunitySheet("cfReportDialog");
+}
+async function submitCommunityReport(){
+  if(!communityActivePost)return;const button=document.getElementById("cfReportSubmit");button.disabled=true;
+  try{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:communityActivePost.id,reason:document.getElementById("cfReportReason").value,details:document.getElementById("cfReportDetails").value.trim()})});closeCommunitySheet("cfReportDialog");communityStatus(getAppLanguage()==="en"?"Report submitted. Thank you for helping keep the community safe.":"បានផ្ញើរបាយការណ៍រួចរាល់។ អរគុណដែលជួយរក្សាសហគមន៍ឱ្យមានសុវត្ថិភាព។");}
+  catch(e){communityStatus(e.message,true);}finally{button.disabled=false;}
+}
+function communityPostUrl(post){const url=new URL(window.location.href);url.hash="community";return url.toString();}
+async function shareCommunityPost(post){
+  if(post.visibility!=="public"){communityStatus(getAppLanguage()==="en"?"Private posts can only be shared inside your account.":"Post ឯកជនអាចមើលបានតែក្នុងគណនីរបស់អ្នកប៉ុណ្ណោះ។",true);return;}
+  const en=getAppLanguage()==="en",url=communityPostUrl(post),title=en?"SAMBATH Music Community":"សហគមន៍តន្ត្រី SAMBATH";
+  const text=(post.body||"").slice(0,1800)+(post.song_task_id?"\n🎵 SAMBATH AI MUSIC":"");
+  try{
+    if(window.SambathNativeDownload&&typeof window.SambathNativeDownload.shareText==="function"){
+      if(window.SambathNativeDownload.shareText(title,text,url)){communityStatus(en?"Opened the Android share menu.":"បានបើកម៉ឺនុយចែករំលែក Android រួចរាល់។");return;}
+    }
+    if(navigator.share){await navigator.share({title,text,url});return;}
+    await copyCommunityText(text+"\n"+url);
+    communityStatus(en?"Post text and link copied.":"បានចម្លងអត្ថបទ និងតំណ Post រួចរាល់។");
+  }catch(error){if(error?.name!=="AbortError")communityStatus(error.message||"Could not share this post.",true);}
+}
+async function copyCommunityText(value){
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}
+  const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();
+  const ok=document.execCommand("copy");area.remove();if(!ok)throw new Error("Copy is not available on this device.");
+}
+async function copyCommunityPostLink(post){
+  if(post.visibility!=="public"){communityStatus(getAppLanguage()==="en"?"This post is private.":"Post នេះជាឯកជន។",true);return;}
+  try{await copyCommunityText(communityPostUrl(post));communityStatus(getAppLanguage()==="en"?"Post link copied.":"បានចម្លងតំណ Post រួចរាល់។");}
   catch(e){communityStatus(e.message,true);}
 }
+function reportCommunityPost(postId){const post={id:postId,user_id:""};openCommunityReport(post);}
 let communityCurrentUserId=null;
 async function previewCommunityPost(){
   const input=document.getElementById("cfPostText"),text=input?.value.trim()||"";
