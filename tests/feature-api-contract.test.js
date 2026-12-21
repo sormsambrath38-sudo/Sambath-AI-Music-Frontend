@@ -120,3 +120,6 @@ requireText('accountCoverImage', 'Profile cover reset');
 requireText('accountAvatarImage', 'Profile avatar reset');
 requireText('localStorage.removeItem("sambath_ai_music_playback_v1")', 'Playback cache cleanup on logout');
 requireText('window.__sambathAccountId = null', 'Clear current account identity on logout');
+
+requireText('function clearSignedOutProfileFields()', 'Signed-out profile privacy cleanup helper');
+requireText('clearSignedOutProfileFields();', 'Run profile cleanup during logout');
