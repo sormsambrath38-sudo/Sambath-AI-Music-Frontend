@@ -6362,6 +6362,24 @@ let preparedShareSongKey = "";
 let preparedShareTitle = "";
 let preparedShareText = "";
 
+async function sharePreparedSongWithAndroid(file) {
+  if (!window.SambathNativeDownload || typeof window.SambathNativeDownload.shareBase64 !== "function") return false;
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not prepare the song for sharing."));
+    reader.readAsDataURL(file);
+  });
+  const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const started = window.SambathNativeDownload.shareBase64(
+    file.name,
+    file.type || "audio/mpeg",
+    base64
+  );
+  if (!started) throw new Error("Android could not open the share menu. Please try again.");
+  return true;
+}
+
 if (songMenuShareButton) {
 
   songMenuShareButton.addEventListener("click", async () => {
@@ -6405,6 +6423,12 @@ if (songMenuShareButton) {
     ) {
 
       try {
+        if (await sharePreparedSongWithAndroid(preparedShareFile)) {
+          preparedShareFile = null;
+          preparedShareSongKey = "";
+          songMenuShareButton.textContent = "↗ Share";
+          return;
+        }
 
         if (
           navigator.share &&
@@ -6528,12 +6552,15 @@ if (songMenuShareButton) {
       preparedShareTitle = title;
       preparedShareText = shareText;
 
-      songMenuShareButton.textContent =
-        "↗ Tap to Share MP3";
-
-      alert(
-        "MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីជ្រើស Telegram។"
-      );
+      if (await sharePreparedSongWithAndroid(audioFile)) {
+        preparedShareFile = null;
+        preparedShareSongKey = "";
+        songMenuShareButton.textContent = "↗ Share";
+        alert("បានបើកកម្មវិធីចែករំលែកហើយ។ សូមជ្រើស Telegram ឬកម្មវិធីដែលអ្នកចង់ប្រើ។");
+      } else {
+        songMenuShareButton.textContent = "↗ Tap to Share MP3";
+        alert("MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីចែករំលែក។");
+      }
 
     } catch (error) {
 
