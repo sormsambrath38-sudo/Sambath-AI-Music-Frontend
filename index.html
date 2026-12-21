@@ -3476,6 +3476,7 @@ function clearSignedOutAccountAndPlayerState() {
     if (button) { button.classList.remove("active"); button.setAttribute("aria-pressed","false"); button.textContent = id === "songMenuFavorite" ? "♡ Favorite" : "♡"; button.disabled = false; }
   });
   try {
+    sambathPlaybackRequestId += 1;
     if (typeof miniAudio !== "undefined") {
       miniAudio.pause();
       miniAudio.removeAttribute("src");
@@ -3857,7 +3858,8 @@ function getSambathPlaybackResumeTime(taskId) {
 // SAMBATH AI MUSIC - Global Mini Player  
 const miniAudio = new Audio();  
 let miniAudioObjectUrl = null;  
-let currentMiniJob = null;  
+let currentMiniJob = null;
+let sambathPlaybackRequestId = 0;
 let miniIsSeeking = false;  
   
 function formatMiniTime(seconds) {  
@@ -4449,9 +4451,10 @@ async function loadSongs() {
       return;
     }  
   
-    button.disabled = true;  
-    button.textContent = getAppLanguage() === "en" ? "Loading audio..." : "កំពុងបើកសំឡេង...";  
-  
+    const playbackRequestId = ++sambathPlaybackRequestId;
+    button.disabled = true;
+    button.textContent = getAppLanguage() === "en" ? "Loading audio..." : "កំពុងបើកសំឡេង...";
+
     try {  
       const {  
         data: { session: freshSession },  
@@ -4465,6 +4468,7 @@ async function loadSongs() {
       }  
   
       const audioPath = await resolveSelectedSongAudioUrl(currentJob, freshSession);
+      if (playbackRequestId !== sambathPlaybackRequestId) return;
       currentJob.audio_url = audioPath;
       const audioResponse = await fetch(
         new URL(audioPath, BACKEND_URL.endsWith("/") ? BACKEND_URL : BACKEND_URL + "/").href,
@@ -4475,8 +4479,9 @@ async function loadSongs() {
         throw new Error("មិនអាចទាញយក MP3 បានទេ។");  
       }  
   
-      const audioBlob = await audioResponse.blob();  
-  
+      const audioBlob = await audioResponse.blob();
+      if (playbackRequestId !== sambathPlaybackRequestId) return;
+
       if (miniAudioObjectUrl) {  
         miniAudio.pause();  
         miniAudio.removeAttribute("src");  
@@ -4521,10 +4526,12 @@ async function loadSongs() {
         }
       }
     } catch (error) {
-      console.error("[SAMBATH PLAYER] Could not load audio:", error);
-      button.title = getAppLanguage() === "en"
-        ? "Could not load this song. Please try again."
-        : "មិនអាចបើកបទចម្រៀងនេះបានទេ។ សូមព្យាយាមម្ដងទៀត។";
+      if (playbackRequestId === sambathPlaybackRequestId) {
+        console.error("[SAMBATH PLAYER] Could not load audio:", error);
+        button.title = getAppLanguage() === "en"
+          ? "Could not load this song. Please try again."
+          : "មិនអាចបើកបទចម្រៀងនេះបានទេ។ សូមព្យាយាមម្ដងទៀត។";
+      }
     } finally {
       button.disabled = false;
       syncLibraryPlaybackButtons();
@@ -4705,19 +4712,24 @@ async function playLibraryTrackAt(index, rememberCurrent = true) {
     return false;
   }
   const target=sambathLibraryPlaylist[index];
+  const playbackRequestId = ++sambathPlaybackRequestId;
   try {
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
-    const path=await resolveSelectedSongAudioUrl(target,session);target.audio_url=path;
+    const path=await resolveSelectedSongAudioUrl(target,session);
+    if(playbackRequestId!==sambathPlaybackRequestId)return false;
+    target.audio_url=path;
     const response=await fetch(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href,{headers:{Authorization:`Bearer ${session.access_token}`}});
     if(!response.ok)throw new Error("មិនអាចទាញយក Audio របស់បទនេះបានទេ (HTTP "+response.status+")។");
-    const blob=await response.blob();if(!blob.size||blob.type.includes("text/html"))throw new Error("Server មិនបានផ្ញើឯកសារ Audio ត្រឹមត្រូវទេ។");
+    const blob=await response.blob();
+    if(playbackRequestId!==sambathPlaybackRequestId)return false;
+    if(!blob.size||blob.type.includes("text/html"))throw new Error("Server មិនបានផ្ញើឯកសារ Audio ត្រឹមត្រូវទេ។");
     if(rememberCurrent&&currentMiniJob&&String(currentMiniJob.task_id)!==String(target.task_id))fullPlayerPlaybackHistory.push(currentMiniJob);
     if(miniAudioObjectUrl){miniAudio.pause();miniAudio.removeAttribute("src");miniAudio.load();URL.revokeObjectURL(miniAudioObjectUrl);}
     miniAudioObjectUrl=URL.createObjectURL(blob);miniAudio.src=miniAudioObjectUrl;currentMiniJob=target;sambathLibraryIndex=index;showMiniPlayer(target);
     try{await miniAudio.play();}catch(playError){if(playError?.name!=="NotAllowedError"&&playError?.name!=="AbortError")throw playError;}
     syncLibraryPlaybackButtons();return true;
-  }catch(error){console.error("[SAMBATH LIBRARY] Playlist playback failed:",error);alert(error.message||"មិនអាចបើកបទចម្រៀងបានទេ។");return false;}
+  }catch(error){if(playbackRequestId===sambathPlaybackRequestId){console.error("[SAMBATH LIBRARY] Playlist playback failed:",error);alert(error.message||"មិនអាចបើកបទចម្រៀងបានទេ។");}return false;}
 }
 
 async function updateCreateStatus() {  
@@ -6611,6 +6623,7 @@ async function playNextQueuedSong(
   }
 
   isPlayingQueuedSong = true;
+  const playbackRequestId = ++sambathPlaybackRequestId;
 
   const nextSong = sambathQueue.splice(
     selectedIndex,
@@ -6643,6 +6656,12 @@ async function playNextQueuedSong(
     }
 
     const audioBlob = await audioResponse.blob();
+    if (playbackRequestId !== sambathPlaybackRequestId) {
+      sambathQueue.splice(Math.min(selectedIndex, sambathQueue.length), 0, nextSong);
+      await saveSambathQueue();
+      renderSambathQueue();
+      return;
+    }
 
     if (
       currentMiniJob &&
