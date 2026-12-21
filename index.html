@@ -1570,6 +1570,17 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 }
 @media(prefers-reduced-motion:reduce){#appBottomNavigation,#appBottomNavigation *{transition:none!important;animation:none!important}}
 </style>
+<style id="sambath-library-player-final-fix-v1">
+/* NOW PLAYING is a badge, not a grid item; keep cover and text in their two columns. */
+.library-song-card.is-playing{padding-top:42px!important}
+.library-song-card.is-playing:before{
+ position:absolute!important;top:12px!important;left:13px!important;
+ display:inline-flex!important;align-items:center!important;
+ width:max-content!important;margin:0!important;
+ pointer-events:none!important;z-index:1!important;
+}
+#miniPlayer .mini-player-top{cursor:pointer;touch-action:manipulation}
+#miniPlayer[hidden]{display:none!important}
 </style>
 
 </head>  
@@ -4906,8 +4917,18 @@ if (miniPlayer) {
   const top = miniPlayer.querySelector(".mini-player-top");
   if (top) {
     top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-label","Open Full Player");
-    top.addEventListener("click",event=>{if(!event.target.closest("button,input,.mini-player-controls")&&currentMiniJob&&miniAudio.src)openFullPlayer();});
-    top.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&currentMiniJob&&miniAudio.src){event.preventDefault();openFullPlayer();}});
+    top.style.cursor = "pointer";
+    top.style.touchAction = "manipulation";
+    top.addEventListener("click",event=>{
+      if(event.target.closest("button,input,.mini-player-controls")) return;
+      if(currentMiniJob && !fullPlayer?.classList.contains("active")) openFullPlayer();
+    });
+    top.addEventListener("keydown",event=>{
+      if((event.key==="Enter"||event.key===" ")&&currentMiniJob){
+        event.preventDefault();
+        openFullPlayer();
+      }
+    });
   }
 }
 
