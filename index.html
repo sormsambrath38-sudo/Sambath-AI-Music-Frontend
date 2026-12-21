@@ -1583,6 +1583,49 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 #miniPlayer[hidden]{display:none!important}
 </style>
 
+<style id="sambath-android-navigation-stability-v1">
+/* One predictable mobile dock: fixed to the layout viewport, without animated transforms. */
+#appBottomNavigation{
+  position:fixed!important;
+  left:0!important;right:0!important;top:auto!important;bottom:0!important;
+  width:100%!important;max-width:none!important;margin:0!important;
+  box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-columns:auto!important;
+  align-items:stretch!important;justify-items:stretch!important;gap:3px!important;
+  height:calc(78px + env(safe-area-inset-bottom,0px))!important;
+  min-height:calc(78px + env(safe-area-inset-bottom,0px))!important;
+  padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important;
+  transform:none!important;-webkit-transform:none!important;
+  transition:none!important;animation:none!important;will-change:auto!important;
+  contain:layout paint!important;isolation:isolate!important;
+  overflow:hidden!important;z-index:1200!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+#appBottomNavigation button{
+  min-width:0!important;min-height:62px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:4px!important;padding:5px 2px!important;
+  transform:none!important;transition:none!important;animation:none!important;
+  touch-action:manipulation!important;
+}
+#appBottomNavigation button:active{transform:none!important}
+#appBottomNavigation .nav-icon{line-height:1.1!important}
+#appBottomNavigation .nav-label{white-space:nowrap!important;line-height:1.15!important}
+@media(min-width:721px){
+  #appBottomNavigation{left:50%!important;right:auto!important;width:min(100%,760px)!important;transform:translateX(-50%)!important}
+}
+@media(max-width:720px){
+  main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+}
+body.sambath-keyboard-open #appBottomNavigation{display:none!important}
+body.sambath-full-player-open #appBottomNavigation{display:none!important}
+#fullPlayer{z-index:2000!important}
+#miniPlayer{z-index:1100!important}
+#fullPlayer:not(.active){display:none!important}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -4897,19 +4940,30 @@ function updateFullPlayerProgress() {
   
 // Open Full Player  
 function openFullPlayer() {
-  if (!fullPlayer || !currentMiniJob) return;
+  // Never present an empty "NOW PLAYING" screen for a stale or incomplete job.
+  const audioSource = miniAudio?.currentSrc || miniAudio?.src || "";
+  if (!fullPlayer || !currentMiniJob || !audioSource) {
+    const notice = document.getElementById("status");
+    if (notice) notice.textContent = getAppLanguage() === "en"
+      ? "Choose a completed song in My Songs before opening the player."
+      : "សូមជ្រើសរើសបទចម្រៀងដែលបានបង្កើតរួចក្នុង My Songs ជាមុនសិន។";
+    return false;
+  }
   updateFullPlayerInfo();
   updateFullPlayerProgress();
   if (miniPlayer) miniPlayer.hidden = true;
   fullPlayer.classList.add("active");
   fullPlayer.setAttribute("aria-hidden", "false");
+  document.body.classList.add("sambath-full-player-open");
   loadFullPlayerLyricsData();
+  return true;
 }
 
 function closeFullPlayer() {
   if (!fullPlayer) return;
   fullPlayer.classList.remove("active");
   fullPlayer.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("sambath-full-player-open");
   if (miniPlayer && currentMiniJob) miniPlayer.hidden = false;
 }
 // One keyboard-accessible tap target opens Full Player.
