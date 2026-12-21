@@ -35,23 +35,28 @@ async function main() {
     page.on('pageerror', error => pageErrors.push(error.message));
 
     // Keep this test deterministic and prevent calls to live Supabase/Render services.
-    await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
-      status: 200,
-      contentType: 'application/javascript',
-      body: `window.supabase = {
-        createClient: () => ({
-          auth: {
-            getSession: async () => ({ data: { session: null }, error: null }),
-            onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-          }
-        })
-      };`
-    }));
-    await page.route('https://**/*', route => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ ok: true, posts: [], songs: [], jobs: [], comments: [] })
-    }));
+    await page.route('https://**/*', route => {
+      const url = route.request().url();
+      if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: `window.supabase = {
+            createClient: () => ({
+              auth: {
+                getSession: async () => ({ data: { session: null }, error: null }),
+                onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+              }
+            })
+          };`
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, posts: [], songs: [], jobs: [], comments: [] })
+      });
+    });
 
     await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
 
