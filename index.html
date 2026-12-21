@@ -6889,10 +6889,22 @@ document.getElementById("songMetadataEditorCancel")
   if(!blob.size||blob.type.includes("text/html"))throw new Error("Server មិនបានផ្ញើឯកសារ Audio ត្រឹមត្រូវទេ។");
   return blob;
  }
- function saveBlob(blob,filename){
-  const url=URL.createObjectURL(blob),link=document.createElement("a");
-  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ async function saveBlob(blob,filename){
+  // Android WebView cannot reliably pass blob: URLs to DownloadManager.
+  // Use the native, app-scoped bridge when available; retain browser download elsewhere.
+  if(window.SambathNativeDownload && typeof window.SambathNativeDownload.saveBase64==="function"){
+   if(blob.size>100*1024*1024)throw new Error("ឯកសារធំពេកសម្រាប់ទាញយកតាម App (កំណត់ 100MB)។");
+   const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("មិនអាចអានឯកសារ Audio បានទេ។"));reader.readAsDataURL(blob);
+   });
+   const base64=dataUrl.slice(dataUrl.indexOf(",")+1);
+   const saved=window.SambathNativeDownload.saveBase64(filename,blob.type||"application/octet-stream",base64);
+   if(!saved)throw new Error("Android មិនអាចរក្សាទុកឯកសារបានទេ។ សូមពិនិត្យទំហំទំនេររបស់ទូរស័ព្ទ។");
+  }else{
+   const url=URL.createObjectURL(blob),link=document.createElement("a");
+   link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
   recordAccountDownload(selectedSong||sambathSelectedSong||currentMiniJob,selectedFormat,filename);
  }
  startButton.addEventListener("click",async()=>{
@@ -6910,10 +6922,10 @@ document.getElementById("songMetadataEditorCancel")
    const originalExt=isMp3?"mp3":isWav?"wav":isM4a?"m4a":"audio";
    if(selectedFormat==="mp3"&&!isMp3)throw new Error("ឯកសារដើមមិនមែន MP3 ទេ។ សូមជ្រើស Original Audio ឬ WAV។");
    if(selectedFormat==="original"){
-    saveBlob(blob,name+"."+originalExt);
+    await saveBlob(blob,name+"."+originalExt);
     status.textContent="✓ Original Audio បានទាញយករួចរាល់។ ឯកសារដើមមិនត្រូវបានកែប្រែទេ។";
    }else if(selectedFormat==="mp3"){
-    saveBlob(blob,name+".mp3");
+    await saveBlob(blob,name+".mp3");
     status.textContent="✓ Original MP3 បានទាញយករួចរាល់។";
    }else if(selectedFormat==="wav"){
     if(!window.AudioContext&&!window.webkitAudioContext)throw new Error("Browser នេះមិនគាំទ្រ WAV conversion ទេ។");
@@ -6926,7 +6938,7 @@ document.getElementById("songMetadataEditorCancel")
     const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*rate),rate);
     const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
     const rendered=await offline.startRendering();
-    saveBlob(encodeWav(rendered),name+".wav");
+    await saveBlob(encodeWav(rendered),name+".wav");
     status.textContent="✓ WAV 16-bit PCM បានបង្កើត និងទាញយករួចរាល់។";
    }
   }catch(error){console.error("[Download Studio]",error);status.textContent="មិនអាចទាញយកបានទេ៖ "+error.message;}
