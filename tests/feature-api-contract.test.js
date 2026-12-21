@@ -83,8 +83,8 @@ assert.ok(!html.includes('API route /api/v1/assistant មិនត្រូវ�
 requireText("let sambathLibraryPlaylist = [];", "Library playlist state");
 requireText("async function resolveSelectedSongAudioUrl", "On-demand audio URL resolution");
 requireText("jobs.forEach(job => {  \n      if (!job.task_id) return;", "Immediate Play button creation for completed library songs");
-requireText("await playLibraryTrackAt(sambathLibraryIndex + 1, true)", "Full Player next track fallback to Library");
-requireText("await playLibraryTrackAt(sambathLibraryIndex-1,false)", "Full Player previous track fallback to Library");
+requireText("return playLibraryTrackAt(nextIndex, true)", "Full Player next track fallback to Library");
+requireText("return playLibraryTrackAt(currentIndex - 1, false)", "Full Player previous track fallback to Library");
 requireText(".song-menu,.playing-queue,#songDetailsPanel,#songMetadataEditor,#songDownloadStudio,#sambathRemasterPanel{z-index:2147483601!important}", "Player overlay stacking");
 requireText("#fullPlayer .full-player-cover{width:100%!important", "Expanded Full Player artwork");
 console.log("Android field-test regression assertions passed.");
