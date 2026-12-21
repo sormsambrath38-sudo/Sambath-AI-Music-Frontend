@@ -92,6 +92,8 @@ async function main() {
     const destinations = ['home', 'community', 'create', 'songs', 'account'];
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
+    await page.evaluate(() => window.scrollTo(0, Math.min(240, document.documentElement.scrollHeight - window.innerHeight)));
+    const preservedScrollTop = await page.evaluate(() => document.documentElement.scrollTop);
     for (const destination of destinations) {
       await page.locator(`#appBottomNavigation button[data-view="${destination}"]`).click();
       await page.waitForFunction(id => {
@@ -103,8 +105,8 @@ async function main() {
       assert.ok(Math.abs(currentDockBox.y - initialDockBox.y) <= 1 &&
         Math.abs(currentDockBox.height - initialDockBox.height) <= 1,
         `Bottom navigation shifted after selecting ${destination}.`);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollTop), 0,
-        'Tab changes must return to the top without a smooth-scroll animation.');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollTop), preservedScrollTop,
+        'Tab changes must preserve scroll position instead of forcing the Android viewport to jump.');
     }
 
     // The bottom dock must remain fixed and stationary while the document scrolls.
