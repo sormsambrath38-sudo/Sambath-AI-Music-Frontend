@@ -2465,7 +2465,7 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
       <p class="note">Email ជាអត្តសញ្ញាណ Login របស់អ្នក។ កុំចែករំលែក Password ឬលេខកូដផ្ទៀងផ្ទាត់ជាមួយអ្នកដទៃ។</p>
     </div>
     <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
-<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option></select><p id="accountLanguageStatus" class="note">ភាសាខ្មែរ និង English ជាភាសាដែលបានបកប្រែពេញលេញនៅពេលនេះ។ ភាសាផ្សេងៗនឹងបន្ថែមក្រោយពេលបកប្រែគ្រប់ផ្នែក។ / Khmer and English are currently fully supported. More languages will be added after all sections are translated.</p></div>
+<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option></select><p id="accountLanguageStatus" class="note">ភាសាខ្មែរ និង English ជាភាសាដែលអាចជ្រើសរើសបាននៅពេលនេះ។ អក្សរពិសេសមួយចំនួននៅតែអាចបង្ហាញជាពីរភាសា ខណៈពេលយើងបន្តបំពេញការបកប្រែ។ / Khmer and English are the available interface languages. Some specialist labels may remain bilingual while translation coverage is completed.</p></div>
 <div class="card" id="accountDownloadsCard">
       <h3>↓ My Downloads · ប្រវត្តិទាញយក</h3>
       <p class="note">បញ្ជីនេះរក្សាទុកតែឈ្មោះបទ ទម្រង់ និងពេលវេលាទាញយកនៅលើ Browser របស់ឧបករណ៍នេះ។ វាមិនមែនជាបញ្ជីឯកសារទាំងអស់ក្នុងទូរស័ព្ទទេ។</p>
@@ -7951,6 +7951,111 @@ p("#librarySearch","search");a("#librarySearch","search");a("#libraryStatusFilte
 }
 const accountCopy={en:{security:"Manage your password securely through Supabase Auth.",newPassword:"New password",placeholder:"At least 8 characters",change:"Update Password",reset:"Send Password Reset Email",language:"Choose the interface language. This does not change lyrics or singing language.",privacy:"Your account and personal music library are associated with your signed-in account. Keep login details private.",privacyLimit:"Privacy controls and account-data deletion are not available here yet.",intro:"SAMBATH AI MUSIC supports original works and materials that users have the legal right to use.",rules:["Create original songs from lyrics and ideas you wrote or have permission to use.","Cover, Karaoke, Remake, or copying another person's melody or recording without authorization is not permitted.","Do not upload another person's lyrics, audio, or files unless you have rights or permission.","Users are responsible for confirming their rights. The system does not automatically verify ownership or permissions."],note:"Note: The current system checks some Cover requests, but cannot detect every instance of copied melodies or audio."},km:{security:"គ្រប់គ្រង Password តាម Supabase Auth។",newPassword:"Password ថ្មី",placeholder:"យ៉ាងតិច 8 តួអក្សរ",change:"ប្ដូរ Password",reset:"ផ្ញើ Email Reset Password",language:"ជ្រើសភាសា UI។ វាមិនប្ដូរភាសា Lyrics ឬភាសាច្រៀងទេ។",privacy:"គណនី និងបណ្ណាល័យចម្រៀងផ្ទាល់ខ្លួនភ្ជាប់ជាមួយគណនីដែលអ្នកបាន Login។",privacyLimit:"មុខងារកំណត់ Privacy និងលុបទិន្នន័យគណនីមិនទាន់មាននៅទីនេះទេ។",intro:"SAMBATH AI MUSIC គាំទ្រការបង្កើតស្នាដៃដើម និងការប្រើប្រាស់សម្ភារៈដែលអ្នកមានសិទ្ធិត្រឹមត្រូវ។",rules:["អនុញ្ញាតឱ្យបង្កើតបទដើមពី Lyrics និងគំនិតដែលអ្នកនិពន្ធ ឬមានសិទ្ធិប្រើប្រាស់។","មិនអនុញ្ញាតឱ្យស្នើ Cover, Karaoke, Remake ឬចម្លង Melody/Recording របស់អ្នកដទៃដោយគ្មានការអនុញ្ញាតទេ។","កុំបញ្ចូល Lyrics, Audio ឬឯកសាររបស់អ្នកដទៃ ប្រសិនបើអ្នកមិនមានសិទ្ធិប្រើប្រាស់។","ការបញ្ជាក់សិទ្ធិជាការទទួលខុសត្រូវរបស់អ្នកប្រើប្រាស់។ ប្រព័ន្ធមិនផ្ទៀងផ្ទាត់ម្ចាស់សិទ្ធិដោយស្វ័យប្រវត្តិទេ។"],note:"ចំណាំ៖ ប្រព័ន្ធមានការត្រួតពិនិត្យ Cover មួយចំនួន ប៉ុន្តែមិនទាន់អាចស្គាល់ការចម្លង Melody ឬ Audio គ្រប់ករណីបានទេ។"}};
 const oldApply=apply;apply=function(lang){oldApply(lang);const d=accountCopy[lang]||accountCopy.en;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set("accountSecurityHelp",d.security);set("accountNewPasswordLabel",d.newPassword);set("accountChangePassword",d.change);set("accountResetPassword",d.reset);set("accountLanguageHelp",d.language);set("accountPrivacyHelp",d.privacy);set("accountPrivacyLimit",d.privacyLimit);set("rightsPolicyIntro",d.intro);set("rightsPolicyNote",d.note);const i=document.getElementById("accountNewPassword");if(i)i.placeholder=d.placeholder;const list=document.getElementById("rightsPolicyRules");if(list)list.replaceChildren(...d.rules.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));document.getElementById("accountLangKm")?.classList.toggle("active",lang==="km");document.getElementById("accountLangEn")?.classList.toggle("active",lang==="en");};
+
+const accountExtraCopy={
+ en:{
+  settings:"⚙️ Settings",cover:"📷 Change Cover",editProfile:"✏️ Edit Profile",profileEditor:"Edit Profile",
+  profilePrivacy:"Note: Profile and Cover photos uploaded here may be publicly visible. Do not upload private documents or images.",
+  displayName:"Display Name",bio:"Bio / About me",birthday:"Birthday",birthdayVisibility:"Show birthday on public Profile",
+  namePlaceholder:"Enter your name",bioPlaceholder:"Write about yourself or the music you like...",
+  saveProfile:"Save Profile",cancel:"Cancel",email:"Email",password:"Password",login:"🔐 Login",register:"＋ Register",
+  accountMenu:"Account Menu",accountMenuHint:"Open your account settings and information.",
+  quick:["My Profile","Credits & Wallet","Subscription Plans","Security & Privacy","Language","Privacy"],
+  quickHints:["Name, Bio and photos","Credit balance and history","Choose a membership plan","Password and privacy settings","Choose app language","Manage profile visibility"],
+  quickStatus:"Note: Payment History and Notifications will appear when the backend and APIs support them.",
+  membershipTitle:"💳 Membership Plans",membershipHint:"Choose a membership period that fits your music creation needs.",
+  yourMembership:"YOUR MEMBERSHIP",choosePlan:"Choose a plan",planOptions:"Plan options · Membership period",noPayment:"Payments are not enabled",
+  planNames:["Monthly","3 months","6 months","Yearly"],
+  planHints:["Try the service month by month","For creators who make songs regularly","For longer-term use","For regular users"],
+  choose:"Select",selection:"Select a plan to review your choice.",continuePlan:"Continue with this plan →",
+  planDisclaimer:"Prices and credits will appear after the Owner officially configures plans. Selecting a plan is not a purchase and will not charge money or credits.",
+  walletTitle:"Credit Wallet",walletHint:"Your Credit balance",walletBreakdown:"Wallet balances will load after sign-in.",
+  walletLogin:"Sign in to view your Credit balance.",walletPolicy:"Credits are deducted only after the backend confirms song generation. Failed jobs must be refunded through a valid ledger transaction.",
+  planLogin:"Sign in and select a plan. No payment is taken at this step.",
+  downloads:"↓ My Downloads · Download history",clearDownloads:"Clear Download History",
+  downloadsHint:"This list stores only song names, formats and download times in this browser. It is not a list of every file on your phone.",
+  support:"⚑ Help & Support",supportHint:"If you encounter a problem, record the song title and steps that caused it, then contact the Owner through the official SAMBATH AI MUSIC support channel.",
+  supportPending:"Support contact integration · Coming soon. A support ticket API and official contact are not connected yet.",
+  privacyTitle:"🛡️ Privacy",securityTitle:"🔐 Security & Password",
+  settingsTitle:"⚙️ Account Settings",settingsHint:"Manage your account information and security here.",
+  settingsRows:["Edit Profile & Account","My Subscription","My Credits","My Downloads","Appearance & Security","Language","Privacy"],
+  settingsHints:["Account and Profile information","Membership plan and status","Credit Wallet and balance","Download history on this device","Password and Login security","App interface language","Private information and Profile controls"],
+  details:"SONG DETAILS",lyricsSection:"LYRICS",descriptionSection:"SONG DESCRIPTION",musicInfo:"MUSIC INFORMATION",
+  downloadStudio:"↓ DOWNLOAD STUDIO",originalAudio:"Original Audio",wavFormat:"WAV · 16-bit PCM",mp3Format:"MP3",
+  mp4Format:"MP4 Music Video",downloadSelected:"↓ Download Selected Format"
+ },
+ km:{
+  settings:"⚙️ ការកំណត់",cover:"📷 ប្ដូររូប Cover",editProfile:"✏️ កែ Profile",profileEditor:"កែសម្រួល Profile",
+  profilePrivacy:"ចំណាំ៖ រូប Profile និង Cover ដែលអ្នកបង្ហោះនៅទីនេះ អាចមើលឃើញជាសាធារណៈ។ សូមកុំបង្ហោះរូបភាព ឬឯកសារដែលអ្នកចង់រក្សាទុកជាឯកជន។",
+  displayName:"ឈ្មោះបង្ហាញ",bio:"Bio / អំពីខ្ញុំ",birthday:"ថ្ងៃខែឆ្នាំកំណើត",birthdayVisibility:"បង្ហាញថ្ងៃកំណើតលើ Profile សាធារណៈ",
+  namePlaceholder:"បញ្ចូលឈ្មោះរបស់អ្នក",bioPlaceholder:"សរសេរអំពីខ្លួនអ្នក ឬតន្ត្រីដែលអ្នកចូលចិត្ត...",
+  saveProfile:"រក្សាទុក Profile",cancel:"បោះបង់",email:"អ៊ីមែល",password:"ពាក្យសម្ងាត់",login:"🔐 ចូលគណនី",register:"＋ បង្កើតគណនី",
+  accountMenu:"ម៉ឺនុយគណនី",accountMenuHint:"ចូលទៅកាន់ការកំណត់ និងព័ត៌មានគណនីរបស់អ្នក។",
+  quick:["My Profile","Credits & Wallet","Subscription Plans","Security & Privacy","Language","Privacy"],
+  quickHints:["ឈ្មោះ Bio និងរូបភាព","សមតុល្យ និងប្រវត្តិ Credit","ជ្រើសរើសគម្រោងសមាជិកភាព","ពាក្យសម្ងាត់ និងការកំណត់ឯកជនភាព","ជ្រើសរើសភាសាកម្មវិធី","គ្រប់គ្រងការបង្ហាញព័ត៌មាន"],
+  quickStatus:"ចំណាំ៖ Payment History និង Notifications នឹងបង្ហាញនៅពេល Backend មានទិន្នន័យ និង API គាំទ្រពេញលេញ។",
+  membershipTitle:"💳 គម្រោងសមាជិកភាព",membershipHint:"ជ្រើសរើសរយៈពេលដែលសមស្របនឹងការបង្កើតតន្ត្រីរបស់អ្នក។",
+  yourMembership:"សមាជិកភាពរបស់អ្នក",choosePlan:"ជ្រើសរើសគម្រោង",planOptions:"ជម្រើសគម្រោង · រយៈពេលសមាជិកភាព",noPayment:"មិនទាន់មានការទូទាត់",
+  planNames:["ប្រចាំខែ","3 ខែ","6 ខែ","ប្រចាំឆ្នាំ"],
+  planHints:["សាកល្បង និងប្រើប្រាស់ជាប្រចាំខែ","សម្រាប់អ្នកបង្កើតចម្រៀងជាបន្តបន្ទាប់","សម្រាប់ការប្រើប្រាស់រយៈពេលវែង","សម្រាប់អ្នកប្រើប្រាស់ជាប្រចាំ"],
+  choose:"ជ្រើសរើស",selection:"សូមជ្រើសរើសគម្រោងមួយ ដើម្បីមើលជម្រើសដែលអ្នកបានជ្រើសរើស។",continuePlan:"បន្តជាមួយគម្រោងនេះ →",
+  planDisclaimer:"តម្លៃ និង Credit នឹងបង្ហាញនៅពេល Owner កំណត់គម្រោងជាផ្លូវការ។ ការជ្រើសរើសនៅទីនេះមិនមែនជាការទិញ និងមិនកាត់ប្រាក់ ឬ Credit ទេ។",
+  walletTitle:"កាបូប Credit",walletHint:"សមតុល្យ Credit របស់អ្នក",walletBreakdown:"សមតុល្យ Wallet នឹងបង្ហាញក្រោយពេល Login។",
+  walletLogin:"សូម Login ដើម្បីមើល Credit Balance។",walletPolicy:"Credit ត្រូវកាត់តែពេល Backend បញ្ជាក់ការបង្កើតចម្រៀង។ ការងារដែលបរាជ័យត្រូវមានប្រតិបត្តិការ Refund ត្រឹមត្រូវ។",
+  planLogin:"សូម Login និងជ្រើសរើសគម្រោង។ មិនមានការទូទាត់ក្នុងជំហាននេះទេ។",
+  downloads:"↓ ការទាញយករបស់ខ្ញុំ · ប្រវត្តិទាញយក",clearDownloads:"សម្អាតប្រវត្តិទាញយក",
+  downloadsHint:"បញ្ជីនេះរក្សាទុកតែឈ្មោះបទ ទម្រង់ និងពេលវេលាទាញយកនៅលើ Browser របស់ឧបករណ៍នេះ។ វាមិនមែនជាបញ្ជីឯកសារទាំងអស់ក្នុងទូរស័ព្ទទេ។",
+  support:"⚑ ជំនួយ និងការគាំទ្រ",supportHint:"ប្រសិនបើអ្នកជួបបញ្ហា សូមកត់ត្រាចំណងជើងបទ និងជំហានដែលបង្កបញ្ហា រួចទាក់ទង Owner តាម Channel Support ផ្លូវការរបស់ SAMBATH AI MUSIC។",
+  supportPending:"ការភ្ជាប់ Support · កំពុងរៀបចំ។ មិនទាន់មាន Ticket API ឬអាសយដ្ឋាន Support ផ្លូវការភ្ជាប់ទេ។",
+  privacyTitle:"🛡️ ឯកជនភាព",securityTitle:"🔐 សុវត្ថិភាព និងពាក្យសម្ងាត់",
+  settingsTitle:"⚙️ ការកំណត់គណនី",settingsHint:"គ្រប់គ្រងព័ត៌មាន និងសុវត្ថិភាពគណនីរបស់អ្នកនៅទីនេះ។",
+  settingsRows:["កែ Profile និងគណនី","សមាជិកភាពរបស់ខ្ញុំ","Credit របស់ខ្ញុំ","ការទាញយករបស់ខ្ញុំ","រូបរាង និងសុវត្ថិភាព","ភាសា","ឯកជនភាព"],
+  settingsHints:["ព័ត៌មានគណនី និង Profile","គម្រោងសមាជិកភាព និងស្ថានភាព","Credit Wallet និងសមតុល្យ","ប្រវត្តិឯកសារដែលបានទាញយកលើឧបករណ៍នេះ","ពាក្យសម្ងាត់ និងសុវត្ថិភាព Login","ភាសាកម្មវិធី","ព័ត៌មានឯកជន និងការគ្រប់គ្រង Profile"],
+  details:"ព័ត៌មានបទចម្រៀង",lyricsSection:"អត្ថបទចម្រៀង",descriptionSection:"ការពិពណ៌នាបទចម្រៀង",musicInfo:"ព័ត៌មានតន្ត្រី",
+  downloadStudio:"↓ DOWNLOAD STUDIO",originalAudio:"សំឡេងដើម",wavFormat:"WAV · 16-bit PCM",mp3Format:"MP3",
+  mp4Format:"វីដេអូចម្រៀង MP4",downloadSelected:"↓ ទាញយកទម្រង់ដែលបានជ្រើសរើស"
+ }
+};
+const previousApply=apply;
+apply=function(lang){
+ previousApply(lang);
+ const d=accountExtraCopy[lang]||accountExtraCopy.en;
+ const set=(q,v)=>{const e=document.querySelector(q);if(e)e.textContent=v;};
+ const placeholder=(q,v)=>{const e=document.querySelector(q);if(e)e.placeholder=v;};
+ const attr=(q,name,v)=>{const e=document.querySelector(q);if(e)e.setAttribute(name,v);};
+ set("#toggleAccountSettings",d.settings);set("#accountCover .account-cover-edit",d.cover);
+ attr("#accountCover","aria-label",lang==="en"?"Choose profile cover photo":"ជ្រើសរើសរូប Cover");
+ attr("#accountAvatarPicker","aria-label",lang==="en"?"Choose profile photo":"ជ្រើសរើសរូប Profile");
+ set("#toggleProfileEditor",d.editProfile);set("#accountProfileEditor h3",d.profileEditor);
+ set("#accountProfileEditor > .note",d.profilePrivacy);
+ set('label[for="accountNameInput"]',d.displayName);set('label[for="accountBioInput"]',d.bio);set('label[for="accountBirthdayInput"]',d.birthday);
+ placeholder("#accountNameInput",d.namePlaceholder);placeholder("#accountBioInput",d.bioPlaceholder);
+ set("#saveAccountProfile",d.saveProfile);set("#cancelAccountProfile",d.cancel);
+ set("#authForms .row > div:first-child label",d.email);set("#authForms .row > div:nth-child(2) label",d.password);
+ set("#loginBtn",d.login);set("#registerBtn",d.register);
+ const birthday=document.querySelector(".account-birthday-visibility");if(birthday){const input=birthday.querySelector("input");birthday.replaceChildren(input,document.createTextNode(" "+d.birthdayVisibility));}
+ set("#accountQuickMenuTitle",d.accountMenu);set("#accountQuickMenuTitle + .note",d.accountMenuHint);
+ document.querySelectorAll(".account-quick-item").forEach((item,i)=>{if(d.quick[i])item.querySelector("strong")&&(item.querySelector("strong").textContent=d.quick[i]);if(d.quickHints[i])item.querySelector("small")&&(item.querySelector("small").textContent=d.quickHints[i]);});
+ set("#accountQuickMenuStatus",d.quickStatus);
+ set("#membershipTitle",d.membershipTitle);set(".membership-heading > div > p",d.membershipHint);set("#membershipCurrent .membership-current-copy > span:first-child",d.yourMembership);
+ set(".membership-section-title h4",d.choosePlan);set(".membership-section-title p",d.planOptions);set(".membership-safe-note",d.noPayment);
+ const planIds=["monthly","quarterly","half_year","yearly"];
+ planIds.forEach((id,i)=>{const card=document.querySelector('.account-plan[data-plan="'+id+'"]');if(!card)return;const name=card.querySelector("b"),hint=card.querySelector(".plan-description"),action=card.querySelector(".plan-footer > span");if(name)name.textContent=d.planNames[i];if(hint)hint.textContent=d.planHints[i];if(action)action.firstChild.textContent=d.choose+" ";});
+ set("#membershipSelection",d.selection);set("#submitPlanRequest",d.continuePlan);set(".membership-disclaimer",d.planDisclaimer);
+ set("#accountCreditWalletTitle",d.walletTitle);set(".credit-box-heading small",d.walletHint);set("#accountCreditBreakdown",d.walletBreakdown);set("#accountCreditStatus",d.walletLogin);set("#accountCreditPolicy",d.walletPolicy);set("#accountPlanStatus",d.planLogin);
+ set("#accountDownloadsCard h3",d.downloads);set("#accountDownloadsCard > .note",d.downloadsHint);set("#accountDownloadsClear",d.clearDownloads);
+ set("#accountSupportCard h3",d.support);set("#accountSupportCard > .note",d.supportHint);set("#accountSupportCard > .note:last-of-type",d.supportPending);
+ set("#accountPrivacyCard h3",d.privacyTitle);set("#accountSecurityCard h3",d.securityTitle);
+ set(".account-settings-heading h3",d.settingsTitle);set(".account-settings-heading p",d.settingsHint);
+ document.querySelectorAll(".account-settings-row").forEach((item,i)=>{if(d.settingsRows[i])item.querySelector("strong")&&(item.querySelector("strong").textContent=d.settingsRows[i]);if(d.settingsHints[i])item.querySelector("small")&&(item.querySelector("small").textContent=d.settingsHints[i]);});
+ set("#songDetailsPanel .song-menu-header h3",d.details);
+ const detailSections=document.querySelectorAll("#songDetailsPanel .song-details-section h4");[d.lyricsSection,d.descriptionSection,d.musicInfo].forEach((v,i)=>{if(detailSections[i])detailSections[i].textContent=v;});
+ set("#songDownloadStudio .song-menu-header h3",d.downloadStudio);
+ const formatNames=[d.originalAudio,d.wavFormat,d.mp3Format,d.mp4Format];
+ document.querySelectorAll("#songDownloadStudio .download-format-option strong").forEach((el,i)=>{if(formatNames[i])el.textContent=formatNames[i];});
+ set("#downloadStudioStart",d.downloadSelected);
+};
+
 window.applyCommonAppLanguage=apply;
 document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
 })();

@@ -110,7 +110,7 @@ const appLanguageStart = html.indexOf('id="accountLanguageSelect"');
 const appLanguageEnd = html.indexOf('</select>', appLanguageStart);
 const appLanguageMarkup = html.slice(appLanguageStart, appLanguageEnd);
 assert.ok(!/option value="(?:zh|ja|th|vi|ko|es|fr|id|ar)"/.test(appLanguageMarkup), 'Unsupported interface languages must not be selectable yet.');
-requireText('Khmer and English are currently fully supported', 'Honest supported-language notice');
+requireText('Khmer and English are the available interface languages', 'Honest supported-language notice');
 
 // Download exports must add metadata to copies while preserving the original audio path.
 requireText('function songExportMetadata(song)', 'Shared audio export metadata');
@@ -126,3 +126,10 @@ requireText('["INAM",metadata.title],["IART",metadata.artist],["IPRD",metadata.a
 requireText('await saveBlob(blob,name+"."+originalExt)', 'Original audio is saved without metadata rewriting');
 requireText('const exportCopy=await taggedMp3Copy(blob,song)', 'MP3 metadata is applied only to the export copy');
 console.log('Language and audio metadata export contract assertions passed.');
+
+requireText('const accountExtraCopy={', 'Extended Khmer and English Account translations');
+requireText('set("#accountQuickMenuTitle",d.accountMenu)', 'Account menu language updates');
+requireText('set("#membershipTitle",d.membershipTitle)', 'Membership section language updates');
+requireText('set("#accountDownloadsCard h3",d.downloads)', 'Download history language updates');
+requireText('set("#songDetailsPanel .song-menu-header h3",d.details)', 'Song Details language updates');
+requireText('set("#songDownloadStudio .song-menu-header h3",d.downloadStudio)', 'Download Studio language updates');
