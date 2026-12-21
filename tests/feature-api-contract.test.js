@@ -172,3 +172,10 @@ requireText('Checkout is not enabled', 'Membership selection must not imply a pu
 console.log('Live Membership plan configuration assertions passed.');
 
 assert.ok(!html.includes('data-plan="monthly"'), 'Sample membership plans must not be hard-coded when no active owner plan exists.');
+
+requireText('Promise.allSettled([', 'Load lyrics independently from optional timing data');
+requireText('detailsResponse.json().catch(()=>({}))', 'Safely parse song details response');
+requireText('timingResponse.json().catch(()=>({}))', 'Handle missing or non-JSON lyric timing response');
+requireText('currentMiniJob.lyrics=details.song.lyrics||"";', 'Populate Full Player from saved song metadata');
+requireText('Lyrics are loaded, but no saved timing is available yet.', 'Keep original lyrics visible when synchronization is missing');
+console.log('Full Player lyrics loading resilience assertions passed.');

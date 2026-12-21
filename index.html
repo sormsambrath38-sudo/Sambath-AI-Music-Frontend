@@ -8513,38 +8513,50 @@ async function loadFullPlayerLyricsData(){
  try{
   const {data:{session},error}=await supabaseClient.auth.getSession();
   if(error)throw error;
-  if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+  if(!session)throw new Error(getAppLanguage()==="en"?"Please sign in again.":"សូម Login ម្ដងទៀត។");
   const headers={Authorization:"Bearer "+session.access_token};
-  const [detailsResponse,timingResponse]=await Promise.all([
+  const [detailsResult,timingResult]=await Promise.allSettled([
    fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/details`,{headers}),
    fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/lyrics-timing`,{headers})
   ]);
-  const details=await detailsResponse.json();
-  const timing=await timingResponse.json();
   if(String(currentMiniJob?.task_id)!==taskId || fullPlayerLyricsLoadTask!==taskId)return;
-  if(detailsResponse.ok && details.ok && details.song){
-   currentMiniJob.lyrics=details.song.lyrics||"";
-   renderFullPlayerLyrics(currentMiniJob.lyrics);
-  }else{
+  if(detailsResult.status!=="fulfilled")throw detailsResult.reason;
+  const detailsResponse=detailsResult.value;
+  const details=await detailsResponse.json().catch(()=>({}));
+  if(!detailsResponse.ok || !details.ok || !details.song){
    renderFullPlayerLyrics("");
-   updateFullPlayerSyncStatus("មិនអាចបង្ហាញ Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
+   updateFullPlayerSyncStatus(getAppLanguage()==="en"?"Could not load this song's lyrics. Please try again.":"មិនអាចទាញយក Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
+   return;
   }
-  if(timingResponse.ok && timing.ok && Array.isArray(timing.timings)){
+  currentMiniJob.lyrics=details.song.lyrics||"";
+  currentMiniJob.song_description=details.song.song_description||"";
+  currentMiniJob.current_version_number=details.song.current_version_number||currentMiniJob.current_version_number;
+  renderFullPlayerLyrics(currentMiniJob.lyrics);
+
+  // A timing endpoint failure must never prevent the original lyrics from appearing.
+  let timingResponse=null,timing={};
+  if(timingResult.status==="fulfilled"){
+   timingResponse=timingResult.value;
+   timing=await timingResponse.json().catch(()=>({}));
+  }
+  if(timingResponse?.ok && timing.ok && Array.isArray(timing.timings)){
    fullPlayerLyricTimings=timing.timings.slice().sort((a,b)=>Number(a.line_index)-Number(b.line_index));
    updateAutoLyrics();
    updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
-    ? "Saved synchronization loaded. Lyrics follow the song as it plays."
-    : "No timing saved yet. Use Sync Lyrics to mark each line while listening.");
+    ?(getAppLanguage()==="en"?"Saved synchronization loaded. Lyrics follow the song as it plays.":"បានទាញយកការកំណត់ Sync រួចរាល់។ Lyrics នឹងរត់តាមសំឡេង។")
+    :(getAppLanguage()==="en"?"Lyrics are loaded. Use Sync Lyrics to mark each line while listening.":"បានបង្ហាញ Lyrics ហើយ។ សូមប្រើ Sync Lyrics ដើម្បីសម្គាល់ពេលវេលាបន្ទាត់នីមួយៗ។"));
   }else{
    fullPlayerLyricTimings=[];
-   updateFullPlayerSyncStatus("មុខងាររក្សាទុកពេលវេលា Lyrics មិនទាន់រួចរាល់ទេ។ សូមសាកម្ដងទៀតពេលក្រោយ។");
+   updateAutoLyrics();
+   updateFullPlayerSyncStatus(getAppLanguage()==="en"
+    ?"Lyrics are loaded, but no saved timing is available yet. Use Sync Lyrics to align the lines."
+    :"បានបង្ហាញ Lyrics ហើយ ប៉ុន្តែមិនទាន់មានពេលវេលា Sync ទេ។ សូមប្រើ Sync Lyrics ដើម្បីកំណត់បន្ទាត់។");
   }
  }catch(error){
   console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
-  updateFullPlayerSyncStatus("មិនអាចបង្ហាញការកំណត់ Lyrics បានទេ។ សូមសាកល្បងម្ដងទៀត។");
+  updateFullPlayerSyncStatus(getAppLanguage()==="en"?"Could not load lyric information. You can still listen to the song.":"មិនអាចទាញយកព័ត៌មាន Lyrics បានទេ។ បងនៅតែអាចស្ដាប់ចម្រៀងបាន។");
  }
 }
-
 document.getElementById("fullPlayerSyncStart")?.addEventListener("click",async()=>{
  if(!currentMiniJob?.task_id || !fullPlayerLyricLines.length){alert("សូមបើកបទដែលមាន Lyrics ជាមុនសិន។");return;}
  if(fullPlayerLyricTimings.length && !confirm("ចាប់ផ្ដើម Sync ថ្មីនឹងជំនួសពេលវេលាចាស់។ បន្តទេ?"))return;
