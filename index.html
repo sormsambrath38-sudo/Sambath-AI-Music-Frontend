@@ -50,6 +50,23 @@ label{display:block;color:#ded9e4;font-size:14px;margin-bottom:7px} input,textar
 .account-quick-item small{font-size:11px;line-height:1.4;color:#b9ad98;overflow-wrap:anywhere}
 .account-quick-item:focus-visible{outline:2px solid #d6b879;outline-offset:3px}
 @media(max-width:420px){.account-quick-grid{grid-template-columns:1fr}.account-quick-item{padding:11px}}
+/* Premium account settings menu and local download history */
+.account-settings-menu{display:grid;gap:0;margin:14px 0 18px;border:1px solid rgba(214,184,121,.24);border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#17130f,#0d0b09)}
+.account-settings-row{width:100%;min-height:68px;display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:10px;padding:10px 14px;border:0;border-bottom:1px solid rgba(214,184,121,.16);background:transparent;color:#f4ead8;text-align:left}
+.account-settings-row:last-child{border-bottom:0}
+.account-settings-row:active{background:rgba(214,184,121,.1)}
+.settings-row-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#292116;color:#e6c88f;font-size:19px}
+.account-settings-row strong,.account-settings-row small{display:block}
+.account-settings-row strong{font-size:14px;font-weight:700}
+.account-settings-row small{margin-top:3px;color:#a99d8a;font-size:11px;line-height:1.35}
+.settings-row-arrow{color:#d6b879;font-size:25px;text-align:right}
+.account-download-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(214,184,121,.14)}
+.account-download-entry:last-child{border-bottom:0}
+.account-download-entry strong,.account-download-entry small{display:block;overflow-wrap:anywhere}
+.account-download-entry strong{font-size:13px}
+.account-download-entry small{margin-top:3px;color:#a99d8a;font-size:10px}
+.account-download-badge{flex:0 0 auto;padding:5px 8px;border:1px solid rgba(214,184,121,.3);border-radius:8px;color:#e4c78e;font-size:10px;font-weight:800}
+.account-settings-focus{outline:1px solid rgba(214,184,121,.75);outline-offset:3px}
 /* Account settings layout: compact cards, readable on small screens. */
 .account-settings-heading{margin-top:22px;padding:0 2px}
 .account-settings-heading h3{margin:0;color:#e6ce9d;font-size:19px}
@@ -2167,6 +2184,17 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
       <h3>⚙️ Account Settings · ការកំណត់គណនី</h3>
       <p class="note">គ្រប់គ្រងព័ត៌មាន និងសុវត្ថិភាពគណនីរបស់អ្នកនៅទីនេះ។</p>
     </div>
+    <div class="account-settings-menu" aria-label="Account settings menu">
+      <button type="button" class="account-settings-row" data-settings-target="accountInformationCard"><span class="settings-row-icon">✎</span><span><strong>Edit Profile & Account</strong><small>ព័ត៌មានគណនី និង Profile</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="membershipTitle"><span class="settings-row-icon">♫</span><span><strong>My Subscription</strong><small>គម្រោងសមាជិកភាព និងស្ថានភាព</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountCreditWalletTitle"><span class="settings-row-icon">◉</span><span><strong>My Credits</strong><small>Credit Wallet និងសមតុល្យ</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountDownloadsCard"><span class="settings-row-icon">↓</span><span><strong>My Downloads</strong><small>ប្រវត្តិឯកសារដែលបានទាញយកលើឧបករណ៍នេះ</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountSecurityCard"><span class="settings-row-icon">◐</span><span><strong>Appearance & Security</strong><small>ពាក្យសម្ងាត់ និងសុវត្ថិភាព Login</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountLanguageCard"><span class="settings-row-icon">◎</span><span><strong>Language</strong><small>ភាសាកម្មវិធី</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountPrivacyCard"><span class="settings-row-icon">▣</span><span><strong>Privacy</strong><small>ព័ត៌មានឯកជន និងការគ្រប់គ្រង Profile</small></span><span class="settings-row-arrow">›</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountSupportCard"><span class="settings-row-icon">⚑</span><span><strong>Report a Problem</strong><small>រាយការណ៍បញ្ហាកម្មវិធី</small></span><span class="settings-row-arrow">↗</span></button>
+      <button type="button" class="account-settings-row" data-settings-target="accountSupportCard"><span class="settings-row-icon">☎</span><span><strong>Support</strong><small>ជំនួយ និងការណែនាំ</small></span><span class="settings-row-arrow">↗</span></button>
+    </div>
     <div class="cards account-settings-grid" style="margin-top:16px">
     <div class="card" id="accountInformationCard">
       <h3>👤 Account Information · ព័ត៌មានគណនី</h3>
@@ -2176,6 +2204,17 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
     </div>
     <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
 <div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文（简体）</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ar">🇸🇦 العربية</option></select><p id="accountLanguageStatus" class="note">Auto detect uses your device language. Some sections may currently fall back to English while translations are being completed.</p></div>
+<div class="card" id="accountDownloadsCard">
+      <h3>↓ My Downloads · ប្រវត្តិទាញយក</h3>
+      <p class="note">បញ្ជីនេះរក្សាទុកតែឈ្មោះបទ ទម្រង់ និងពេលវេលាទាញយកនៅលើ Browser របស់ឧបករណ៍នេះ។ វាមិនមែនជាបញ្ជីឯកសារទាំងអស់ក្នុងទូរស័ព្ទទេ។</p>
+      <div id="accountDownloadsList" class="account-downloads-list" aria-live="polite"><p class="note">មិនទាន់មានប្រវត្តិទាញយកនៅលើឧបករណ៍នេះទេ។</p></div>
+      <button type="button" class="small" id="accountDownloadsClear">Clear Download History</button>
+    </div>
+    <div class="card" id="accountSupportCard">
+      <h3>⚑ Help & Support · ជំនួយ</h3>
+      <p class="note">ប្រសិនបើអ្នកជួបបញ្ហា សូមកត់ត្រាចំណងជើងបទ និងជំហានដែលបង្កបញ្ហា រួចផ្ញើមកកាន់ Owner តាម Channel Support ផ្លូវការរបស់ SAMBATH AI MUSIC។</p>
+      <p class="note">Support contact integration · Coming soon. មិនទាន់មាន Ticket API ឬអាសយដ្ឋាន Support ផ្លូវការភ្ជាប់ទេ។</p>
+    </div>
 <div class="card" id="accountPrivacyCard"><h3>🛡️ Privacy</h3><p id="accountPrivacyHelp" class="note"></p><p id="accountPrivacyLimit" class="note"></p></div>  
     </div>
   </div>
@@ -3207,6 +3246,8 @@ async function refreshAuthState() {
     setAuthMessage("សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។");  
     return;  
   }  
+  window.__sambathAccountId=session.user.id;
+  renderAccountDownloadHistory();
   document.getElementById("authForms").style.display = "none";
   const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=false;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}
   const settingsEmail=document.getElementById("accountSettingsEmail");if(settingsEmail)settingsEmail.textContent=session.user.email||"—";
@@ -3756,6 +3797,51 @@ function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
  status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
 }
+// Account settings navigation and device-local download history.
+function getAccountDownloadStorageKey(){
+ try{return "sambath_download_history_v1_"+(window.__sambathAccountId||"guest");}catch(_){return "sambath_download_history_v1_guest";}
+}
+function renderAccountDownloadHistory(){
+ const list=document.getElementById("accountDownloadsList");if(!list)return;
+ let items=[];try{items=JSON.parse(localStorage.getItem(getAccountDownloadStorageKey())||"[]");}catch(_){}
+ if(!Array.isArray(items)||!items.length){list.innerHTML='<p class="note">មិនទាន់មានប្រវត្តិទាញយកនៅលើឧបករណ៍នេះទេ។</p>';return;}
+ list.replaceChildren();
+ items.slice(0,30).forEach(item=>{
+  const row=document.createElement("div");row.className="account-download-entry";
+  const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small"),badge=document.createElement("span");
+  name.textContent=item.title||"Untitled Song";
+  meta.textContent=(item.date?new Date(item.date).toLocaleString():"")+(item.filename?" · "+item.filename:"");
+  badge.className="account-download-badge";badge.textContent=String(item.format||"ORIGINAL").toUpperCase();
+  info.append(name,meta);row.append(info,badge);list.appendChild(row);
+ });
+}
+async function recordAccountDownload(song,format,filename){
+ try{
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(session?.user?.id)window.__sambathAccountId=session.user.id;
+  const key=getAccountDownloadStorageKey();let items=[];
+  try{items=JSON.parse(localStorage.getItem(key)||"[]");}catch(_){}
+  if(!Array.isArray(items))items=[];
+  items.unshift({title:String(song?.title||"Untitled Song").slice(0,120),format:String(format||"original"),filename:String(filename||"").slice(0,160),date:new Date().toISOString()});
+  localStorage.setItem(key,JSON.stringify(items.slice(0,30)));
+  renderAccountDownloadHistory();
+ }catch(error){console.warn("[ACCOUNT DOWNLOAD HISTORY]",error);}
+}
+document.querySelectorAll("[data-settings-target]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const target=document.getElementById(button.dataset.settingsTarget);
+  if(!target)return;
+  if(target.id==="accountDownloadsCard")renderAccountDownloadHistory();
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  target.classList.add("account-settings-focus");
+  setTimeout(()=>target.classList.remove("account-settings-focus"),1100);
+ });
+});
+document.getElementById("accountDownloadsClear")?.addEventListener("click",()=>{
+ if(!confirm("Clear the download history saved on this device?"))return;
+ try{localStorage.removeItem(getAccountDownloadStorageKey());}catch(_){}
+ renderAccountDownloadHistory();
+});
 function accountJumpTo(targetId) {
   const target = document.getElementById(targetId);
   const status = document.getElementById("accountQuickMenuStatus");
@@ -6537,6 +6623,7 @@ document.getElementById("songMetadataEditorCancel")
   const url=URL.createObjectURL(blob),link=document.createElement("a");
   link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  recordAccountDownload(selectedSong||sambathSelectedSong||currentMiniJob,selectedFormat,filename);
  }
  startButton.addEventListener("click",async()=>{
   const song=selectedSong||sambathSelectedSong||currentMiniJob;
