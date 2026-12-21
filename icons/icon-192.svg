@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512" role="img" aria-label="SAMBATH AI MUSIC">
   <rect width="512" height="512" rx="112" fill="#080807"/>
   <rect x="10" y="10" width="492" height="492" rx="105" fill="none" stroke="#8f7447" stroke-width="5"/>
   <path fill="#d8bd7e" d="M226 70h70v194c19-13 43-20 66-15 29 6 48 27 48 54 0 36-31 66-72 66-42 0-72-27-72-63V146l-40 12v113c18-11 39-15 59-11 31 6 51 28 51 56 0 37-32 68-74 68-43 0-74-28-74-65V92l38-22z"/>
