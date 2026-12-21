@@ -44,3 +44,5 @@ jobs:
 
       - name: Smoke-test navigation targets
         run: node tests/frontend-navigation-smoke.test.js
+      - name: Contract-test feature controls and API wiring
+        run: node tests/feature-api-contract.test.js
