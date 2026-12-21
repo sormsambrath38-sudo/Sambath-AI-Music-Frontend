@@ -68,3 +68,8 @@ assert.ok(!html.includes('HeartMuLa · Khmer Lyrics Music'), 'Provider name must
 assert.ok(!html.includes('Could not verify HeartMuLa right now'), 'Technical provider verification errors must not be user-visible.');
 assert.ok(!html.includes('musicProviderHint'), 'Provider readiness diagnostics must not be rendered.');
 assert.ok(!html.includes('Lyric sync storage is not ready yet. The backend migration must be applied first.'), 'Backend migration details must not be user-visible.');
+
+assert.ok(!html.includes('HeartMuLa confirms acceptance'), 'Provider name must not appear in user-facing generation messages.');
+assert.ok(!html.includes('HeartMuLa បញ្ជាក់ថាបានទទួលសំណើ'), 'Provider name must not appear in Khmer generation messages.');
+assert.ok(!html.includes('AI Music Model ដែលបានជ្រើស'), 'Internal model implementation details must not appear in user guidance.');
+assert.ok(!html.includes('API route /api/v1/assistant មិនត្រូវបានរកឃើញ'), 'Backend route diagnostics must not appear in assistant messages.');
