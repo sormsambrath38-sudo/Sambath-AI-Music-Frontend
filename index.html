@@ -3437,6 +3437,22 @@ function setAuthMessage(message, kind="") {
   el.textContent = message;  
   el.className = "note " + (kind === "error" ? "auth-error" : kind === "ok" ? "auth-ok" : "");  
 }  
+function clearSignedOutProfileFields() {
+  const display=document.getElementById("accountDisplayName");if(display)display.textContent="SAMBATH AI MUSIC MEMBER";
+  const bio=document.getElementById("accountProfileBio");if(bio)bio.textContent="Your Story. Your Emotion. Your Music.";
+  ["accountNameInput","accountBioInput","accountBirthdayInput","authEmail","authPassword"].forEach(id=>{
+    const field=document.getElementById(id);if(field)field.value="";
+  });
+  const birthdayVisible=document.getElementById("accountBirthdayVisible");if(birthdayVisible)birthdayVisible.checked=false;
+  const birthdayDisplay=document.getElementById("accountBirthdayDisplay");if(birthdayDisplay){birthdayDisplay.hidden=true;birthdayDisplay.textContent="";}
+  ["accountAvatarImage","accountCoverImage"].forEach(id=>{
+    const img=document.getElementById(id);if(img)img.removeAttribute("src");
+  });
+  ["accountAvatar","accountCover"].forEach(id=>document.getElementById(id)?.classList.remove("has-image"));
+  const profileEditor=document.getElementById("accountProfileEditor");if(profileEditor)profileEditor.hidden=true;
+  ["accountAvatarFile","accountCoverFile"].forEach(id=>{const field=document.getElementById(id);if(field)field.value="";});
+  const profileEmail=document.getElementById("accountProfileEmail");if(profileEmail){profileEmail.textContent="";profileEmail.hidden=true;}
+}
 function showSignedOut() {
   const previousUserId = window.__sambathAccountId || null;
   // Stop private playback and remove the old account's on-screen data.
@@ -3444,7 +3460,6 @@ function showSignedOut() {
     if (typeof miniAudio !== "undefined") {
       miniAudio.pause();
       miniAudio.removeAttribute("src");
-      miniAudio.load();
     }
     if (typeof miniAudioObjectUrl !== "undefined" && miniAudioObjectUrl) {
       URL.revokeObjectURL(miniAudioObjectUrl);
@@ -3494,21 +3509,7 @@ function showSignedOut() {
   const authStatus=document.getElementById("authStatus");if(authStatus)authStatus.hidden=false;
   const logoutArea=document.getElementById("accountLogoutArea");if(logoutArea)logoutArea.hidden=true;
 
-  const display=document.getElementById("accountDisplayName");if(display)display.textContent="SAMBATH AI MUSIC MEMBER";
-  const bio=document.getElementById("accountProfileBio");if(bio)bio.textContent="Your Story. Your Emotion. Your Music.";
-  ["accountNameInput","accountBioInput","accountBirthdayInput","authEmail","authPassword"].forEach(id=>{
-    const field=document.getElementById(id);if(field)field.value="";
-  });
-  const birthdayVisible=document.getElementById("accountBirthdayVisible");if(birthdayVisible)birthdayVisible.checked=false;
-  const birthdayDisplay=document.getElementById("accountBirthdayDisplay");if(birthdayDisplay){birthdayDisplay.hidden=true;birthdayDisplay.textContent="";}
-  ["accountAvatarImage","accountCoverImage"].forEach(id=>{
-    const img=document.getElementById(id);if(img)img.removeAttribute("src");
-  });
-  ["accountAvatar","accountCover"].forEach(id=>document.getElementById(id)?.classList.remove("has-image"));
-  const profileEditor=document.getElementById("accountProfileEditor");if(profileEditor)profileEditor.hidden=true;
-  const avatarInput=document.getElementById("accountAvatarFile");if(avatarInput)avatarInput.value="";
-  const coverInput=document.getElementById("accountCoverFile");if(coverInput)coverInput.value="";
-  const profileEmail=document.getElementById("accountProfileEmail");if(profileEmail){profileEmail.textContent="";profileEmail.hidden=true;}
+  clearSignedOutProfileFields();
   const songs=document.getElementById("songsList");if(songs)songs.innerHTML='<div class="empty">សូម Login ដើម្បីចូលមើលបណ្ណាល័យចម្រៀងរបស់អ្នក។</div>';
   const songsStatus=document.getElementById("songsStatus");if(songsStatus)songsStatus.textContent="សូម Login ដើម្បីចូលមើល My Songs។";
   const downloads=document.getElementById("accountDownloadsList");if(downloads)downloads.innerHTML='<p class="note">សូម Login ដើម្បីមើលប្រវត្តិទាញយក។</p>';
