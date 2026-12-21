@@ -102,3 +102,21 @@ console.log('Membership Center contract tests passed.');
 
 requireText('e.status===404', 'Membership API pending deployment handling');
 requireText('Membership កំពុងរង់ចាំការភ្ជាប់ Backend', 'Clear Membership backend rollout status');
+
+
+// Full Player reliability: menu, guarded playlist navigation, shared audio and event isolation.
+for (const id of ["fullPlayerMore","fullPlayerFavorite","fullPlayerPrevious","fullPlayerNext","songMenu","songMenuClose","miniPlayerFavorite","miniPlayerPlayPause"]) requireId(id);
+requireText('function playNextSong(manual = true)', 'Shared next-track handler');
+requireText('async function playPreviousSong()', 'Shared previous-track handler');
+requireText('event.stopPropagation()', 'Player controls must not bubble into parent tap targets');
+requireText('miniAudio.preload = "auto"', 'Audio preload configuration');
+requireText('sambathTrackSwitchBusy', 'Double-tap track-switch guard');
+requireText('justify-self:center!important', 'Centered Full Player Favorite button');
+requireText('env(safe-area-inset-top,0px)', 'Safe-area aware mobile app header');
+
+// Logout privacy: clear the previous account's UI and device-only personal caches.
+requireText('function showSignedOut()', 'Signed-out UI reset');
+requireText('accountCoverImage', 'Profile cover reset');
+requireText('accountAvatarImage', 'Profile avatar reset');
+requireText('localStorage.removeItem("sambath_ai_music_playback_v1")', 'Playback cache cleanup on logout');
+requireText('window.__sambathAccountId = null', 'Clear current account identity on logout');
