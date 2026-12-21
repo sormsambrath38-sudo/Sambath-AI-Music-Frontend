@@ -3,6 +3,7 @@ package com.sambath.aimusic;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ClipData;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
@@ -22,6 +23,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.URLUtil;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.graphics.Color;
@@ -30,6 +32,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.ComponentActivity;
 import androidx.core.view.WindowCompat;
+import androidx.core.content.FileProvider;
 import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
 
@@ -211,6 +214,48 @@ public final class MainActivity extends ComponentActivity {
                 }
             }
         }
+
+        @JavascriptInterface
+        public boolean shareBase64(String requestedName, String mimeType, String encoded) {
+            if (encoded == null || encoded.length() > 140_000_000) return false;
+            String safeName = requestedName == null ? "SAMBATH-AI-MUSIC-song.mp3" : requestedName;
+            safeName = safeName.replaceAll("[\\\\/:*?\\\"<>|]", "_").trim();
+            if (safeName.isEmpty()) safeName = "SAMBATH-AI-MUSIC-song.mp3";
+            String safeMime = (mimeType == null || mimeType.isEmpty()) ? "audio/mpeg" : mimeType;
+            try {
+                byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                if (bytes.length == 0 || bytes.length > 100 * 1024 * 1024) return false;
+                File directory = new File(getCacheDir(), "shared_songs");
+                if (!directory.exists() && !directory.mkdirs()) return false;
+                File target = new File(directory, safeName);
+                try (FileOutputStream output = new FileOutputStream(target)) {
+                    output.write(bytes);
+                    output.flush();
+                }
+                Uri contentUri = FileProvider.getUriForFile(
+                        MainActivity.this,
+                        getPackageName() + ".fileprovider",
+                        target);
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType(safeMime);
+                shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                shareIntent.putExtra(Intent.EXTRA_TITLE, safeName);
+                shareIntent.setClipData(ClipData.newUri(getContentResolver(), safeName, contentUri));
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(Intent.createChooser(shareIntent, "Share song"));
+                    } catch (ActivityNotFoundException error) {
+                        Toast.makeText(MainActivity.this, "រកមិនឃើញកម្មវិធីសម្រាប់ចែករំលែកទេ។", Toast.LENGTH_LONG).show();
+                    }
+                });
+                return true;
+            } catch (Exception error) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "មិនអាចរៀបចំបទចម្រៀងសម្រាប់ចែករំលែកបានទេ។", Toast.LENGTH_LONG).show());
+                return false;
+            }
+        }
     }
 
     private boolean routeUrl(Uri uri) {
@@ -239,8 +284,11 @@ public final class MainActivity extends ComponentActivity {
             request.setDescription("កំពុងទាញយកឯកសារចម្រៀង...");
             request.setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
-                    "SAMBATH-" + System.currentTimeMillis() + ".mp3");
+            String guessedName = URLUtil.guessFileName(url, disposition, mimeType);
+            if (guessedName == null || guessedName.trim().isEmpty()) guessedName = "SAMBATH-AI-MUSIC-audio";
+            guessedName = guessedName.replaceAll("[\\\\/:*?\\\"<>|]", "_");
+            String safeName = "SAMBATH-" + System.currentTimeMillis() + "-" + guessedName;
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName);
             request.addRequestHeader("User-Agent", userAgent);
             String cookies = CookieManager.getInstance().getCookie(url);
             if (cookies != null) request.addRequestHeader("Cookie", cookies);

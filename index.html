@@ -5555,10 +5555,10 @@ if (fullPlayerFavoriteButton) {
 // SAMBATH AI MUSIC - SONG COVER ARTWORK
 // ==========================================
 
-async function loadCurrentSongArtwork() {
-  if (!currentMiniJob?.task_id || !supabaseClient) return;
+async function loadCurrentSongArtwork(song = currentMiniJob) {
+  if (!song?.task_id || !supabaseClient) return;
 
-  const requestedTaskId = String(currentMiniJob.task_id);
+  const requestedTaskId = String(song.task_id);
 
   try {
     const {
@@ -5586,6 +5586,8 @@ async function loadCurrentSongArtwork() {
       !currentMiniJob ||
       String(currentMiniJob.task_id) !== requestedTaskId
     ) return;
+
+    song.artwork_url = result.artwork_url;
 
     ["miniPlayerArtwork", "fullPlayerArtwork"].forEach(id => {
       const image = document.getElementById(id);
@@ -5616,11 +5618,13 @@ const songArtworkUploadButton =
 
 const songArtworkFileInput =
   document.getElementById("songArtworkFile");
+let songArtworkTarget = null;
 
 if (songArtworkUploadButton && songArtworkFileInput) {
 
   songArtworkUploadButton.addEventListener("click", () => {
-    if (!currentMiniJob?.task_id) {
+    songArtworkTarget = sambathSelectedSong || currentMiniJob;
+    if (!songArtworkTarget?.task_id) {
       alert("សូមជ្រើសបទចម្រៀងមួយជាមុនសិន។");
       return;
     }
@@ -5635,12 +5639,15 @@ if (songArtworkUploadButton && songArtworkFileInput) {
     songArtworkFileInput.value = "";
 
     if (!imageFile) return;
+    const targetSong = songArtworkTarget;
+    songArtworkTarget = null;
+    if (!targetSong?.task_id) { alert("សូមជ្រើសបទចម្រៀងម្ដងទៀត។"); return; }
 
     if (
-      !["image/jpeg", "image/png"].includes(imageFile.type) ||
-      imageFile.size > 4 * 1024 * 1024
+      !["image/jpeg", "image/png", "image/webp"].includes(imageFile.type) ||
+      imageFile.size > 5 * 1024 * 1024
     ) {
-      alert("សូមជ្រើសរូបភាព JPG ឬ PNG ដែលមានទំហំមិនលើស 4 MB។");
+      alert("សូមជ្រើសរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 5 MB។");
       return;
     }
 
@@ -5656,7 +5663,7 @@ if (songArtworkUploadButton && songArtworkFileInput) {
       }
 
       const response = await fetch(
-        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(currentMiniJob.task_id)}/artwork`,
+        `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(targetSong.task_id)}/artwork`,
         {
           method: "PUT",
 
@@ -5677,8 +5684,10 @@ if (songArtworkUploadButton && songArtworkFileInput) {
         );
       }
 
-      await loadCurrentSongArtwork();
-
+      targetSong.artwork_url = result.artwork_url || "";
+      if (currentMiniJob?.task_id && String(currentMiniJob.task_id) === String(targetSong.task_id)) {
+        await loadCurrentSongArtwork(targetSong);
+      }
       alert("បានរក្សាទុក Cover Artwork រួចរាល់។");
 
     } catch (error) {
@@ -6362,6 +6371,24 @@ let preparedShareSongKey = "";
 let preparedShareTitle = "";
 let preparedShareText = "";
 
+async function sharePreparedSongWithAndroid(file) {
+  if (!window.SambathNativeDownload || typeof window.SambathNativeDownload.shareBase64 !== "function") return false;
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not prepare the song for sharing."));
+    reader.readAsDataURL(file);
+  });
+  const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const started = window.SambathNativeDownload.shareBase64(
+    file.name,
+    file.type || "audio/mpeg",
+    base64
+  );
+  if (!started) throw new Error("Android could not open the share menu. Please try again.");
+  return true;
+}
+
 if (songMenuShareButton) {
 
   songMenuShareButton.addEventListener("click", async () => {
@@ -6405,6 +6432,12 @@ if (songMenuShareButton) {
     ) {
 
       try {
+        if (await sharePreparedSongWithAndroid(preparedShareFile)) {
+          preparedShareFile = null;
+          preparedShareSongKey = "";
+          songMenuShareButton.textContent = "↗ Share";
+          return;
+        }
 
         if (
           navigator.share &&
@@ -6528,12 +6561,15 @@ if (songMenuShareButton) {
       preparedShareTitle = title;
       preparedShareText = shareText;
 
-      songMenuShareButton.textContent =
-        "↗ Tap to Share MP3";
-
-      alert(
-        "MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីជ្រើស Telegram។"
-      );
+      if (await sharePreparedSongWithAndroid(audioFile)) {
+        preparedShareFile = null;
+        preparedShareSongKey = "";
+        songMenuShareButton.textContent = "↗ Share";
+        alert("បានបើកកម្មវិធីចែករំលែកហើយ។ សូមជ្រើស Telegram ឬកម្មវិធីដែលអ្នកចង់ប្រើ។");
+      } else {
+        songMenuShareButton.textContent = "↗ Tap to Share MP3";
+        alert("MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីចែករំលែក។");
+      }
 
     } catch (error) {
 
