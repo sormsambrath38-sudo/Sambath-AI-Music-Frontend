@@ -1,4 +1,4 @@
-name: SAMBATH AI MUSIC Android TWA
+name: SAMBATH AI MUSIC Android WebView App
 
 on:
   workflow_dispatch:
@@ -37,6 +37,11 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
+
+      - name: Install Android SDK platform and build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
