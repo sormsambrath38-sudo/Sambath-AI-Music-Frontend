@@ -143,3 +143,7 @@ requireText('image.removeAttribute("src")', 'Remove previous account profile and
 requireText('miniAudio.removeAttribute("src")', 'Stop and clear previous account audio on logout');
 requireText('const liveIndex = currentMiniJob', 'Reconcile playlist index with the currently selected song before next/previous');
 console.log('Player controls and signed-out account isolation assertions passed.');
+
+requireText('id="sambath-android-safe-area-and-player-balance-v1"', 'Android status-bar safe area and centered Full Player favorite');
+requireText('justify-self:center!important', 'Centered Full Player favorite control');
+requireText('min-height:clamp(150px,20dvh,210px)!important', 'Expanded Full Player lyrics panel');
