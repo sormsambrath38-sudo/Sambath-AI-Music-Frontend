@@ -160,7 +160,7 @@ public final class MainActivity extends ComponentActivity {
         public boolean saveBase64(String requestedName, String mimeType, String encoded) {
             if (encoded == null || encoded.length() > 140_000_000) return false;
             String safeName = requestedName == null ? "SAMBATH-AI-MUSIC-audio" : requestedName;
-            safeName = safeName.replaceAll("[^A-Za-z0-9._\\-\\u1780-\\u17FF ]", "_").trim();
+            safeName = safeName.replaceAll("[\\\\/:*?\\\"<>|]", "_").trim();
             if (safeName.isEmpty()) safeName = "SAMBATH-AI-MUSIC-audio";
             String safeMime = (mimeType == null || mimeType.isEmpty()) ? "application/octet-stream" : mimeType;
             OutputStream output = null;
@@ -170,10 +170,10 @@ public final class MainActivity extends ComponentActivity {
                 if (bytes.length == 0 || bytes.length > 100 * 1024 * 1024) return false;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ContentValues values = new ContentValues();
-                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
-                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
-                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SAMBATH AI MUSIC");
-                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.MediaColumns.MIME_TYPE, safeMime);
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SAMBATH AI MUSIC");
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 1);
                     itemUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                     if (itemUri == null) return false;
                     output = getContentResolver().openOutputStream(itemUri);
@@ -183,7 +183,7 @@ public final class MainActivity extends ComponentActivity {
                     output.close();
                     output = null;
                     ContentValues ready = new ContentValues();
-                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    ready.put(MediaStore.MediaColumns.IS_PENDING, 0);
                     getContentResolver().update(itemUri, ready, null, null);
                 } else {
                     File directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
