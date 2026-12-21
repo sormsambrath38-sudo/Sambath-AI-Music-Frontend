@@ -1536,6 +1536,50 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 }
 </style>
 
+
+<style id="sambath-mobile-navigation-final-v2">
+/* One fixed five-tab navigation row on every mobile viewport. */
+#appBottomNavigation.navlinks{
+  position:fixed!important;
+  inset-inline:0!important;
+  inset-block-start:auto!important;
+  inset-block-end:0!important;
+  width:100%!important;
+  max-width:760px!important;
+  margin-inline:auto!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  box-sizing:border-box!important;
+  z-index:2147483000!important;
+  transform:none!important;
+}
+#appBottomNavigation.navlinks>button{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:66px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+}
+#appBottomNavigation .nav-icon,#appBottomNavigation .nav-label{pointer-events:none}
+#appBottomNavigation .nav-label{font-size:clamp(9px,2.8vw,12px)!important;white-space:nowrap!important}
+@media(max-width:720px){
+  #appBottomNavigation.navlinks{left:0!important;right:0!important;max-width:none!important;border-radius:16px 16px 0 0!important}
+  main{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(min-width:721px){
+  #appBottomNavigation.navlinks{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
