@@ -90,7 +90,6 @@ async function main() {
     }
 
     // The bottom dock must remain fixed and stationary while the document scrolls.
-    const dock = page.locator('#appBottomNavigation');
     const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
     assert.equal(dockStyle, 'fixed', 'The mobile navigation dock must be fixed to the viewport.');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
