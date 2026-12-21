@@ -8139,6 +8139,7 @@ async function previewCommunityPost(){
       communityStatus(getAppLanguage()==="en"?"Publishing post…":"កំពុងបង្ហោះ Post…");
       const created=await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:body||"",visibility})});
       postId=created.post.id;
+      pendingCommunityMediaPostId=selectedCommunityMediaFile?postId:null;
       input.value="";
     }
     if(selectedCommunityMediaFile){
@@ -8152,10 +8153,8 @@ async function previewCommunityPost(){
     pendingCommunityMediaPostId=null;
     await loadCommunityFeed();
   }catch(error){
-    if(selectedCommunityMediaFile&&!pendingCommunityMediaPostId){
-      // If the text post was created but media upload failed, the retry path reuses its ID.
-      const match=String(error.message||"");
-      if(match)communityStatus((getAppLanguage()==="en"?"Post was created, but the media upload failed. Tap Publish again to retry. ":"បានបង្កើត Post រួច ប៉ុន្តែ Upload ឯកសារមិនបាន។ ចុចបង្ហោះម្ដងទៀតដើម្បីសាកល្បង។ ")+match,true);
+    if(selectedCommunityMediaFile&&pendingCommunityMediaPostId){
+      communityStatus((getAppLanguage()==="en"?"Post was created, but the media upload failed. Tap Publish again to retry. ":"បានបង្កើត Post រួច ប៉ុន្តែ Upload ឯកសារមិនបាន។ ចុចបង្ហោះម្ដងទៀតដើម្បីសាកល្បង។ ")+error.message,true);
     }else communityStatus(error.message,true);
   }finally{if(button)button.disabled=false;}
 }
