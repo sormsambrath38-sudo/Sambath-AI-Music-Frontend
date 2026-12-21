@@ -1,10 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#211238"/><stop offset="1" stop-color="#07060b"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d98b"/><stop offset="1" stop-color="#b87cff"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2a6"/><stop offset=".38" stop-color="#ffd54b"/><stop offset=".72" stop-color="#c87908"/><stop offset="1" stop-color="#fff0a0"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8cb"/><stop offset="1" stop-color="#d28a14"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="256" r="186" fill="none" stroke="#4a3562" stroke-width="10"/>
-<path d="M290 105v219c0 39-34 68-77 68-37 0-65-21-65-51 0-34 34-60 78-60 15 0 28 3 39 9V151l133-29v179c0 38-34 67-77 67-36 0-64-21-64-51 0-34 34-60 78-60 14 0 26 3 35 8V105z" fill="url(#gold)" transform="translate(0 0) scale(.88) translate(35 32)"/>
-<text x="256" y="450" font-family="Arial,sans-serif" font-size="37" font-weight="800" text-anchor="middle" letter-spacing="4" fill="#fff">SAMBATH</text>
+<rect width="512" height="512" rx="112" fill="#030303"/>
+<rect x="9" y="9" width="494" height="494" rx="104" fill="none" stroke="url(#gold)" stroke-width="7"/>
+<g fill="url(#gold)" opacity=".82">
+ <path d="M95 193h18v10H95zm0 16h18v10H95zm0 16h18v10H95zM122 177h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM149 158h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM176 130h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM203 164h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM230 181h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM282 183h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM309 165h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM336 145h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM363 177h18v10h-18zm0 16h18v10h-18zm0 16h18v10h-18zM390 191h18v10h-18zm0 16h18v10h-18z"/>
+</g>
+<path d="M164 281c-49 22-71 55-56 76 19 27 102 22 191-3 81-23 137-61 126-85-7-15-37-21-76-18" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M222 105h55v141c17-12 37-17 54-12 23 6 37 23 37 45 0 30-25 54-57 54-34 0-57-22-57-52V156l-32 10z" fill="url(#gold)" stroke="#fff1a1" stroke-width="2" filter="url(#glow)"/>
+<ellipse cx="191" cy="277" rx="40" ry="34" transform="rotate(-18 191 277)" fill="url(#gold)" stroke="#fff1a1" stroke-width="2"/>
+<rect x="250" y="302" width="78" height="42" rx="21" fill="#050505" stroke="url(#gold)" stroke-width="5"/>
+<text x="289" y="331" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-style="italic" font-weight="700" fill="url(#gold)">AI</text>
+<text x="256" y="399" text-anchor="middle" font-family="Georgia,serif" font-size="53" font-weight="700" letter-spacing="2" fill="url(#shine)">SAMBATH</text>
+<path d="M102 418h63m182 0h63" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+<text x="256" y="442" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" letter-spacing="10" fill="#fff2c2">AI MUSIC</text>
+<path d="M118 468h70l10-4 7 4 8-10 8 17 10-27 9 37 9-50 10 58 10-45 9 29 8-15 8 6h100" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
