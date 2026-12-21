@@ -1683,6 +1683,33 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
 }
 </style>
 
+<style id="sambath-full-player-viewport-layout-v1">
+#fullPlayer{
+ position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+ width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;
+ min-width:0!important;min-height:0!important;box-sizing:border-box!important;
+ padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))!important;
+ overflow-x:hidden!important;overflow-y:auto!important;display:none;flex-direction:column!important;
+ z-index:2147483600!important;margin:0!important;
+}
+#fullPlayer.active{display:flex!important}
+#fullPlayer>*{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#fullPlayer .full-player-header{flex:0 0 auto}
+#fullPlayer .full-player-song{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"cover" "info" "favorite"!important;justify-items:center!important;width:100%!important;min-width:0!important;flex:0 0 auto}
+#fullPlayer .full-player-cover{width:min(58vw,220px)!important;max-width:100%!important}
+#fullPlayer .full-player-song-info{width:100%!important;min-width:0!important}
+#fullPlayer .full-player-lyrics{width:100%!important;min-width:0!important;flex:1 1 auto;overflow-wrap:anywhere}
+#fullPlayer .full-player-bottom{width:100%!important;min-width:0!important;flex:0 0 auto}
+#fullPlayer .full-player-controls{width:100%!important;min-width:0!important;gap:clamp(2px,2vw,10px)!important}
+#fullPlayer .full-player-controls button{min-width:0!important;flex:1 1 0;padding:4px!important}
+#fullPlayer #fullPlayerPlayPause{flex:0 0 62px!important}
+#fullPlayer #fullPlayerProgress{display:block!important;width:100%!important;max-width:100%!important}
+@media(max-height:720px){
+ #fullPlayer .full-player-cover{width:min(38vw,150px)!important}
+ #fullPlayer .full-player-song{gap:8px!important;margin-bottom:10px!important}
+ #fullPlayer .full-player-lyrics{min-height:70px!important;padding:10px!important}
+}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -4870,8 +4897,13 @@ status.textContent = `បានរកឃើញអ្នកប្រើប្រ�
 // SAMBATH AI MUSIC - FULL PLAYER CONNECTION  
 // ==========================================  
   
-const fullPlayer = document.getElementById("fullPlayer");  
-const miniPlayer = document.getElementById("miniPlayer");  
+const fullPlayer = document.getElementById("fullPlayer");
+const miniPlayer = document.getElementById("miniPlayer");
+
+// Keep Full Player outside constrained/transformed app containers on mobile.
+if (fullPlayer && fullPlayer.parentElement !== document.body) {
+  document.body.appendChild(fullPlayer);
+}  
   
 const fullPlayerCloseButton =  
   document.getElementById("fullPlayerClose");  
