@@ -2762,10 +2762,10 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));  
     targetView.classList.add('active');  
     document.querySelectorAll('.navlinks button').forEach(b=>{const active=b.dataset.view===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});  
-    // Switch tabs without animated document scrolling. Smooth scrolling here
-    // makes the fixed bottom dock appear to dip when users change sections.
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;  
+    // Preserve the current document scroll position when switching tabs.
+    // Resetting scrollTop on every tap can make Android Chrome recompute its
+    // visual viewport and make a fixed bottom dock appear to jump.
+    // Each tab switch only changes the active view and its selected button.  
   
     if (id === 'community' && typeof loadCommunityFeed === 'function') {
       loadCommunityFeed();
