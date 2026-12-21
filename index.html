@@ -8080,28 +8080,99 @@ async function copyCommunityPostLink(post){
 }
 function reportCommunityPost(postId){const post={id:postId,user_id:""};openCommunityReport(post);}
 let communityCurrentUserId=null;
+let selectedCommunityMediaFile=null;
+let selectedCommunityMediaUrl=null;
+let pendingCommunityMediaPostId=null;
+function clearCommunityMediaSelection(){
+  if(selectedCommunityMediaUrl)URL.revokeObjectURL(selectedCommunityMediaUrl);
+  selectedCommunityMediaFile=null;selectedCommunityMediaUrl=null;
+  const input=document.getElementById("cfMediaInput"),preview=document.getElementById("cfMediaPreview");
+  if(input)input.value="";if(preview){preview.replaceChildren();preview.hidden=true;}
+  pendingCommunityMediaPostId=null;
+}
+function showCommunityMediaPreview(file){
+  const preview=document.getElementById("cfMediaPreview");if(!preview)return;
+  if(selectedCommunityMediaUrl)URL.revokeObjectURL(selectedCommunityMediaUrl);
+  selectedCommunityMediaFile=file;selectedCommunityMediaUrl=URL.createObjectURL(file);
+  preview.replaceChildren();preview.hidden=false;
+  const media=file.type.startsWith("video/")?communityNode("video"):communityNode("img");
+  media.src=selectedCommunityMediaUrl;if(media.tagName==="VIDEO"){media.muted=true;media.playsInline=true;}
+  const details=communityNode("span","",file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB");
+  const remove=communityNode("button","","✕");remove.type="button";remove.setAttribute("aria-label","Remove attachment");
+  remove.addEventListener("click",()=>{clearCommunityMediaSelection();communityStatus(getAppLanguage()==="en"?"Attachment removed.":"បានដកឯកសារភ្ជាប់ចេញ។");});
+  preview.append(media,details,remove);
+}
+const communityMediaInput=document.getElementById("cfMediaInput");
+document.getElementById("cfChooseMedia")?.addEventListener("click",()=>communityMediaInput?.click());
+communityMediaInput?.addEventListener("change",()=>{
+  const file=communityMediaInput.files?.[0];if(!file)return;
+  const imageTypes=["image/jpeg","image/png","image/webp"],videoTypes=["video/mp4","video/webm"];
+  const valid=imageTypes.includes(file.type)||videoTypes.includes(file.type);
+  const maxBytes=file.type.startsWith("video/")?20*1024*1024:5*1024*1024;
+  if(!valid||file.size===0||file.size>maxBytes){
+    communityMediaInput.value="";
+    communityStatus(getAppLanguage()==="en"?"Choose JPG, PNG or WEBP (up to 5 MB), or MP4/WEBM video (up to 20 MB).":"សូមជ្រើសរូប JPG, PNG, WEBP (មិនលើស 5 MB) ឬវីដេអូ MP4/WEBM (មិនលើស 20 MB)។",true);
+    return;
+  }
+  showCommunityMediaPreview(file);
+  communityStatus(getAppLanguage()==="en"?"Attachment ready to publish.":"ឯកសារភ្ជាប់រួចរាល់សម្រាប់បង្ហោះ។");
+});
+async function uploadCommunityPostMedia(postId,file){
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(!session?.access_token)throw new Error("Login session expired. Please sign in again.");
+  const response=await fetch(BACKEND_URL+"/api/v1/community/posts/"+encodeURIComponent(postId)+"/media",{
+    method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":file.type},body:file
+  });
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok||data.ok!==true)throw new Error(data.error||"Could not upload this attachment.");
+  return data;
+}
 async function previewCommunityPost(){
-  const input=document.getElementById("cfPostText"),text=input?.value.trim()||"";
+  const input=document.getElementById("cfPostText"),body=input?.value.trim()||"";
   const visibility=document.getElementById("cfVisibility")?.value||"public";
-  if(!text){communityStatus("សូមសរសេរអ្វីមួយមុន Publish / Write a post first.",true);return;}
+  if(!body&&!selectedCommunityMediaFile){communityStatus(getAppLanguage()==="en"?"Write something or attach a photo/video first.":"សូមសរសេរអត្ថបទ ឬភ្ជាប់រូបភាព/វីដេអូជាមុនសិន។",true);return;}
   const button=document.querySelector('#communityFeed button[onclick="previewCommunityPost()"]');
   if(button)button.disabled=true;
-  communityStatus("Publishing… / កំពុងបង្ហោះ…");
   try{
-    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility})});
-    input.value="";communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
+    let postId=pendingCommunityMediaPostId;
+    if(!postId){
+      communityStatus(getAppLanguage()==="en"?"Publishing post…":"កំពុងបង្ហោះ Post…");
+      const created=await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:body||"",visibility})});
+      postId=created.post.id;
+      input.value="";
+    }
+    if(selectedCommunityMediaFile){
+      communityStatus(getAppLanguage()==="en"?"Uploading your attachment…":"កំពុង Upload រូបភាព/វីដេអូ…");
+      await uploadCommunityPostMedia(postId,selectedCommunityMediaFile);
+      clearCommunityMediaSelection();
+      communityStatus(getAppLanguage()==="en"?"Post published with media successfully.":"បានបង្ហោះ Post និងឯកសារភ្ជាប់ជោគជ័យ។");
+    }else{
+      communityStatus(getAppLanguage()==="en"?"Post published successfully.":"បានបង្ហោះ Post ជោគជ័យ។");
+    }
+    pendingCommunityMediaPostId=null;
     await loadCommunityFeed();
-  }catch(error){communityStatus(error.message,true);}
-  finally{if(button)button.disabled=false;}
+  }catch(error){
+    if(selectedCommunityMediaFile&&!pendingCommunityMediaPostId){
+      // If the text post was created but media upload failed, the retry path reuses its ID.
+      const match=String(error.message||"");
+      if(match)communityStatus((getAppLanguage()==="en"?"Post was created, but the media upload failed. Tap Publish again to retry. ":"បានបង្កើត Post រួច ប៉ុន្តែ Upload ឯកសារមិនបាន។ ចុចបង្ហោះម្ដងទៀតដើម្បីសាកល្បង។ ")+match,true);
+    }else communityStatus(error.message,true);
+  }finally{if(button)button.disabled=false;}
 }
-function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus("Choose your song in My Songs. Song attachment selection is coming next.");}
-function communityPhotoNotice(){communityStatus("Photo/video upload is not enabled yet. Text posts and song references are supported first. / ការបង្ហោះរូបភាព និងវីដេអូមិនទាន់បើកទេ។",true);}
+function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus(getAppLanguage()==="en"?"Choose a song in My Songs to share it here.":"សូមជ្រើសបទចម្រៀងក្នុង My Songs ដើម្បីចែករំលែកនៅទីនេះ។");}
 async function initCommunityFeed(){
   if(!supabaseClient)return;
   try{const {data:{session}}=await supabaseClient.auth.getSession();communityCurrentUserId=session?.user?.id||null;if(session)await loadCommunityFeed();}
   catch(error){communityStatus(error.message,true);}
 }
 if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,session)=>{communityCurrentUserId=session?.user?.id||null;if(session)setTimeout(loadCommunityFeed,0);});
+document.getElementById("cfSheetCancel")?.addEventListener("click",()=>closeCommunitySheet("cfActionSheet"));
+document.getElementById("cfEditCancel")?.addEventListener("click",()=>closeCommunitySheet("cfEditDialog"));
+document.getElementById("cfEditSave")?.addEventListener("click",saveCommunityEdit);
+document.getElementById("cfReportCancel")?.addEventListener("click",()=>closeCommunitySheet("cfReportDialog"));
+document.getElementById("cfReportSubmit")?.addEventListener("click",submitCommunityReport);
+["cfActionSheet","cfEditDialog","cfReportDialog"].forEach(id=>document.getElementById(id)?.addEventListener("click",event=>{if(event.target.id===id)closeCommunitySheet(id);}));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")["cfActionSheet","cfEditDialog","cfReportDialog"].forEach(closeCommunitySheet);});
 
 document.addEventListener("DOMContentLoaded", applyAppLanguage);
 applyAppLanguage();
