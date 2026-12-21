@@ -3516,10 +3516,11 @@ async function loadAccountMembership(session){
   if(nt)nt.textContent=x.cancel_at_period_end?"គម្រោងនឹងបញ្ចប់នៅចុងរយៈពេលបច្ចុប្បន្ន។":"ព័ត៌មានសមាជិកភាពត្រូវបានផ្ទៀងផ្ទាត់ពីគណនីរបស់អ្នក។";
  }catch(e){
   sambathMembershipState={loaded:false,membership:null,history:[],error:e.code||e.message};
-  if(n)n.textContent=e.code==="MEMBERSHIP_MIGRATION_REQUIRED"?"Membership កំពុងរង់ចាំការរៀបចំ":"មិនអាចទាញយកស្ថានភាព Membership បានទេ";
+  const pending=e.code==="MEMBERSHIP_MIGRATION_REQUIRED"||e.status===404;
+  if(n)n.textContent=pending?"Membership កំពុងរង់ចាំការភ្ជាប់ Backend":"មិនអាចទាញយកស្ថានភាព Membership បានទេ";
   if(mta)mta.textContent="សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";
   if(st)st.textContent="—";if(pn)pn.textContent="—";if(ed)ed.textContent="—";
-  if(nt)nt.textContent=e.status===503?"Backend មិនទាន់មានទិន្នន័យ Membership ទេ។":"មិនអាចផ្ទៀងផ្ទាត់ Membership បានទេ។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។";
+  if(nt)nt.textContent=pending?"មុខងារ Membership កំពុងរង់ចាំការដាក់ Backend Version ថ្មី។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។":"មិនអាចផ្ទៀងផ្ទាត់ Membership បានទេ។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។";
  }
 }
 (function initMembershipCenter(){
@@ -3538,9 +3539,10 @@ async function loadAccountMembership(session){
 async function refreshAuthState() {  
   if (!supabaseClient) {  
     setAuthMessage("មិនទាន់ភ្ជាប់ Supabase Key ទេ។ ត្រូវបញ្ចូល Publishable Key មុនពេលសាក Login/Register។");  
-    showSignedOut();  
-    return;  
-  }  
+    showSignedOut();
+    renderMembershipSignedOut();
+    return;
+  }
   const { data: { session }, error } = await supabaseClient.auth.getSession();  
   if (error) {  
     setAuthMessage("មិនអាចពិនិត្យ Login Session បានទេ: " + error.message, "error");  
