@@ -3407,7 +3407,7 @@ function clearSignedOutAccountAndPlayerState() {
   [["accountAvatarImage","accountAvatar"],["accountCoverImage","accountCover"]].forEach(([imageId,wrapId]) => {
     const image = document.getElementById(imageId);
     const wrap = document.getElementById(wrapId);
-    if (image) { image.removeAttribute("src"); image.hidden = true; }
+    if (image) { image.removeAttribute("src"); image.hidden = false; }
     if (wrap) wrap.classList.remove("has-image");
   });
   const miniArtwork = document.getElementById("miniPlayerArtwork");
