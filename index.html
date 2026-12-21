@@ -3639,9 +3639,14 @@ function accountJumpTo(targetId) {
     if (status) status.textContent = "ផ្នែកនេះមិនទាន់មាននៅក្នុង Version បច្ចុប្បន្នទេ។";
     return;
   }
+  const settingsPanel = target.closest("#accountSettingsPanel");
+  if (settingsPanel && settingsPanel.hidden) {
+    const settingsToggle = document.getElementById("toggleAccountSettings");
+    if (settingsToggle && !settingsToggle.disabled) settingsToggle.click();
+  }
   if (targetId === "accountProfileEditor" && target.hidden) {
-    const toggle = document.getElementById("toggleProfileEditor");
-    if (toggle) toggle.click();
+    const profileToggle = document.getElementById("toggleProfileEditor");
+    if (profileToggle) profileToggle.click();
   }
   target.scrollIntoView({behavior:"smooth",block:"center"});
   if (status) status.textContent = "បានបើកផ្នែក " + (target.getAttribute("aria-label") || targetId) + "។";
