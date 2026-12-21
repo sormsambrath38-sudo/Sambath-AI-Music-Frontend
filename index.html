@@ -2465,7 +2465,7 @@ body.sambath-full-player-open #appBottomNavigation{display:none!important}
       <p class="note">Email ជាអត្តសញ្ញាណ Login របស់អ្នក។ កុំចែករំលែក Password ឬលេខកូដផ្ទៀងផ្ទាត់ជាមួយអ្នកដទៃ។</p>
     </div>
     <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
-<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文（简体）</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ar">🇸🇦 العربية</option></select><p id="accountLanguageStatus" class="note">Auto detect uses your device language. Some sections may currently fall back to English while translations are being completed.</p></div>
+<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option></select><p id="accountLanguageStatus" class="note">ភាសាខ្មែរ និង English ជាភាសាដែលបានបកប្រែពេញលេញនៅពេលនេះ។ ភាសាផ្សេងៗនឹងបន្ថែមក្រោយពេលបកប្រែគ្រប់ផ្នែក។ / Khmer and English are currently fully supported. More languages will be added after all sections are translated.</p></div>
 <div class="card" id="accountDownloadsCard">
       <h3>↓ My Downloads · ប្រវត្តិទាញយក</h3>
       <p class="note">បញ្ជីនេះរក្សាទុកតែឈ្មោះបទ ទម្រង់ និងពេលវេលាទាញយកនៅលើ Browser របស់ឧបករណ៍នេះ។ វាមិនមែនជាបញ្ជីឯកសារទាំងអស់ក្នុងទូរស័ព្ទទេ។</p>
@@ -3280,7 +3280,7 @@ document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
 
 // One app-wide language controller. App language is separate from singing language.
 const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
-const SUPPORTED_APP_LANGUAGES = ["km","en","zh","ja","th","vi","ko","es","fr","id","ar"];
+const SUPPORTED_APP_LANGUAGES = ["km","en"];
 function detectAppLanguage(){
  const locales=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||"en"];
  for(const locale of locales){
@@ -3291,7 +3291,10 @@ function detectAppLanguage(){
 }
 function getAppLanguage(){
  const saved=localStorage.getItem(APP_LANGUAGE_KEY);
- return saved==="auto"||!saved?detectAppLanguage():(SUPPORTED_APP_LANGUAGES.includes(saved)?saved:"en");
+ if(saved==="auto"||!saved)return detectAppLanguage();
+ if(SUPPORTED_APP_LANGUAGES.includes(saved))return saved;
+ localStorage.setItem(APP_LANGUAGE_KEY,"en");
+ return "en";
 }
 function setAppLanguage(language){
  if(language!=="auto"&&!SUPPORTED_APP_LANGUAGES.includes(language))return;
@@ -6919,7 +6922,19 @@ document.getElementById("songMetadataEditorCancel")
     :"ទាញយកឯកសារដើមដោយមិនបម្លែង ឬកែប្រែ។";
  }));
  shareButton?.addEventListener("click",()=>{hide();document.getElementById("songMenuShare")?.click();});
- function encodeWav(buffer){
+ function songExportMetadata(song){
+  const created=song?.created_at||song?.createdAt||song?.updated_at||null;
+  const date=created?new Date(created):null;
+  return {
+   title:String(song?.title||"Untitled Song"),
+   artist:"SAMBATH AI MUSIC",
+   album:"SAMBATH AI MUSIC",
+   genre:"Emotional Khmer Music",
+   year:date&&Number.isFinite(date.getTime())?String(date.getFullYear()):String(new Date().getFullYear()),
+   track:"1"
+  };
+ }
+ function encodeWav(buffer,metadata={}){
   const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length,bytes=44+frames*channels*2;
   const view=new DataView(new ArrayBuffer(bytes));
   const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
@@ -6932,7 +6947,77 @@ document.getElementById("songMetadataEditorCancel")
    const sample=Math.max(-1,Math.min(1,data[channel][frame]));
    view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;
   }
-  return new Blob([view],{type:"audio/wav"});
+  const audio=new Uint8Array(view.buffer);
+  const encoder=new TextEncoder();
+  const infoFields=[["INAM",metadata.title],["IART",metadata.artist],["IPRD",metadata.album],["IGNR",metadata.genre],["ICRD",metadata.year],["ISFT","SAMBATH AI MUSIC"]];
+  const chunks=[];
+  for(const [id,value] of infoFields){
+   if(!value)continue;
+   const valueBytes=encoder.encode(String(value)+"\0");
+   const chunk=new Uint8Array(8+valueBytes.length+(valueBytes.length%2));
+   for(let i=0;i<4;i++)chunk[i]=id.charCodeAt(i);
+   new DataView(chunk.buffer).setUint32(4,valueBytes.length,true);
+   chunk.set(valueBytes,8);chunks.push(chunk);
+  }
+  const infoLength=4+chunks.reduce((sum,chunk)=>sum+chunk.length,0);
+  const info=new Uint8Array(infoLength);info.set(encoder.encode("INFO"),0);
+  let pos=4;for(const chunk of chunks){info.set(chunk,pos);pos+=chunk.length;}
+  const list=new Uint8Array(8+info.length+(info.length%2));
+  list.set(encoder.encode("LIST"),0);new DataView(list.buffer).setUint32(4,info.length,true);list.set(info,8);
+  const result=new Uint8Array(audio.length+list.length);result.set(audio);result.set(list,audio.length);
+  new DataView(result.buffer).setUint32(4,result.length-8,true);
+  return new Blob([result],{type:"audio/wav"});
+ }
+ function id3Frame(id,payload){
+  const frame=new Uint8Array(10+payload.length);
+  frame.set(new TextEncoder().encode(id),0);
+  new DataView(frame.buffer).setUint32(4,payload.length,false);
+  frame.set(payload,10);return frame;
+ }
+ function id3TextFrame(id,value){
+  const text=String(value||"");
+  const payload=new Uint8Array(3+text.length*2);
+  payload[0]=1;payload[1]=0xff;payload[2]=0xfe;
+  for(let i=0;i<text.length;i++){const code=text.charCodeAt(i);payload[3+i*2]=code&255;payload[4+i*2]=code>>8;}
+  return id3Frame(id,payload);
+ }
+ function synchsafeSize(size){
+  return new Uint8Array([(size>>21)&0x7f,(size>>14)&0x7f,(size>>7)&0x7f,size&0x7f]);
+ }
+ async function taggedMp3Copy(blob,song){
+  const metadata=songExportMetadata(song),audio=new Uint8Array(await blob.arrayBuffer());
+  let start=0,end=audio.length;
+  if(audio.length>=10&&audio[0]===0x49&&audio[1]===0x44&&audio[2]===0x33){
+   const tagSize=((audio[6]&0x7f)<<21)|((audio[7]&0x7f)<<14)|((audio[8]&0x7f)<<7)|(audio[9]&0x7f);
+   start=Math.min(audio.length,10+tagSize+((audio[5]&0x10)?10:0));
+  }
+  if(end-start>=128&&audio[end-128]===0x54&&audio[end-127]===0x41&&audio[end-126]===0x47)end-=128;
+  const frames=[
+   id3TextFrame("TIT2",metadata.title),id3TextFrame("TPE1",metadata.artist),
+   id3TextFrame("TALB",metadata.album),id3TextFrame("TCON",metadata.genre),
+   id3TextFrame("TRCK",metadata.track),id3TextFrame("TYER",metadata.year)
+  ];
+  let artworkUrl=[song?.artwork_url,song?.cover_url,song?.album_art_url,song?.image_url].find(value=>typeof value==="string"&&/^https?:\/\//i.test(value));
+  if(!artworkUrl)artworkUrl=new URL("icons/sambath-official-original.jpg",window.location.href).href;
+  try{
+   const response=await fetch(artworkUrl,{mode:"cors"});
+   if(response.ok){
+    const imageBlob=await response.blob();
+    if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&/^image\//i.test(imageBlob.type)){
+     const mime=new TextEncoder().encode(imageBlob.type+"\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
+     const payload=new Uint8Array(1+mime.length+1+1+picture.length);
+     let p=0;payload[p++]=0;payload.set(mime,p);p+=mime.length;payload[p++]=3;payload[p++]=0;payload.set(picture,p);
+     frames.push(id3Frame("APIC",payload));
+    }
+   }
+  }catch(error){console.warn("MP3 artwork metadata was skipped:",error);}
+  const frameLength=frames.reduce((sum,frame)=>sum+frame.length,0),tagSize=synchsafeSize(frameLength);
+  const header=new Uint8Array([0x49,0x44,0x33,3,0,0,...tagSize]);
+  const result=new Uint8Array(header.length+frameLength+(end-start));
+  result.set(header,0);let position=header.length;
+  for(const frame of frames){result.set(frame,position);position+=frame.length;}
+  result.set(audio.subarray(start,end),position);
+  return new Blob([result],{type:"audio/mpeg"});
  }
  async function getAudio(song){
   const {data:{session},error}=await supabaseClient.auth.getSession();
@@ -6980,8 +7065,9 @@ document.getElementById("songMetadataEditorCancel")
     await saveBlob(blob,name+"."+originalExt);
     status.textContent="✓ Original Audio បានទាញយករួចរាល់។ ឯកសារដើមមិនត្រូវបានកែប្រែទេ។";
    }else if(selectedFormat==="mp3"){
-    await saveBlob(blob,name+".mp3");
-    status.textContent="✓ Original MP3 បានទាញយករួចរាល់។";
+    const exportCopy=await taggedMp3Copy(blob,song);
+    await saveBlob(exportCopy,name+".mp3");
+    status.textContent="✓ MP3 Copy បានបន្ថែម Title, Artist, Album, Genre និង Cover Metadata។ Original Audio មិនត្រូវបានកែប្រែទេ។";
    }else if(selectedFormat==="wav"){
     if(!window.AudioContext&&!window.webkitAudioContext)throw new Error("Browser នេះមិនគាំទ្រ WAV conversion ទេ។");
     if(blob.size>100*1024*1024)throw new Error("ឯកសារធំពេកសម្រាប់បម្លែងក្នុង Browser (កំណត់ 100MB)។");
@@ -6993,7 +7079,7 @@ document.getElementById("songMetadataEditorCancel")
     const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*rate),rate);
     const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
     const rendered=await offline.startRendering();
-    await saveBlob(encodeWav(rendered),name+".wav");
+    await saveBlob(encodeWav(rendered,songExportMetadata(song)),name+".wav");
     status.textContent="✓ WAV 16-bit PCM បានបង្កើត និងទាញយករួចរាល់។";
    }
   }catch(error){console.error("[Download Studio]",error);status.textContent="មិនអាចទាញយកបានទេ៖ "+error.message;}

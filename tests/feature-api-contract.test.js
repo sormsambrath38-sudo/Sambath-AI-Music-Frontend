@@ -102,3 +102,27 @@ console.log('Membership Center contract tests passed.');
 
 requireText('e.status===404', 'Membership API pending deployment handling');
 requireText('Membership កំពុងរង់ចាំការភ្ជាប់ Backend', 'Clear Membership backend rollout status');
+
+
+// Interface language selector must advertise only fully translated languages.
+assert.ok(html.includes('const SUPPORTED_APP_LANGUAGES = ["km","en"]'), 'Only fully translated Khmer and English UI languages are enabled.');
+const appLanguageStart = html.indexOf('id="accountLanguageSelect"');
+const appLanguageEnd = html.indexOf('</select>', appLanguageStart);
+const appLanguageMarkup = html.slice(appLanguageStart, appLanguageEnd);
+assert.ok(!/option value="(?:zh|ja|th|vi|ko|es|fr|id|ar)"/.test(appLanguageMarkup), 'Unsupported interface languages must not be selectable yet.');
+requireText('Khmer and English are currently fully supported', 'Honest supported-language notice');
+
+// Download exports must add metadata to copies while preserving the original audio path.
+requireText('function songExportMetadata(song)', 'Shared audio export metadata');
+requireText('artist:"SAMBATH AI MUSIC"', 'Embedded artist metadata');
+requireText('genre:"Emotional Khmer Music"', 'Embedded genre metadata');
+requireText('async function taggedMp3Copy(blob,song)', 'MP3 ID3 metadata copy');
+requireText('id3TextFrame("TPE1",metadata.artist)', 'MP3 artist ID3 frame');
+requireText('id3TextFrame("TALB",metadata.album)', 'MP3 album ID3 frame');
+requireText('id3TextFrame("TCON",metadata.genre)', 'MP3 genre ID3 frame');
+requireText('id3Frame("APIC",payload)', 'MP3 cover artwork metadata');
+requireText('function encodeWav(buffer,metadata={})', 'WAV metadata encoder');
+requireText('["INAM",metadata.title],["IART",metadata.artist],["IPRD",metadata.album],["IGNR",metadata.genre]', 'WAV RIFF INFO metadata');
+requireText('await saveBlob(blob,name+"."+originalExt)', 'Original audio is saved without metadata rewriting');
+requireText('const exportCopy=await taggedMp3Copy(blob,song)', 'MP3 metadata is applied only to the export copy');
+console.log('Language and audio metadata export contract assertions passed.');
