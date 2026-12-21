@@ -1421,7 +1421,7 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
 </div>
 <div class="navlinks" id="appBottomNavigation" role="navigation" aria-label="Main navigation">
   <button class="active" type="button" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
-  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">🌐</span><span class="nav-label">Community</span></button>
+  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">🌐</span><span class="nav-label">Feed</span></button>
   <button type="button" data-view="create"><span class="nav-icon" aria-hidden="true">🎵</span><span class="nav-label">Create</span></button>
   <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">🎼</span><span class="nav-label">Library</span></button>
   <button type="button" data-view="account"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-label">Account</span></button>
@@ -1577,11 +1577,24 @@ input:focus,textarea:focus,select:focus{border-color:#d6b879;box-shadow:0 0 0 3p
   </p>  
 </div>  
 
-<div class="creation-grid">  
-
-  <button type="button" class="creation-card"  
-    onclick="selectCreation('lyrics')">  
-    <div class="creation-icon">✍️</div>  
+<div class="creation-grid">
+  <button type="button" class="creation-card" onclick="selectCreation('lyrics')">
+    <div class="creation-icon">✍️</div>
+    <strong>ខ្ញុំមាន Lyrics រួចហើយ</strong>
+    <span>Paste Lyrics របស់អ្នក រួចជ្រើស Vocal និង Music Style ដើម្បីបង្កើតបទចម្រៀង។</span>
+  </button>
+  <button type="button" class="creation-card" onclick="selectCreation('story')">
+    <div class="creation-icon">☁️</div>
+    <strong>បង្កើត Lyrics ដោយ AI</strong>
+    <span>ប្រាប់រឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ Sambath AI នឹងជួយរៀបចំ Lyrics ជាភាសាដែលអ្នកជ្រើសរើស។</span>
+  </button>
+  <button type="button" class="creation-card" onclick="selectCreation('instrumental')">
+    <div class="creation-icon">🎼</div>
+    <strong>Instrumental</strong>
+    <span>បង្កើតតន្ត្រីគ្មានសំឡេងច្រៀង។ មុខងារនេះកំពុងរង់ចាំការគាំទ្រពី Music Provider។</span>
+  </button>
+</div>
+<p id="creationModeNotice" class="note" role="status" aria-live="polite" hidden></p>  
     <strong>I Already Have Lyrics</strong>  
     <span>ខ្ញុំមាន Lyrics រួចហើយ ចង់បង្កើតជាបទចម្រៀង។</span>  
   </button>  
@@ -2439,7 +2452,17 @@ function getSelected(id){
   return el ? el.textContent.trim() : '';  
 }  
     
-function selectCreation(type) {  
+function selectCreation(type) {
+  const modeNotice = document.getElementById('creationModeNotice');
+  if (modeNotice) { modeNotice.hidden = true; modeNotice.textContent = ''; }
+  if (type === 'instrumental') {
+    if (modeNotice) {
+      modeNotice.textContent = '🎼 Instrumental មិនទាន់អាច Generate បានទេ ព្រោះ HeartMuLa Provider ដែលភ្ជាប់បច្ចុប្បន្នមិនទាន់គាំទ្រ instrumental។ យើងនឹងបើកមុខងារនេះក្រោយពេលភ្ជាប់ និងតេស្ត Provider ដែលគាំទ្រ។';
+      modeNotice.hidden = false;
+      modeNotice.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    return;
+  }  
   const chooser = document.getElementById('chooseCreation');  
   const hero = document.querySelector('#create .hero');  
   const cards = document.querySelector('#create > .cards');  
