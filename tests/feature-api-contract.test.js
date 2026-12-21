@@ -41,6 +41,10 @@ for (const route of ['/api/v1/community/posts', '/api/v1/community/reports', '/a
   requireText(route, 'Community API route ' + route);
 }
 requireText('Photo/video upload is not enabled yet', 'Honest Photo/Video availability notice');
+requireText('error.status=response.status', 'Community HTTP status handling');
+requireText('cf-retry', 'Community Feed retry control');
+requireText('retry.addEventListener("click",()=>loadCommunityFeed())', 'Community Feed retry action');
+
 
 
 // Bottom navigation: exactly five fixed tabs, including a five-column layout.
