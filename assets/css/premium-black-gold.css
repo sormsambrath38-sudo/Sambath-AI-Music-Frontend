@@ -93,3 +93,34 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold-soft)}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ===== Master redesign slice: five-tab shell + Community Feed ===== */
+#appBottomNavigation{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#appBottomNavigation button{min-width:0!important}
+#appBottomNavigation .nav-icon{font-size:21px;color:#d6b879}
+#appBottomNavigation .nav-label{font-size:10px;letter-spacing:.1px}
+#appBottomNavigation button.active{background:linear-gradient(145deg,rgba(214,184,121,.19),rgba(158,120,63,.08));border:1px solid rgba(214,184,121,.32);border-radius:13px;color:#f4dfb3}
+#community.view.active{display:block}
+#communityFeed{max-width:760px;margin:10px auto 28px;padding:0}
+#communityFeed .cf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:10px 0 18px}
+#communityFeed .cf-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:#c8a96f;margin:0 0 6px}
+#communityFeed .cf-head h2{font-size:clamp(25px,5vw,32px);margin:0;color:#f5ead8}
+#communityFeed .cf-head p{margin:7px 0 0;color:#b7ad9d;line-height:1.6}
+#communityFeed .cf-tag{flex:0 0 auto;border:1px solid rgba(214,184,121,.3);background:rgba(214,184,121,.08);border-radius:999px;padding:6px 10px;color:#dec48e;font-size:9px;font-weight:800;letter-spacing:1px}
+#communityFeed .cf-compose{border:1px solid rgba(214,184,121,.27);border-radius:20px;padding:16px;background:linear-gradient(145deg,#201b13,#11100d);box-shadow:0 12px 28px rgba(0,0,0,.22)}
+#communityFeed .cf-compose-identity{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+#communityFeed .cf-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#e6ca92,#8e6935);color:#17130c;font-size:22px;border:2px solid rgba(240,215,158,.7)}
+#communityFeed .cf-who{display:flex;flex-direction:column;gap:3px;min-width:0}
+#communityFeed .cf-who b{color:#f2e6cf;font-size:13px}
+#communityFeed .cf-who small{color:#a99d89;font-size:11px}
+#communityFeed #cfPostText{min-height:112px;border-radius:14px;line-height:1.65}
+#communityFeed .cf-compose-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:12px}
+#communityFeed .cf-compose-row>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#communityFeed .cf-file,#communityFeed .cf-primary{border:1px solid rgba(214,184,121,.3);border-radius:11px;padding:10px 12px;background:#211b12;color:#e8d4aa;font-weight:700;font-size:12px}
+#communityFeed .cf-primary{background:linear-gradient(145deg,#f0d79e,#bd9657);color:#17130c;border:0}
+#communityFeed #cfVisibility{width:auto;max-width:130px;padding:9px 10px;font-size:12px}
+#communityFeed #cfStatus{font-size:11px;line-height:1.6;color:#a99d89;margin:12px 0 0}
+#communityFeed .cf-toolbar{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}
+#communityFeed .cf-toolbar h3{margin:0;color:#e9d5ad;font-size:17px}
+#communityFeed .cf-empty{border:1px dashed rgba(214,184,121,.32);border-radius:18px;padding:26px 18px;text-align:center;color:#b7ad9d;background:rgba(214,184,121,.035);line-height:1.7}
+@media(max-width:390px){#appBottomNavigation .nav-label{font-size:9px}#appBottomNavigation .nav-icon{font-size:19px}#communityFeed .cf-compose{padding:13px}#communityFeed .cf-compose-row>div{width:100%}#communityFeed #cfVisibility{flex:1}}
