@@ -1821,7 +1821,7 @@ html,body{overscroll-behavior-y:contain}
 #communityDialog textarea,#communityDialog select{display:block;width:100%;box-sizing:border-box;min-height:108px;padding:13px;border:1px solid rgba(218,183,126,.38);border-radius:14px;background:#12110e;color:#f5ead5;font:inherit}
 #communityDialog select{min-height:48px}
 #communityDialog .community-dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-#communityDialog button{flex:1 1 120px;min-height:46px;border:1px solid rgba(218,183,126,.42);border-radius:13px;padding:10px 14px;background:#292318;color:#f5ead5;font:600 15px inherit;touch-action:manipulation}
+#communityDialog button{flex:1 1 120px;min-height:46px;border:1px solid rgba(218,183,126,.42);border-radius:13px;padding:10px 14px;background:#292318;color:#f5ead5;font:inherit;font-weight:600;font-size:15px;touch-action:manipulation}
 #communityDialog button.primary{background:linear-gradient(145deg,#e7d09f,#b88d54);color:#17120a;border-color:transparent}
 #communityDialog button.danger{border-color:#9d5555;color:#ffc5c5}
 @media(prefers-reduced-motion:reduce){#communityDialog *{animation:none!important;transition:none!important}}
@@ -6610,7 +6610,7 @@ if (songMenuShareButton) {
         preparedShareFile = null;
         preparedShareSongKey = "";
         songMenuShareButton.textContent = "↗ Share";
-        alert("បានបើកកម្មវិធីចែករំលែកហើយ។ សូមជ្រើស Telegram ឬកម្មវិធីដែលអ្នកចង់ប្រើ។");
+        songMenuShareButton.title=getAppLanguage()==="en"?"Choose an app to share this song.":"សូមជ្រើសកម្មវិធីសម្រាប់ចែករំលែកបទចម្រៀង។";
       } else {
         songMenuShareButton.textContent = "↗ Tap to Share MP3";
         alert("MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីចែករំលែក។");
@@ -8019,6 +8019,12 @@ function showCommunityDialog({title,hint="",mode="none",value="",options=[],acti
   const focusTarget=mode==="textarea"?input:mode==="select"?select:actionRoot.querySelector("button");
   requestAnimationFrame(()=>focusTarget?.focus());
 }
+document.getElementById("communityDialog")?.addEventListener("click",event=>{
+  if(event.target===event.currentTarget)closeCommunityDialog();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&!document.getElementById("communityDialog")?.hidden)closeCommunityDialog();
+});
 function communityPostMenu(post){
   showCommunityDialog({
     title:getAppLanguage()==="en"?"Post options":"ជម្រើស Post",
