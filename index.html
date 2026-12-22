@@ -8060,13 +8060,39 @@ async function previewCommunityPost(){
   if(button)button.disabled=true;
   communityStatus("Publishing… / កំពុងបង្ហោះ…");
   try{
-    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility})});
-    input.value="";communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
+    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility,song_task_id:communitySelectedSongTaskId})});
+    input.value="";communitySelectedSongTaskId=null;communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
     await loadCommunityFeed();
   }catch(error){communityStatus(error.message,true);}
   finally{if(button)button.disabled=false;}
 }
-function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus("Choose your song in My Songs. Song attachment selection is coming next.");}
+let communitySelectedSongTaskId=null;
+async function shareSongFromCommunity(){
+  const button=document.querySelector('#communityFeed button[onclick="shareSongFromCommunity()"]');
+  if(button)button.disabled=true;
+  try{
+    const data=await communityRequest("/api/v1/music/jobs");
+    const songs=(data.jobs||[]).filter(song=>song?.task_id&&String(song.status||"").toLowerCase()==="completed");
+    if(!songs.length){communityStatus(getAppLanguage()==="en"?"No completed songs are ready to share yet.":"មិនទាន់មានបទចម្រៀងដែលបានបង្កើតរួចសម្រាប់ចែករំលែកទេ។",true);return;}
+    showCommunityDialog({
+      title:getAppLanguage()==="en"?"Choose a song":"ជ្រើសរើសបទចម្រៀង",
+      hint:getAppLanguage()==="en"?"Attach one of your completed songs to this Community post.":"ជ្រើសរើសបទចម្រៀងដែលបានបង្កើតរួច ដើម្បីភ្ជាប់ជាមួយ Post នេះ។",
+      mode:"select",
+      options:songs.map(song=>({value:String(song.task_id),label:String(song.title||"Untitled Song")})),
+      actions:[
+        {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+        {label:getAppLanguage()==="en"?"Attach song":"ភ្ជាប់បទចម្រៀង",primary:true,run:async taskId=>{
+          const chosen=songs.find(song=>String(song.task_id)===String(taskId));
+          if(!chosen)throw new Error("សូមជ្រើសរើសបទចម្រៀងមួយ។");
+          communitySelectedSongTaskId=String(chosen.task_id);
+          closeCommunityDialog();
+          communityStatus((getAppLanguage()==="en"?"Song attached: ":"បានជ្រើសរើសបទ៖ ")+(chosen.title||"Untitled Song"));
+        }}
+      ]
+    });
+  }catch(error){communityStatus(error.message||"មិនអាចទាញយកបញ្ជីបទចម្រៀងបានទេ។",true);}
+  finally{if(button)button.disabled=false;}
+}
 function communityPhotoNotice(){communityStatus("Photo/video upload is not enabled yet. Text posts and song references are supported first. / ការបង្ហោះរូបភាព និងវីដេអូមិនទាន់បើកទេ។",true);}
 async function initCommunityFeed(){
   if(!supabaseClient)return;
