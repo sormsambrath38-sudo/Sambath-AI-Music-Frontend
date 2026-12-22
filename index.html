@@ -1722,6 +1722,12 @@ html,body{overscroll-behavior-y:contain}
 #miniPlayer .mini-player-controls>button:focus{
  transform:none!important;-webkit-transform:none!important;
 }
+#miniPlayer .mini-player-cover,#miniPlayer .mini-player-info{-webkit-tap-highlight-color:transparent!important}
+#miniPlayer .mini-player-controls,#miniPlayer .mini-player-controls button,
+#fullPlayer .full-player-controls button,#fullPlayer .full-player-extra button,
+#fullPlayer #fullPlayerProgress{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+#miniPlayer .mini-player-controls button:focus,#fullPlayer button:focus{outline:none!important}
+#miniPlayer .mini-player-controls button:focus-visible,#fullPlayer button:focus-visible{outline:2px solid rgba(226,200,149,.85)!important;outline-offset:2px!important}
 #miniPlayer .mini-player-controls>button:disabled{
  opacity:1!important;filter:none!important;
 }
@@ -1805,6 +1811,20 @@ html,body{overscroll-behavior-y:contain}
 #fullPlayer .full-player-lyrics{
   min-height:clamp(150px,20dvh,210px)!important;
 }
+</style>
+<style id="sambath-community-dialog-v1">
+#communityDialog[hidden]{display:none!important}
+#communityDialog{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+#communityDialog .community-dialog-card{width:min(100%,460px);max-height:min(82dvh,680px);overflow:auto;border:1px solid rgba(218,183,126,.48);border-radius:22px;padding:22px;background:linear-gradient(145deg,#211d15,#0d0c0a);color:#f5ead5;box-shadow:0 24px 80px #000b}
+#communityDialog h3{margin:0 0 8px;font-size:20px}
+#communityDialog p{margin:0 0 16px;color:#c9bda8;line-height:1.5}
+#communityDialog textarea,#communityDialog select{display:block;width:100%;box-sizing:border-box;min-height:108px;padding:13px;border:1px solid rgba(218,183,126,.38);border-radius:14px;background:#12110e;color:#f5ead5;font:inherit}
+#communityDialog select{min-height:48px}
+#communityDialog .community-dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#communityDialog button{flex:1 1 120px;min-height:46px;border:1px solid rgba(218,183,126,.42);border-radius:13px;padding:10px 14px;background:#292318;color:#f5ead5;font:inherit;font-weight:600;font-size:15px;touch-action:manipulation}
+#communityDialog button.primary{background:linear-gradient(145deg,#e7d09f,#b88d54);color:#17120a;border-color:transparent}
+#communityDialog button.danger{border-color:#9d5555;color:#ffc5c5}
+@media(prefers-reduced-motion:reduce){#communityDialog *{animation:none!important;transition:none!important}}
 </style>
 </head>  
 <body>  <nav class="nav">  
@@ -5433,24 +5453,26 @@ function closeFullPlayer() {
   document.body.classList.remove("sambath-full-player-open");
   if (miniPlayer && currentMiniJob) miniPlayer.hidden = false;
 }
-// One keyboard-accessible tap target opens Full Player.
+// Only the artwork and song information open Full Player.
+// Keep transport/favorite controls outside any parent button-like target.
 if (miniPlayer) {
-  const top = miniPlayer.querySelector(".mini-player-top");
-  if (top) {
-    top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-label","Open Full Player");
-    top.style.cursor = "pointer";
-    top.style.touchAction = "manipulation";
-    top.addEventListener("click",event=>{
-      if(event.target.closest("button,input,.mini-player-controls")) return;
+  miniPlayer.querySelectorAll(".mini-player-cover,.mini-player-info").forEach(target => {
+    target.setAttribute("role","button");
+    target.setAttribute("tabindex","0");
+    target.setAttribute("aria-label",getAppLanguage()==="en"?"Open Full Player":"បើកកម្មវិធីចាក់ចម្រៀង");
+    target.style.cursor="pointer";
+    target.style.touchAction="manipulation";
+    target.addEventListener("click",event=>{
+      event.stopPropagation();
       if(currentMiniJob && !fullPlayer?.classList.contains("active")) openFullPlayer();
     });
-    top.addEventListener("keydown",event=>{
-      if((event.key==="Enter"||event.key===" ")&&currentMiniJob){
+    target.addEventListener("keydown",event=>{
+      if(event.key==="Enter"||event.key===" "){
         event.preventDefault();
-        openFullPlayer();
+        if(currentMiniJob)openFullPlayer();
       }
     });
-  }
+  });
 }
 
 // Close Full Player  
@@ -6413,6 +6435,54 @@ let preparedShareSongKey = "";
 let preparedShareTitle = "";
 let preparedShareText = "";
 
+// Build a separate ID3-tagged share copy. The generated source audio remains untouched.
+async function createTaggedMp3ShareCopy(blob,song) {
+  const audio=new Uint8Array(await blob.arrayBuffer());
+  if(!audio.length)throw new Error("Audio file is empty.");
+  const hasId3=audio.length>=3&&audio[0]===0x49&&audio[1]===0x44&&audio[2]===0x33;
+  const hasMpegFrame=audio.length>=2&&audio[0]===0xff&&(audio[1]&0xe0)===0xe0;
+  if(!hasId3&&!hasMpegFrame)throw new Error("This audio file is not a supported MP3.");
+  let start=0,end=audio.length;
+  if(hasId3&&audio.length>=10){const size=((audio[6]&127)<<21)|((audio[7]&127)<<14)|((audio[8]&127)<<7)|(audio[9]&127);start=Math.min(audio.length,10+size+((audio[5]&16)?10:0));}
+  if(end-start>=128&&audio[end-128]===0x54&&audio[end-127]===0x41&&audio[end-126]===0x47)end-=128;
+  const encoder=new TextEncoder();
+  const frame=(id,payload)=>{const result=new Uint8Array(10+payload.length);result.set(encoder.encode(id),0);new DataView(result.buffer).setUint32(4,payload.length,false);result.set(payload,10);return result;};
+  const textFrame=(id,value)=>{
+    const text=String(value||"");const payload=new Uint8Array(3+text.length*2);
+    payload[0]=1;payload[1]=0xff;payload[2]=0xfe;
+    for(let i=0;i<text.length;i++){const code=text.charCodeAt(i);payload[3+i*2]=code&255;payload[4+i*2]=code>>8;}
+    return frame(id,payload);
+  };
+  const frames=[
+    textFrame("TIT2",song?.title||"Untitled Song"),
+    textFrame("TPE1","SAMBATH AI MUSIC"),
+    textFrame("TALB","SAMBATH AI MUSIC"),
+    textFrame("TCON","Emotional Khmer Music"),
+    textFrame("TSSE","SAMBATH AI MUSIC")
+  ];
+  let artworkUrl=[song?.artwork_url,song?.cover_url,song?.album_art_url,song?.image_url]
+    .find(value=>typeof value==="string"&&(value.startsWith("https://")||value.startsWith("http://")));
+  if(!artworkUrl)artworkUrl=new URL("icons/sambath-official-original.jpg",window.location.href).href;
+  try{
+    const response=await fetch(artworkUrl,{mode:"cors"});
+    if(response.ok){
+      const imageBlob=await response.blob();
+      if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&imageBlob.type.toLowerCase().startsWith("image/")){
+        const mime=encoder.encode(imageBlob.type+"\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
+        const payload=new Uint8Array(1+mime.length+1+1+picture.length);
+        let p=0;payload[p++]=0;payload.set(mime,p);p+=mime.length;payload[p++]=3;payload[p++]=0;payload.set(picture,p);
+        frames.push(frame("APIC",payload));
+      }
+    }
+  }catch(error){console.warn("MP3 share artwork metadata was skipped:",error);}
+  const frameBytes=frames.reduce((sum,item)=>sum+item.length,0);
+  const size=new Uint8Array([(frameBytes>>21)&127,(frameBytes>>14)&127,(frameBytes>>7)&127,frameBytes&127]);
+  const header=new Uint8Array([0x49,0x44,0x33,3,0,0,...size]);
+  const result=new Uint8Array(header.length+frameBytes+(end-start));result.set(header,0);
+  let offset=header.length;for(const item of frames){result.set(item,offset);offset+=item.length;}
+  result.set(audio.subarray(start,end),offset);return new Blob([result],{type:"audio/mpeg"});
+}
+
 async function sharePreparedSongWithAndroid(file) {
   if (!window.SambathNativeDownload || typeof window.SambathNativeDownload.shareBase64 !== "function") return false;
   const dataUrl = await new Promise((resolve, reject) => {
@@ -6590,8 +6660,9 @@ if (songMenuShareButton) {
         .replace(/[\\/:*?"<>|]/g, "_")
         .trim();
 
+      const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song);
       const audioFile = new File(
-        [audioBlob],
+        [taggedAudioBlob],
         `${safeTitle || "Sambath-Song"}.mp3`,
         {
           type: "audio/mpeg"
@@ -6607,7 +6678,7 @@ if (songMenuShareButton) {
         preparedShareFile = null;
         preparedShareSongKey = "";
         songMenuShareButton.textContent = "↗ Share";
-        alert("បានបើកកម្មវិធីចែករំលែកហើយ។ សូមជ្រើស Telegram ឬកម្មវិធីដែលអ្នកចង់ប្រើ។");
+        songMenuShareButton.title=getAppLanguage()==="en"?"Choose an app to share this song.":"សូមជ្រើសកម្មវិធីសម្រាប់ចែករំលែកបទចម្រៀង។";
       } else {
         songMenuShareButton.textContent = "↗ Tap to Share MP3";
         alert("MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីចែករំលែក។");
@@ -7947,12 +8018,15 @@ function renderCommunityPost(post){
     const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
     report.addEventListener("click",()=>reportCommunityPost(post.id));
     const block=communityNode("button","cf-menu","🚫");block.type="button";block.title="Block this account";
-    block.addEventListener("click",async()=>{
-      if(!confirm("Block this account? Its posts will be hidden from your Community Feed."))return;
-      block.disabled=true;
-      try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});communityStatus("Account blocked. Its posts are now hidden from your feed.");await loadCommunityFeed();}
-      catch(error){communityStatus(error.message,true);}
-      finally{block.disabled=false;}
+    block.addEventListener("click",()=>{
+      showCommunityDialog({
+        title:getAppLanguage()==="en"?"Block this account?":"បិទគណនីនេះមែនទេ?",
+        hint:getAppLanguage()==="en"?"This account's posts will be hidden from your Community Feed.":"Post របស់គណនីនេះនឹងមិនបង្ហាញក្នុង Community Feed របស់អ្នកទៀតទេ។",
+        actions:[
+          {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+          {label:getAppLanguage()==="en"?"Block account":"បិទគណនី",danger:true,primary:true,run:async()=>{block.disabled=true;try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});closeCommunityDialog();communityStatus(getAppLanguage()==="en"?"Account blocked.":"បានបិទគណនីរួចរាល់។");await loadCommunityFeed();}finally{block.disabled=false;}}}
+        ]
+      });
     });
     head.append(report,block);
   }
@@ -7976,7 +8050,7 @@ async function loadCommunityComments(postId,container){
     container.replaceChildren();
     (data.comments||[]).forEach(comment=>{
       const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
-      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title="Delete comment";del.addEventListener("click",async()=>{if(!confirm("Delete this comment?"))return;try{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}});item.append(del);}
+      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title=getAppLanguage()==="en"?"Delete comment":"លុបមតិយោបល់";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));item.append(del);}
       container.append(item);
     });
     const row=communityNode("div","cf-comment-row"),input=communityNode("input","cf-comment-input");input.placeholder="Write a comment…";
@@ -7985,21 +8059,65 @@ async function loadCommunityComments(postId,container){
     row.append(input,send);container.append(row);
   }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
 }
+function closeCommunityDialog(){
+  const dialog=document.getElementById("communityDialog");
+  if(!dialog)return;
+  dialog.hidden=true;dialog.setAttribute("aria-hidden","true");
+}
+function showCommunityDialog({title,hint="",mode="none",value="",options=[],actions=[]}){
+  const dialog=document.getElementById("communityDialog");
+  const heading=document.getElementById("communityDialogTitle");
+  const description=document.getElementById("communityDialogHint");
+  const input=document.getElementById("communityDialogInput");
+  const select=document.getElementById("communityDialogSelect");
+  const actionRoot=document.getElementById("communityDialogActions");
+  if(!dialog||!heading||!description||!input||!select||!actionRoot)return;
+  heading.textContent=title;description.textContent=hint;
+  input.hidden=mode!=="textarea";input.value=value;input.placeholder=mode==="textarea"?"សរសេរនៅទីនេះ...":"";
+  select.hidden=mode!=="select";select.replaceChildren();
+  if(mode==="select")options.forEach(item=>{const option=document.createElement("option");option.value=item.value;option.textContent=item.label;select.append(option);});
+  actionRoot.replaceChildren();
+  actions.forEach(action=>{
+    const button=document.createElement("button");button.type="button";button.textContent=action.label;
+    if(action.primary)button.classList.add("primary");if(action.danger)button.classList.add("danger");
+    button.addEventListener("click",async()=>{
+      if(actionRoot.querySelector("button[disabled]"))return;
+      if(action.run){button.disabled=true;try{await action.run(mode==="textarea"?input.value:mode==="select"?select.value:null);}catch(error){communityStatus(error.message||"សូមព្យាយាមម្ដងទៀត។",true);}finally{button.disabled=false;}}
+    });
+    actionRoot.append(button);
+  });
+  dialog.hidden=false;dialog.setAttribute("aria-hidden","false");
+  const focusTarget=mode==="textarea"?input:mode==="select"?select:actionRoot.querySelector("button");
+  requestAnimationFrame(()=>focusTarget?.focus());
+}
+document.getElementById("communityDialog")?.addEventListener("click",event=>{
+  if(event.target===event.currentTarget)closeCommunityDialog();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&!document.getElementById("communityDialog")?.hidden)closeCommunityDialog();
+});
 function communityPostMenu(post){
-  const action=prompt("Type EDIT to edit or DELETE to remove this post.");
-  if(!action)return;
-  if(action.toUpperCase()==="EDIT"){
-    const body=prompt("Edit your post:",post.body);if(body===null)return;
-    communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body})}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
-  }else if(action.toUpperCase()==="DELETE"){
-    if(confirm("Delete this post?"))communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
-  }
+  showCommunityDialog({
+    title:getAppLanguage()==="en"?"Post options":"ជម្រើស Post",
+    hint:getAppLanguage()==="en"?"Choose what you want to do with this post.":"សូមជ្រើសរើសសកម្មភាពសម្រាប់ Post នេះ។",
+    actions:[
+      {label:getAppLanguage()==="en"?"Edit post":"កែសម្រួល Post",primary:true,run:async()=>{closeCommunityDialog();showCommunityDialog({title:getAppLanguage()==="en"?"Edit post":"កែសម្រួល Post",hint:getAppLanguage()==="en"?"Update your post and save your changes.":"កែសម្រួលអត្ថបទ រួចចុចរក្សាទុក។",mode:"textarea",value:post.body||"",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Save changes":"រក្សាទុក",primary:true,run:async body=>{if(!String(body||"").trim())throw new Error("សូមបញ្ចូលអត្ថបទ Post។");await communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body:String(body).trim()})});closeCommunityDialog();await loadCommunityFeed();communityStatus(getAppLanguage()==="en"?"Post updated.":"បានកែសម្រួល Post រួចរាល់។");}}]});}},
+      {label:getAppLanguage()==="en"?"Delete post":"លុប Post",danger:true,run:async()=>{closeCommunityDialog();showCommunityDialog({title:getAppLanguage()==="en"?"Delete this post?":"លុប Post នេះមែនទេ?",hint:getAppLanguage()==="en"?"This action cannot be undone.":"សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();communityStatus(getAppLanguage()==="en"?"Post deleted.":"បានលុប Post រួចរាល់។");}}]});}},
+      {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog}
+    ]
+  });
 }
 async function reportCommunityPost(postId){
-  const reason=prompt("Report reason: spam, harassment, hate, sexual, violence, copyright, other","other");
-  if(!reason)return;
-  try{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason:reason.toLowerCase()})});communityStatus("Report submitted. Thank you for helping keep the community safe.");}
-  catch(e){communityStatus(e.message,true);}
+  showCommunityDialog({
+    title:getAppLanguage()==="en"?"Report post":"រាយការណ៍ Post",
+    hint:getAppLanguage()==="en"?"Choose the reason that best describes the issue.":"សូមជ្រើសរើសមូលហេតុដែលសមស្រប។",
+    mode:"select",
+    options:[["spam","Spam"],["harassment","Harassment"],["hate","Hate or discrimination"],["sexual","Sexual content"],["violence","Violence"],["copyright","Copyright"],["other","Other"]].map(([value,label])=>({value,label})),
+    actions:[
+      {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+      {label:getAppLanguage()==="en"?"Submit report":"បញ្ជូនរបាយការណ៍",primary:true,run:async reason=>{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason})});closeCommunityDialog();communityStatus(getAppLanguage()==="en"?"Report submitted. Thank you for helping keep the community safe.":"បានបញ្ជូនរបាយការណ៍រួចរាល់។ សូមអរគុណដែលជួយរក្សាសុវត្ថិភាពសហគមន៍។");}}
+    ]
+  });
 }
 let communityCurrentUserId=null;
 async function previewCommunityPost(){
@@ -8010,13 +8128,39 @@ async function previewCommunityPost(){
   if(button)button.disabled=true;
   communityStatus("Publishing… / កំពុងបង្ហោះ…");
   try{
-    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility})});
-    input.value="";communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
+    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility,song_task_id:communitySelectedSongTaskId})});
+    input.value="";communitySelectedSongTaskId=null;communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
     await loadCommunityFeed();
   }catch(error){communityStatus(error.message,true);}
   finally{if(button)button.disabled=false;}
 }
-function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus("Choose your song in My Songs. Song attachment selection is coming next.");}
+let communitySelectedSongTaskId=null;
+async function shareSongFromCommunity(){
+  const button=document.querySelector('#communityFeed button[onclick="shareSongFromCommunity()"]');
+  if(button)button.disabled=true;
+  try{
+    const data=await communityRequest("/api/v1/music/jobs");
+    const songs=(data.jobs||[]).filter(song=>song?.task_id&&String(song.status||"").toLowerCase()==="completed");
+    if(!songs.length){communityStatus(getAppLanguage()==="en"?"No completed songs are ready to share yet.":"មិនទាន់មានបទចម្រៀងដែលបានបង្កើតរួចសម្រាប់ចែករំលែកទេ។",true);return;}
+    showCommunityDialog({
+      title:getAppLanguage()==="en"?"Choose a song":"ជ្រើសរើសបទចម្រៀង",
+      hint:getAppLanguage()==="en"?"Attach one of your completed songs to this Community post.":"ជ្រើសរើសបទចម្រៀងដែលបានបង្កើតរួច ដើម្បីភ្ជាប់ជាមួយ Post នេះ។",
+      mode:"select",
+      options:songs.map(song=>({value:String(song.task_id),label:String(song.title||"Untitled Song")})),
+      actions:[
+        {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+        {label:getAppLanguage()==="en"?"Attach song":"ភ្ជាប់បទចម្រៀង",primary:true,run:async taskId=>{
+          const chosen=songs.find(song=>String(song.task_id)===String(taskId));
+          if(!chosen)throw new Error("សូមជ្រើសរើសបទចម្រៀងមួយ។");
+          communitySelectedSongTaskId=String(chosen.task_id);
+          closeCommunityDialog();
+          communityStatus((getAppLanguage()==="en"?"Song attached: ":"បានជ្រើសរើសបទ៖ ")+(chosen.title||"Untitled Song"));
+        }}
+      ]
+    });
+  }catch(error){communityStatus(error.message||"មិនអាចទាញយកបញ្ជីបទចម្រៀងបានទេ។",true);}
+  finally{if(button)button.disabled=false;}
+}
 function communityPhotoNotice(){communityStatus("Photo/video upload is not enabled yet. Text posts and song references are supported first. / ការបង្ហោះរូបភាព និងវីដេអូមិនទាន់បើកទេ។",true);}
 async function initCommunityFeed(){
   if(!supabaseClient)return;
@@ -8813,5 +8957,14 @@ miniAudio.addEventListener("timeupdate", () => {
 
 });
 </script>
+<div id="communityDialog" hidden aria-hidden="true">
+  <div class="community-dialog-card" role="dialog" aria-modal="true" aria-labelledby="communityDialogTitle">
+    <h3 id="communityDialogTitle">Community</h3>
+    <p id="communityDialogHint"></p>
+    <textarea id="communityDialogInput" hidden></textarea>
+    <select id="communityDialogSelect" hidden></select>
+    <div id="communityDialogActions" class="community-dialog-actions"></div>
+  </div>
+</div>
 </body>  
 </html>  

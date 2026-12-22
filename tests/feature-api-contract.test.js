@@ -149,6 +149,30 @@ requireText('window.__sambathAccountId = null;', 'Clear previous account identit
 requireText('image.removeAttribute("src")', 'Remove previous account profile and cover image URLs on logout');
 requireText('miniAudio.removeAttribute("src")', 'Stop and clear previous account audio on logout');
 requireText('const liveIndex = currentMiniJob', 'Reconcile playlist index with the currently selected song before next/previous');
+requireText('miniPlayer.querySelectorAll(".mini-player-cover,.mini-player-info")', 'Only Mini Player artwork and song information open Full Player');
+assert.ok(!html.includes('const top = miniPlayer.querySelector(".mini-player-top")'), 'Mini Player controls must not be nested in a parent button-like hit target.');
+requireText('touch-action:manipulation!important', 'Immediate touch handling for Mini and Full Player controls');
+requireId('communityDialog', 'Branded Community action dialog');
+requireText('function showCommunityDialog(', 'In-app Community dialog controller');
+requireText('function closeCommunityDialog()', 'In-app Community dialog close action');
+assert.ok(!html.includes('prompt("Type EDIT to edit or DELETE to remove this post.")'), 'Community post actions must not use browser prompt dialogs.');
+assert.ok(!html.includes('prompt("Report reason:'), 'Community reports must use the branded in-app dialog.');
+assert.ok(!html.includes('confirm("Block this account?'), 'Community block confirmation must use the branded in-app dialog.');
+assert.ok(!html.includes('confirm("Delete this comment?'), 'Community comment deletion must use the branded in-app dialog.');
+requireText('function createTaggedMp3ShareCopy(blob,song)', 'Metadata-tagged MP3 share copy');
+requireText('frames.push(frame("APIC",payload))', 'Embed cover artwork in shared MP3 ID3 metadata');
+requireText('icons/sambath-official-original.jpg', 'Use official SAMBATH artwork when a song has no cover');
+requireText('imageBlob.size<=5*1024*1024', 'Bound embedded artwork size before adding it to the MP3');
+
+requireText('textFrame("TPE1","SAMBATH AI MUSIC")', 'Artist metadata in shared MP3');
+requireText('textFrame("TALB","SAMBATH AI MUSIC")', 'Album metadata in shared MP3');
+requireText('const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song)', 'Share flow uses tagged MP3 copy without altering original audio');
+requireText('async function shareSongFromCommunity()', 'Community song picker action');
+requireText('const songs=(data.jobs||[]).filter', 'Community picker lists completed songs');
+requireText('song_task_id:communitySelectedSongTaskId', 'Publish Community post with selected song reference');
+assert.ok(!html.includes('Song attachment selection is coming next.'), 'Community song sharing must not remain a placeholder.');
+
+
 console.log('Player controls and signed-out account isolation assertions passed.');
 
 requireText('id="sambath-android-safe-area-and-player-balance-v1"', 'Android status-bar safe area and centered Full Player favorite');
