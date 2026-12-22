@@ -8396,9 +8396,24 @@ window.applyCommonAppLanguage=function(lang){
   const status=document.getElementById("accountLanguageStatus");
   if(status){
     const translated=["km","en"].includes(lang);
-    status.textContent=translated
-      ?(lang==="en"?"Language preference is applied across translated app sections. Some newly added or server-provided messages may still need translation.":"ភាសាដែលបានជ្រើសរើសត្រូវបានអនុវត្តលើផ្នែកដែលមានការបកប្រែ។ សារថ្មីៗ ឬសារពី Server មួយចំនួនអាចត្រូវការបកប្រែបន្ថែម។")
-      :"This language is selectable, but its full translation pack is not ready yet. Untranslated sections currently fall back to English.";
+    const coverageMessages={
+      km:"ភាសាខ្មែរ ត្រូវបានគាំទ្រជាភាសាចម្បង។ សារថ្មីៗ ឬសារពី Server មួយចំនួនអាចត្រូវការបកប្រែបន្ថែម។",
+      en:"English is supported. Some newly added or server-provided messages may still need translation.",
+      zh:"已选择中文。完整翻译尚未完成；未翻译的界面目前显示英文。",
+      es:"Has seleccionado español. La traducción completa aún no está lista; las secciones pendientes se muestran en inglés.",
+      hi:"हिन्दी चुनी गई है। पूरा अनुवाद अभी तैयार नहीं है; बाकी हिस्से अंग्रेज़ी में दिखेंगे।",
+      ar:"تم اختيار العربية. الترجمة الكاملة غير جاهزة بعد؛ ستظهر الأقسام غير المترجمة باللغة الإنجليزية.",
+      fr:"Le français est sélectionné. La traduction complète n’est pas encore prête ; les sections non traduites restent en anglais.",
+      pt:"Português foi selecionado. A tradução completa ainda não está pronta; as partes não traduzidas aparecem em inglês.",
+      ja:"日本語を選択しました。完全な翻訳はまだ準備中です。未翻訳の部分は英語で表示されます。",
+      ko:"한국어를 선택했습니다. 전체 번역은 아직 준비 중이며, 번역되지 않은 부분은 영어로 표시됩니다.",
+      vi:"Bạn đã chọn tiếng Việt. Bản dịch đầy đủ chưa sẵn sàng; các phần chưa dịch sẽ hiển thị bằng tiếng Anh.",
+      th:"เลือกภาษาไทยแล้ว คำแปลฉบับสมบูรณ์ยังไม่พร้อม ส่วนที่ยังไม่ได้แปลจะแสดงเป็นภาษาอังกฤษ",
+      id:"Bahasa Indonesia dipilih. Terjemahan lengkap belum tersedia; bagian yang belum diterjemahkan akan tampil dalam bahasa Inggris.",
+      de:"Deutsch wurde ausgewählt. Die vollständige Übersetzung ist noch nicht verfügbar; nicht übersetzte Bereiche erscheinen auf Englisch.",
+      ru:"Выбран русский язык. Полный перевод пока не готов; непереведённые разделы будут отображаться на английском."
+    };
+    status.textContent=coverageMessages[lang]||coverageMessages.en;
   }
 };
 document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
