@@ -156,6 +156,11 @@ requireText('function createTaggedMp3ShareCopy(blob,song)', 'Metadata-tagged MP3
 requireText('["TPE1","SAMBATH AI MUSIC"]', 'Artist metadata in shared MP3');
 requireText('["TALB","SAMBATH AI MUSIC"]', 'Album metadata in shared MP3');
 requireText('const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song)', 'Share flow uses tagged MP3 copy without altering original audio');
+requireText('async function shareSongFromCommunity()', 'Community song picker action');
+requireText('const songs=(data.jobs||[]).filter', 'Community picker lists completed songs');
+requireText('song_task_id:communitySelectedSongTaskId', 'Publish Community post with selected song reference');
+assert.ok(!html.includes('Song attachment selection is coming next.'), 'Community song sharing must not remain a placeholder.');
+
 
 console.log('Player controls and signed-out account isolation assertions passed.');
 
