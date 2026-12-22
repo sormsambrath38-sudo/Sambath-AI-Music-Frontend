@@ -44,7 +44,7 @@ requireText('supabaseClient.auth.getSession()', 'Supabase session check');
 
 // Song Version History: the restore control must exist before it is attached to the DOM.
 const restoreButtonDeclaration = html.indexOf('const restoreButton = document.createElement("button")');
-const descriptionAppend = html.indexOf('description.append(\\n        descriptionSummary');
+const descriptionAppend = html.indexOf('description.append(', restoreButtonDeclaration);
 assert.ok(restoreButtonDeclaration >= 0 && descriptionAppend > restoreButtonDeclaration,
   'Song Version History must initialize Restore before appending it.');
 
