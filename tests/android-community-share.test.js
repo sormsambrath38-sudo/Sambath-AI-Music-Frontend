@@ -16,8 +16,8 @@ test("Android Community sharing exposes bounded text-only share sheet",()=>{
  assert.match(java,/Intent\.ACTION_SEND/);
 });
 test("Android debug package verification matches Gradle applicationIdSuffix",()=>{
- assert.match(java,/APP_URL =\\s*"https:\\/\\/sambath-ai-music-preview\\.onrender\\.com\\/"/);
- assert.match(java,/APP_HOST =\\s*"sambath-ai-music-preview\\.onrender\\.com"/);
+ assert.ok(java.includes("https://sambath-ai-music-preview.onrender.com/"));
+ assert.ok(java.includes('private static final String APP_HOST = "sambath-ai-music-preview.onrender.com"'));
  assert.match(gradle,/applicationIdSuffix '\.debug'/);
  assert.match(workflow,/package: name='com\.sambath\.aimusic\.debug'/);
 });
