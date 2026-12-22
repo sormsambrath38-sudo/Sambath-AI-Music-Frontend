@@ -5326,6 +5326,7 @@ function updateFullPlayerInfo() {
       }
     }
   }
+  applySongArtworkFallback(currentMiniJob);
 }
 const fullPlayerPlayPauseButton =  
   document.getElementById("fullPlayerPlayPause");  
@@ -5550,8 +5551,38 @@ if (fullPlayerFavoriteButton) {
 // SAMBATH AI MUSIC - SONG COVER ARTWORK
 // ==========================================
 
+// Create a lightweight, no-cost branded cover when a song has no uploaded artwork.
+function createSongMoodCoverDataUrl(song) {
+  const moodText=[song?.mood,song?.song_description,song?.music_style,song?.title].filter(Boolean).join(" ").toLowerCase();
+  let palette=["#17130d","#725638","#e4c58a"],symbol="♫";
+  if(/rain|lonely|sad|heartbreak|blue|pain|ភ្លៀង|ឯកា|សោក|បែកបាក់|ឈឺចាប់/.test(moodText)){palette=["#101a2a","#354b70","#b9c9e8"];symbol="☾";}
+  else if(/love|romantic|romance|ស្នេហា|ស្រឡាញ់|នឹករលឹក/.test(moodText)){palette=["#28131c","#874653","#f1c4a8"];symbol="♥";}
+  else if(/happy|joy|bright|dance|រីករាយ|សប្បាយ/.test(moodText)){palette=["#33200e","#b66d2b","#f7d98b"];symbol="✦";}
+  else if(/calm|peace|acoustic|gentle|ស្ងប់|ទន់ភ្លន់/.test(moodText)){palette=["#102522","#39766b","#b8ddc9"];symbol="✧";}
+  const escapeText=value=>String(value||"").replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));
+  const title=escapeText(String(song?.title||"SAMBATH AI MUSIC").slice(0,34));
+  const mood=escapeText(String(song?.mood||"Original Music").slice(0,30));
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+palette[0]+'"/><stop offset="1" stop-color="'+palette[1]+'"/></linearGradient><radialGradient id="glow"><stop stop-color="'+palette[2]+'" stop-opacity=".52"/><stop offset="1" stop-color="'+palette[2]+'" stop-opacity="0"/></radialGradient></defs><rect width="900" height="900" fill="url(#bg)"/><circle cx="690" cy="210" r="360" fill="url(#glow)"/><circle cx="450" cy="420" r="255" fill="none" stroke="'+palette[2]+'" stroke-opacity=".22" stroke-width="2"/><circle cx="450" cy="420" r="210" fill="none" stroke="'+palette[2]+'" stroke-opacity=".18" stroke-width="2"/><path d="M70 570 Q220 420 360 560 T650 550 T900 520" fill="none" stroke="'+palette[2]+'" stroke-opacity=".5" stroke-width="4"/><text x="450" y="420" text-anchor="middle" dominant-baseline="middle" font-size="190" fill="'+palette[2]+'">'+symbol+'</text><text x="450" y="690" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" font-weight="700" fill="#fff1d4">'+title+'</text><text x="450" y="750" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" letter-spacing="5" fill="'+palette[2]+'">'+mood.toUpperCase()+'</text><text x="450" y="830" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" letter-spacing="7" fill="#f1dfbd">SAMBATH AI MUSIC</text></svg>';
+  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+}
+function applySongArtworkFallback(song=currentMiniJob) {
+  if(!song)return;
+  const remote=[song.artwork_url,song.cover_url,song.album_art_url,song.image_url].find(value=>typeof value==="string"&&/^https?:\/\//i.test(value));
+  const source=remote||createSongMoodCoverDataUrl(song);
+  if(!remote)song.generated_artwork_url=source;
+  ["miniPlayerArtwork","fullPlayerArtwork"].forEach(id=>{
+    const image=document.getElementById(id),fallback=document.getElementById(id+"Fallback");
+    if(!image)return;
+    image.onload=()=>{image.hidden=false;if(fallback)fallback.style.display="none";};
+    image.onerror=()=>{image.hidden=true;if(fallback)fallback.style.display="block";};
+    if(image.src!==source)image.src=source;
+  });
+}
+
 async function loadCurrentSongArtwork(song = currentMiniJob) {
-  if (!song?.task_id || !supabaseClient) return;
+  if (!song?.task_id) return;
+  applySongArtworkFallback(song);
+  if (!supabaseClient) return;
 
   const requestedTaskId = String(song.task_id);
 
@@ -8559,7 +8590,10 @@ async function loadFullPlayerLyricsData(){
   }
   currentMiniJob.lyrics=details.song.lyrics||"";
   currentMiniJob.song_description=details.song.song_description||"";
+  currentMiniJob.mood=details.song.mood||currentMiniJob.mood||"";
+  currentMiniJob.music_style=details.song.music_style||currentMiniJob.music_style||"";
   currentMiniJob.current_version_number=details.song.current_version_number||currentMiniJob.current_version_number;
+  applySongArtworkFallback(currentMiniJob);
   renderFullPlayerLyrics(currentMiniJob.lyrics);
 
   // A timing endpoint failure must never prevent the original lyrics from appearing.
