@@ -33,3 +33,10 @@ When the PWA URL is deployed and available over HTTPS, open it in Chrome on Andr
 - Keep release signing credentials in a protected GitHub Environment or build locally.
 - Do not publish an Asset Links file containing a placeholder fingerprint.
 - Do not claim Play Store readiness until a signed AAB, verified Asset Links, privacy/data-safety declarations, and physical-device tests are complete.
+
+
+## Android device smoke-test build
+
+- The CI debug APK uses package ID `com.sambath.aimusic.debug` so it can be installed alongside any production package without replacing it.
+- The Android WebView file picker accepts JPG, PNG, WEBP, MP4 and WEBM so Community attachments can be selected on a device.
+- The debug APK is a test build only. It is not signed for Play Store release and does not prove production readiness.
