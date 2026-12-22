@@ -1812,6 +1812,20 @@ html,body{overscroll-behavior-y:contain}
   min-height:clamp(150px,20dvh,210px)!important;
 }
 </style>
+<style id="sambath-community-dialog-v1">
+#communityDialog[hidden]{display:none!important}
+#communityDialog{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+#communityDialog .community-dialog-card{width:min(100%,460px);max-height:min(82dvh,680px);overflow:auto;border:1px solid rgba(218,183,126,.48);border-radius:22px;padding:22px;background:linear-gradient(145deg,#211d15,#0d0c0a);color:#f5ead5;box-shadow:0 24px 80px #000b}
+#communityDialog h3{margin:0 0 8px;font-size:20px}
+#communityDialog p{margin:0 0 16px;color:#c9bda8;line-height:1.5}
+#communityDialog textarea,#communityDialog select{display:block;width:100%;box-sizing:border-box;min-height:108px;padding:13px;border:1px solid rgba(218,183,126,.38);border-radius:14px;background:#12110e;color:#f5ead5;font:inherit}
+#communityDialog select{min-height:48px}
+#communityDialog .community-dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#communityDialog button{flex:1 1 120px;min-height:46px;border:1px solid rgba(218,183,126,.42);border-radius:13px;padding:10px 14px;background:#292318;color:#f5ead5;font:600 15px inherit;touch-action:manipulation}
+#communityDialog button.primary{background:linear-gradient(145deg,#e7d09f,#b88d54);color:#17120a;border-color:transparent}
+#communityDialog button.danger{border-color:#9d5555;color:#ffc5c5}
+@media(prefers-reduced-motion:reduce){#communityDialog *{animation:none!important;transition:none!important}}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -7974,21 +7988,59 @@ async function loadCommunityComments(postId,container){
     row.append(input,send);container.append(row);
   }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
 }
+function closeCommunityDialog(){
+  const dialog=document.getElementById("communityDialog");
+  if(!dialog)return;
+  dialog.hidden=true;dialog.setAttribute("aria-hidden","true");
+}
+function showCommunityDialog({title,hint="",mode="none",value="",options=[],actions=[]}){
+  const dialog=document.getElementById("communityDialog");
+  const heading=document.getElementById("communityDialogTitle");
+  const description=document.getElementById("communityDialogHint");
+  const input=document.getElementById("communityDialogInput");
+  const select=document.getElementById("communityDialogSelect");
+  const actionRoot=document.getElementById("communityDialogActions");
+  if(!dialog||!heading||!description||!input||!select||!actionRoot)return;
+  heading.textContent=title;description.textContent=hint;
+  input.hidden=mode!=="textarea";input.value=value;input.placeholder=mode==="textarea"?"សរសេរនៅទីនេះ...":"";
+  select.hidden=mode!=="select";select.replaceChildren();
+  if(mode==="select")options.forEach(item=>{const option=document.createElement("option");option.value=item.value;option.textContent=item.label;select.append(option);});
+  actionRoot.replaceChildren();
+  actions.forEach(action=>{
+    const button=document.createElement("button");button.type="button";button.textContent=action.label;
+    if(action.primary)button.classList.add("primary");if(action.danger)button.classList.add("danger");
+    button.addEventListener("click",async()=>{
+      if(actionRoot.querySelector("button[disabled]"))return;
+      if(action.run){button.disabled=true;try{await action.run(mode==="textarea"?input.value:mode==="select"?select.value:null);}catch(error){communityStatus(error.message||"សូមព្យាយាមម្ដងទៀត។",true);}finally{button.disabled=false;}}
+    });
+    actionRoot.append(button);
+  });
+  dialog.hidden=false;dialog.setAttribute("aria-hidden","false");
+  const focusTarget=mode==="textarea"?input:mode==="select"?select:actionRoot.querySelector("button");
+  requestAnimationFrame(()=>focusTarget?.focus());
+}
 function communityPostMenu(post){
-  const action=prompt("Type EDIT to edit or DELETE to remove this post.");
-  if(!action)return;
-  if(action.toUpperCase()==="EDIT"){
-    const body=prompt("Edit your post:",post.body);if(body===null)return;
-    communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body})}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
-  }else if(action.toUpperCase()==="DELETE"){
-    if(confirm("Delete this post?"))communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"}).then(loadCommunityFeed).catch(e=>communityStatus(e.message,true));
-  }
+  showCommunityDialog({
+    title:getAppLanguage()==="en"?"Post options":"ជម្រើស Post",
+    hint:getAppLanguage()==="en"?"Choose what you want to do with this post.":"សូមជ្រើសរើសសកម្មភាពសម្រាប់ Post នេះ។",
+    actions:[
+      {label:getAppLanguage()==="en"?"Edit post":"កែសម្រួល Post",primary:true,run:async()=>{closeCommunityDialog();showCommunityDialog({title:getAppLanguage()==="en"?"Edit post":"កែសម្រួល Post",hint:getAppLanguage()==="en"?"Update your post and save your changes.":"កែសម្រួលអត្ថបទ រួចចុចរក្សាទុក។",mode:"textarea",value:post.body||"",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Save changes":"រក្សាទុក",primary:true,run:async body=>{if(!String(body||"").trim())throw new Error("សូមបញ្ចូលអត្ថបទ Post។");await communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body:String(body).trim()})});closeCommunityDialog();await loadCommunityFeed();communityStatus(getAppLanguage()==="en"?"Post updated.":"បានកែសម្រួល Post រួចរាល់។");}}]});}},
+      {label:getAppLanguage()==="en"?"Delete post":"លុប Post",danger:true,run:async()=>{closeCommunityDialog();showCommunityDialog({title:getAppLanguage()==="en"?"Delete this post?":"លុប Post នេះមែនទេ?",hint:getAppLanguage()==="en"?"This action cannot be undone.":"សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();communityStatus(getAppLanguage()==="en"?"Post deleted.":"បានលុប Post រួចរាល់។");}}]});}},
+      {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog}
+    ]
+  });
 }
 async function reportCommunityPost(postId){
-  const reason=prompt("Report reason: spam, harassment, hate, sexual, violence, copyright, other","other");
-  if(!reason)return;
-  try{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason:reason.toLowerCase()})});communityStatus("Report submitted. Thank you for helping keep the community safe.");}
-  catch(e){communityStatus(e.message,true);}
+  showCommunityDialog({
+    title:getAppLanguage()==="en"?"Report post":"រាយការណ៍ Post",
+    hint:getAppLanguage()==="en"?"Choose the reason that best describes the issue.":"សូមជ្រើសរើសមូលហេតុដែលសមស្រប។",
+    mode:"select",
+    options:[["spam","Spam"],["harassment","Harassment"],["hate","Hate or discrimination"],["sexual","Sexual content"],["violence","Violence"],["copyright","Copyright"],["other","Other"]].map(([value,label])=>({value,label})),
+    actions:[
+      {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+      {label:getAppLanguage()==="en"?"Submit report":"បញ្ជូនរបាយការណ៍",primary:true,run:async reason=>{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason})});closeCommunityDialog();communityStatus(getAppLanguage()==="en"?"Report submitted. Thank you for helping keep the community safe.":"បានបញ្ជូនរបាយការណ៍រួចរាល់។ សូមអរគុណដែលជួយរក្សាសុវត្ថិភាពសហគមន៍។");}}
+    ]
+  });
 }
 let communityCurrentUserId=null;
 async function previewCommunityPost(){
@@ -8761,5 +8813,14 @@ miniAudio.addEventListener("timeupdate", () => {
 
 });
 </script>
+<div id="communityDialog" hidden aria-hidden="true">
+  <div class="community-dialog-card" role="dialog" aria-modal="true" aria-labelledby="communityDialogTitle">
+    <h3 id="communityDialogTitle">Community</h3>
+    <p id="communityDialogHint"></p>
+    <textarea id="communityDialogInput" hidden></textarea>
+    <select id="communityDialogSelect" hidden></select>
+    <div id="communityDialogActions" class="community-dialog-actions"></div>
+  </div>
+</div>
 </body>  
 </html>  
