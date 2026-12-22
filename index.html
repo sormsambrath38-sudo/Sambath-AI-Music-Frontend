@@ -6374,6 +6374,33 @@ let preparedShareSongKey = "";
 let preparedShareTitle = "";
 let preparedShareText = "";
 
+// Build a separate ID3-tagged share copy. The generated source audio remains untouched.
+async function createTaggedMp3ShareCopy(blob,song) {
+  const audio=new Uint8Array(await blob.arrayBuffer());
+  if(!audio.length)throw new Error("Audio file is empty.");
+  const hasId3=audio.length>=3&&audio[0]===0x49&&audio[1]===0x44&&audio[2]===0x33;
+  const hasMpegFrame=audio.length>=2&&audio[0]===0xff&&(audio[1]&0xe0)===0xe0;
+  if(!hasId3&&!hasMpegFrame)throw new Error("This audio file is not a supported MP3.");
+  let start=0,end=audio.length;
+  if(hasId3&&audio.length>=10){const size=((audio[6]&127)<<21)|((audio[7]&127)<<14)|((audio[8]&127)<<7)|(audio[9]&127);start=Math.min(audio.length,10+size+((audio[5]&16)?10:0));}
+  if(end-start>=128&&audio[end-128]===0x54&&audio[end-127]===0x41&&audio[end-126]===0x47)end-=128;
+  const encoder=new TextEncoder();
+  const frame=(id,value)=>{
+    const text=String(value||"");const payload=new Uint8Array(3+text.length*2);
+    payload[0]=1;payload[1]=0xff;payload[2]=0xfe;
+    for(let i=0;i<text.length;i++){const code=text.charCodeAt(i);payload[3+i*2]=code&255;payload[4+i*2]=code>>8;}
+    const result=new Uint8Array(10+payload.length);result.set(encoder.encode(id),0);
+    new DataView(result.buffer).setUint32(4,payload.length,false);result.set(payload,10);return result;
+  };
+  const frames=[["TIT2",song?.title||"Untitled Song"],["TPE1","SAMBATH AI MUSIC"],["TALB","SAMBATH AI MUSIC"],["TCON","Emotional Khmer Music"],["TSSE","SAMBATH AI MUSIC"]].map(([id,value])=>frame(id,value));
+  const frameBytes=frames.reduce((sum,item)=>sum+item.length,0);
+  const size=new Uint8Array([(frameBytes>>21)&127,(frameBytes>>14)&127,(frameBytes>>7)&127,frameBytes&127]);
+  const header=new Uint8Array([0x49,0x44,0x33,3,0,0,...size]);
+  const result=new Uint8Array(header.length+frameBytes+(end-start));result.set(header,0);
+  let offset=header.length;for(const item of frames){result.set(item,offset);offset+=item.length;}
+  result.set(audio.subarray(start,end),offset);return new Blob([result],{type:"audio/mpeg"});
+}
+
 async function sharePreparedSongWithAndroid(file) {
   if (!window.SambathNativeDownload || typeof window.SambathNativeDownload.shareBase64 !== "function") return false;
   const dataUrl = await new Promise((resolve, reject) => {
@@ -6551,8 +6578,9 @@ if (songMenuShareButton) {
         .replace(/[\\/:*?"<>|]/g, "_")
         .trim();
 
+      const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song);
       const audioFile = new File(
-        [audioBlob],
+        [taggedAudioBlob],
         `${safeTitle || "Sambath-Song"}.mp3`,
         {
           type: "audio/mpeg"
