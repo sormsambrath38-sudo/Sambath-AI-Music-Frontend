@@ -2389,7 +2389,10 @@ html,body{overscroll-behavior-y:contain}
       <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
       <div id="accountCreditBalance" class="credit-balance">— <span>Credits</span></div>
       <div id="accountCreditBreakdown" class="note" aria-live="polite">Wallet balances will load after sign-in.</div>
+      <div id="accountLegacyCreditNote" class="note" aria-live="polite">Legacy Credits are shown separately and are not transferred automatically.</div>
       <div id="accountCreditStatus" class="note">សូម Login ដើម្បីមើល Credit Balance។</div>
+      <button type="button" class="small" id="accountCreditHistoryButton" onclick="loadAccountCreditLedger()">មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ</button>
+      <div id="accountCreditHistory" class="note" hidden aria-live="polite"></div>
       <div id="accountCreditPolicy" class="note">Credit ត្រូវកាត់តែពេល Backend បញ្ជាក់ការបង្កើតចម្រៀង។ ការងារដែលបរាជ័យត្រូវមានប្រតិបត្តិការ Refund ត្រឹមត្រូវ។</div>
     </div>
     <div id="accountPlanStatus" class="account-status" aria-live="polite">សូម Login និងជ្រើសរើសគម្រោង។ មិនមានការទូទាត់ក្នុងជំហាននេះទេ។</div>
@@ -3510,6 +3513,7 @@ function clearSignedOutAccountAndPlayerState() {
     accountProfileBio: "Your Story. Your Emotion. Your Music.",
     accountCreditBalance: "—",
     accountCreditStatus: "",
+    accountLegacyCreditNote: "សូម Login ដើម្បីមើល Legacy Credit។",
     signedInRole: "",
     signedInEmail: "",
     accountProfileEmail: ""
@@ -3685,6 +3689,11 @@ async function loadAccountCreditWallet(session) {
       const item=wallets.get(key);return sum+(item?Number(item.available_plan_balance||0)+Number(item.available_purchased_balance||0):0);
     },0);
     if(balance)balance.textContent=total.toLocaleString()+" Credits";
+    const legacyCredits=Number(data.legacy_credits||0);
+    const legacyNote=document.getElementById("accountLegacyCreditNote");
+    if(legacyNote)legacyNote.textContent=legacyCredits>0
+      ?"Legacy Profile Credits: "+legacyCredits.toLocaleString()+". សមតុល្យនេះនៅដាច់ដោយឡែកពី Wallet ថ្មី ហើយមិនទាន់អាចប្រើ Generate បានទេ។ មិនមានការផ្ទេរដោយស្វ័យប្រវត្តិឡើយ។"
+      :"Legacy Profile Credits: 0. Wallet ថ្មី និង Legacy Credits ត្រូវបានគ្រប់គ្រងដាច់ដោយឡែក។";
     if(status)status.textContent="សមតុល្យខាងក្រោមបង្ហាញតាមប្រភេទសេវាដាច់ដោយឡែក។";
     if(breakdown){
       breakdown.replaceChildren(...types.map(([key,km,en])=>{
