@@ -36,8 +36,10 @@ requireText('await miniAudio.play()', 'Audio playback handler');
 requireText('miniAudio.currentTime', 'Audio seek/progress handling');
 
 // Account and Wallet: authenticated profile/security and server-sourced balance.
-for (const id of ['accountProfileEditor', 'saveAccountProfile', 'accountChangePassword', 'accountResetPassword', 'accountCreditBalance', 'accountCreditStatus', 'toggleAccountSettings']) requireId(id);
+for (const id of ['accountProfileEditor', 'saveAccountProfile', 'accountChangePassword', 'accountResetPassword', 'accountCreditBalance', 'accountCreditStatus', 'accountLegacyCreditNote', 'accountCreditHistoryButton', 'accountCreditHistory', 'toggleAccountSettings']) requireId(id);
 requireText('/api/v1/account/credits', 'Credit Wallet backend request');
+requireText("/api/v1/account/credits/ledger?limit=30", "Credit Ledger history API request");
+requireText("async function loadAccountCreditLedger()", "Credit Ledger history UI handler");
 requireText('supabaseClient.auth.getSession()', 'Supabase session check');
 
 // Community: text publishing, feed, likes/comments/reports and explicit disabled media notice.

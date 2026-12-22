@@ -2389,7 +2389,10 @@ html,body{overscroll-behavior-y:contain}
       <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
       <div id="accountCreditBalance" class="credit-balance">— <span>Credits</span></div>
       <div id="accountCreditBreakdown" class="note" aria-live="polite">Wallet balances will load after sign-in.</div>
+      <div id="accountLegacyCreditNote" class="note" aria-live="polite">Legacy Credits are shown separately and are not transferred automatically.</div>
       <div id="accountCreditStatus" class="note">សូម Login ដើម្បីមើល Credit Balance។</div>
+      <button type="button" class="small" id="accountCreditHistoryButton" onclick="loadAccountCreditLedger()">មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ</button>
+      <div id="accountCreditHistory" class="note" hidden aria-live="polite"></div>
       <div id="accountCreditPolicy" class="note">Credit ត្រូវកាត់តែពេល Backend បញ្ជាក់ការបង្កើតចម្រៀង។ ការងារដែលបរាជ័យត្រូវមានប្រតិបត្តិការ Refund ត្រឹមត្រូវ។</div>
     </div>
     <div id="accountPlanStatus" class="account-status" aria-live="polite">សូម Login និងជ្រើសរើសគម្រោង។ មិនមានការទូទាត់ក្នុងជំហាននេះទេ។</div>
@@ -3510,6 +3513,7 @@ function clearSignedOutAccountAndPlayerState() {
     accountProfileBio: "Your Story. Your Emotion. Your Music.",
     accountCreditBalance: "—",
     accountCreditStatus: "",
+    accountLegacyCreditNote: "សូម Login ដើម្បីមើល Legacy Credit។",
     signedInRole: "",
     signedInEmail: "",
     accountProfileEmail: ""
@@ -3518,6 +3522,10 @@ function clearSignedOutAccountAndPlayerState() {
     const element = document.getElementById(id);
     if (element) { element.textContent = value; if (id === "signedInEmail" || id === "accountProfileEmail") element.hidden = true; }
   });
+  const creditHistoryPanel=document.getElementById("accountCreditHistory");
+  if(creditHistoryPanel){creditHistoryPanel.hidden=true;creditHistoryPanel.replaceChildren();}
+  const creditHistoryButton=document.getElementById("accountCreditHistoryButton");
+  if(creditHistoryButton)creditHistoryButton.textContent="មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ";
   ["accountNameInput","accountBioInput","accountBirthdayInput","authEmail","authPassword"].forEach(id => {
     const element = document.getElementById(id);
     if (element) element.value = "";
@@ -3685,6 +3693,11 @@ async function loadAccountCreditWallet(session) {
       const item=wallets.get(key);return sum+(item?Number(item.available_plan_balance||0)+Number(item.available_purchased_balance||0):0);
     },0);
     if(balance)balance.textContent=total.toLocaleString()+" Credits";
+    const legacyCredits=Number(data.legacy_credits||0);
+    const legacyNote=document.getElementById("accountLegacyCreditNote");
+    if(legacyNote)legacyNote.textContent=legacyCredits>0
+      ?"Legacy Profile Credits: "+legacyCredits.toLocaleString()+". សមតុល្យនេះនៅដាច់ដោយឡែកពី Wallet ថ្មី ហើយមិនទាន់អាចប្រើ Generate បានទេ។ មិនមានការផ្ទេរដោយស្វ័យប្រវត្តិឡើយ។"
+      :"Legacy Profile Credits: 0. Wallet ថ្មី និង Legacy Credits ត្រូវបានគ្រប់គ្រងដាច់ដោយឡែក។";
     if(status)status.textContent="សមតុល្យខាងក្រោមបង្ហាញតាមប្រភេទសេវាដាច់ដោយឡែក។";
     if(breakdown){
       breakdown.replaceChildren(...types.map(([key,km,en])=>{
@@ -3704,6 +3717,45 @@ async function loadAccountCreditWallet(session) {
   }
 }
 
+
+async function loadAccountCreditLedger(){
+ const panel=document.getElementById("accountCreditHistory"),button=document.getElementById("accountCreditHistoryButton");
+ if(!panel)return;
+ if(!panel.hidden){panel.hidden=true;if(button)button.textContent="មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ";return;}
+ panel.hidden=false;panel.textContent="⏳ កំពុងទាញយកប្រវត្តិ Credit...";
+ if(button)button.textContent="លាក់ប្រវត្តិ Credit";
+ try{
+  if(!supabaseClient)throw new Error("សូម Login ជាមុនសិន។");
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(!session?.access_token)throw new Error("សូម Login ម្តងទៀត។");
+  const response=await fetch(BACKEND_URL+"/api/v1/account/credits/ledger?limit=30",{headers:{Authorization:"Bearer "+session.access_token}});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true)throw new Error(result.error||"មិនអាចទាញយកប្រវត្តិ Credit បានទេ។");
+  panel.replaceChildren();
+  const entries=Array.isArray(result.entries)?result.entries:[];
+  if(!entries.length){panel.textContent="មិនទាន់មានប្រតិបត្តិការ Credit នៅក្នុង Wallet ថ្មីទេ។";return;}
+  const labels={generation:"បង្កើតចម្រៀង",download:"ទាញយក",song_doctor:"Song Doctor",plan_allowance:"Credit គម្រោង",top_up:"បញ្ចូល Credit",usage:"ប្រើប្រាស់",refund:"Refund",admin_adjustment:"កែតម្រូវដោយ Admin",expiry:"ផុតកំណត់"};
+  entries.forEach(entry=>{
+   const row=document.createElement("div");row.style.cssText="padding:10px 0;border-bottom:1px solid rgba(212,175,115,.14)";
+   const heading=document.createElement("strong");
+   heading.textContent=(labels[entry.source]||String(entry.source||"Credit"))+" · "+(labels[entry.credit_type]||String(entry.credit_type||""));
+   const date=document.createElement("div");date.className="note";
+   date.textContent=entry.created_at?new Date(entry.created_at).toLocaleString():"";
+   const delta=document.createElement("div");
+   const plan=Number(entry.plan_delta||0),purchased=Number(entry.purchased_delta||0),total=plan+purchased;
+   const signed=value=>(value>0?"+":"")+value.toLocaleString();
+   delta.textContent="Total "+signed(total)+" · Plan "+signed(plan)+" · Top-up "+signed(purchased);
+   row.append(heading,date,delta);
+   if(entry.note){const note=document.createElement("div");note.className="note";note.textContent=String(entry.note);row.append(note);}
+   panel.append(row);
+  });
+ }catch(error){
+  panel.textContent=error.message||"មិនអាចទាញយកប្រវត្តិ Credit បានទេ។";
+ }finally{
+  if(button)button.textContent=panel.hidden?"មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ":"លាក់ប្រវត្តិ Credit";
+ }
+}
 
 let sambathMembershipState={loaded:false,membership:null,history:[],error:null};
 let sambathMembershipPlans=[];
