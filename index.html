@@ -1291,9 +1291,23 @@ body.sambath-keyboard-open main{padding-bottom:24px!important;}
   box-shadow:none!important;
   -webkit-tap-highlight-color:transparent;
 }
-#miniPlayer .mini-player-controls>button{
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
+#miniPlayer .mini-player-controls>button,
+#miniPlayer .mini-player-top,
+#miniPlayer .mini-player-info,
+#miniPlayer .mini-player-cover{
+  -webkit-tap-highlight-color:transparent!important;
+  touch-action:manipulation!important;
+}
+#miniPlayer .mini-player-controls>button:focus,
+#miniPlayer .mini-player-controls>button:focus-visible,
+#miniPlayer .mini-player-top:focus,
+#miniPlayer .mini-player-top:focus-visible,
+#miniPlayer .mini-player-info:focus,
+#miniPlayer .mini-player-cover:focus{
+  outline:0!important;box-shadow:none!important;
+}
+#miniPlayer .mini-player-controls>button:active{
+  outline:0!important;box-shadow:none!important;filter:brightness(1.04);
 }
 </style>  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -3980,8 +3994,10 @@ function showMiniPlayer(job) {
   
   currentMiniJob = job;  
   
-  title.textContent = job.title || "Untitled Song";  
-  
+  title.textContent = job.title || "Untitled Song";
+  const artist = document.getElementById("miniPlayerArtist");
+  if (artist) artist.textContent = job.artist || job.artist_name || "SAMBATH AI MUSIC";
+
   // Reset Artwork until a valid image source is available  
   if (artwork) {  
     artwork.hidden = true;  
@@ -4177,6 +4193,7 @@ if (miniPlayerFavoriteButton) {
   miniPlayerFavoriteButton.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
+    miniPlayerFavoriteButton.blur();
     toggleCurrentSongFavorite(miniPlayerFavoriteButton);
   });  
 }  
@@ -5272,7 +5289,7 @@ function updateFullPlayerInfo() {
   }
 
   if (artist) {
-    artist.textContent = "SAMBATH AI MUSIC";
+    artist.textContent = currentMiniJob.artist || currentMiniJob.artist_name || "SAMBATH AI MUSIC";
   }
 
   const lyricText = typeof currentMiniJob.lyrics === "string" ? currentMiniJob.lyrics.trim() : "";
@@ -5420,18 +5437,25 @@ function closeFullPlayer() {
 if (miniPlayer) {
   const top = miniPlayer.querySelector(".mini-player-top");
   if (top) {
-    top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-label","Open Full Player");
-    top.style.cursor = "pointer";
+    // Keep the container non-focusable: nested controls must never focus the
+    // whole Mini Player and trigger a full-width Android WebView highlight.
+    top.removeAttribute("tabindex");
+    top.setAttribute("role","group");
+    top.setAttribute("aria-label","Now playing");
+    top.style.cursor = "default";
     top.style.touchAction = "manipulation";
     top.addEventListener("click",event=>{
       if(event.target.closest("button,input,.mini-player-controls")) return;
       if(currentMiniJob && !fullPlayer?.classList.contains("active")) openFullPlayer();
     });
-    top.addEventListener("keydown",event=>{
-      if((event.key==="Enter"||event.key===" ")&&currentMiniJob){
-        event.preventDefault();
-        openFullPlayer();
-      }
+    [top.querySelector(".mini-player-info"),top.querySelector(".mini-player-cover")].forEach(target=>{
+      if(!target)return;
+      target.setAttribute("role","button");
+      target.setAttribute("tabindex","0");
+      target.setAttribute("aria-label","Open Full Player");
+      target.addEventListener("keydown",event=>{
+        if((event.key==="Enter"||event.key===" ")&&currentMiniJob){event.preventDefault();openFullPlayer();}
+      });
     });
   }
 }
@@ -5471,7 +5495,9 @@ const miniPlayerPlayPauseButton =
   
 if (miniPlayerPlayPauseButton) {
   miniPlayerPlayPauseButton.addEventListener("click", async (event) => {
+    event.preventDefault();
     event.stopPropagation();
+    miniPlayerPlayPauseButton.blur();
     if (!currentMiniJob || !miniAudio.src) return;
     if (miniAudio.paused) {
       try {
@@ -6396,7 +6422,7 @@ if (songMenuShareButton) {
     }
 
     const title = song.title || "Untitled Song";
-    const artist = song.artist || "SAMBATH AI MUSIC";
+    const artist = song.artist || song.artist_name || "SAMBATH AI MUSIC";
     let audioUrl = song.audio_url || "";
     if (!audioUrl) {
       try {
@@ -6543,12 +6569,13 @@ if (songMenuShareButton) {
         .replace(/[\\/:*?"<>|]/g, "_")
         .trim();
 
+      const taggedBlob = typeof window.sambathCreateTaggedMp3Copy === "function"
+        ? await window.sambathCreateTaggedMp3Copy(audioBlob, song)
+        : audioBlob;
       const audioFile = new File(
-        [audioBlob],
+        [taggedBlob],
         `${safeTitle || "Sambath-Song"}.mp3`,
-        {
-          type: "audio/mpeg"
-        }
+        { type: "audio/mpeg" }
       );
 
       preparedShareFile = audioFile;
@@ -7267,6 +7294,8 @@ document.getElementById("songMetadataEditorCancel")
   result.set(audio.subarray(start,end),position);
   return new Blob([result],{type:"audio/mpeg"});
  }
+ // Reuse the same metadata writer for Share and MP3 Download.
+ window.sambathCreateTaggedMp3Copy = taggedMp3Copy;
  async function getAudio(song){
   const {data:{session},error}=await supabaseClient.auth.getSession();
   if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
