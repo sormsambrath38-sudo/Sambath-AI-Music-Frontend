@@ -45,6 +45,12 @@ requireText('Photo/video upload is not enabled yet', 'Honest Photo/Video availab
 requireText('error.status=response.status', 'Community HTTP status handling');
 requireText('cf-retry', 'Community Feed retry control');
 requireText('retry.addEventListener("click",()=>loadCommunityFeed())', 'Community Feed retry action');
+requireId('cfSongSelect', 'Community song attachment picker');
+requireText('async function shareSongFromCommunity()', 'Load the current user's completed songs for Community sharing');
+requireText('song_task_id:selectedCommunitySongTaskId||null', 'Publish a Community post with its selected song reference');
+requireText('🎵 Shared a song on SAMBATH AI MUSIC', 'Do not expose internal song task IDs in public posts');
+assert.ok(!html.includes('Song attachment selection is coming next'), 'Song attachment selection must be functional, not a placeholder.');
+
 
 
 
