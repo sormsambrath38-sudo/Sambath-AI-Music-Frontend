@@ -134,7 +134,10 @@ public final class MainActivity extends ComponentActivity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("image/*");
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"
+                });
                 try {
                     startActivityForResult(Intent.createChooser(intent, "ជ្រើសរើសរូបភាព"),
                             FILE_CHOOSER_REQUEST);
