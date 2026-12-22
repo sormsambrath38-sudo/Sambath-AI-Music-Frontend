@@ -1,0 +1,17 @@
+const fs = require("fs");
+const assert = require("assert");
+const html = fs.readFileSync("index.html", "utf8");
+const locales = ["km","en","zh","es","hi","ar","fr","pt","ja","ko","vi","th","id","de","ru"];
+const allowList = html.match(/const SUPPORTED_APP_LANGUAGES = \[([^\]]+)\]/);
+assert(allowList, "Supported app language list must exist");
+for (const locale of locales) assert(allowList[1].includes('"'+locale+'"'), "Missing locale "+locale);
+for (const [value,label] of [["zh","中文"],["es","Español"],["ar","العربية"],["ja","日本語"],["ko","한국어"],["de","Deutsch"],["ru","Русский"]]) {
+  assert(html.includes('<option value="'+value+'">'), "Missing language option "+value);
+  assert(html.includes(label), "Missing native language label "+value);
+}
+assert(html.includes('dictionaries[lang]||dictionaries.en'), "Create Studio must safely fall back to English for incomplete locale packs");
+assert(html.includes('language==="ar"?"rtl":"ltr"'), "Arabic must enable RTL layout direction");
+assert(html.includes('translation pack is not ready yet'), "Untranslated locales must disclose English fallback");
+assert(html.includes('localStorage.getItem(APP_LANGUAGE_KEY)'), "Manual language preference must persist");
+assert(html.includes('navigator.languages'), "Automatic language detection must inspect device/browser locales");
+console.log("Global language foundation checks passed for "+locales.length+" locale choices.");
