@@ -27,6 +27,7 @@ for (const route of [
 // Player: one shared audio element, guarded full-player and playback controls.
 for (const id of ['miniPlayer', 'fullPlayer', 'miniPlayerPlayPause', 'miniPlayerProgress', 'fullPlayerPlayPause', 'fullPlayerPrevious', 'fullPlayerNext', 'fullPlayerQueue', 'fullPlayerSpeed']) requireId(id);
 requireText('function openFullPlayer()', 'Full Player open handler');
+requireText('function syncLibraryPlaybackButtons()', 'Keep My Songs Play/Pause buttons synchronized with the active player');
 requireText('await miniAudio.play()', 'Audio playback handler');
 requireText('miniAudio.currentTime', 'Audio seek/progress handling');
 
