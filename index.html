@@ -2080,6 +2080,22 @@ html,body{overscroll-behavior-y:contain}
 </div>
 <div class="actions"><button type="button" class="small" id="lyricsGuideButton" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" id="lyricsDraftButton" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" id="lyricsInsertButton" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
+<div id="songBlueprintEditor" class="card" hidden style="margin-top:10px">
+<h4>🧭 Song Blueprint — Review & Edit</h4>
+<p class="note">កែសម្រួលព័ត៌មាននីមួយៗ មុនពេលយកទៅប្រើ។ ការកែប្រែមិនប៉ះពាល់ Lyrics ដើមទេ។</p>
+<div class="field"><label for="blueprintStorySummary">Story Summary</label><textarea id="blueprintStorySummary" rows="3"></textarea></div>
+<div class="field"><label for="blueprintStoryEmotion">Story Emotion — អារម្មណ៍ក្នុងសាច់រឿង</label><textarea id="blueprintStoryEmotion" rows="2"></textarea></div>
+<div class="field"><label for="blueprintDesiredFeeling">Desired Music Feeling — អារម្មណ៍ដែលចង់ឱ្យអ្នកស្តាប់ទទួលបាន</label><textarea id="blueprintDesiredFeeling" rows="2"></textarea></div>
+<div class="field"><label for="blueprintCoreMessage">Core Message</label><textarea id="blueprintCoreMessage" rows="2"></textarea></div>
+<div class="field"><label for="blueprintStructure">Song Structure</label><textarea id="blueprintStructure" rows="3"></textarea></div>
+<div class="field"><label for="blueprintHook">Original Hook Direction</label><textarea id="blueprintHook" rows="2"></textarea></div>
+<div class="field"><label for="blueprintVocal">Vocal Direction</label><textarea id="blueprintVocal" rows="3"></textarea></div>
+<div class="field"><label for="blueprintArrangement">Instruments & Arrangement</label><textarea id="blueprintArrangement" rows="3"></textarea></div>
+<div class="field"><label for="blueprintTempo">Tempo & Groove</label><textarea id="blueprintTempo" rows="2"></textarea></div>
+<div class="field"><label for="blueprintDescription">Draft Song Description</label><textarea id="blueprintDescription" rows="5"></textarea></div>
+<div class="actions"><button type="button" class="small" id="applyBlueprintDescriptionButton">Use Description in Song Form</button><button type="button" class="small" id="copyBlueprintButton">Copy Blueprint</button></div>
+<p class="note" id="blueprintEditorStatus" aria-live="polite"></p>
+</div>
 <div id="lyricsDraftReview" class="card" hidden style="margin-top:10px">
   <h4 id="lyricsDraftReviewTitle">AI Lyrics Draft — Review before applying</h4>
   <p id="lyricsDraftReviewHint" class="note">Your current lyrics stay unchanged until you choose Apply Draft.</p>
@@ -2091,6 +2107,9 @@ html,body{overscroll-behavior-y:contain}
 </div>
 <div class="actions" style="margin-top:8px">
   <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
+  <button type="button" class="small" id="songDoctorButton" onclick="runSongDoctor()">🩺 Song Doctor</button>
+  <button type="button" class="small" id="songBlueprintButton" onclick="buildSongBlueprint()">🧭 Song Blueprint</button>
+  <button type="button" class="small" id="singabilityButton" onclick="checkLyricsSingability()">🎼 Khmer Singability Check</button>
   <button type="button" class="small" id="hookImproveButton" onclick="improveSongHook()">💡 Improve Chorus Hook</button>
   <button type="button" class="small" id="vocalDirectionButton" onclick="buildVocalDirection()">🎤 AI Vocal Direction</button>
 </div>
@@ -7531,6 +7550,51 @@ function closeSongVersionHistory() {
   songVersionHistory.setAttribute("aria-hidden", "true");
 }
 
+async function restoreSongVersion(version) {
+  const selectedSong = sambathSelectedSong || currentMiniJob;
+  if (!selectedSong?.task_id || !version) return;
+  const confirmed = window.confirm("Restore this version? The current lyrics and description will be saved as a new version; existing history will remain unchanged.");
+  if (!confirmed) return;
+  try {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(selectedSong.task_id)}/metadata`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          lyrics: typeof version.lyrics === "string" ? version.lyrics : "",
+          song_description: typeof version.song_description === "string" ? version.song_description : ""
+        })
+      }
+    );
+    const result = await response.json();
+    if (!response.ok || !result.ok || !result.metadata) {
+      throw new Error(result.error || "មិនអាច Restore Version បានទេ។");
+    }
+    selectedSong.lyrics = result.metadata.lyrics;
+    selectedSong.song_description = result.metadata.song_description;
+    selectedSong.current_version_number = result.metadata.current_version_number;
+    if (currentMiniJob && String(currentMiniJob.task_id) === String(selectedSong.task_id)) {
+      currentMiniJob.lyrics = result.metadata.lyrics;
+      currentMiniJob.song_description = result.metadata.song_description;
+      currentMiniJob.current_version_number = result.metadata.current_version_number;
+      fullPlayerLyricTimings = [];
+      renderFullPlayerLyrics(currentMiniJob.lyrics || "");
+      updateFullPlayerSyncStatus("Lyrics restored. Please sync this restored version again.");
+    }
+    alert("បាន Restore ជាកំណែថ្មី Version " + result.metadata.current_version_number + ". ប្រវត្តិកំណែចាស់នៅដដែល។");
+    await openSongVersionHistory();
+  } catch (error) {
+    alert(error.message || "មិនអាច Restore Version បានទេ។");
+  }
+}
+
 async function openSongVersionHistory() {
   try {
     const selectedVersionSong = sambathSelectedSong || currentMiniJob;
@@ -7634,9 +7698,15 @@ songVersionHistory.setAttribute("aria-hidden", "false");
 
       description.append(
         descriptionSummary,
-        descriptionContent
+        descriptionContent,
+        restoreButton
       );
 
+      const restoreButton = document.createElement("button");
+      restoreButton.type = "button";
+      restoreButton.className = "small";
+      restoreButton.textContent = "Restore this version as a new current version";
+      restoreButton.addEventListener("click", () => restoreSongVersion(version));
       card.append(
         heading,
         date,
@@ -7831,6 +7901,65 @@ async function reviewCurrentLyrics(){
   out.textContent=report+"\n\n"+assistantUiText("✓ ការពិនិត្យប៉ុណ្ណោះ។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ Review only. Your original lyrics have not been changed.");
  }catch(error){out.textContent=assistantFriendlyError(error);}
  finally{setAssistantButtonBusy("reviewLyricsButton",false);}
+}
+function setBlueprintFields(data){
+ const fields={story_summary:"blueprintStorySummary",story_emotion:"blueprintStoryEmotion",desired_music_feeling:"blueprintDesiredFeeling",core_message:"blueprintCoreMessage",song_structure:"blueprintStructure",original_hook_direction:"blueprintHook",vocal_direction:"blueprintVocal",instruments_arrangement:"blueprintArrangement",tempo_groove:"blueprintTempo",draft_song_description:"blueprintDescription"};
+ Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.value=typeof data[key]==="string"?data[key]:"";});
+ const editor=document.getElementById("songBlueprintEditor");if(editor)editor.hidden=false;
+}
+function blueprintAsText(){
+ const fields=[["Story Summary","blueprintStorySummary"],["Story Emotion","blueprintStoryEmotion"],["Desired Music Feeling","blueprintDesiredFeeling"],["Core Message","blueprintCoreMessage"],["Song Structure","blueprintStructure"],["Original Hook Direction","blueprintHook"],["Vocal Direction","blueprintVocal"],["Instruments & Arrangement","blueprintArrangement"],["Tempo & Groove","blueprintTempo"],["Draft Song Description","blueprintDescription"]];
+ return fields.map(([label,id])=>label+"\n"+(document.getElementById(id)?.value||"")).join("\n\n");
+}
+async function buildSongBlueprint(){
+ clearLyricsAssistantFeedback();
+ const story=document.getElementById("lyricsIdea")?.value.trim()||"",lyrics=document.getElementById("lyrics")?.value.trim()||"",description=document.getElementById("songDescription")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
+ if(!story&&!lyrics&&!description){out.textContent=assistantUiText("សូមបញ្ចូលរឿងរ៉ាវ Lyrics ឬ Song Description ជាមុនសិន។","Please add a story, lyrics, or song description first.");return;}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("songBlueprintButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងរៀបចំ Song Blueprint...","⏳ Preparing your Song Blueprint...");
+ try{
+  const raw=await callSambathAI("song_blueprint",{story,lyrics,song_description:description,language});
+  const cleaned=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  const data=JSON.parse(cleaned);
+  setBlueprintFields(data);
+  out.textContent=assistantUiText("✓ Blueprint រួចរាល់។ បងអាចកែសម្រួលវាលនីមួយៗខាងលើបាន។","✓ Blueprint ready. You can edit each field above.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("songBlueprintButton",false);}
+}
+document.getElementById("applyBlueprintDescriptionButton")?.addEventListener("click",()=>{
+ const value=document.getElementById("blueprintDescription")?.value.trim()||"";
+ if(!value)return;
+ const target=document.getElementById("songDescription");if(target){target.value=value;target.dispatchEvent(new Event("input",{bubbles:true}));target.focus();}
+ const status=document.getElementById("blueprintEditorStatus");if(status)status.textContent=assistantUiText("✓ បានដាក់ Description ទៅក្នុង Song Description។","✓ Description copied into the Song Description field.");
+});
+document.getElementById("copyBlueprintButton")?.addEventListener("click",async()=>{
+ const status=document.getElementById("blueprintEditorStatus");
+ try{await navigator.clipboard.writeText(blueprintAsText());if(status)status.textContent=assistantUiText("✓ បានចម្លង Blueprint។","✓ Blueprint copied.");}
+ catch(_){if(status)status.textContent=assistantUiText("មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។","Could not copy automatically on this device.");}
+});
+async function runSongDoctor(){
+ clearLyricsAssistantFeedback();
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
+ if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលប្រើ Song Doctor។","Please enter lyrics before using Song Doctor.");return;}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("songDoctorButton",true);
+ out.textContent=assistantUiText("⏳ Song Doctor កំពុងវិភាគសាច់រឿង អារម្មណ៍ Hook និងការរៀបចំបទ...","⏳ Song Doctor is reviewing story, emotion, hook and structure...");
+ try{
+  const report=await callSambathAI("song_doctor",{lyrics,language,story:document.getElementById("lyricsIdea")?.value||"",song_description:document.getElementById("songDescription")?.value||"",title:document.getElementById("title")?.value||""});
+  out.textContent=report+"\n\n"+assistantUiText("✓ នេះជាការណែនាំសម្រាប់កែសម្រួលប៉ុណ្ណោះ។ Lyrics ដើមនៅដដែល រហូតដល់បងជ្រើសកែដោយខ្លួនឯង។","✓ These are revision recommendations only. Your original lyrics remain unchanged unless you edit them yourself.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("songDoctorButton",false);}
+}
+async function checkLyricsSingability(){
+ clearLyricsAssistantFeedback();
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
+ if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលពិនិត្យ។","Please enter lyrics before checking singability.");return;}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("singabilityButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងពិនិត្យពាក្យ ចង្វាក់ព្យាង្គ និងកន្លែងដកដង្ហើម...","⏳ Checking phrasing, syllable flow and breath points...");
+ try{
+  const report=await callSambathAI("singability_check",{lyrics,language,goal:"singability and natural phrasing"});
+  out.textContent=report+"\n\n"+assistantUiText("✓ នេះជាការពិនិត្យពីអត្ថបទប៉ុណ្ណោះ។ ការបញ្ចេញសំឡេង និងគុណភាពច្រៀងពិត ត្រូវសាកល្បងស្តាប់ Audio។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ This is a text-only review. Actual pronunciation and singing quality must be tested by listening to audio. Your original lyrics have not been changed.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("singabilityButton",false);}
 }
 async function improveSongHook(){
  clearLyricsAssistantFeedback();
