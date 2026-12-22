@@ -2492,7 +2492,7 @@ html,body{overscroll-behavior-y:contain}
       <p class="note">Email ជាអត្តសញ្ញាណ Login របស់អ្នក។ កុំចែករំលែក Password ឬលេខកូដផ្ទៀងផ្ទាត់ជាមួយអ្នកដទៃ។</p>
     </div>
     <div class="card" id="accountSecurityCard"><h3>🔒 Login & Security · សុវត្ថិភាព</h3><p id="accountSecurityHelp" class="note"></p><label id="accountNewPasswordLabel" for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="accountConfirmPassword" id="accountConfirmPasswordLabel">Confirm new password · បញ្ជាក់ Password ថ្មី</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="បញ្ចូល Password ថ្មីម្ដងទៀត"><div class="actions"><button class="small" id="accountTogglePassword" type="button" aria-pressed="false">👁️ Show</button><button class="small" id="accountChangePassword" type="button">Update Password</button><button class="small" id="accountResetPassword" type="button">Send Password Reset Email</button></div><p id="accountSecurityStatus" class="note" aria-live="polite"></p><p class="note">សម្រាប់សុវត្ថិភាព ប្រព័ន្ធមិនបង្ហាញ Password ចាស់ឡើយ។ អ្នកអាចកំណត់ Password ថ្មីបាន។</p></div>
-<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option></select><p id="accountLanguageStatus" class="note">ភាសាខ្មែរ និង English ជាភាសាដែលអាចជ្រើសរើសបាននៅពេលនេះ។ អក្សរពិសេសមួយចំនួននៅតែអាចបង្ហាញជាពីរភាសា ខណៈពេលយើងបន្តបំពេញការបកប្រែ។ / Khmer and English are the available interface languages. Some specialist labels may remain bilingual while translation coverage is completed.</p></div>
+<div class="card" id="accountLanguageCard"><h3>🌐 Language</h3><p id="accountLanguageHelp" class="note"></p><label for="accountLanguageSelect" class="note">Interface language / ភាសាកម្មវិធី</label><select id="accountLanguageSelect" aria-label="Choose interface language"><option value="auto">🌐 Auto detect / ស្វ័យប្រវត្តិ</option><option value="km">🇰🇭 ខ្មែរ</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="hi">🇮🇳 हिन्दी</option><option value="ar">🇸🇦 العربية</option><option value="fr">🇫🇷 Français</option><option value="pt">🇵🇹 Português</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="th">🇹🇭 ไทย</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="de">🇩🇪 Deutsch</option><option value="ru">🇷🇺 Русский</option></select><p id="accountLanguageStatus" class="note" aria-live="polite"></p></div>
 <div class="card" id="accountDownloadsCard">
       <h3>↓ My Downloads · ប្រវត្តិទាញយក</h3>
       <p class="note">បញ្ជីនេះរក្សាទុកតែឈ្មោះបទ ទម្រង់ និងពេលវេលាទាញយកនៅលើ Browser របស់ឧបករណ៍នេះ។ វាមិនមែនជាបញ្ជីឯកសារទាំងអស់ក្នុងទូរស័ព្ទទេ។</p>
@@ -3307,7 +3307,7 @@ document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
 
 // One app-wide language controller. App language is separate from singing language.
 const APP_LANGUAGE_KEY = "sambath_ai_music_ui_language";
-const SUPPORTED_APP_LANGUAGES = ["km","en"];
+const SUPPORTED_APP_LANGUAGES = ["km","en","zh","es","hi","ar","fr","pt","ja","ko","vi","th","id","de","ru"];
 function detectAppLanguage(){
  const locales=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||"en"];
  for(const locale of locales){
@@ -8143,7 +8143,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  function currentLanguage(){return window.getAppLanguage?window.getAppLanguage():"en";}
  function text(selector,value){const el=document.querySelector(selector);if(el)el.textContent=value;}
  function applyAppLanguage(){
-  const lang=currentLanguage(),d=dictionaries[lang];
+  const lang=currentLanguage(),d=dictionaries[lang]||dictionaries.en;
   document.documentElement.lang=lang;
   document.getElementById("appLangKm")?.classList.toggle("active",lang==="km");
   document.getElementById("appLangEn")?.classList.toggle("active",lang==="en");
@@ -8376,7 +8376,17 @@ apply = function(lang) {
  }
  document.querySelectorAll("#songDownloadStudio .download-format-option small").forEach((el,index)=>{if(words.downloadDescriptions[index])el.textContent=words.downloadDescriptions[index];});
 };
-window.applyCommonAppLanguage=function(lang){apply(lang);window.renderSambathMembershipPlans?.(lang);};
+window.applyCommonAppLanguage=function(lang){
+  apply(lang);
+  window.renderSambathMembershipPlans?.(lang);
+  const status=document.getElementById("accountLanguageStatus");
+  if(status){
+    const translated=["km","en"].includes(lang);
+    status.textContent=translated
+      ?(lang==="en"?"Language preference is applied across translated app sections. Some newly added or server-provided messages may still need translation.":"ភាសាដែលបានជ្រើសរើសត្រូវបានអនុវត្តលើផ្នែកដែលមានការបកប្រែ។ សារថ្មីៗ ឬសារពី Server មួយចំនួនអាចត្រូវការបកប្រែបន្ថែម។")
+      :"This language is selectable, but its full translation pack is not ready yet. Untranslated sections currently fall back to English.";
+  }
+};
 document.addEventListener("DOMContentLoaded",()=>apply(window.getAppLanguage?window.getAppLanguage():"en"));
 })();
 </script>
