@@ -153,6 +153,10 @@ assert.ok(!html.includes('prompt("Report reason:'), 'Community reports must use 
 assert.ok(!html.includes('confirm("Block this account?'), 'Community block confirmation must use the branded in-app dialog.');
 assert.ok(!html.includes('confirm("Delete this comment?'), 'Community comment deletion must use the branded in-app dialog.');
 requireText('function createTaggedMp3ShareCopy(blob,song)', 'Metadata-tagged MP3 share copy');
+requireText('frames.push(frame("APIC",payload))', 'Embed cover artwork in shared MP3 ID3 metadata');
+requireText('icons/sambath-official-original.jpg', 'Use official SAMBATH artwork when a song has no cover');
+requireText('imageBlob.size<=5*1024*1024', 'Bound embedded artwork size before adding it to the MP3');
+
 requireText('["TPE1","SAMBATH AI MUSIC"]', 'Artist metadata in shared MP3');
 requireText('["TALB","SAMBATH AI MUSIC"]', 'Album metadata in shared MP3');
 requireText('const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song)', 'Share flow uses tagged MP3 copy without altering original audio');
