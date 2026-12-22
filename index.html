@@ -8014,8 +8014,15 @@ function clearLyricsAssistantFeedback(){
 }
 function assistantFriendlyError(error){
  const status=Number(error?.status||0);
+ const code=String(error?.code||"");
  if(status===401)return assistantUiText("សូម Login ម្តងទៀត រួចសាកល្បងម្តងទៀត។","Please sign in again and retry.");
  if(status===404)return assistantUiText("មុខងារជំនួយ AI មិនទាន់អាចប្រើបាននៅពេលនេះទេ។ សូមសាកល្បងពេលក្រោយ។","This AI assistant feature is not available yet. Please try again later.");
+ if(code==="AI_ASSISTANT_NOT_CONFIGURED"||code==="AI_ASSISTANT_CONFIG_INVALID"){
+  return assistantUiText(
+   "AI Assistant មិនទាន់ភ្ជាប់ AI Model Provider ទេ។ កូដ និងផ្ទាំងប្រើប្រាស់ត្រូវបានរៀបចំរួច ប៉ុន្តែត្រូវការជ្រើសរើស Provider និងកំណត់ API URL, API Key និង Model នៅ Backend មុនពេលប្រើបាន។ មិនទាន់មានការគិតថ្លៃពីសេវា AI ទេ។",
+   "AI Assistant is not connected to an AI model provider yet. The app code and interface are ready, but the owner must select a provider and configure its API URL, API key and model on the backend before it can respond. No AI provider charges are being incurred."
+  );
+ }
  if(status===503)return assistantUiText("សេវា AI មិនទាន់រួចរាល់ទេ។ សូមសាកល្បងពេលក្រោយ។","The AI service is temporarily unavailable. Please try again later.");
  return assistantUiText("មិនអាចបញ្ចប់សំណើនេះបានទេ។ សូមសាកល្បងម្តងទៀត។","We couldn't complete this request. Please try again.");
 }
