@@ -4996,7 +4996,7 @@ if(generationUsageButton) generationUsageButton.addEventListener("click",async()
    ["Processing",data.processing||0],
    ["Known-cost jobs",data.known_cost_jobs||0],
    ["Unknown-cost jobs",data.unknown_cost_jobs||0],
-   ["Verified allocated cost",money(data.total_known_cost_usd)],
+   ["Verified allocated cost",Number(data.known_cost_jobs||0)>0?money(data.total_known_cost_usd):"Unknown"],
    ["Average known cost / job",money(data.average_known_cost_usd)],
    ["Average backend elapsed",seconds(data.average_backend_elapsed_seconds)]
   ];
