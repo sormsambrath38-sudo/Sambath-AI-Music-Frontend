@@ -17,4 +17,10 @@ assert(html.includes('localStorage.getItem(APP_LANGUAGE_KEY)'), "Manual language
 assert(html.includes('navigator.languages'), "Automatic language detection must inspect device/browser locales");
 for (const locale of locales) assert(html.includes(locale+":"), "Missing localized coverage notice for "+locale);
 for (const locale of locales) assert(html.includes('<option value="'+locale+'">'), "Missing selectable locale "+locale);
+assert(html.includes("const appLabels={"), "Global navigation and library translations must exist.");
+for (const locale of locales) {
+  assert(new RegExp(locale+':\\{home:"').test(html), "Missing translated navigation labels for "+locale);
+  assert(new RegExp(locale+':\\{[^}]*feed:"[^"]+"[^}]*create:"[^"]+"[^}]*library:"[^"]+"[^}]*account:"[^"]+"').test(html), "Incomplete navigation translation for "+locale);
+}
+
 console.log("Global language foundation checks passed for "+locales.length+" locale choices.");
