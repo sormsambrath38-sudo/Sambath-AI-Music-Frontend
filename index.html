@@ -6421,7 +6421,7 @@ async function createTaggedMp3ShareCopy(blob,song) {
     if(response.ok){
       const imageBlob=await response.blob();
       if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&imageBlob.type.toLowerCase().startsWith("image/")){
-        const mime=encoder.encode(imageBlob.type+"\\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
+        const mime=encoder.encode(imageBlob.type+"\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
         const payload=new Uint8Array(1+mime.length+1+1+picture.length);
         let p=0;payload[p++]=0;payload.set(mime,p);p+=mime.length;payload[p++]=3;payload[p++]=0;payload.set(picture,p);
         frames.push(frame("APIC",payload));
