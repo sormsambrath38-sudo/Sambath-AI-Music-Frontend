@@ -7782,17 +7782,17 @@ songVersionHistory.setAttribute("aria-hidden", "false");
       descriptionContent.textContent =
         version.song_description || "No Song Description";
 
-      description.append(
-        descriptionSummary,
-        descriptionContent,
-        restoreButton
-      );
-
       const restoreButton = document.createElement("button");
       restoreButton.type = "button";
       restoreButton.className = "small";
       restoreButton.textContent = "Restore this version as a new current version";
       restoreButton.addEventListener("click", () => restoreSongVersion(version));
+
+      description.append(
+        descriptionSummary,
+        descriptionContent,
+        restoreButton
+      );
       card.append(
         heading,
         date,
