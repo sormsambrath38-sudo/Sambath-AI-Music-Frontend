@@ -1702,6 +1702,22 @@ html,body{overscroll-behavior-y:contain}
 }
 </style>
 
+<style id="sambath-player-tap-responsiveness-v1">
+#miniPlayer .mini-player-controls button,
+#fullPlayer button{
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#fullPlayer button:focus,
+#fullPlayer button:focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+#fullPlayer .full-player-controls button:active{
+  transform:none!important;
+  filter:brightness(1.05);
+}
+</style>
 <style id="sambath-mini-player-control-stability-v1">
 /* Keep the Mini Player geometry fixed while Favorite/Play states change. */
 #miniPlayer{box-sizing:border-box!important;overflow:hidden!important}
@@ -4112,202 +4128,46 @@ async function loadMiniPlayerFavoriteStatus(job) {
   }  
 }  
   
-async function toggleCurrentSongFavorite(button) {  
-  if (!currentMiniJob || !currentMiniJob.task_id) return;  
-  if (miniPlayerFavoriteLoading) return;  
-  
-  miniPlayerFavoriteLoading = true;  
-  
-  if (miniPlayerFavoriteButton) {  
-    miniPlayerFavoriteButton.disabled = true;  
-  }  
-  
-  if (fullPlayerFavoriteButton) {  
-    fullPlayerFavoriteButton.disabled = true;  
-  }  
-  
-  if (songMenuFavoriteButton) {  
-    songMenuFavoriteButton.disabled = true;  
-  }  
-  
-  try {  
-    const {  
-      data: { session },  
-      error: sessionError  
-    } = await supabaseClient.auth.getSession();  
-  
-    if (sessionError) throw sessionError;  
-  
-    if (!session) {  
-      throw new Error("សូម Login ម្ដងទៀត។");  
-    }  
-  
-    const isFavorite =  
-      button.getAttribute("aria-pressed") === "true";  
-  
-    const response = await fetch(  
-      `${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(currentMiniJob.task_id)}/favorite`,  
-      {  
-        method: "PATCH",  
-        headers: {  
-          "Authorization": `Bearer ${session.access_token}`,  
-          "Content-Type": "application/json"  
-        },  
-        body: JSON.stringify({  
-          is_favorite: !isFavorite  
-        })  
-      }  
-    );  
-  
-    const result = await response.json();  
-  
-    if (!response.ok) {  
-      throw new Error(result.error || "Favorite update failed.");  
-    }  
-  
-    updateBothFavoriteButtons(  
-      result.favorite.is_favorite  
-    );  
-  
-  } catch (error) {  
-    alert(error.message);  
-  
-  } finally {  
-    miniPlayerFavoriteLoading = false;  
-  
-    if (miniPlayerFavoriteButton) {  
-      miniPlayerFavoriteButton.disabled = false;  
-    }  
-  
-    if (fullPlayerFavoriteButton) {  
-      fullPlayerFavoriteButton.disabled = false;  
-    }  
-  
-    if (songMenuFavoriteButton) {  
-      songMenuFavoriteButton.disabled = false;  
-    }  
-  }  
-}  
-  
-if (miniPlayerFavoriteButton) {  
-  miniPlayerFavoriteButton.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    miniPlayerFavoriteButton.blur();
-    toggleCurrentSongFavorite(miniPlayerFavoriteButton);
-  });  
-}  
-  
-// ==========================================  
-// END MINI PLAYER FAVORITE  
-// ==========================================  
-    
-miniAudio.addEventListener("pause", () => {  
-  if (miniPlayPauseButton) {  
-    miniPlayPauseButton.textContent = "▶";  
-  }  
-});  
-  miniAudio.addEventListener("ended", () => {  
-  if (miniPlayPauseButton) {  
-    miniPlayPauseButton.textContent = "▶";  
-  }  
-  
-  miniIsSeeking = false;  
-  updateMiniPlayerProgress();  
-  
-  setSambathMediaPlaybackState("paused");
-  // Respect the user's Auto Next preference.
-  if (sambathQueue.length > 0 && (!queueAutoNextElement || queueAutoNextElement.checked)) playNextQueuedSong(false, 0);
-});  
-  
-const miniPlayerCloseButton =  
-  document.getElementById("miniPlayerClose");  
-  
-if (miniPlayerCloseButton) {  
-  miniPlayerCloseButton.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    miniAudio.pause();  
-    miniAudio.removeAttribute("src");  
-    miniAudio.load();  
-  
-    if (miniAudioObjectUrl) {  
-      URL.revokeObjectURL(miniAudioObjectUrl);  
-      miniAudioObjectUrl = null;  
-    }  
-  
-    currentMiniJob = null;
-    try { localStorage.removeItem(SAMBATH_PLAYBACK_STATE_KEY); } catch (_) {}  
-    miniIsSeeking = false;  
-  
-    const player = document.getElementById("miniPlayer");  
-    const progress = document.getElementById("miniPlayerProgress");  
-    const currentTime =  
-      document.getElementById("miniPlayerCurrentTime");  
-    const duration =  
-      document.getElementById("miniPlayerDuration");  
-  
-    if (progress) progress.value = "0";  
-    if (currentTime) currentTime.textContent = "0:00";  
-    if (duration) duration.textContent = "0:00";  
-  
-    if (miniPlayPauseButton) {  
-      miniPlayPauseButton.textContent = "▶";  
-    }  
-  
-    if (player) {  
-      player.classList.remove("active");  
-    }  
-  });  
-}  
-  
-const miniProgress = document.getElementById("miniPlayerProgress");  
-  
-if (miniProgress) {  
-  miniProgress.addEventListener("input", () => {  
-    miniIsSeeking = true;  
-  
-    const total = Number.isFinite(miniAudio.duration)  
-      ? miniAudio.duration  
-      : 0;  
-  
-    if (total > 0) {  
-      const previewTime =  
-        (Number(miniProgress.value) / 100) * total;  
-  
-      const currentTime =  
-        document.getElementById("miniPlayerCurrentTime");  
-  
-      if (currentTime) {  
-        currentTime.textContent = formatMiniTime(previewTime);  
-      }  
-    }  
-  });  
-  
-  miniProgress.addEventListener("change", () => {  
-    const total = Number.isFinite(miniAudio.duration)  
-      ? miniAudio.duration  
-      : 0;  
-  
-    if (total > 0) {  
-      miniAudio.currentTime =  
-        (Number(miniProgress.value) / 100) * total;  
-    }  
-  
-    miniIsSeeking = false;  
-    updateMiniPlayerProgress();  
-  });  
-}  
-    
-function syncLibraryPlaybackButtons(){
- document.querySelectorAll("#songsList [data-play-job]").forEach(button=>{
-  const card=button.closest("[data-job-card]");
-  const isCurrent=currentMiniJob&&String(currentMiniJob.task_id)===String(button.dataset.playJob);
-  const playing=!!(isCurrent&&!miniAudio.paused);
-  button.textContent=playing?(getAppLanguage()==="en"?"Ⅱ Pause":"Ⅱ ផ្អាក"):(isCurrent&&miniAudio.src?(getAppLanguage()==="en"?"▶ Resume":"▶ បន្តស្ដាប់"):(getAppLanguage()==="en"?"▶ Play MP3":"▶ ចាក់ MP3"));
-  button.setAttribute("aria-pressed",String(playing));
-  if(card)card.classList.toggle("is-playing",playing);
- });
+async function toggleCurrentSongFavorite(button) {
+  if (!currentMiniJob?.task_id || miniPlayerFavoriteLoading) return;
+  const taskId = String(currentMiniJob.task_id);
+  const wasFavorite = button?.getAttribute("aria-pressed") === "true";
+  const nextFavorite = !wasFavorite;
+  updateBothFavoriteButtons(nextFavorite, taskId);
+  miniPlayerFavoriteLoading = true;
+  [miniPlayerFavoriteButton, fullPlayerFavoriteButton, songMenuFavoriteButton].forEach(item => {
+    if (item) item.disabled = true;
+  });
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session) throw new Error("Please sign in again.");
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(taskId)}/favorite`,
+      {
+        method: "PATCH",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ is_favorite: nextFavorite })
+      }
+    );
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.favorite) throw new Error(result.error || "Could not update favorite.");
+    updateBothFavoriteButtons(Boolean(result.favorite.is_favorite), taskId);
+  } catch (error) {
+    updateBothFavoriteButtons(wasFavorite, taskId);
+    console.warn("[SAMBATH PLAYER] Favorite update failed:", error);
+    alert(getAppLanguage() === "en"
+      ? "Couldn't save this favorite. Please try again."
+      : "មិនអាចរក្សាទុក Favorite បានទេ។ សូមសាកល្បងម្ដងទៀត។");
+  } finally {
+    miniPlayerFavoriteLoading = false;
+    [miniPlayerFavoriteButton, fullPlayerFavoriteButton, songMenuFavoriteButton].forEach(item => {
+      if (item) item.disabled = false;
+    });
+  }
 }
 function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
@@ -8557,8 +8417,8 @@ function updateAutoLyrics(){
    const panelRect=scrollPanel.getBoundingClientRect();
    const activeRect=active.getBoundingClientRect();
    const targetTop=scrollPanel.scrollTop+activeRect.top-panelRect.top-(scrollPanel.clientHeight-activeRect.height)/2;
-   const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-   scrollPanel.scrollTo({top:Math.max(0,targetTop),behavior:reduceMotion?"auto":"smooth"});
+   const activeIsVisible=activeRect.top>=panelRect.top+24&&activeRect.bottom<=panelRect.bottom-24;
+   if(!activeIsVisible)scrollPanel.scrollTo({top:Math.max(0,targetTop),behavior:"auto"});
   }
  }
 }
@@ -8671,6 +8531,7 @@ document.getElementById("fullPlayerSyncCancel")?.addEventListener("click",()=>{
 });
 miniAudio.addEventListener("timeupdate",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata",updateAutoLyrics);
+miniAudio.addEventListener("seeked",updateAutoLyrics);
 miniAudio.addEventListener("loadedmetadata", () => {
   if ("mediaSession" in navigator && Number.isFinite(miniAudio.duration)) {
     try { navigator.mediaSession.setPositionState({ duration: miniAudio.duration, playbackRate: miniAudio.playbackRate, position: miniAudio.currentTime }); } catch (_) {}
