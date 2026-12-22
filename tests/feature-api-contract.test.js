@@ -148,7 +148,8 @@ requireText('touch-action:manipulation!important', 'Immediate touch handling for
 requireId('communityDialog', 'Branded Community action dialog');
 requireText('function showCommunityDialog(', 'In-app Community dialog controller');
 requireText('function closeCommunityDialog()', 'In-app Community dialog close action');
-assert.ok(!html.includes('function communityPostMenu(post){\\n  const action=prompt('), 'Community post actions must not use browser prompt dialogs.');
+assert.ok(!html.includes('prompt("Type EDIT to edit or DELETE to remove this post.")'), 'Community post actions must not use browser prompt dialogs.');
+assert.ok(!html.includes('prompt("Report reason:'), 'Community reports must use the branded in-app dialog.');
 requireText('function createTaggedMp3ShareCopy(blob,song)', 'Metadata-tagged MP3 share copy');
 requireText('["TPE1","SAMBATH AI MUSIC"]', 'Artist metadata in shared MP3');
 requireText('["TALB","SAMBATH AI MUSIC"]', 'Album metadata in shared MP3');
