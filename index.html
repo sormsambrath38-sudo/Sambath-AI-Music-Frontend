@@ -4178,6 +4178,27 @@ if (miniPlayerFavoriteButton) {
   });
 }
 
+function syncLibraryPlaybackButtons(){
+  document.querySelectorAll(".library-song-card").forEach(card=>{
+    const button=card.querySelector(".library-play-button");
+    if(!button)return;
+    const taskId=String(button.dataset.playJob||card.dataset.jobCard||"");
+    const isCurrent=Boolean(currentMiniJob?.task_id&&taskId===String(currentMiniJob.task_id));
+    const playing=isCurrent&&!miniAudio.paused;
+    const ready=/complete|success|done/i.test(String(card.dataset.libraryStatus||""));
+    button.disabled=!ready;
+    button.textContent=playing
+      ?(getAppLanguage()==="en"?"Ⅱ Pause":"Ⅱ ផ្អាក")
+      :(!ready
+        ?(getAppLanguage()==="en"?"Preparing...":"កំពុងរៀបចំ...")
+        :(isCurrent&&miniAudio.src
+          ?(getAppLanguage()==="en"?"▶ Resume":"▶ បន្តស្ដាប់")
+          :(getAppLanguage()==="en"?"▶ Play":"▶ ចាក់បទ")));
+    button.setAttribute("aria-pressed",String(playing));
+    card.classList.toggle("is-playing",playing);
+  });
+}
+
 function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
  status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
