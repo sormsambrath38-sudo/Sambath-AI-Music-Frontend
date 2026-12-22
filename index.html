@@ -7698,7 +7698,8 @@ songVersionHistory.setAttribute("aria-hidden", "false");
 
       description.append(
         descriptionSummary,
-        descriptionContent
+        descriptionContent,
+        restoreButton
       );
 
       const restoreButton = document.createElement("button");
@@ -7944,7 +7945,7 @@ async function runSongDoctor(){
  out.textContent=assistantUiText("⏳ Song Doctor កំពុងវិភាគសាច់រឿង អារម្មណ៍ Hook និងការរៀបចំបទ...","⏳ Song Doctor is reviewing story, emotion, hook and structure...");
  try{
   const report=await callSambathAI("song_doctor",{lyrics,language,story:document.getElementById("lyricsIdea")?.value||"",song_description:document.getElementById("songDescription")?.value||"",title:document.getElementById("title")?.value||""});
-  out.textContent=report+"\\n\\n"+assistantUiText("✓ នេះជាការណែនាំសម្រាប់កែសម្រួលប៉ុណ្ណោះ។ Lyrics ដើមនៅដដែល រហូតដល់បងជ្រើសកែដោយខ្លួនឯង។","✓ These are revision recommendations only. Your original lyrics remain unchanged unless you edit them yourself.");
+  out.textContent=report+"\n\n"+assistantUiText("✓ នេះជាការណែនាំសម្រាប់កែសម្រួលប៉ុណ្ណោះ។ Lyrics ដើមនៅដដែល រហូតដល់បងជ្រើសកែដោយខ្លួនឯង។","✓ These are revision recommendations only. Your original lyrics remain unchanged unless you edit them yourself.");
  }catch(error){out.textContent=assistantFriendlyError(error);}
  finally{setAssistantButtonBusy("songDoctorButton",false);}
 }
