@@ -12,9 +12,9 @@ for (const [value,label] of [["zh","中文"],["es","Español"],["ar","العرب
 assert(html.includes('dictionaries[lang]||dictionaries.en'), "Create Studio must safely fall back to English for incomplete locale packs");
 assert(html.includes('document.documentElement.dir=language==="ar"?"rtl":"ltr"'), "Arabic must enable RTL layout direction");
 assert(html.includes("const coverageMessages="), "Language coverage status map must exist");
-assert(html.includes("complete translation"), "Untranslated locales must disclose English fallback");
+assert(html.includes("untranslated sections are shown in English"), "Untranslated locales must disclose English fallback");
 assert(html.includes('localStorage.getItem(APP_LANGUAGE_KEY)'), "Manual language preference must persist");
 assert(html.includes('navigator.languages'), "Automatic language detection must inspect device/browser locales");
-for (const locale of locales) assert(content.includes(locale+":"), "Missing localized coverage notice for "+locale);
+for (const locale of locales) assert(html.includes(locale+":"), "Missing localized coverage notice for "+locale);
 for (const locale of locales) assert(html.includes('<option value="'+locale+'">'), "Missing selectable locale "+locale);
 console.log("Global language foundation checks passed for "+locales.length+" locale choices.");
