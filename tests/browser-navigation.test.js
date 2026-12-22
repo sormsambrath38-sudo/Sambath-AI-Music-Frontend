@@ -148,6 +148,12 @@ async function main() {
       audio.pause = () => { window.__fakeAudioPaused = true; audio.dispatchEvent(new Event('pause')); };
     });
     const mini = page.locator('#miniPlayer');
+    await mini.evaluate(el => {
+      window.__miniControlBubbles = 0;
+      el.addEventListener('click', () => { window.__miniControlBubbles += 1; });
+    });
+    const tapHighlight = await page.locator('#miniPlayerFavorite').evaluate(el => getComputedStyle(el).webkitTapHighlightColor);
+    assert.equal(tapHighlight, 'rgba(0, 0, 0, 0)', 'Mini Player controls must suppress the Android/WebView tap highlight.');
     const miniBefore = await mini.boundingBox();
     const controlsBefore = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
     await page.locator('#miniPlayerFavorite').click();
@@ -162,6 +168,14 @@ async function main() {
     const miniAfterPlay = await mini.boundingBox();
     assert.ok(Math.abs(miniAfterPlay.y-miniBefore.y)<=1 && Math.abs(miniAfterPlay.height-miniBefore.height)<=1,
       'Play/Pause state must not shift or resize the Mini Player.');
+    assert.equal(await page.evaluate(() => window.__miniControlBubbles), 0,
+      'Favorite and Play/Pause taps must not bubble to the Mini Player container.');
+    await page.locator('#miniPlayerClose').click();
+    await page.waitForFunction(() => !document.getElementById('miniPlayer')?.classList.contains('active'));
+    assert.equal(await page.evaluate(() => window.__miniControlBubbles), 0,
+      'Close/Stop tap must not bubble to the Mini Player container.');
+    await page.locator('#songsList [data-play-job="test-song-001"]').click();
+    await page.waitForFunction(() => document.getElementById('miniPlayer')?.classList.contains('active'));
     await page.locator('#miniPlayer .mini-player-top').click();
     await page.waitForFunction(() => document.getElementById('fullPlayer')?.classList.contains('active'));
     assert.equal(await page.locator('#fullPlayerTitle').textContent(), 'Test Khmer Song',
