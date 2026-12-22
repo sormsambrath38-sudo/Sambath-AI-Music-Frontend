@@ -1722,6 +1722,12 @@ html,body{overscroll-behavior-y:contain}
 #miniPlayer .mini-player-controls>button:focus{
  transform:none!important;-webkit-transform:none!important;
 }
+#miniPlayer .mini-player-cover,#miniPlayer .mini-player-info{-webkit-tap-highlight-color:transparent!important}
+#miniPlayer .mini-player-controls,#miniPlayer .mini-player-controls button,
+#fullPlayer .full-player-controls button,#fullPlayer .full-player-extra button,
+#fullPlayer #fullPlayerProgress{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+#miniPlayer .mini-player-controls button:focus,#fullPlayer button:focus{outline:none!important}
+#miniPlayer .mini-player-controls button:focus-visible,#fullPlayer button:focus-visible{outline:2px solid rgba(226,200,149,.85)!important;outline-offset:2px!important}
 #miniPlayer .mini-player-controls>button:disabled{
  opacity:1!important;filter:none!important;
 }
@@ -5416,24 +5422,26 @@ function closeFullPlayer() {
   document.body.classList.remove("sambath-full-player-open");
   if (miniPlayer && currentMiniJob) miniPlayer.hidden = false;
 }
-// One keyboard-accessible tap target opens Full Player.
+// Only the artwork and song information open Full Player.
+// Keep transport/favorite controls outside any parent button-like target.
 if (miniPlayer) {
-  const top = miniPlayer.querySelector(".mini-player-top");
-  if (top) {
-    top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-label","Open Full Player");
-    top.style.cursor = "pointer";
-    top.style.touchAction = "manipulation";
-    top.addEventListener("click",event=>{
-      if(event.target.closest("button,input,.mini-player-controls")) return;
+  miniPlayer.querySelectorAll(".mini-player-cover,.mini-player-info").forEach(target => {
+    target.setAttribute("role","button");
+    target.setAttribute("tabindex","0");
+    target.setAttribute("aria-label",getAppLanguage()==="en"?"Open Full Player":"បើកកម្មវិធីចាក់ចម្រៀង");
+    target.style.cursor="pointer";
+    target.style.touchAction="manipulation";
+    target.addEventListener("click",event=>{
+      event.stopPropagation();
       if(currentMiniJob && !fullPlayer?.classList.contains("active")) openFullPlayer();
     });
-    top.addEventListener("keydown",event=>{
-      if((event.key==="Enter"||event.key===" ")&&currentMiniJob){
+    target.addEventListener("keydown",event=>{
+      if(event.key==="Enter"||event.key===" "){
         event.preventDefault();
-        openFullPlayer();
+        if(currentMiniJob)openFullPlayer();
       }
     });
-  }
+  });
 }
 
 // Close Full Player  
