@@ -3387,6 +3387,15 @@ function applyAppLanguage(){
 }
 
 document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
+// Membership summary expands to show details; the plan shortcut scrolls to available plans.
+document.getElementById("membershipCurrent")?.addEventListener("click",()=>{
+ const details=document.getElementById("membershipDetails"),button=document.getElementById("membershipCurrent");
+ if(!details||!button)return;const opening=details.hidden;details.hidden=!opening;button.setAttribute("aria-expanded",String(opening));
+});
+document.getElementById("membershipViewPlans")?.addEventListener("click",()=>{
+ const target=document.getElementById("accountPlanGrid");
+ (target&&!target.hidden?target:document.getElementById("membershipPlansEmpty"))?.scrollIntoView({behavior:"smooth",block:"center"});
+});
 // Membership selection is informational only; checkout is not enabled.
 (function initMembershipSelection(){
  const grid=document.getElementById("accountPlanGrid"),submit=document.getElementById("submitPlanRequest");
@@ -6591,9 +6600,7 @@ if (songMenuShareButton) {
             URL.revokeObjectURL(downloadUrl);
           }, 30000);
 
-          alert(
-            "Browser នេះមិនគាំទ្រ Share MP3 ដោយផ្ទាល់ទេ។ MP3 ត្រូវបានទាញយករួចហើយ។"
-          );
+          songMenuShareButton.title=getAppLanguage()==="en"?"MP3 downloaded because direct sharing is unavailable in this browser.":"Browser នេះមិនគាំទ្រ Share ដោយផ្ទាល់ទេ។ MP3 ត្រូវបានទាញយករួចហើយ។";
 
         }
 
@@ -6602,9 +6609,7 @@ if (songMenuShareButton) {
         if (error.name !== "AbortError") {
           console.error("MP3 Share Error:", error);
 
-          alert(
-            error.message || "មិនអាច Share MP3 បានទេ។"
-          );
+          songMenuShareButton.title=getAppLanguage()==="en"?"Could not share this MP3. Please try again.":"មិនអាចចែករំលែក MP3 បានទេ។ សូមព្យាយាមម្ដងទៀត។";
         }
 
       }
@@ -6680,8 +6685,8 @@ if (songMenuShareButton) {
         songMenuShareButton.textContent = "↗ Share";
         songMenuShareButton.title=getAppLanguage()==="en"?"Choose an app to share this song.":"សូមជ្រើសកម្មវិធីសម្រាប់ចែករំលែកបទចម្រៀង។";
       } else {
-        songMenuShareButton.textContent = "↗ Tap to Share MP3";
-        alert("MP3 រៀបចំរួចរាល់ហើយ។ សូមចុច Share ម្ដងទៀត ដើម្បីចែករំលែក។");
+        songMenuShareButton.textContent = "↗ Share MP3";
+        songMenuShareButton.title=getAppLanguage()==="en"?"MP3 is ready. Tap Share MP3 to choose an app.":"MP3 រៀបចំរួចរាល់ហើយ។ ចុច Share MP3 ដើម្បីជ្រើសកម្មវិធី។";
       }
 
     } catch (error) {
@@ -6691,9 +6696,7 @@ if (songMenuShareButton) {
 
       console.error("Prepare MP3 Error:", error);
 
-      alert(
-        error.message || "មានបញ្ហាក្នុងការរៀបចំ MP3។"
-      );
+      songMenuShareButton.title=(getAppLanguage()==="en"?"Could not prepare MP3: ":"មិនអាចរៀបចំ MP3 បានទេ៖ ")+(error.message||"Please try again.");
 
     } finally {
 
@@ -8807,11 +8810,15 @@ async function loadFullPlayerLyricsData(){
     ?(getAppLanguage()==="en"?"Saved synchronization loaded. Lyrics follow the song as it plays.":"បានទាញយកការកំណត់ Sync រួចរាល់។ Lyrics នឹងរត់តាមសំឡេង។")
     :(getAppLanguage()==="en"?"Lyrics are loaded. Use Sync Lyrics to mark each line while listening.":"បានបង្ហាញ Lyrics ហើយ។ សូមប្រើ Sync Lyrics ដើម្បីសម្គាល់ពេលវេលាបន្ទាត់នីមួយៗ។"));
   }else{
-   fullPlayerLyricTimings=[];
+   // Estimate line timing for readable auto-scroll; this is not verified lyric synchronization.
+   const duration=Number(miniAudio?.duration);
+   const usableDuration=Number.isFinite(duration)&&duration>0?duration:180;
+   const interval=usableDuration/Math.max(fullPlayerLyricLines.length,1);
+   fullPlayerLyricTimings=fullPlayerLyricLines.map((line_index,index)=>({line_index,start_seconds:index*interval}));
    updateAutoLyrics();
    updateFullPlayerSyncStatus(getAppLanguage()==="en"
-    ?"Lyrics are loaded, but no saved timing is available yet. Use Sync Lyrics to align the lines."
-    :"បានបង្ហាញ Lyrics ហើយ ប៉ុន្តែមិនទាន់មានពេលវេលា Sync ទេ។ សូមប្រើ Sync Lyrics ដើម្បីកំណត់បន្ទាត់។");
+    ?"Auto-scroll is using estimated line timing. Use Sync Lyrics to fine-tune it."
+    :"Lyrics កំពុងរត់តាមពេលវេលាប៉ាន់ស្មាន។ ប្រើ Sync Lyrics ដើម្បីកែឱ្យត្រឹមត្រូវ។");
   }
  }catch(error){
   console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
