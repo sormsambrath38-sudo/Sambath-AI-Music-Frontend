@@ -6414,13 +6414,13 @@ async function createTaggedMp3ShareCopy(blob,song) {
     textFrame("TSSE","SAMBATH AI MUSIC")
   ];
   let artworkUrl=[song?.artwork_url,song?.cover_url,song?.album_art_url,song?.image_url]
-    .find(value=>typeof value==="string"&&/^https?:\\/\\//i.test(value));
+    .find(value=>typeof value==="string"&&(value.startsWith("https://")||value.startsWith("http://")));
   if(!artworkUrl)artworkUrl=new URL("icons/sambath-official-original.jpg",window.location.href).href;
   try{
     const response=await fetch(artworkUrl,{mode:"cors"});
     if(response.ok){
       const imageBlob=await response.blob();
-      if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&/^image\\//i.test(imageBlob.type)){
+      if(imageBlob.size>0&&imageBlob.size<=5*1024*1024&&imageBlob.type.toLowerCase().startsWith("image/")){
         const mime=encoder.encode(imageBlob.type+"\\0"),picture=new Uint8Array(await imageBlob.arrayBuffer());
         const payload=new Uint8Array(1+mime.length+1+1+picture.length);
         let p=0;payload[p++]=0;payload.set(mime,p);p+=mime.length;payload[p++]=3;payload[p++]=0;payload.set(picture,p);
