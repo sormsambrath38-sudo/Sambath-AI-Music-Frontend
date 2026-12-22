@@ -1927,6 +1927,48 @@ main{
 }
 </style>
 
+
+<!-- SAMBATH MINI PLAYER TOUCH-ISOLATION FIX -->
+<style id="sambath-mini-player-touch-isolation-v2">
+  /* Android/WebView may keep a tap target in :focus-visible after touch.
+     Keep touch feedback local to the button; never paint a focus/tap stripe
+     across the Mini Player surface. Keyboard focus remains visible on devices
+     with a hover-capable pointer. */
+  #miniPlayer,
+  #miniPlayer * {
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  #miniPlayer .mini-player-controls > button {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    touch-action: manipulation !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+  #miniPlayer .mini-player-controls > button:active,
+  #miniPlayer .mini-player-controls > button:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+  }
+  @media (hover: none) {
+    #miniPlayer .mini-player-controls > button:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+  }
+  @media (hover: hover) {
+    #miniPlayer .mini-player-controls > button:focus-visible {
+      outline: 2px solid rgba(226, 200, 149, .9) !important;
+      outline-offset: 2px !important;
+    }
+  }
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
