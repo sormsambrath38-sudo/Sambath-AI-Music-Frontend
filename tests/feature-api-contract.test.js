@@ -142,6 +142,18 @@ requireText('window.__sambathAccountId = null;', 'Clear previous account identit
 requireText('image.removeAttribute("src")', 'Remove previous account profile and cover image URLs on logout');
 requireText('miniAudio.removeAttribute("src")', 'Stop and clear previous account audio on logout');
 requireText('const liveIndex = currentMiniJob', 'Reconcile playlist index with the currently selected song before next/previous');
+requireText('miniPlayer.querySelectorAll(".mini-player-cover,.mini-player-info")', 'Only Mini Player artwork and song information open Full Player');
+assert.ok(!html.includes('const top = miniPlayer.querySelector(".mini-player-top")'), 'Mini Player controls must not be nested in a parent button-like hit target.');
+requireText('touch-action:manipulation!important', 'Immediate touch handling for Mini and Full Player controls');
+requireId('communityDialog', 'Branded Community action dialog');
+requireText('function showCommunityDialog(', 'In-app Community dialog controller');
+requireText('function closeCommunityDialog()', 'In-app Community dialog close action');
+assert.ok(!html.includes('function communityPostMenu(post){\\n  const action=prompt('), 'Community post actions must not use browser prompt dialogs.');
+requireText('function createTaggedMp3ShareCopy(blob,song)', 'Metadata-tagged MP3 share copy');
+requireText('["TPE1","SAMBATH AI MUSIC"]', 'Artist metadata in shared MP3');
+requireText('["TALB","SAMBATH AI MUSIC"]', 'Album metadata in shared MP3');
+requireText('const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song)', 'Share flow uses tagged MP3 copy without altering original audio');
+
 console.log('Player controls and signed-out account isolation assertions passed.');
 
 requireText('id="sambath-android-safe-area-and-player-balance-v1"', 'Android status-bar safe area and centered Full Player favorite');
