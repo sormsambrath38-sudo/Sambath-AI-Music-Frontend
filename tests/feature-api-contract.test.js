@@ -136,7 +136,14 @@ requireText('set("#songDownloadStudio .song-menu-header h3",d.downloadStudio)', 
 
 // Android playback and account-session regressions.
 requireText('openSongMenu();', 'Full Player More opens the current song menu without passing the click event as a song');
-requireText('event.stopPropagation();\n    toggleCurrentSongFavorite(miniPlayerFavoriteButton);', 'Mini Player favorite tap is isolated from the player surface');
+requireText('event.stopPropagation();\n    miniPlayerFavoriteButton.blur();\n    toggleCurrentSongFavorite(miniPlayerFavoriteButton);', 'Mini Player favorite tap is isolated from the player surface');
+requireText('top.removeAttribute("tabindex")', 'Mini Player container must not receive focus when a child control is tapped');
+requireText('#miniPlayer .mini-player-top:focus-visible', 'Remove full-width Android focus highlight from Mini Player');
+requireText('updateBothFavoriteButtons(nextFavorite, taskId)', 'Favorite heart updates immediately before the network response');
+requireText('if(!activeIsVisible)scrollPanel.scrollTo({top:Math.max(0,targetTop),behavior:"auto"})', 'Auto Lyrics scrolling must not delay playback controls');
+requireText('window.sambathCreateTaggedMp3Copy = taggedMp3Copy', 'Share and Download reuse the same MP3 metadata writer');
+requireText('await window.sambathCreateTaggedMp3Copy(audioBlob, song)', 'Shared MP3 includes Artist and embedded metadata');
+requireText('song.artist || song.artist_name || "SAMBATH AI MUSIC"', 'Shared song uses the official artist fallback');
 requireText('function clearSignedOutAccountAndPlayerState()', 'Clear account-specific profile and playback presentation after logout');
 requireText('window.__sambathAccountId = null;', 'Clear previous account identity from the signed-out UI');
 requireText('image.removeAttribute("src")', 'Remove previous account profile and cover image URLs on logout');
