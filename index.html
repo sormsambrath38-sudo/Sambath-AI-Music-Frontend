@@ -7950,12 +7950,15 @@ function renderCommunityPost(post){
     const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
     report.addEventListener("click",()=>reportCommunityPost(post.id));
     const block=communityNode("button","cf-menu","🚫");block.type="button";block.title="Block this account";
-    block.addEventListener("click",async()=>{
-      if(!confirm("Block this account? Its posts will be hidden from your Community Feed."))return;
-      block.disabled=true;
-      try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});communityStatus("Account blocked. Its posts are now hidden from your feed.");await loadCommunityFeed();}
-      catch(error){communityStatus(error.message,true);}
-      finally{block.disabled=false;}
+    block.addEventListener("click",()=>{
+      showCommunityDialog({
+        title:getAppLanguage()==="en"?"Block this account?":"បិទគណនីនេះមែនទេ?",
+        hint:getAppLanguage()==="en"?"This account's posts will be hidden from your Community Feed.":"Post របស់គណនីនេះនឹងមិនបង្ហាញក្នុង Community Feed របស់អ្នកទៀតទេ។",
+        actions:[
+          {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+          {label:getAppLanguage()==="en"?"Block account":"បិទគណនី",danger:true,primary:true,run:async()=>{block.disabled=true;try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});closeCommunityDialog();communityStatus(getAppLanguage()==="en"?"Account blocked.":"បានបិទគណនីរួចរាល់។");await loadCommunityFeed();}finally{block.disabled=false;}}}
+        ]
+      });
     });
     head.append(report,block);
   }
@@ -7979,7 +7982,7 @@ async function loadCommunityComments(postId,container){
     container.replaceChildren();
     (data.comments||[]).forEach(comment=>{
       const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
-      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title="Delete comment";del.addEventListener("click",async()=>{if(!confirm("Delete this comment?"))return;try{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}});item.append(del);}
+      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title=getAppLanguage()==="en"?"Delete comment":"លុបមតិយោបល់";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));item.append(del);}
       container.append(item);
     });
     const row=communityNode("div","cf-comment-row"),input=communityNode("input","cf-comment-input");input.placeholder="Write a comment…";
