@@ -157,8 +157,8 @@ requireText('frames.push(frame("APIC",payload))', 'Embed cover artwork in shared
 requireText('icons/sambath-official-original.jpg', 'Use official SAMBATH artwork when a song has no cover');
 requireText('imageBlob.size<=5*1024*1024', 'Bound embedded artwork size before adding it to the MP3');
 
-requireText('["TPE1","SAMBATH AI MUSIC"]', 'Artist metadata in shared MP3');
-requireText('["TALB","SAMBATH AI MUSIC"]', 'Album metadata in shared MP3');
+requireText('textFrame("TPE1","SAMBATH AI MUSIC")', 'Artist metadata in shared MP3');
+requireText('textFrame("TALB","SAMBATH AI MUSIC")', 'Album metadata in shared MP3');
 requireText('const taggedAudioBlob = await createTaggedMp3ShareCopy(audioBlob,song)', 'Share flow uses tagged MP3 copy without altering original audio');
 requireText('async function shareSongFromCommunity()', 'Community song picker action');
 requireText('const songs=(data.jobs||[]).filter', 'Community picker lists completed songs');
