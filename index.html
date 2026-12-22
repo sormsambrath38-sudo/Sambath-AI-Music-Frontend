@@ -5567,7 +5567,7 @@ function createSongMoodCoverDataUrl(song) {
 }
 function applySongArtworkFallback(song=currentMiniJob) {
   if(!song)return;
-  const remote=[song.artwork_url,song.cover_url,song.album_art_url,song.image_url].find(value=>typeof value==="string"&&/^https?:\\/\\//i.test(value));
+  const remote=[song.artwork_url,song.cover_url,song.album_art_url,song.image_url].find(value=>typeof value==="string"&&/^https?:\/\//i.test(value));
   const source=remote||song.generated_artwork_url||createSongMoodCoverDataUrl(song);
   if(!remote)song.generated_artwork_url=source;
   ["miniPlayerArtwork","fullPlayerArtwork"].forEach(id=>{
