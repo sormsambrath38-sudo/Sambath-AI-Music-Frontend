@@ -42,12 +42,18 @@ requireText("/api/v1/account/credits/ledger?limit=30", "Credit Ledger history AP
 requireText("async function loadAccountCreditLedger()", "Credit Ledger history UI handler");
 requireText('supabaseClient.auth.getSession()', 'Supabase session check');
 
-// Community: text publishing, feed, likes/comments/reports and explicit disabled media notice.
-for (const id of ['communityFeed', 'cfPostText', 'cfVisibility', 'cfStatus']) requireId(id);
-for (const route of ['/api/v1/community/posts', '/api/v1/community/reports', '/api/v1/community/blocks/']) {
+// Community: text/media publishing, signed private media and safe public sharing.
+for (const id of ['communityFeed', 'cfPostText', 'cfVisibility', 'cfStatus', 'cfMediaInput', 'cfChooseMedia', 'cfMediaPreview']) requireId(id);
+for (const route of ['/api/v1/community/posts', '/api/v1/community/posts/', '/api/v1/community/reports', '/api/v1/community/blocks/']) {
   requireText(route, 'Community API route ' + route);
 }
-requireText('Photo/video upload is not enabled yet', 'Honest Photo/Video availability notice');
+requireText('async function uploadCommunityPostMedia', 'Community media upload handler');
+requireText('image/jpeg,image/png,image/webp,video/mp4,video/webm', 'Supported Community media formats');
+requireText('function shareCommunityPost(post)', 'Community post sharing');
+requireText('SambathNativeDownload.shareText', 'Native Android Community share sheet');
+requireText('community-post-', 'Community post deep-link routing');
+assert.ok(!html.includes('Photo/video upload is not enabled yet'), 'Enabled Community media picker must not show the old disabled notice.');
+requireText('showCommunityDialog({', 'Existing custom Community edit/report/block dialogs remain in place');
 requireText('error.status=response.status', 'Community HTTP status handling');
 requireText('cf-retry', 'Community Feed retry control');
 requireText('retry.addEventListener("click",()=>loadCommunityFeed())', 'Community Feed retry action');
