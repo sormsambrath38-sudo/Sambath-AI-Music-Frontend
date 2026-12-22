@@ -2091,6 +2091,8 @@ html,body{overscroll-behavior-y:contain}
 </div>
 <div class="actions" style="margin-top:8px">
   <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
+  <button type="button" class="small" id="songBlueprintButton" onclick="buildSongBlueprint()">🧭 Song Blueprint</button>
+  <button type="button" class="small" id="singabilityButton" onclick="checkLyricsSingability()">🎼 Khmer Singability Check</button>
   <button type="button" class="small" id="hookImproveButton" onclick="improveSongHook()">💡 Improve Chorus Hook</button>
   <button type="button" class="small" id="vocalDirectionButton" onclick="buildVocalDirection()">🎤 AI Vocal Direction</button>
 </div>
@@ -7831,6 +7833,30 @@ async function reviewCurrentLyrics(){
   out.textContent=report+"\n\n"+assistantUiText("✓ ការពិនិត្យប៉ុណ្ណោះ។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ Review only. Your original lyrics have not been changed.");
  }catch(error){out.textContent=assistantFriendlyError(error);}
  finally{setAssistantButtonBusy("reviewLyricsButton",false);}
+}
+async function buildSongBlueprint(){
+ clearLyricsAssistantFeedback();
+ const story=document.getElementById("lyricsIdea")?.value.trim()||"",lyrics=document.getElementById("lyrics")?.value.trim()||"",description=document.getElementById("songDescription")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
+ if(!story&&!lyrics&&!description){out.textContent=assistantUiText("សូមបញ្ចូលរឿងរ៉ាវ Lyrics ឬ Song Description ជាមុនសិន។","Please add a story, lyrics, or song description first.");return;}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("songBlueprintButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងរៀបចំ Song Blueprint...","⏳ Preparing your Song Blueprint...");
+ try{
+  const blueprint=await callSambathAI("song_blueprint",{story,lyrics,song_description:description,language});
+  out.textContent=blueprint+"\n\n"+assistantUiText("✓ សូមពិនិត្យ និងកែសម្រួល Blueprint មុនពេល Generate។ មិនមានអ្វីត្រូវបានអនុវត្តដោយស្វ័យប្រវត្តិទេ។","✓ Review and edit this Blueprint before generation. Nothing has been applied automatically.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("songBlueprintButton",false);}
+}
+async function checkLyricsSingability(){
+ clearLyricsAssistantFeedback();
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
+ if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលពិនិត្យ។","Please enter lyrics before checking singability.");return;}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("singabilityButton",true);
+ out.textContent=assistantUiText("⏳ កំពុងពិនិត្យពាក្យ ចង្វាក់ព្យាង្គ និងកន្លែងដកដង្ហើម...","⏳ Checking phrasing, syllable flow and breath points...");
+ try{
+  const report=await callSambathAI("singability_check",{lyrics,language,goal:"singability and natural phrasing"});
+  out.textContent=report+"\n\n"+assistantUiText("✓ នេះជាការពិនិត្យពីអត្ថបទប៉ុណ្ណោះ។ ការបញ្ចេញសំឡេង និងគុណភាពច្រៀងពិត ត្រូវសាកល្បងស្តាប់ Audio។ Lyrics ដើមមិនត្រូវបានកែប្រែទេ។","✓ This is a text-only review. Actual pronunciation and singing quality must be tested by listening to audio. Your original lyrics have not been changed.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("singabilityButton",false);}
 }
 async function improveSongHook(){
  clearLyricsAssistantFeedback();
