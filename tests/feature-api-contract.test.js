@@ -42,6 +42,12 @@ requireText("/api/v1/account/credits/ledger?limit=30", "Credit Ledger history AP
 requireText("async function loadAccountCreditLedger()", "Credit Ledger history UI handler");
 requireText('supabaseClient.auth.getSession()', 'Supabase session check');
 
+// Song Version History: the restore control must exist before it is attached to the DOM.
+const restoreButtonDeclaration = html.indexOf('const restoreButton = document.createElement("button")');
+const descriptionAppend = html.indexOf('description.append(\\n        descriptionSummary');
+assert.ok(restoreButtonDeclaration >= 0 && descriptionAppend > restoreButtonDeclaration,
+  'Song Version History must initialize Restore before appending it.');
+
 // Community: text publishing, feed, likes/comments/reports and explicit disabled media notice.
 for (const id of ['communityFeed', 'cfPostText', 'cfVisibility', 'cfStatus']) requireId(id);
 for (const route of ['/api/v1/community/posts', '/api/v1/community/reports', '/api/v1/community/blocks/']) {
