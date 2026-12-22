@@ -2107,6 +2107,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 <div class="actions" style="margin-top:8px">
   <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
+  <button type="button" class="small" id="songDoctorButton" onclick="runSongDoctor()">🩺 Song Doctor</button>
   <button type="button" class="small" id="songBlueprintButton" onclick="buildSongBlueprint()">🧭 Song Blueprint</button>
   <button type="button" class="small" id="singabilityButton" onclick="checkLyricsSingability()">🎼 Khmer Singability Check</button>
   <button type="button" class="small" id="hookImproveButton" onclick="improveSongHook()">💡 Improve Chorus Hook</button>
@@ -7549,6 +7550,51 @@ function closeSongVersionHistory() {
   songVersionHistory.setAttribute("aria-hidden", "true");
 }
 
+async function restoreSongVersion(version) {
+  const selectedSong = sambathSelectedSong || currentMiniJob;
+  if (!selectedSong?.task_id || !version) return;
+  const confirmed = window.confirm("Restore this version? The current lyrics and description will be saved as a new version; existing history will remain unchanged.");
+  if (!confirmed) return;
+  try {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (!session) throw new Error("សូម Login ម្ដងទៀត។");
+    const response = await fetch(
+      `${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(selectedSong.task_id)}/metadata`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          lyrics: typeof version.lyrics === "string" ? version.lyrics : "",
+          song_description: typeof version.song_description === "string" ? version.song_description : ""
+        })
+      }
+    );
+    const result = await response.json();
+    if (!response.ok || !result.ok || !result.metadata) {
+      throw new Error(result.error || "មិនអាច Restore Version បានទេ។");
+    }
+    selectedSong.lyrics = result.metadata.lyrics;
+    selectedSong.song_description = result.metadata.song_description;
+    selectedSong.current_version_number = result.metadata.current_version_number;
+    if (currentMiniJob && String(currentMiniJob.task_id) === String(selectedSong.task_id)) {
+      currentMiniJob.lyrics = result.metadata.lyrics;
+      currentMiniJob.song_description = result.metadata.song_description;
+      currentMiniJob.current_version_number = result.metadata.current_version_number;
+      fullPlayerLyricTimings = [];
+      renderFullPlayerLyrics(currentMiniJob.lyrics || "");
+      updateFullPlayerSyncStatus("Lyrics restored. Please sync this restored version again.");
+    }
+    alert("បាន Restore ជាកំណែថ្មី Version " + result.metadata.current_version_number + ". ប្រវត្តិកំណែចាស់នៅដដែល។");
+    await openSongVersionHistory();
+  } catch (error) {
+    alert(error.message || "មិនអាច Restore Version បានទេ។");
+  }
+}
+
 async function openSongVersionHistory() {
   try {
     const selectedVersionSong = sambathSelectedSong || currentMiniJob;
@@ -7655,6 +7701,11 @@ songVersionHistory.setAttribute("aria-hidden", "false");
         descriptionContent
       );
 
+      const restoreButton = document.createElement("button");
+      restoreButton.type = "button";
+      restoreButton.className = "small";
+      restoreButton.textContent = "Restore this version as a new current version";
+      restoreButton.addEventListener("click", () => restoreSongVersion(version));
       card.append(
         heading,
         date,
@@ -7885,6 +7936,18 @@ document.getElementById("copyBlueprintButton")?.addEventListener("click",async()
  try{await navigator.clipboard.writeText(blueprintAsText());if(status)status.textContent=assistantUiText("✓ បានចម្លង Blueprint។","✓ Blueprint copied.");}
  catch(_){if(status)status.textContent=assistantUiText("មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។","Could not copy automatically on this device.");}
 });
+async function runSongDoctor(){
+ clearLyricsAssistantFeedback();
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
+ if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលប្រើ Song Doctor។","Please enter lyrics before using Song Doctor.");return;}
+ const language=resolveCreateLanguage();setAssistantButtonBusy("songDoctorButton",true);
+ out.textContent=assistantUiText("⏳ Song Doctor កំពុងវិភាគសាច់រឿង អារម្មណ៍ Hook និងការរៀបចំបទ...","⏳ Song Doctor is reviewing story, emotion, hook and structure...");
+ try{
+  const report=await callSambathAI("song_doctor",{lyrics,language,story:document.getElementById("lyricsIdea")?.value||"",song_description:document.getElementById("songDescription")?.value||"",title:document.getElementById("title")?.value||""});
+  out.textContent=report+"\\n\\n"+assistantUiText("✓ នេះជាការណែនាំសម្រាប់កែសម្រួលប៉ុណ្ណោះ។ Lyrics ដើមនៅដដែល រហូតដល់បងជ្រើសកែដោយខ្លួនឯង។","✓ These are revision recommendations only. Your original lyrics remain unchanged unless you edit them yourself.");
+ }catch(error){out.textContent=assistantFriendlyError(error);}
+ finally{setAssistantButtonBusy("songDoctorButton",false);}
+}
 async function checkLyricsSingability(){
  clearLyricsAssistantFeedback();
  const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
