@@ -2428,6 +2428,18 @@ html,body{overscroll-behavior-y:contain}
   <button class="small" id="runAdminFinanceAI" type="button" style="margin-top:10px">🧠 AI វិភាគចំណេញ/ខាត</button>
   <div id="adminFinanceAIStatus" class="note" aria-live="polite">AI នឹងវិភាគតែ Finance records ដែលបានកត់ត្រា។</div>
   <div id="adminFinanceAIResult" class="card" style="margin-top:10px;white-space:pre-wrap"></div>
+  <section class="card" id="adminGenerationUsagePanel" style="margin:14px 0;padding:14px">
+    <h3>🎛️ AI Generation Usage & Cost</h3>
+    <p class="note">ស្ថិតិការបង្កើតចម្រៀងតាម Provider/Model។ ចំណាយបង្ហាញតែចំនួនដែលមានភស្តុតាង Invoice ឬ Allocation ប៉ុណ្ណោះ។</p>
+    <div class="row">
+      <div><label for="adminGenerationUsageMonth">ខែ / Month (ទុកទទេ = ខែបច្ចុប្បន្ន)</label><input id="adminGenerationUsageMonth" type="month"></div>
+      <div style="display:flex;align-items:end"><button class="small" id="loadAdminGenerationUsage" type="button">🔄 Load Usage</button></div>
+    </div>
+    <p id="adminGenerationUsageStatus" class="note" aria-live="polite">មិនទាន់បានទាញយក Generation Usage ទេ។</p>
+    <div id="adminGenerationUsageSummary" class="cards" style="margin:10px 0"></div>
+    <div id="adminGenerationUsageProviders" style="display:grid;gap:8px"></div>
+    <p class="note">ចំណាំ៖ Unknown cost មិនត្រូវបានគណនាជា $0 ទេ។ Backend elapsed time មិនស្មើ GPU runtime ទេ។</p>
+  </section>
   <div id="adminFinanceSummary" class="cards" style="margin:12px 0"></div>
   <div id="adminFinanceEntries" style="overflow-x:auto"></div>
   <hr style="border-color:#334155;margin:18px 0">
@@ -4960,6 +4972,53 @@ if(financeAIButton) financeAIButton.addEventListener("click",async()=>{
   status.textContent="AI analysis completed. សូមពិនិត្យការព្រមាន និងទិន្នន័យមូលដ្ឋាន។";
  }catch(e){status.textContent="AI Finance: "+e.message;box.textContent="";}
  finally{financeAIButton.disabled=false;}
+});
+const generationUsageButton=document.getElementById("loadAdminGenerationUsage");
+if(generationUsageButton) generationUsageButton.addEventListener("click",async()=>{
+ const status=document.getElementById("adminGenerationUsageStatus");
+ const summaryBox=document.getElementById("adminGenerationUsageSummary");
+ const providersBox=document.getElementById("adminGenerationUsageProviders");
+ generationUsageButton.disabled=true;
+ status.textContent="កំពុងទាញយក AI Generation Usage...";
+ summaryBox.replaceChildren();
+ providersBox.replaceChildren();
+ try{
+  const month=document.getElementById("adminGenerationUsageMonth").value;
+  const path="/api/v1/admin/finance/generation-usage"+(month?"?month="+encodeURIComponent(month):"");
+  const result=await adminApi(path);
+  const data=result.summary||{};
+  const money=value=>value===null||value===undefined?"Unknown":Number(value).toFixed(4)+" USD";
+  const seconds=value=>value===null||value===undefined?"Unknown":Number(value).toFixed(1)+" sec";
+  const metrics=[
+   ["Jobs",data.jobs||0],
+   ["Completed",data.completed||0],
+   ["Failed",data.failed||0],
+   ["Processing",data.processing||0],
+   ["Known-cost jobs",data.known_cost_jobs||0],
+   ["Unknown-cost jobs",data.unknown_cost_jobs||0],
+   ["Verified allocated cost",Number(data.known_cost_jobs||0)>0?money(data.total_known_cost_usd):"Unknown"],
+   ["Average known cost / job",money(data.average_known_cost_usd)],
+   ["Average backend elapsed",seconds(data.average_backend_elapsed_seconds)]
+  ];
+  for(const [label,value] of metrics){
+   const card=document.createElement("div");card.className="card";
+   const heading=document.createElement("strong");heading.textContent=label;
+   const detail=document.createElement("p");detail.textContent=String(value);
+   card.append(heading,detail);summaryBox.append(card);
+  }
+  for(const provider of (Array.isArray(result.providers)?result.providers:[])){
+   const card=document.createElement("div");card.className="card";
+   const heading=document.createElement("strong");
+   heading.textContent=String(provider.provider||"unknown")+" · "+String(provider.model||"unknown");
+   const detail=document.createElement("p");
+   detail.textContent="Jobs "+Number(provider.jobs||0)+" · Completed "+Number(provider.completed||0)+" · Failed "+Number(provider.failed||0)+" · Known cost "+Number(provider.known_cost_jobs||0)+" jobs / "+money(provider.known_cost_usd);
+   card.append(heading,detail);providersBox.append(card);
+  }
+  status.textContent="បានទាញយក Usage សម្រាប់ "+String(result.period?.month||month||"ខែបច្ចុប្បន្ន")+"។"+(data.summary_truncated?" ⚠️ ទិន្នន័យបង្ហាញត្រឹម 5,000 jobs ថ្មីៗបំផុត។":"");
+ }catch(error){
+  status.textContent="Generation Usage: "+error.message;
+  summaryBox.replaceChildren();providersBox.replaceChildren();
+ }finally{generationUsageButton.disabled=false;}
 });
 const financeSaveButton=document.getElementById("saveAdminFinance");
 if(financeSaveButton) financeSaveButton.addEventListener("click",async()=>{
