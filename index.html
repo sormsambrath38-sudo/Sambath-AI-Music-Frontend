@@ -2080,6 +2080,22 @@ html,body{overscroll-behavior-y:contain}
 </div>
 <div class="actions"><button type="button" class="small" id="lyricsGuideButton" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" id="lyricsDraftButton" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" id="lyricsInsertButton" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
+<div id="songBlueprintEditor" class="card" hidden style="margin-top:10px">
+<h4>🧭 Song Blueprint — Review & Edit</h4>
+<p class="note">កែសម្រួលព័ត៌មាននីមួយៗ មុនពេលយកទៅប្រើ។ ការកែប្រែមិនប៉ះពាល់ Lyrics ដើមទេ។</p>
+<div class="field"><label for="blueprintStorySummary">Story Summary</label><textarea id="blueprintStorySummary" rows="3"></textarea></div>
+<div class="field"><label for="blueprintStoryEmotion">Story Emotion — អារម្មណ៍ក្នុងសាច់រឿង</label><textarea id="blueprintStoryEmotion" rows="2"></textarea></div>
+<div class="field"><label for="blueprintDesiredFeeling">Desired Music Feeling — អារម្មណ៍ដែលចង់ឱ្យអ្នកស្តាប់ទទួលបាន</label><textarea id="blueprintDesiredFeeling" rows="2"></textarea></div>
+<div class="field"><label for="blueprintCoreMessage">Core Message</label><textarea id="blueprintCoreMessage" rows="2"></textarea></div>
+<div class="field"><label for="blueprintStructure">Song Structure</label><textarea id="blueprintStructure" rows="3"></textarea></div>
+<div class="field"><label for="blueprintHook">Original Hook Direction</label><textarea id="blueprintHook" rows="2"></textarea></div>
+<div class="field"><label for="blueprintVocal">Vocal Direction</label><textarea id="blueprintVocal" rows="3"></textarea></div>
+<div class="field"><label for="blueprintArrangement">Instruments & Arrangement</label><textarea id="blueprintArrangement" rows="3"></textarea></div>
+<div class="field"><label for="blueprintTempo">Tempo & Groove</label><textarea id="blueprintTempo" rows="2"></textarea></div>
+<div class="field"><label for="blueprintDescription">Draft Song Description</label><textarea id="blueprintDescription" rows="5"></textarea></div>
+<div class="actions"><button type="button" class="small" id="applyBlueprintDescriptionButton">Use Description in Song Form</button><button type="button" class="small" id="copyBlueprintButton">Copy Blueprint</button></div>
+<p class="note" id="blueprintEditorStatus" aria-live="polite"></p>
+</div>
 <div id="lyricsDraftReview" class="card" hidden style="margin-top:10px">
   <h4 id="lyricsDraftReviewTitle">AI Lyrics Draft — Review before applying</h4>
   <p id="lyricsDraftReviewHint" class="note">Your current lyrics stay unchanged until you choose Apply Draft.</p>
@@ -7834,6 +7850,15 @@ async function reviewCurrentLyrics(){
  }catch(error){out.textContent=assistantFriendlyError(error);}
  finally{setAssistantButtonBusy("reviewLyricsButton",false);}
 }
+function setBlueprintFields(data){
+ const fields={story_summary:"blueprintStorySummary",story_emotion:"blueprintStoryEmotion",desired_music_feeling:"blueprintDesiredFeeling",core_message:"blueprintCoreMessage",song_structure:"blueprintStructure",original_hook_direction:"blueprintHook",vocal_direction:"blueprintVocal",instruments_arrangement:"blueprintArrangement",tempo_groove:"blueprintTempo",draft_song_description:"blueprintDescription"};
+ Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.value=typeof data[key]==="string"?data[key]:"";});
+ const editor=document.getElementById("songBlueprintEditor");if(editor)editor.hidden=false;
+}
+function blueprintAsText(){
+ const fields=[["Story Summary","blueprintStorySummary"],["Story Emotion","blueprintStoryEmotion"],["Desired Music Feeling","blueprintDesiredFeeling"],["Core Message","blueprintCoreMessage"],["Song Structure","blueprintStructure"],["Original Hook Direction","blueprintHook"],["Vocal Direction","blueprintVocal"],["Instruments & Arrangement","blueprintArrangement"],["Tempo & Groove","blueprintTempo"],["Draft Song Description","blueprintDescription"]];
+ return fields.map(([label,id])=>label+"\n"+(document.getElementById(id)?.value||"")).join("\n\n");
+}
 async function buildSongBlueprint(){
  clearLyricsAssistantFeedback();
  const story=document.getElementById("lyricsIdea")?.value.trim()||"",lyrics=document.getElementById("lyrics")?.value.trim()||"",description=document.getElementById("songDescription")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
@@ -7841,11 +7866,25 @@ async function buildSongBlueprint(){
  const language=resolveCreateLanguage();setAssistantButtonBusy("songBlueprintButton",true);
  out.textContent=assistantUiText("⏳ កំពុងរៀបចំ Song Blueprint...","⏳ Preparing your Song Blueprint...");
  try{
-  const blueprint=await callSambathAI("song_blueprint",{story,lyrics,song_description:description,language});
-  out.textContent=blueprint+"\n\n"+assistantUiText("✓ សូមពិនិត្យ និងកែសម្រួល Blueprint មុនពេល Generate។ មិនមានអ្វីត្រូវបានអនុវត្តដោយស្វ័យប្រវត្តិទេ។","✓ Review and edit this Blueprint before generation. Nothing has been applied automatically.");
+  const raw=await callSambathAI("song_blueprint",{story,lyrics,song_description:description,language});
+  const cleaned=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  const data=JSON.parse(cleaned);
+  setBlueprintFields(data);
+  out.textContent=assistantUiText("✓ Blueprint រួចរាល់។ បងអាចកែសម្រួលវាលនីមួយៗខាងលើបាន។","✓ Blueprint ready. You can edit each field above.");
  }catch(error){out.textContent=assistantFriendlyError(error);}
  finally{setAssistantButtonBusy("songBlueprintButton",false);}
 }
+document.getElementById("applyBlueprintDescriptionButton")?.addEventListener("click",()=>{
+ const value=document.getElementById("blueprintDescription")?.value.trim()||"";
+ if(!value)return;
+ const target=document.getElementById("songDescription");if(target){target.value=value;target.dispatchEvent(new Event("input",{bubbles:true}));target.focus();}
+ const status=document.getElementById("blueprintEditorStatus");if(status)status.textContent=assistantUiText("✓ បានដាក់ Description ទៅក្នុង Song Description។","✓ Description copied into the Song Description field.");
+});
+document.getElementById("copyBlueprintButton")?.addEventListener("click",async()=>{
+ const status=document.getElementById("blueprintEditorStatus");
+ try{await navigator.clipboard.writeText(blueprintAsText());if(status)status.textContent=assistantUiText("✓ បានចម្លង Blueprint។","✓ Blueprint copied.");}
+ catch(_){if(status)status.textContent=assistantUiText("មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។","Could not copy automatically on this device.");}
+});
 async function checkLyricsSingability(){
  clearLyricsAssistantFeedback();
  const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
