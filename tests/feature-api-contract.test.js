@@ -208,5 +208,5 @@ requireText('Promise.allSettled([', 'Load lyrics independently from optional tim
 requireText('detailsResponse.json().catch(()=>({}))', 'Safely parse song details response');
 requireText('timingResponse.json().catch(()=>({}))', 'Handle missing or non-JSON lyric timing response');
 requireText('currentMiniJob.lyrics=details.song.lyrics||"";', 'Populate Full Player from saved song metadata');
-requireText('Lyrics are loaded, but no saved timing is available yet.', 'Keep original lyrics visible when synchronization is missing');
+requireText('Auto-scroll is using estimated line timing.', 'Keep original lyrics visible and provide estimated auto-scroll when synchronization is missing');
 console.log('Full Player lyrics loading resilience assertions passed.');
