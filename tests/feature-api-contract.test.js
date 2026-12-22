@@ -27,6 +27,11 @@ for (const route of [
 // Player: one shared audio element, guarded full-player and playback controls.
 for (const id of ['miniPlayer', 'fullPlayer', 'miniPlayerPlayPause', 'miniPlayerProgress', 'fullPlayerPlayPause', 'fullPlayerPrevious', 'fullPlayerNext', 'fullPlayerQueue', 'fullPlayerSpeed']) requireId(id);
 requireText('function openFullPlayer()', 'Full Player open handler');
+requireText('function createSongMoodCoverDataUrl(song)', 'No-cost mood-based song cover artwork fallback');
+requireText('function applySongArtworkFallback(song=currentMiniJob)', 'Apply generated artwork to Mini and Full Player');
+requireText('currentMiniJob.mood=details.song.mood||currentMiniJob.mood||"";', 'Load song mood before rendering cover artwork');
+requireText('SAMBATH AI MUSIC</text></svg>', 'Branded generated cover design');
+
 requireText('await miniAudio.play()', 'Audio playback handler');
 requireText('miniAudio.currentTime', 'Audio seek/progress handling');
 
