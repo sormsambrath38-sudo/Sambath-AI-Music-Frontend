@@ -3331,6 +3331,7 @@ function setAppLanguage(language){
 function applyAppLanguage(){
  const language=getAppLanguage();
  document.documentElement.lang=language;
+ document.documentElement.dir=language==="ar"?"rtl":"ltr";
  const languageSelect=document.getElementById("accountLanguageSelect");if(languageSelect)languageSelect.value=localStorage.getItem(APP_LANGUAGE_KEY)||"auto";
  document.getElementById("appLangKm")?.classList.toggle("active",language==="km");
  document.getElementById("appLangEn")?.classList.toggle("active",language==="en");
