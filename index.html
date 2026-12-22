@@ -4169,6 +4169,15 @@ async function toggleCurrentSongFavorite(button) {
     });
   }
 }
+if (miniPlayerFavoriteButton) {
+  miniPlayerFavoriteButton.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    miniPlayerFavoriteButton.blur();
+    toggleCurrentSongFavorite(miniPlayerFavoriteButton);
+  });
+}
+
 function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
  status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
