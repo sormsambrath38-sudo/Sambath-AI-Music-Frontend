@@ -7834,7 +7834,7 @@ function renderCommunityPost(post){
   }
   const content=communityNode("p","cf-content",post.body);
   card.append(head,content);
-  if(post.song_task_id)card.append(communityNode("div","cf-song","🎵 Shared song · "+post.song_task_id));
+  if(post.song_task_id)card.append(communityNode("div","cf-song","🎵 Shared a song on SAMBATH AI MUSIC"));
   const counts=communityNode("div","cf-counts",(post.like_count||0)+" Likes · "+(post.comment_count||0)+" Comments");
   const actions=communityNode("div","cf-actions");
   const like=communityNode("button",post.is_liked?"active":"",post.is_liked?"♥ Liked":"♡ Like");like.type="button";
