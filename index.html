@@ -3522,6 +3522,10 @@ function clearSignedOutAccountAndPlayerState() {
     const element = document.getElementById(id);
     if (element) { element.textContent = value; if (id === "signedInEmail" || id === "accountProfileEmail") element.hidden = true; }
   });
+  const creditHistoryPanel=document.getElementById("accountCreditHistory");
+  if(creditHistoryPanel){creditHistoryPanel.hidden=true;creditHistoryPanel.replaceChildren();}
+  const creditHistoryButton=document.getElementById("accountCreditHistoryButton");
+  if(creditHistoryButton)creditHistoryButton.textContent="មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ";
   ["accountNameInput","accountBioInput","accountBirthdayInput","authEmail","authPassword"].forEach(id => {
     const element = document.getElementById(id);
     if (element) element.value = "";
