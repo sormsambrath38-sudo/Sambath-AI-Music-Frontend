@@ -8546,10 +8546,16 @@ async function shareSongFromCommunity(){
 
 async function initCommunityFeed(){
   if(!supabaseClient)return;
-  try{const {data:{session}}=await supabaseClient.auth.getSession();communityCurrentUserId=session?.user?.id||null;if(session)await loadCommunityFeed();}
-  catch(error){communityStatus(error.message,true);}
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    communityCurrentUserId=session?.user?.id||null;
+    if(session){
+      if(window.location.hash.startsWith("#community-post-"))document.querySelector('[data-view="community"]')?.click();
+      await loadCommunityFeed();
+    }
+  }catch(error){communityStatus(error.message,true);}
 }
-if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,session)=>{communityCurrentUserId=session?.user?.id||null;if(session)setTimeout(loadCommunityFeed,0);});
+if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,session)=>{communityCurrentUserId=session?.user?.id||null;if(session)setTimeout(()=>{if(window.location.hash.startsWith("#community-post-"))document.querySelector('[data-view="community"]')?.click();loadCommunityFeed();},0);});
 
 document.addEventListener("DOMContentLoaded", applyAppLanguage);
 applyAppLanguage();
