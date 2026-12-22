@@ -1944,9 +1944,13 @@ html,body{overscroll-behavior-y:contain}
 
     <div class="cf-compose-row">
       <div>
-        <button class="cf-file" type="button" onclick="shareSongFromCommunity()">
+        <button class="cf-file" type="button" id="cfShareSongButton" onclick="shareSongFromCommunity()">
           🎵 Share My Song
         </button>
+        <select id="cfSongSelect" aria-label="Choose a song to share" hidden style="width:100%;margin-top:8px">
+          <option value="">Choose a song…</option>
+        </select>
+        <small id="cfSongSelectionStatus" class="note" hidden></small>
 
         <button class="cf-file" type="button" onclick="communityPhotoNotice()">
           📷 Photo / Video
@@ -7874,21 +7878,57 @@ async function reportCommunityPost(postId){
   catch(e){communityStatus(e.message,true);}
 }
 let communityCurrentUserId=null;
+let selectedCommunitySongTaskId="";
+let communitySongChoices=[];
+async function shareSongFromCommunity(){
+  const picker=document.getElementById("cfSongSelect"),status=document.getElementById("cfSongSelectionStatus");
+  if(!picker)return;
+  if(!picker.hidden){picker.hidden=true;return;}
+  picker.hidden=false;
+  if(!supabaseClient){communityStatus("សូម Login ដើម្បីជ្រើសរើសបទចម្រៀង។",true);return;}
+  const button=document.getElementById("cfShareSongButton");if(button)button.disabled=true;
+  if(status){status.hidden=false;status.textContent="កំពុងរកបទចម្រៀងរបស់អ្នក...";}
+  try{
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
+    const response=await fetch(BACKEND_URL+"/api/v1/music/jobs",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok||!Array.isArray(data.jobs))throw new Error("មិនអាចបើកបញ្ជីបទចម្រៀងបានទេ។");
+    communitySongChoices=data.jobs.filter(song=>/complete|success|done/i.test(String(song.status||"")));
+    picker.replaceChildren();
+    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="ជ្រើសរើសបទចម្រៀង...";picker.append(placeholder);
+    communitySongChoices.forEach(song=>{
+      const option=document.createElement("option");option.value=String(song.task_id);option.textContent=String(song.title||"Untitled Song");picker.append(option);
+    });
+    picker.value=selectedCommunitySongTaskId;
+    if(!communitySongChoices.length&&status){status.hidden=false;status.textContent="មិនទាន់មានបទចម្រៀងដែលរួចរាល់សម្រាប់ចែករំលែកទេ។";}
+  }catch(error){
+    if(status){status.hidden=false;status.textContent="មិនអាចទាញយកបញ្ជីបទបានទេ។ សូមសាកល្បងម្ដងទៀត។";}
+    console.warn("[COMMUNITY] Song choices unavailable:",error);
+  }finally{if(button)button.disabled=false;}
+}
+document.getElementById("cfSongSelect")?.addEventListener("change",event=>{
+  selectedCommunitySongTaskId=String(event.target.value||"");
+  const status=document.getElementById("cfSongSelectionStatus");
+  const song=communitySongChoices.find(item=>String(item.task_id)===selectedCommunitySongTaskId);
+  if(status){status.hidden=!song;status.textContent=song?"🎵 បានជ្រើសរើស៖ "+String(song.title||"Untitled Song"):"";}
+});
 async function previewCommunityPost(){
   const input=document.getElementById("cfPostText"),text=input?.value.trim()||"";
   const visibility=document.getElementById("cfVisibility")?.value||"public";
   if(!text){communityStatus("សូមសរសេរអ្វីមួយមុន Publish / Write a post first.",true);return;}
   const button=document.querySelector('#communityFeed button[onclick="previewCommunityPost()"]');
   if(button)button.disabled=true;
-  communityStatus("Publishing… / កំពុងបង្ហោះ…");
+  communityStatus("កំពុងបង្ហោះ...");
   try{
-    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility})});
-    input.value="";communityStatus("Post published successfully. / បានបង្ហោះ Post ជោគជ័យ។");
+    await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:text,visibility,song_task_id:selectedCommunitySongTaskId||null})});
+    input.value="";selectedCommunitySongTaskId="";const picker=document.getElementById("cfSongSelect");if(picker){picker.value="";picker.hidden=true;}
+    const songStatus=document.getElementById("cfSongSelectionStatus");if(songStatus){songStatus.textContent="";songStatus.hidden=true;}
+    communityStatus("បានបង្ហោះ Post រួចរាល់។");
     await loadCommunityFeed();
   }catch(error){communityStatus(error.message,true);}
   finally{if(button)button.disabled=false;}
 }
-function shareSongFromCommunity(){document.querySelector('[data-view="songs"]')?.click();document.getElementById("songsStatus")?.scrollIntoView({behavior:"smooth",block:"center"});communityStatus("Choose your song in My Songs. Song attachment selection is coming next.");}
 function communityPhotoNotice(){communityStatus("Photo/video upload is not enabled yet. Text posts and song references are supported first. / ការបង្ហោះរូបភាព និងវីដេអូមិនទាន់បើកទេ។",true);}
 async function initCommunityFeed(){
   if(!supabaseClient)return;
