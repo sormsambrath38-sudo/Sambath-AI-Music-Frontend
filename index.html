@@ -3193,7 +3193,7 @@ async function generateDemo(){
   const status=document.getElementById("status");
   const button=document.getElementById("generateBtn");
   const instrumental=getSelected("instrumental").includes("Instrumental Only");
-  const provider="heartmula";
+  let provider="";
   if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("មុខងារបង្កើតតន្ត្រីគ្មានសំឡេងច្រៀង មិនទាន់បើកប្រើបានទេ។ សូមជ្រើសរើសបទមានសំឡេងច្រៀង។","Instrumental-only creation is not available yet. Please choose a vocal song.");return;}
   if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
@@ -3212,6 +3212,28 @@ async function generateDemo(){
   const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError||!session){
     status.textContent=generationLanguage("សូម Login ម្តងទៀត មុនពេលបង្កើតចម្រៀង។","Please sign in again before generating music.");
+    return;
+  }
+  // Fail closed until an owner-approved provider is actually available.
+  // This check happens before reading or reserving member credits.
+  try{
+    const healthResponse=await fetch(BACKEND_URL+"/health");
+    const health=await readApiResponse(healthResponse);
+    const readiness=health?.music_provider_readiness;
+    if(!healthResponse.ok||!health.ok||readiness?.generation_available!==true||typeof readiness.selected_provider!=="string"){
+      status.textContent=generationLanguage(
+        "សេវាបង្កើតចម្រៀងកំពុងរៀបចំ។ យើងកំពុងផ្ទៀងផ្ទាត់ការភ្ជាប់ Suno ជាជម្រើសទី១ និង HeartMuLa ជាជម្រើសទី២។ មិនទាន់មានការកាត់ Credit ឬផ្ញើសំណើទៅ Provider ទេ។",
+        "Music generation is being prepared. We are verifying Suno as the first choice and HeartMuLa as the second. No credits were reserved and no provider request was sent."
+      );
+      return;
+    }
+    provider=readiness.selected_provider;
+  }catch(providerError){
+    console.warn("[MUSIC PROVIDER READINESS]",providerError);
+    status.textContent=generationLanguage(
+      "មិនអាចផ្ទៀងផ្ទាត់សេវាបង្កើតចម្រៀងបានទេ។ មិនទាន់មានការកាត់ Credit ឬផ្ញើសំណើទៅ AI ទេ។",
+      "Could not verify music provider readiness. No credits were reserved and no AI request was sent."
+    );
     return;
   }
   // Show the exact owner-configured SAMBATH generation cost before any provider request.
@@ -3301,6 +3323,8 @@ async function generateDemo(){
       }else if(data.code==="IDEMPOTENCY_KEY_CLOSED"){
         pendingGenerationKey=null;pendingGenerationFingerprint="";
         message=generationLanguage("សំណើមុនត្រូវបានបិទរួចហើយ។ សូមចុច Generate ម្ដងទៀត ដើម្បីបង្កើតសំណើថ្មី។","The previous request is closed. Press Generate again to create a new request.");
+      }else if(data.code==="MUSIC_PROVIDER_NOT_READY"){
+        message=generationLanguage("មិនទាន់មាន Music Provider ដែលបានអនុម័ត និងភ្ជាប់រួចរាល់ទេ។ Credit របស់អ្នកមិនត្រូវបានកាត់ទេ។","No approved music provider is ready yet. Your credits were not charged.");
       }else if(data.code==="INSUFFICIENT_CREDITS"){
         message=generationLanguage("Credit ក្នុង SAMBATH Wallet មិនគ្រប់គ្រាន់ទេ។ សូមពិនិត្យ Membership ឬ Credit Wallet។","Your SAMBATH Credit Wallet does not have enough credits. Please review your membership or wallet.");
       }else if(response.status===402){
