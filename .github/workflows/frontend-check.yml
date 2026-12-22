@@ -44,6 +44,8 @@ jobs:
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8')); console.log('Manifest JSON is valid.')"
 
+      - name: Test global language foundation
+        run: node tests/global-language-system.test.js
       - name: Smoke-test navigation targets
         run: node tests/frontend-navigation-smoke.test.js
       - name: Contract-test feature controls and API wiring

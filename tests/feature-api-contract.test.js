@@ -109,13 +109,15 @@ requireText('e.status===404', 'Membership API pending deployment handling');
 requireText('Membership កំពុងរង់ចាំការភ្ជាប់ Backend', 'Clear Membership backend rollout status');
 
 
-// Interface language selector must advertise only fully translated languages.
-assert.ok(html.includes('const SUPPORTED_APP_LANGUAGES = ["km","en"]'), 'Only fully translated Khmer and English UI languages are enabled.');
+// Global interface language selector offers 15 locales and clearly discloses English fallback.
+assert.ok(html.includes('const SUPPORTED_APP_LANGUAGES = ["km","en","zh","es","hi","ar","fr","pt","ja","ko","vi","th","id","de","ru"]'), 'The 15 supported locale choices must be registered.');
 const appLanguageStart = html.indexOf('id="accountLanguageSelect"');
 const appLanguageEnd = html.indexOf('</select>', appLanguageStart);
 const appLanguageMarkup = html.slice(appLanguageStart, appLanguageEnd);
-assert.ok(!/option value="(?:zh|ja|th|vi|ko|es|fr|id|ar)"/.test(appLanguageMarkup), 'Unsupported interface languages must not be selectable yet.');
-requireText('Khmer and English are the available interface languages', 'Honest supported-language notice');
+for (const locale of ["km","en","zh","es","hi","ar","fr","pt","ja","ko","vi","th","id","de","ru"]) {
+  assert.ok(appLanguageMarkup.includes('option value="'+locale+'"'), 'Missing interface language option: '+locale);
+}
+requireText('untranslated sections are shown in English', 'Honest translation coverage and fallback notice');
 
 // Download exports must add metadata to copies while preserving the original audio path.
 requireText('function songExportMetadata(song)', 'Shared audio export metadata');
