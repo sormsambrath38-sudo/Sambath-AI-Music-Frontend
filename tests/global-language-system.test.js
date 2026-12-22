@@ -10,7 +10,7 @@ for (const [value,label] of [["zh","中文"],["es","Español"],["ar","العرب
   assert(html.includes(label), "Missing native language label "+value);
 }
 assert(html.includes('dictionaries[lang]||dictionaries.en'), "Create Studio must safely fall back to English for incomplete locale packs");
-assert(html.includes('language==="ar"?"rtl":"ltr"'), "Arabic must enable RTL layout direction");
+assert(html.includes('document.documentElement.dir=language==="ar"?"rtl":"ltr"'), "Arabic must enable RTL layout direction");
 assert(html.includes('translation pack is not ready yet'), "Untranslated locales must disclose English fallback");
 assert(html.includes('localStorage.getItem(APP_LANGUAGE_KEY)'), "Manual language preference must persist");
 assert(html.includes('navigator.languages'), "Automatic language detection must inspect device/browser locales");
