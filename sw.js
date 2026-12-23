@@ -1,4 +1,4 @@
-const CACHE_NAME = "sambath-ai-music-v11";
+const CACHE_NAME = "sambath-ai-music-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,14 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(APP_SHELL.map(async (path) => {
+      const response = await fetch(path, { cache: "reload" });
+      if (!response.ok) throw new Error(`App shell update failed: ${path} (${response.status})`);
+      await cache.put(path, response);
+    }));
+  })());
   self.skipWaiting();
 });
 
