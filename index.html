@@ -8665,7 +8665,38 @@ function communityStatus(message,isError=false){
   const el=document.getElementById("cfStatus");if(el){el.textContent=message;el.style.color=isError?"#e9a3a3":"#c6a36c";}
 }
 function communityNode(tag,cls,text){
-  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;rlet communityCreatorProfileRequestId=0;
+  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+}
+async function loadCommunityFeed(){
+  const root=document.getElementById("cfPreview");if(!root)return;
+  root.replaceChildren(communityNode("div","cf-loading","Loading Community Feed… / កំពុងទាញយក Feed…"));
+  try{
+    const data=await communityRequest("/api/v1/community/posts?limit=20");
+    root.replaceChildren();
+    if(!data.posts?.length){root.append(communityNode("div","cf-empty","🎼\n\nNo posts yet. Be the first to share your music!\nមិនទាន់មាន Post ទេ។ អ្នកអាចចែករំលែកមុនគេ!"));return;}
+    data.posts.forEach(post=>root.append(renderCommunityPost(post)));
+    if(window.location.hash.startsWith("#community-post-")){
+      const targetId=decodeURIComponent(window.location.hash.slice("#community-post-".length));
+      setTimeout(()=>Array.from(root.querySelectorAll(".cf-post")).find(card=>card.dataset.postId===targetId)?.scrollIntoView({behavior:"smooth",block:"center"}),120);
+    }
+  }catch(error){
+    root.replaceChildren();
+    const status=Number(error.status||0);
+    const message=status===404
+      ? (getAppLanguage()==="en"
+        ? "Community is temporarily unavailable. Please try again in a moment."
+        : "សហគមន៍មិនទាន់អាចប្រើបាននៅពេលនេះទេ។ សូមព្យាយាមម្ដងទៀតបន្តិចទៀត។")
+      : (error.message || (getAppLanguage()==="en"
+        ? "Could not load Community. Check your connection and try again."
+        : "មិនអាចបើក Community បានទេ។ សូមពិនិត្យ Internet ហើយសាកល្បងម្ដងទៀត។"));
+    root.append(communityNode("div","cf-error",message));
+    const retry=communityNode("button","cf-retry",getAppLanguage()==="en"?"↻ Retry":"↻ ព្យាយាមម្ដងទៀត");
+    retry.type="button";
+    retry.addEventListener("click",()=>loadCommunityFeed());
+    root.append(retry);
+  }
+}
+let communityCreatorProfileRequestId=0;
 function closeCommunityCreatorProfile(){
   communityCreatorProfileRequestId++;
   const panel=document.getElementById("communityCreatorProfile");
@@ -8751,18 +8782,6 @@ async function loadCommunityComments(postId,container){
   container.replaceChildren(communityNode("div","cf-loading","Loading comments…"));
   try{
     const data=await communityRequest("/api/v1/community/posts/"+postId+"/comments");
-    container.replaceChildren();
-    (data.comments||[]).forEach(comment=>{
-      const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
-      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title=getAppLanguage()==="en"?"Delete comment":"លុបមតិយោបល់";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));item.append(del);}
-      container.append(item);
-    });
-    const row=communityNode("div","cf-comment-row"),input=communityNode("input","cf-comment-input");input.placeholder="Write a comment…";
-    const send=communityNode("button","","Send");send.type="button";
-    send.addEventListener("click",async()=>{const body=input.value.trim();if(!body)return;send.disabled=true;try{await communityRequest("/api/v1/community/posts/"+postId+"/comments",{method:"POST",body:JSON.stringify({body})});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}finally{send.disabled=false;}});
-    row.append(input,send);container.append(row);
-  }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
-}communityRequest("/api/v1/community/posts/"+postId+"/comments");
     container.replaceChildren();
     (data.comments||[]).forEach(comment=>{
       const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
