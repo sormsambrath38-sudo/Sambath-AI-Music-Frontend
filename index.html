@@ -2158,6 +2158,116 @@ main{
   width:100%;
   max-width:none;
 }
+
+/* SAMBATH Community — edge-to-edge social feed layout */
+@media(max-width:760px){
+  #communityFeed{
+    width:100%;
+    margin:0 0 24px;
+    padding:16px 0 calc(28px + env(safe-area-inset-bottom,0px));
+    background:transparent;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  #communityFeed > .cf-head,
+  #communityFeed > .cf-compose,
+  #communityFeed > .cf-toolbar,
+  #communityFeed > .cf-note{
+    margin-left:14px;
+    margin-right:14px;
+  }
+  #communityFeed > .cf-head{padding-top:2px}
+  #communityFeed > .cf-compose{
+    padding:14px;
+    border-radius:18px;
+  }
+  #communityFeed > .cf-toolbar{margin-top:24px}
+  #communityFeed #cfPreview:has(> .cf-post){
+    padding:0;
+    margin:0;
+    background:transparent;
+    border:0;
+    border-radius:0;
+    text-align:left;
+  }
+  #communityFeed #cfPreview > .cf-post{
+    box-sizing:border-box;
+    width:100%;
+    max-width:none;
+    margin:0 0 12px;
+    padding:0 0 12px;
+    overflow:hidden;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid rgba(214,184,121,.24);
+    border-radius:0;
+    box-shadow:none;
+  }
+  #communityFeed .cf-post-head,
+  #communityFeed .cf-post > .cf-content,
+  #communityFeed .cf-post > .cf-counts,
+  #communityFeed .cf-post > .cf-actions,
+  #communityFeed .cf-post > .cf-comments{
+    margin-left:14px;
+    margin-right:14px;
+  }
+  #communityFeed .cf-post-head{padding-top:12px}
+  #communityFeed .cf-post > .cf-content{
+    margin-top:10px;
+    margin-bottom:12px;
+    font-size:15px;
+  }
+  #communityFeed .cf-post > .cf-media{
+    width:100%;
+    margin:10px 0 0;
+    border:0;
+    border-radius:0;
+    background:#080706;
+  }
+  #communityFeed .cf-post > .cf-media img,
+  #communityFeed .cf-post > .cf-media video{
+    width:100%;
+    max-height:72dvh;
+    border-radius:0;
+    object-fit:contain;
+  }
+  #communityFeed .cf-post > .cf-song{
+    margin:12px 14px;
+  }
+  #communityFeed .cf-post > .cf-counts{
+    padding:10px 0;
+  }
+  #communityFeed .cf-post > .cf-actions{
+    justify-content:space-between;
+    gap:4px;
+    padding:2px 0 4px;
+  }
+  #communityFeed .cf-post > .cf-actions button{
+    flex:1 1 0;
+    min-width:0;
+    min-height:42px;
+    padding:8px 4px;
+    font-size:13px;
+    white-space:nowrap;
+  }
+  #communityFeed .cf-post > .cf-comments{margin-top:8px}
+}
+@media(min-width:761px){
+  #communityFeed{
+    max-width:900px;
+  }
+  #communityFeed #cfPreview:has(> .cf-post){
+    padding:0;
+    background:transparent;
+    border:0;
+    text-align:left;
+  }
+  #communityFeed #cfPreview > .cf-post{
+    width:100%;
+    max-width:100%;
+  }
+}
 </style>
 
 <style id="sambath-community-creator-profile-v1">
