@@ -292,7 +292,7 @@ async function main() {
     assert.ok(fullPlayerLayout.coverHeight <= fullPlayerLayout.viewport * 0.18 + 2,
       'Full Player cover must stay compact on mobile.');
     await page.evaluate(() => {
-      fullPlayerLyricLines = ['First lyric line', 'Second lyric line'];
+      renderFullPlayerLyrics('First lyric line\nSecond lyric line');
       fullPlayerLyricTimings = [
         { line_index: 0, start_seconds: 0 },
         { line_index: 1, start_seconds: 8 }
@@ -300,7 +300,6 @@ async function main() {
       fullPlayerLyricTimingEstimated = false;
       fullPlayerSyncMode = false;
       activeFullPlayerLyricIndex = -1;
-      renderFullPlayerLyrics('First lyric line\nSecond lyric line');
       Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
       miniAudio.dispatchEvent(new Event('timeupdate'));
       updateAutoLyrics();
