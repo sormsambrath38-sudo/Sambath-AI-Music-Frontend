@@ -2281,6 +2281,20 @@ main{
     max-width:100%;
   }
 }
+/* Final mobile alignment override: composer edges match full-width published posts/media. */
+@media(max-width:760px){
+  #communityFeed > .cf-compose{
+    width:100%!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    padding:16px 14px!important;
+    border-left:1px solid rgba(214,184,121,.28)!important;
+    border-right:1px solid rgba(214,184,121,.28)!important;
+    border-radius:18px!important;
+  }
+}
 </style>
 
 <style id="sambath-community-creator-profile-v1">
