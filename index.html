@@ -5318,8 +5318,31 @@ async function loadSongs() {
         }catch(error){alert(error.message);}finally{button.disabled=false;}
       });
       card.querySelector("[data-song-menu-job]")?.addEventListener("click",()=>openSongMenu(job));
-      const openFromCard=()=>{const play=card.querySelector("[data-play-job]");if(!play||play.disabled)return;play.dataset.openFullPlayerAfterLoad="true";play.click();};
-      [card.querySelector(".library-song-cover"),card.querySelector(".library-song-heading h3")].forEach(target=>{if(!target)return;target.setAttribute("role","button");target.setAttribute("tabindex","0");target.setAttribute("aria-label",getAppLanguage()!=="km"?"Play song and open Full Player":"ចាក់បទ និងបើក Full Player");target.addEventListener("click",event=>{event.stopPropagation();openFromCard();});target.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openFromCard();}});});
+      const openFromCard=()=>{
+        // If this exact song is already loaded, opening Full Player must not toggle
+        // playback or replace the active audio element.
+        if(currentMiniJob && String(currentMiniJob.task_id)===String(job.task_id) && (miniAudio.currentSrc||miniAudio.src)){
+          openFullPlayer();
+          return;
+        }
+        const play=card.querySelector("[data-play-job]");
+        if(!play||play.disabled)return;
+        play.dataset.openFullPlayerAfterLoad="true";
+        play.click();
+      };
+      // The whole song card opens Full Player. Interactive controls keep their own actions.
+      card.setAttribute("role","button");
+      card.setAttribute("tabindex","0");
+      card.setAttribute("aria-label",getAppLanguage()!=="km"?"Open song in Full Player":"បើកបទចម្រៀងក្នុង Full Player");
+      card.addEventListener("click",event=>{
+        if(event.target.closest("button,a,input,select,textarea,[role='menu'],[data-no-card-open]"))return;
+        openFromCard();
+      });
+      card.addEventListener("keydown",event=>{
+        if(event.target!==card || (event.key!=="Enter"&&event.key!==" "))return;
+        event.preventDefault();
+        openFromCard();
+      });
     });
 
     // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។  
