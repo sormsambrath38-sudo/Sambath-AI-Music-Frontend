@@ -2159,6 +2159,19 @@ main{
   max-width:none;
 }
 
+/* Match the mobile post composer width to the edge-to-edge published feed cards. */
+@media(max-width:760px){
+  #communityFeed > .cf-compose{
+    width:100%;
+    box-sizing:border-box;
+    margin-left:0;
+    margin-right:0;
+    padding:16px 14px;
+    border-left:0;
+    border-right:0;
+    border-radius:0;
+  }
+}
 /* SAMBATH Community — edge-to-edge social feed layout */
 @media(max-width:760px){
   #communityFeed{
