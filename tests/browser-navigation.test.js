@@ -233,7 +233,14 @@ async function main() {
     assert.equal(tapHighlight, 'rgba(0, 0, 0, 0)', 'Mini Player controls must suppress the Android/WebView tap highlight.');
     const miniBefore = await mini.boundingBox();
     const controlsBefore = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
+    const favoriteRequestPromise = page.waitForRequest(request =>
+      request.url().includes('/api/v1/music/library/') &&
+      request.url().endsWith('/favorite') &&
+      request.method() === 'PATCH');
     await page.locator('#miniPlayerFavorite').click();
+    const favoriteRequest = await favoriteRequestPromise;
+    assert.equal(favoriteRequest.postDataJSON().is_favorite, true,
+      'Mini Player Favorite must persist the new favorite state through the authenticated API.');
     await page.waitForFunction(() => document.getElementById('miniPlayerFavorite')?.getAttribute('aria-pressed') === 'true');
     const miniAfterFavorite = await mini.boundingBox();
     const controlsAfterFavorite = await page.locator('#miniPlayer .mini-player-controls').boundingBox();
@@ -265,6 +272,58 @@ async function main() {
       'Full Player must cover the complete mobile viewport without horizontal clipping.');
     assert.equal(await page.locator('#fullPlayer').evaluate(el => el.parentElement === document.body), true,
       'Full Player must be outside constrained app containers.');
+    const fullPlayerLayout = await page.locator('#fullPlayer').evaluate(el => {
+      const cover = el.querySelector('.full-player-cover');
+      const lyrics = el.querySelector('.full-player-lyrics');
+      const bottom = el.querySelector('.full-player-bottom');
+      return {
+        height: el.clientHeight,
+        scrollHeight: el.scrollHeight,
+        coverHeight: cover?.getBoundingClientRect().height || 0,
+        lyricsHeight: lyrics?.getBoundingClientRect().height || 0,
+        bottom: bottom?.getBoundingClientRect().bottom || 0,
+        viewport: window.innerHeight
+      };
+    });
+    assert.ok(fullPlayerLayout.scrollHeight <= fullPlayerLayout.height + 2,
+      'Full Player content must fit without scrolling the whole player.');
+    assert.ok(fullPlayerLayout.bottom <= fullPlayerLayout.viewport + 1,
+      'Full Player transport controls must remain inside the viewport.');
+    assert.ok(fullPlayerLayout.coverHeight <= fullPlayerLayout.viewport * 0.18 + 2,
+      'Full Player cover must stay compact on mobile.');
+    await page.evaluate(() => {
+      window.renderFullPlayerLyrics('First lyric line\nSecond lyric line');
+      window.__setFullPlayerLyricsTestState([
+        { line_index: 0, start_seconds: 0 },
+        { line_index: 1, start_seconds: 8 }
+      ]);
+      Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
+      miniAudio.dispatchEvent(new Event('timeupdate'));
+      updateAutoLyrics();
+    });
+    const autoLyricsDebug = await page.evaluate(() => ({
+      currentTime: miniAudio.currentTime,
+      lyricText: document.querySelectorAll('#fullPlayerLyricsContent .lyric-line').length,
+      activeIndex: document.querySelectorAll('#fullPlayerLyricsContent .lyric-line.active').length,
+      rendered: [...document.querySelectorAll('#fullPlayerLyricsContent .lyric-line')].map(line => ({
+        text: line.textContent, active: line.classList.contains('active')
+      })),
+      updaterType: typeof window.updateAutoLyrics,
+      updaterTrace: window.__autoLyricsTrace || null
+    }));
+    console.log('AUTO_LYRICS_DEBUG', JSON.stringify(autoLyricsDebug));
+    assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
+      'Second lyric line', 'Auto Lyrics must update the active line from audio timeupdate events.');
+    const fullPlayerMetrics = await page.locator('#fullPlayer').evaluate(el => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+      controlsBottom: el.querySelector('.full-player-controls')?.getBoundingClientRect().bottom,
+      viewportHeight: window.innerHeight
+    }));
+    assert.ok(fullPlayerMetrics.scrollHeight <= fullPlayerMetrics.clientHeight + 2,
+      'Full Player must fit in the mobile viewport without requiring page scrolling.');
+    assert.ok(fullPlayerMetrics.controlsBottom <= fullPlayerMetrics.viewportHeight + 1,
+      'Full Player playback controls must remain visible above the Android navigation area.');
     assert.equal(await page.locator('#miniPlayer').evaluate(el => el.hidden), true,
       'Mini Player must be hidden while Full Player is open.');
     await page.locator('#fullPlayerClose').click();
@@ -320,8 +379,16 @@ async function main() {
       /Instrumental|provider|មិនទាន់|រង់ចាំ/i,
       'Unsupported Instrumental generation must show an availability notice.');
 
+    // Account/Admin interface translations must follow the selected UI language only.
+    await page.evaluate(() => applyAccountAdminLanguage('km'));
+    assert.match(await page.locator('#adminDashboard > .result-title').textContent(), /ផ្ទាំងគ្រប់គ្រង/);
+    assert.match(await page.locator('#adminCreditCostPanel h3').textContent(), /ការកំណត់តម្លៃ Credit/);
+    await page.evaluate(() => applyAccountAdminLanguage('en'));
+    assert.match(await page.locator('#adminDashboard > .result-title').textContent(), /Admin Dashboard/);
+    assert.match(await page.locator('#adminCreditCostPanel h3').textContent(), /Credit Cost Settings/);
+
     assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
-    console.log('Browser tests passed: five-tab navigation, Community Post Studio owner/member actions, Mini/Full Player, AI tools, and all three Create Studio paths.');
+    console.log('Browser tests passed: five-tab navigation, Community Post Studio owner/member actions, Mini/Full Player viewport fit, Favorite API persistence, Account/Admin language switching, AI tools, and all three Create Studio paths.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
