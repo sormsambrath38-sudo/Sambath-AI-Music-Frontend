@@ -9482,6 +9482,12 @@ function renderFullPlayerLyrics(rawLyrics){
   : "Sync lyrics once: play the song and tap “Mark Next Line” as each sung line begins.");
 }
 window.renderFullPlayerLyrics = renderFullPlayerLyrics;
+window.__setFullPlayerLyricsTestState = function(timings){
+ fullPlayerLyricTimings=Array.isArray(timings)?timings.slice():[];
+ fullPlayerLyricTimingEstimated=false;
+ fullPlayerSyncMode=false;
+ activeFullPlayerLyricIndex=-1;
+};
 
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
