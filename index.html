@@ -2038,6 +2038,115 @@ main{
  #fullPlayer #fullPlayerPlayPause{width:42px!important;height:42px!important;flex-basis:42px!important}
 }
 </style>
+
+<style id="sambath-community-fullscreen-layout-v1">
+/* Community is a dedicated, spacious feed surface on phones and desktop. */
+#community.view{
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
+#communityFeed{
+  box-sizing:border-box;
+  width:100%;
+  max-width:1180px;
+  min-height:calc(100vh - 150px);
+  margin:10px auto 28px;
+  padding:clamp(18px,3vw,30px);
+  border-radius:24px;
+}
+#communityFeed .cf-head{
+  align-items:center;
+  margin-bottom:20px;
+}
+#communityFeed .cf-compose{
+  margin-top:12px;
+}
+#communityFeed .cf-compose textarea{
+  min-height:76px;
+  max-height:220px;
+  resize:vertical;
+}
+#communityFeed .cf-toolbar{
+  margin-top:26px;
+}
+#communityFeed .cf-post{
+  padding:clamp(15px,2.2vw,22px);
+  margin:16px 0;
+}
+#communityFeed .cf-content{
+  font-size:clamp(14px,1.6vw,16px);
+}
+#communityFeed .cf-media img,
+#communityFeed .cf-media video{
+  max-height:min(68vh,760px);
+}
+#communityFeed .cf-actions button{
+  min-height:40px;
+  padding-inline:12px;
+}
+@media(max-width:760px){
+  #community.view{
+    padding-top:0;
+  }
+  #communityFeed{
+    width:calc(100% + 26px);
+    max-width:none;
+    min-height:calc(100dvh - 82px - env(safe-area-inset-bottom,0px));
+    margin:-18px -13px 0;
+    padding:18px 14px calc(24px + env(safe-area-inset-bottom,0px));
+    border-left:0;
+    border-right:0;
+    border-top:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  #communityFeed .cf-head{
+    align-items:flex-start;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  #communityFeed .cf-head h2{
+    font-size:clamp(23px,6vw,29px);
+  }
+  #communityFeed .cf-compose{
+    margin-top:14px;
+    padding:14px;
+  }
+  #communityFeed .cf-compose textarea{
+    min-height:68px;
+    max-height:180px;
+    font-size:15px;
+  }
+  #communityFeed .cf-compose-row{
+    align-items:flex-start;
+  }
+  #communityFeed .cf-compose-row>div{
+    width:100%;
+    justify-content:space-between;
+  }
+  #communityFeed .cf-post{
+    margin:12px 0;
+    padding:14px;
+    border-radius:15px;
+  }
+  #communityFeed .cf-media img,
+  #communityFeed .cf-media video{
+    max-height:64vh;
+  }
+  #communityFeed .cf-actions{
+    justify-content:space-around;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+}
+@media(min-width:761px){
+  #communityFeed .cf-post{
+    max-width:100%;
+  }
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
