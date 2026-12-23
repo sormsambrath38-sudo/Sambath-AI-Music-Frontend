@@ -20,9 +20,10 @@
   --bg:#07060b;--panel:#111018;--panel2:#17151f;--text:#fff;  
   --muted:#aaa08e;--accent:#d6b879;--accent2:#a98246;--border:#30291e;  
 }  
-*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#342817 0,#090908 48%);color:var(--text);font-family:Arial,"Noto Sans Khmer",sans-serif;min-height:100vh}  
+*{box-sizing:border-box} body{margin:0;padding-top:68px;background:radial-gradient(circle at 50% -10%,#342817 0,#090908 48%);color:var(--text);font-family:Arial,"Noto Sans Khmer",sans-serif;min-height:100vh}  
 button,input,textarea,select{font:inherit} button{cursor:pointer}  
-.nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1a24;background:rgba(7,6,11,.78);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}  
+/* Keep the brand and language selector pinned together above every app view. */
+.nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1a24;background:rgba(7,6,11,.94);backdrop-filter:blur(12px);position:fixed;inset:0 0 auto 0;width:100%;z-index:1301;box-shadow:0 5px 18px rgba(0,0,0,.24)}  
 .logo{font-weight:900;letter-spacing:.4px}.logo span{color:#d6b879}  
 .navlinks{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);height:calc(72px + env(safe-area-inset-bottom));padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;gap:5px;background:rgba(16,14,12,.97);border:1px solid rgba(212,175,115,.32);border-bottom:0;border-radius:18px 18px 0 0;backdrop-filter:blur(16px);box-shadow:0 -8px 28px rgba(0,0,0,.48);z-index:1200}.navlinks button,.lang button{background:transparent;border:0;color:var(--muted);padding:9px 11px;border-radius:9px}.navlinks button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;font-size:11px}.nav-icon{font-size:20px;line-height:1.1}.nav-label{font-size:11px;line-height:1.2}.navlinks button.active,.lang button.active{color:#f2d7a2;background:rgba(212,175,115,.14)}  
 main{max-width:1050px;margin:auto;padding:30px 18px 125px}  
@@ -2174,7 +2175,7 @@ main{
   <button type="button" id="appLangEn" onclick="setAppLanguage('en')">EN</button>
 </div>  
 </nav>
-<div id="appUpdateNotice" role="status" aria-live="polite" hidden style="position:sticky;top:0;z-index:1400;background:#211b12;border-bottom:1px solid #b58a4c;padding:11px 14px;text-align:center;color:#f5e8c9">
+<div id="appUpdateNotice" role="status" aria-live="polite" hidden style="position:sticky;top:68px;z-index:1400;background:#211b12;border-bottom:1px solid #b58a4c;padding:11px 14px;text-align:center;color:#f5e8c9">
   <span id="appUpdateMessage">មាន Version ថ្មីរួចរាល់ហើយ។</span>
   <button id="applyAppUpdate" type="button" class="small" style="margin-left:8px;background:#d6b879;color:#17130d;border:0">Update ឥឡូវនេះ</button>
 </div>
