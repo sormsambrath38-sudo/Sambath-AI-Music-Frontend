@@ -2382,6 +2382,110 @@ main{
 #songsList .library-song-cover,#songsList .library-song-heading h3{cursor:pointer!important;touch-action:manipulation!important}
 </style>
 
+<style id="sambath-consistent-content-widths-v1">
+/* Consistent content grid across all primary app sections.
+   Main view panels share one width; nested tools keep their own readable inner padding. */
+main,
+main > .view,
+main > .view > *,
+.view .section-title,
+.view .builder,
+.view .home-tool,
+.view .cards,
+.view .creation-grid,
+.view .library-toolbar,
+.view #songsList,
+.view .account-profile-shell,
+.view .account-profile-editor,
+.view .account-settings-grid,
+.view #communityFeed{
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+.view > .hero,
+.view > .cards,
+.view > .builder,
+.view > .home-tool,
+.view > .creation-grid,
+.view > .library-toolbar,
+.view > #songsList,
+.view > .account-profile-shell,
+.view > .account-profile-editor,
+.view > .account-settings-grid,
+.view > #communityFeed{
+  width:100%;
+  margin-left:0;
+  margin-right:0;
+}
+.view .card,
+.view .builder,
+.view .home-tool,
+.view .library-toolbar,
+.view .account-profile-shell,
+.view .account-profile-editor{
+  overflow-wrap:anywhere;
+}
+.view input,
+.view textarea,
+.view select{
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+#create .builder > #lyricsAssistant,
+#create .builder > #songDescriptionBuilder{
+  box-sizing:border-box!important;
+  width:calc(100% + 2 * clamp(16px,3vw,28px))!important;
+  max-width:none!important;
+  margin-left:calc(-1 * clamp(16px,3vw,28px))!important;
+  margin-right:calc(-1 * clamp(16px,3vw,28px))!important;
+  padding:clamp(16px,3vw,24px)!important;
+}
+#create .builder > #lyricsAssistant textarea,
+#create .builder > #songDescriptionBuilder textarea,
+#create .builder > #lyricsAssistant input,
+#create .builder > #songDescriptionBuilder input,
+#create .builder > #lyricsAssistant select,
+#create .builder > #songDescriptionBuilder select{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:720px){
+  main{padding-left:14px!important;padding-right:14px!important}
+  .view > .hero,
+  .view > .cards,
+  .view > .builder,
+  .view > .home-tool,
+  .view > .creation-grid,
+  .view > .library-toolbar,
+  .view > #songsList,
+  .view > .account-profile-shell,
+  .view > .account-profile-editor,
+  .view > .account-settings-grid{
+    width:100%!important;
+    max-width:100%!important;
+  }
+  #create .builder > #lyricsAssistant,
+  #create .builder > #songDescriptionBuilder{
+    width:calc(100% + 32px)!important;
+    margin-left:-16px!important;
+    margin-right:-16px!important;
+    padding:16px!important;
+  }
+}
+@media(max-width:380px){
+  main{padding-left:12px!important;padding-right:12px!important}
+  #create .builder > #lyricsAssistant,
+  #create .builder > #songDescriptionBuilder{
+    width:calc(100% + 32px)!important;
+    margin-left:-16px!important;
+    margin-right:-16px!important;
+  }
+}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
