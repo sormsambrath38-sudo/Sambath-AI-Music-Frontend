@@ -3625,7 +3625,11 @@ function applyAccountAdminLanguage(language){
  set("#adminCreditCostPanel h3","🪙 ការកំណត់តម្លៃ Credit","🪙 Credit Cost Settings");
  set("#adminCreditCostPanel > .note:first-of-type","សម្រាប់ Owner ប៉ុណ្ណោះ · កំណត់ Credit តាមសេវា។ មិនកំណត់តម្លៃដំបូងដោយស្វ័យប្រវត្តិទេ។","Owner only · Configure Credit costs by service. No default costs are enabled automatically.");
  set("#adminCreditCostPanel [data-credit-cost='generation'] strong","ការបង្កើតចម្រៀង","Song Generation");
- set("#adminCreditCostPanel [data-credit-cost='generation'] label","បើកប្រើ","Enable");
+ const generationToggleLabel=document.querySelector("#adminCreditCostPanel [data-credit-cost='generation'] label");
+ if(generationToggleLabel){
+   const checkbox=generationToggleLabel.querySelector("input");
+   generationToggleLabel.replaceChildren(checkbox,document.createTextNode(km?" បើកប្រើ":" Enable"));
+ }
  set("#adminCreditCostPanel [data-credit-cost='generation'] button","រក្សាទុក","Save");
  set("#adminCreditCostPanel [data-credit-cost='download'] strong","ទាញយក MP3 · មិនទាន់មាន","MP3 Download · Coming soon");
  set("#adminCreditCostPanel [data-credit-cost='song_doctor'] strong","Song Doctor · មិនទាន់មាន","Song Doctor · Coming soon");
