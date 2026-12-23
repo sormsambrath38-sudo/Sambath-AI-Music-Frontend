@@ -2146,6 +2146,18 @@ main{
     max-width:100%;
   }
 }
+/* Align published post cards with the full composer width. The feed root uses cf-empty styles for its loading/empty state; remove that inset only after posts are rendered. */
+#communityFeed #cfPreview:has(> .cf-post){
+  padding:0;
+  background:transparent;
+  border:0;
+  text-align:left;
+}
+#communityFeed #cfPreview > .cf-post{
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+}
 </style>
 
 <style id="sambath-community-creator-profile-v1">
