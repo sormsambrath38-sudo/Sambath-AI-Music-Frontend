@@ -8589,14 +8589,22 @@ async function loadCommunityFeed(){
   }
 }
 
+let communityCreatorProfileRequestId=0;
+function closeCommunityCreatorProfile(){
+  communityCreatorProfileRequestId++;
+  const panel=document.getElementById("communityCreatorProfile");
+  if(panel){panel.hidden=true;panel.replaceChildren();}
+}
 async function openCommunityCreatorProfile(creatorId){
   const panel=document.getElementById("communityCreatorProfile");
   if(!panel||!creatorId)return;
+  const requestId=++communityCreatorProfileRequestId;
   panel.hidden=false;
   panel.replaceChildren(communityNode("div","cf-loading","Loading Creator Profile… / កំពុងបើក Profile…"));
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   try{
     const data=await communityRequest("/api/v1/community/creators/"+encodeURIComponent(creatorId));
+    if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
     const creator=data.creator||{};
     panel.replaceChildren();
     const top=communityNode("div","cf-creator-top");
@@ -8606,7 +8614,7 @@ async function openCommunityCreatorProfile(creatorId){
     identity.append(communityNode("h3","cf-creator-name",creator.display_name||"SAMBATH AI MUSIC MEMBER"));
     identity.append(communityNode("p","cf-creator-bio",creator.bio||""));
     const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
-    close.type="button";close.addEventListener("click",()=>{panel.hidden=true;panel.replaceChildren();});
+    close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);
     top.append(avatar,identity,close);panel.append(top);
     const postsBox=communityNode("div","cf-creator-posts");
     postsBox.append(communityNode("h3","",getAppLanguage()==="en"?"Public Posts":"Post សាធារណៈ"));
@@ -8615,9 +8623,10 @@ async function openCommunityCreatorProfile(creatorId){
     posts.forEach(post=>postsBox.append(renderCommunityPost(post)));
     panel.append(postsBox);
   }catch(error){
+    if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
     panel.replaceChildren(communityNode("p","cf-error",error.message||"Could not load Creator Profile."));
     const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
-    close.type="button";close.addEventListener("click",()=>{panel.hidden=true;panel.replaceChildren();});panel.append(close);
+    close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);panel.append(close);
   }
 }
 function renderCommunityPost(post){
