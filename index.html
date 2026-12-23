@@ -2147,6 +2147,25 @@ main{
 }
 </style>
 
+<style id="sambath-community-creator-profile-v1">
+#communityFeed .cf-post-head .cf-avatar{cursor:pointer;display:grid;place-items:center;padding:0;border:1px solid rgba(214,184,121,.65)}
+#communityFeed .cf-post-head .cf-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#communityFeed .cf-post-head .cf-who b{cursor:pointer}
+#communityFeed .cf-post-head .cf-who b:focus-visible,
+#communityFeed .cf-post-head .cf-avatar:focus-visible{outline:2px solid #d6b879;outline-offset:3px}
+.cf-creator-profile{margin:18px 0 24px;padding:18px;border:1px solid rgba(214,184,121,.35);border-radius:18px;background:linear-gradient(145deg,#211d16,#12110e)}
+.cf-creator-profile[hidden]{display:none!important}
+.cf-creator-top{display:flex;align-items:center;gap:14px}
+.cf-creator-avatar{width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#302719;border:2px solid #c6a36c;font-size:28px}
+.cf-creator-avatar img{width:100%;height:100%;object-fit:cover}
+.cf-creator-name{margin:0;color:#ead8b2;font-size:20px}
+.cf-creator-bio{margin:6px 0 0;color:#c7bdad;white-space:pre-wrap}
+.cf-creator-close{margin-left:auto;align-self:flex-start;border:1px solid rgba(214,184,121,.35);border-radius:10px;background:#1c1913;color:#e7d4ad;padding:8px 12px}
+.cf-creator-posts{margin-top:18px}
+.cf-creator-posts h3{color:#e4ce9f}
+.cf-creator-empty{padding:18px;text-align:center;color:#b9ad98}
+@media(max-width:560px){.cf-creator-profile{padding:14px}.cf-creator-avatar{width:64px;height:64px;flex-basis:64px}.cf-creator-name{font-size:17px}}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -2299,6 +2318,8 @@ main{
       និងស្វែងយល់ពីស្នាដៃរបស់ Creator ផ្សេងៗ។
     </p>
   </div>
+
+  <section id="communityCreatorProfile" class="cf-creator-profile" hidden aria-live="polite"></section>
 
   <p class="cf-note">
     Share your music. Express your emotion.
@@ -8644,41 +8665,56 @@ function communityStatus(message,isError=false){
   const el=document.getElementById("cfStatus");if(el){el.textContent=message;el.style.color=isError?"#e9a3a3":"#c6a36c";}
 }
 function communityNode(tag,cls,text){
-  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;rlet communityCreatorProfileRequestId=0;
+function closeCommunityCreatorProfile(){
+  communityCreatorProfileRequestId++;
+  const panel=document.getElementById("communityCreatorProfile");
+  if(panel){panel.hidden=true;panel.replaceChildren();}
 }
-async function loadCommunityFeed(){
-  const root=document.getElementById("cfPreview");if(!root)return;
-  root.replaceChildren(communityNode("div","cf-loading","Loading Community Feed… / កំពុងទាញយក Feed…"));
+async function openCommunityCreatorProfile(creatorId){
+  const panel=document.getElementById("communityCreatorProfile");
+  if(!panel||!creatorId)return;
+  const requestId=++communityCreatorProfileRequestId;
+  panel.hidden=false;
+  panel.replaceChildren(communityNode("div","cf-loading","Loading Creator Profile… / កំពុងបើក Profile…"));
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
   try{
-    const data=await communityRequest("/api/v1/community/posts?limit=20");
-    root.replaceChildren();
-    if(!data.posts?.length){root.append(communityNode("div","cf-empty","🎼\n\nNo posts yet. Be the first to share your music!\nមិនទាន់មាន Post ទេ។ អ្នកអាចចែករំលែកមុនគេ!"));return;}
-    data.posts.forEach(post=>root.append(renderCommunityPost(post)));
-    if(window.location.hash.startsWith("#community-post-")){
-      const targetId=decodeURIComponent(window.location.hash.slice("#community-post-".length));
-      setTimeout(()=>Array.from(root.querySelectorAll(".cf-post")).find(card=>card.dataset.postId===targetId)?.scrollIntoView({behavior:"smooth",block:"center"}),120);
-    }
+    const data=await communityRequest("/api/v1/community/creators/"+encodeURIComponent(creatorId));
+    if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
+    const creator=data.creator||{};
+    panel.replaceChildren();
+    const top=communityNode("div","cf-creator-top");
+    const avatar=communityNode("div","cf-creator-avatar","♫");
+    if(creator.avatar_url){const img=communityNode("img");img.src=creator.avatar_url;img.alt="";avatar.replaceChildren(img);}
+    const identity=communityNode("div","");
+    identity.append(communityNode("h3","cf-creator-name",creator.display_name||"SAMBATH AI MUSIC MEMBER"));
+    identity.append(communityNode("p","cf-creator-bio",creator.bio||""));
+    const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
+    close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);
+    top.append(avatar,identity,close);panel.append(top);
+    const postsBox=communityNode("div","cf-creator-posts");
+    postsBox.append(communityNode("h3","",getAppLanguage()==="en"?"Public Posts":"Post សាធារណៈ"));
+    const posts=data.posts||[];
+    if(!posts.length)postsBox.append(communityNode("p","cf-creator-empty",getAppLanguage()==="en"?"This Creator has not shared any public posts yet.":"Creator មិនទាន់មាន Post សាធារណៈទេ។"));
+    posts.forEach(post=>postsBox.append(renderCommunityPost(post)));
+    panel.append(postsBox);
   }catch(error){
-    root.replaceChildren();
-    const status=Number(error.status||0);
-    const message=status===404
-      ? (getAppLanguage()==="en"
-        ? "Community is temporarily unavailable. Please try again in a moment."
-        : "សហគមន៍មិនទាន់អាចប្រើបាននៅពេលនេះទេ។ សូមព្យាយាមម្ដងទៀតបន្តិចទៀត។")
-      : (error.message || (getAppLanguage()==="en"
-        ? "Could not load Community. Check your connection and try again."
-        : "មិនអាចបើក Community បានទេ។ សូមពិនិត្យ Internet ហើយសាកល្បងម្ដងទៀត។"));
-    root.append(communityNode("div","cf-error",message));
-    const retry=communityNode("button","cf-retry",getAppLanguage()==="en"?"↻ Retry":"↻ ព្យាយាមម្ដងទៀត");
-    retry.type="button";
-    retry.addEventListener("click",()=>loadCommunityFeed());
-    root.append(retry);
+    if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
+    panel.replaceChildren(communityNode("p","cf-error",error.message||"Could not load Creator Profile."));
+    const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
+    close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);panel.append(close);
   }
 }
 function renderCommunityPost(post){
   const card=communityNode("article","cf-post");card.dataset.postId=post.id;
-  const head=communityNode("div","cf-post-head"),avatar=communityNode("div","cf-avatar",(post.author_display_name||"♫").trim().charAt(0).toUpperCase());
+  const head=communityNode("div","cf-post-head"),avatar=communityNode("button","cf-avatar",(post.author_display_name||"♫").trim().charAt(0).toUpperCase());
+  avatar.type="button";avatar.setAttribute("aria-label","Open Creator Profile");
+  if(post.author_avatar_url){const photo=communityNode("img");photo.src=post.author_avatar_url;photo.alt="";avatar.replaceChildren(photo);}
   const who=communityNode("div","cf-who"),name=communityNode("b","",post.author_display_name||"SAMBATH AI MUSIC MEMBER");
+  name.tabIndex=0;name.setAttribute("role","button");name.setAttribute("aria-label","Open Creator Profile");
+  const openCreator=()=>openCommunityCreatorProfile(post.user_id);
+  avatar.addEventListener("click",openCreator);name.addEventListener("click",openCreator);
+  name.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openCreator();}});
   const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
   who.append(name,meta);head.append(avatar,who);
   const menu=communityNode("button","cf-menu","⋯");
@@ -8715,6 +8751,18 @@ async function loadCommunityComments(postId,container){
   container.replaceChildren(communityNode("div","cf-loading","Loading comments…"));
   try{
     const data=await communityRequest("/api/v1/community/posts/"+postId+"/comments");
+    container.replaceChildren();
+    (data.comments||[]).forEach(comment=>{
+      const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
+      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title=getAppLanguage()==="en"?"Delete comment":"លុបមតិយោបល់";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));item.append(del);}
+      container.append(item);
+    });
+    const row=communityNode("div","cf-comment-row"),input=communityNode("input","cf-comment-input");input.placeholder="Write a comment…";
+    const send=communityNode("button","","Send");send.type="button";
+    send.addEventListener("click",async()=>{const body=input.value.trim();if(!body)return;send.disabled=true;try{await communityRequest("/api/v1/community/posts/"+postId+"/comments",{method:"POST",body:JSON.stringify({body})});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}finally{send.disabled=false;}});
+    row.append(input,send);container.append(row);
+  }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
+}communityRequest("/api/v1/community/posts/"+postId+"/comments");
     container.replaceChildren();
     (data.comments||[]).forEach(comment=>{
       const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
