@@ -1988,6 +1988,56 @@ main{
 @media(max-height:620px){#fullPlayer .full-player-cover{height:14dvh!important;max-height:14dvh!important}#fullPlayer .full-player-label{font-size:9px!important}#fullPlayer .full-player-controls button{font-size:17px!important}}
 </style>
 
+<style id="sambath-full-player-android-fit-v3">
+#fullPlayer{
+ height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+ overflow:hidden!important;overscroll-behavior:contain!important;
+ padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(8px + env(safe-area-inset-bottom,0px))!important;
+ gap:0!important;box-sizing:border-box!important;
+}
+#fullPlayer>.full-player-header{flex:0 0 auto!important;margin:0 0 5px!important;min-height:34px!important}
+#fullPlayer>.full-player-song{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;grid-template-areas:"cover" "info" "favorite"!important;
+ justify-items:center!important;align-content:start!important;gap:3px!important;
+ flex:0 0 auto!important;margin:0 0 6px!important;min-height:0!important;
+}
+#fullPlayer>.full-player-song>.full-player-cover{
+ width:clamp(108px,17dvh,165px)!important;height:clamp(108px,17dvh,165px)!important;
+ max-width:48vw!important;max-height:17dvh!important;aspect-ratio:1!important;
+ justify-self:center!important;align-self:center!important;overflow:hidden!important;
+}
+#fullPlayer .full-player-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+#fullPlayer .full-player-song-info{width:100%!important;min-width:0!important;text-align:center!important}
+#fullPlayer #fullPlayerTitle{font-size:clamp(14px,1.9dvh,18px)!important;line-height:1.2!important;margin:1px 0!important;overflow-wrap:anywhere!important}
+#fullPlayer #fullPlayerArtist{font-size:11px!important;margin:0!important}
+#fullPlayer #fullPlayerFavorite{font-size:22px!important;padding:0 8px!important;min-height:28px!important;line-height:1!important}
+#fullPlayer>.full-player-lyrics{
+ flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ margin:0 0 6px!important;padding:8px!important;box-sizing:border-box!important;
+}
+#fullPlayer .full-player-section-title{margin:0 0 5px!important;font-size:10px!important}
+#fullPlayer .full-player-sync-tools{margin:0 0 6px!important;padding:6px 8px!important}
+#fullPlayer #fullPlayerSyncHint{font-size:10px!important;line-height:1.25!important;margin:0 0 5px!important}
+#fullPlayer .full-player-sync-actions{gap:5px!important}
+#fullPlayer .full-player-sync-actions button{font-size:10px!important;padding:5px 8px!important}
+#fullPlayer>.full-player-bottom{flex:0 0 auto!important;min-height:0!important;margin:0!important;padding:0!important}
+#fullPlayer .full-player-time{margin-top:1px!important;font-size:10px!important}
+#fullPlayer .full-player-controls{margin:5px 0!important;gap:3px!important}
+#fullPlayer .full-player-controls button{min-width:0!important;min-height:38px!important;flex:1 1 0!important;font-size:18px!important;padding:2px!important}
+#fullPlayer #fullPlayerPlayPause{flex:0 0 48px!important;width:48px!important;height:48px!important;font-size:20px!important}
+#fullPlayer .full-player-extra{gap:8px!important;margin:3px 0 0!important}
+#fullPlayer .full-player-extra button{padding:6px 12px!important;font-size:11px!important}
+@media(max-height:700px){
+ #fullPlayer>.full-player-song>.full-player-cover{width:clamp(92px,14dvh,125px)!important;height:clamp(92px,14dvh,125px)!important;max-height:14dvh!important}
+ #fullPlayer .full-player-header{margin-bottom:2px!important}
+ #fullPlayer>.full-player-song{gap:1px!important;margin-bottom:3px!important}
+ #fullPlayer .full-player-controls{margin:2px 0!important}
+ #fullPlayer .full-player-controls button{min-height:34px!important}
+ #fullPlayer #fullPlayerPlayPause{width:42px!important;height:42px!important;flex-basis:42px!important}
+}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -9378,6 +9428,7 @@ let fullPlayerSyncDraft = [];
 let fullPlayerSyncCursor = 0;
 let fullPlayerSyncMode = false;
 let fullPlayerLyricsLoadTask = "";
+let fullPlayerLyricTimingEstimated = false;
 
 function updateFullPlayerSyncStatus(message) {
  const label=document.getElementById("fullPlayerLanguage");
@@ -9459,6 +9510,20 @@ function updateAutoLyrics(){
  }
 }
 
+// Drive lyric highlighting/scrolling from the same audio clock as playback.
+miniAudio.addEventListener("timeupdate", updateAutoLyrics);
+miniAudio.addEventListener("seeked", updateAutoLyrics);
+miniAudio.addEventListener("loadedmetadata", () => {
+ if(!fullPlayerLyricTimingEstimated || !fullPlayerLyricLines.length) return;
+ const duration=Number(miniAudio.duration);
+ if(!Number.isFinite(duration)||duration<=0)return;
+ const interval=duration/Math.max(fullPlayerLyricLines.length,1);
+ fullPlayerLyricTimings=fullPlayerLyricLines.map((line,index)=>({line_index:index,start_seconds:index*interval}));
+ activeFullPlayerLyricIndex=-1;
+ updateAutoLyrics();
+});
+
+
 async function loadFullPlayerLyricsData(){
  const song=currentMiniJob;
  if(!song?.task_id || !supabaseClient)return;
@@ -9496,7 +9561,8 @@ async function loadFullPlayerLyricsData(){
    timingResponse=timingResult.value;
    timing=await timingResponse.json().catch(()=>({}));
   }
-  if(timingResponse?.ok && timing.ok && Array.isArray(timing.timings)){
+  if(timingResponse?.ok && timing.ok && Array.isArray(timing.timings) && timing.timings.length){
+   fullPlayerLyricTimingEstimated=false;
    fullPlayerLyricTimings=timing.timings.slice().sort((a,b)=>Number(a.line_index)-Number(b.line_index));
    updateAutoLyrics();
    updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
@@ -9504,10 +9570,11 @@ async function loadFullPlayerLyricsData(){
     :(getAppLanguage()==="en"?"Lyrics are loaded. Use Sync Lyrics to mark each line while listening.":"បានបង្ហាញ Lyrics ហើយ។ សូមប្រើ Sync Lyrics ដើម្បីសម្គាល់ពេលវេលាបន្ទាត់នីមួយៗ។"));
   }else{
    // Estimate line timing for readable auto-scroll; this is not verified lyric synchronization.
+   fullPlayerLyricTimingEstimated=true;
    const duration=Number(miniAudio?.duration);
    const usableDuration=Number.isFinite(duration)&&duration>0?duration:180;
    const interval=usableDuration/Math.max(fullPlayerLyricLines.length,1);
-   fullPlayerLyricTimings=fullPlayerLyricLines.map((line_index,index)=>({line_index,start_seconds:index*interval}));
+   fullPlayerLyricTimings=fullPlayerLyricLines.map((line,index)=>({line_index:index,start_seconds:index*interval}));
    updateAutoLyrics();
    updateFullPlayerSyncStatus(getAppLanguage()==="en"
     ?"Auto-scroll is using estimated line timing. Use Sync Lyrics to fine-tune it."
