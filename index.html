@@ -2147,6 +2147,25 @@ main{
 }
 </style>
 
+<style id="sambath-community-creator-profile-v1">
+#communityFeed .cf-post-head .cf-avatar{cursor:pointer;display:grid;place-items:center;padding:0;border:1px solid rgba(214,184,121,.65)}
+#communityFeed .cf-post-head .cf-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#communityFeed .cf-post-head .cf-who b{cursor:pointer}
+#communityFeed .cf-post-head .cf-who b:focus-visible,
+#communityFeed .cf-post-head .cf-avatar:focus-visible{outline:2px solid #d6b879;outline-offset:3px}
+.cf-creator-profile{margin:18px 0 24px;padding:18px;border:1px solid rgba(214,184,121,.35);border-radius:18px;background:linear-gradient(145deg,#211d16,#12110e)}
+.cf-creator-profile[hidden]{display:none!important}
+.cf-creator-top{display:flex;align-items:center;gap:14px}
+.cf-creator-avatar{width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#302719;border:2px solid #c6a36c;font-size:28px}
+.cf-creator-avatar img{width:100%;height:100%;object-fit:cover}
+.cf-creator-name{margin:0;color:#ead8b2;font-size:20px}
+.cf-creator-bio{margin:6px 0 0;color:#c7bdad;white-space:pre-wrap}
+.cf-creator-close{margin-left:auto;align-self:flex-start;border:1px solid rgba(214,184,121,.35);border-radius:10px;background:#1c1913;color:#e7d4ad;padding:8px 12px}
+.cf-creator-posts{margin-top:18px}
+.cf-creator-posts h3{color:#e4ce9f}
+.cf-creator-empty{padding:18px;text-align:center;color:#b9ad98}
+@media(max-width:560px){.cf-creator-profile{padding:14px}.cf-creator-avatar{width:64px;height:64px;flex-basis:64px}.cf-creator-name{font-size:17px}}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -8719,8 +8738,14 @@ async function openCommunityCreatorProfile(creatorId){
 }
 function renderCommunityPost(post){
   const card=communityNode("article","cf-post");card.dataset.postId=post.id;
-  const head=communityNode("div","cf-post-head"),avatar=communityNode("div","cf-avatar",(post.author_display_name||"♫").trim().charAt(0).toUpperCase());
+  const head=communityNode("div","cf-post-head"),avatar=communityNode("button","cf-avatar",(post.author_display_name||"♫").trim().charAt(0).toUpperCase());
+  avatar.type="button";avatar.setAttribute("aria-label","Open Creator Profile");
+  if(post.author_avatar_url){const photo=communityNode("img");photo.src=post.author_avatar_url;photo.alt="";avatar.replaceChildren(photo);}
   const who=communityNode("div","cf-who"),name=communityNode("b","",post.author_display_name||"SAMBATH AI MUSIC MEMBER");
+  name.tabIndex=0;name.setAttribute("role","button");name.setAttribute("aria-label","Open Creator Profile");
+  const openCreator=()=>openCommunityCreatorProfile(post.user_id);
+  avatar.addEventListener("click",openCreator);name.addEventListener("click",openCreator);
+  name.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openCreator();}});
   const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
   who.append(name,meta);head.append(avatar,who);
   const menu=communityNode("button","cf-menu","⋯");
