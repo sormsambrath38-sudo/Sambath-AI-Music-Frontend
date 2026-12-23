@@ -1969,6 +1969,25 @@ main{
     }
   }
 </style>
+<style id="sambath-full-player-fit-viewport-v2">
+#fullPlayer{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:contain!important;gap:0!important;padding-top:calc(7px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))!important}
+#fullPlayer .full-player-header{flex:0 0 auto!important;margin-bottom:clamp(4px,1dvh,9px)!important}
+#fullPlayer .full-player-song{flex:0 0 auto!important;gap:clamp(3px,.8dvh,8px)!important;margin-bottom:clamp(4px,1dvh,9px)!important}
+#fullPlayer .full-player-cover{width:auto!important;height:clamp(112px,22dvh,205px)!important;max-height:22dvh!important;max-width:min(62vw,205px)!important;aspect-ratio:1!important;justify-self:center!important}
+#fullPlayer .full-player-song-info{flex:0 0 auto!important}
+#fullPlayer #fullPlayerTitle{font-size:clamp(14px,2.1vh,18px)!important;line-height:1.3!important;margin-bottom:2px!important}
+#fullPlayer #fullPlayerArtist{font-size:11px!important}
+#fullPlayer #fullPlayerFavorite{padding:3px 8px!important;font-size:25px!important}
+#fullPlayer .full-player-lyrics{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;margin-bottom:clamp(4px,1dvh,9px)!important;padding:clamp(8px,1.2dvh,13px)!important}
+#fullPlayer .full-player-section-title{margin-bottom:clamp(5px,1dvh,10px)!important}
+#fullPlayer .full-player-sync-tools p{margin:0 0 6px!important}
+#fullPlayer .full-player-bottom{flex:0 0 auto!important;padding-bottom:0!important}
+#fullPlayer .full-player-controls{margin-top:clamp(4px,1dvh,9px)!important}
+#fullPlayer .full-player-extra{margin-top:clamp(4px,1dvh,8px)!important}
+@media(max-height:700px){#fullPlayer .full-player-cover{height:17dvh!important;max-height:17dvh!important}#fullPlayer .full-player-song{gap:2px!important;margin-bottom:3px!important}#fullPlayer .full-player-lyrics{padding:7px!important}#fullPlayer .full-player-sync-tools p{font-size:11px!important;line-height:1.25!important}}
+@media(max-height:620px){#fullPlayer .full-player-cover{height:14dvh!important;max-height:14dvh!important}#fullPlayer .full-player-label{font-size:9px!important}#fullPlayer .full-player-controls button{font-size:17px!important}}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -2751,7 +2770,7 @@ main{
     id="miniPlayerFavorite"  
     class="mini-player-btn"  
     type="button"  
-    aria-label="Favorite"  
+    aria-label="Favorite" aria-pressed="false"  
   >♡</button>  
 
   <button  
@@ -3588,7 +3607,54 @@ function applyAppLanguage(){
  if(document.getElementById("songsList"))applyLibraryFilters();
  window.applyCommonAppLanguage?.(language);
  window.applyCreateStudioLanguage?.(language);
+ window.applyAccountAdminLanguage?.(language);
 }
+
+
+function applyAccountAdminLanguage(language){
+ const km=language==="km";
+ const set=(selector,kh,en)=>{const el=document.querySelector(selector);if(el)el.textContent=km?kh:en;};
+ const label=(id,kh,en)=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=km?kh:en;};
+ set("#account .section-title h2","👤 គណនី","👤 Account");
+ set("#toggleAccountSettings","⚙️ ការកំណត់","⚙️ Settings");
+ set("#accountLanguageCard h3","🌐 ភាសាកម្មវិធី","🌐 App Language");
+ set("#accountLanguageCard .note","ជ្រើសរើសភាសាសម្រាប់បង្ហាញក្នុងកម្មវិធី។ ភាសា UI មិនកំណត់ភាសា Lyrics ឬភាសាចម្រៀងទេ។","Choose the app interface language. UI language does not determine Lyrics or song language.");
+ label("accountLanguageSelect","ភាសាកម្មវិធី","App language");
+ set("#accountLanguageStatus",km?"ភាសានេះប្រើសម្រាប់បង្ហាញផ្ទាំងកម្មវិធីប៉ុណ្ណោះ។":"This setting changes the app interface only.");
+ set("#adminDashboard > .result-title","🛡️ SAMBATH AI MUSIC — ផ្ទាំងគ្រប់គ្រង Admin","🛡️ SAMBATH AI MUSIC — Admin Dashboard");
+ set("#adminCreditCostPanel h3","🪙 ការកំណត់តម្លៃ Credit","🪙 Credit Cost Settings");
+ set("#adminCreditCostPanel > .note:first-of-type","សម្រាប់ Owner ប៉ុណ្ណោះ · កំណត់ Credit តាមសេវា។ មិនកំណត់តម្លៃដំបូងដោយស្វ័យប្រវត្តិទេ។","Owner only · Configure Credit costs by service. No default costs are enabled automatically.");
+ set("#adminCreditCostPanel [data-credit-cost='generation'] strong","ការបង្កើតចម្រៀង","Song Generation");
+ set("#adminCreditCostPanel [data-credit-cost='generation'] label","បើកប្រើ","Enable");
+ set("#adminCreditCostPanel [data-credit-cost='generation'] button","រក្សាទុក","Save");
+ set("#adminCreditCostPanel [data-credit-cost='download'] strong","ទាញយក MP3 · មិនទាន់មាន","MP3 Download · Coming soon");
+ set("#adminCreditCostPanel [data-credit-cost='song_doctor'] strong","Song Doctor · មិនទាន់មាន","Song Doctor · Coming soon");
+ set("#loadAdminCreditCosts","↻ ផ្ទុកតម្លៃ Credit ឡើងវិញ","↻ Refresh Credit Costs");
+ set("#adminDashboard > .note","ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី","Owner administration dashboard");
+ set("#loadAdminOverview","🔄 ផ្ទុកផ្ទាំងគ្រប់គ្រង","🔄 Load Dashboard");
+ set("#adminOverviewStatus","ចុចផ្ទុកផ្ទាំងគ្រប់គ្រង ដើម្បីទាញយកទិន្នន័យ។","Select Load Dashboard to retrieve data.");
+ set("#adminDashboard .card h3","💰 តាមដានហិរញ្ញវត្ថុ និងប្រាក់ចំណេញ","💰 Finance & Profit Monitor");
+ set("#loadAdminFinance","🔄 ផ្ទុកទិន្នន័យហិរញ្ញវត្ថុ","🔄 Load Finance");
+ set("#runAdminFinanceAI","🧠 វិភាគចំណេញ/ខាតដោយ AI","🧠 AI Profit/Loss Analysis");
+ set("#adminGenerationUsagePanel h3","🎛️ ការប្រើប្រាស់ និងចំណាយ AI Generation","🎛️ AI Generation Usage & Cost");
+ set("#loadAdminGenerationUsage","🔄 ផ្ទុកទិន្នន័យការប្រើប្រាស់","🔄 Load Usage");
+ set("#saveAdminFinance","💾 រក្សាទុកប្រតិបត្តិការហិរញ្ញវត្ថុ","💾 Save Finance Entry");
+ set("#runBusinessPlan","🧠 គណនាផែនការអាជីវកម្ម","🧠 Calculate Business Plan");
+ set("#loadAdminSecurity","🔎 ពិនិត្យសុវត្ថិភាព Admin","🔎 Check Admin Security");
+ set("#loadSystemAlerts","🔎 ពិនិត្យការព្រមានប្រព័ន្ធ","🔎 Check System Alerts");
+ label("adminFinancePeriod","រយៈពេល","Period");label("adminGenerationUsageMonth","ខែ","Month");
+ label("adminFinanceType","ប្រភេទ","Type");label("adminFinanceAmount","ចំនួន USD","Amount (USD)");
+ label("adminFinanceCategory","ប្រភេទចំណាយ/ចំណូល","Category");label("adminFinanceSource","ប្រភព","Source");
+ label("adminFinanceDescription","កំណត់សម្គាល់","Description");
+ label("bpFixed","ចំណាយថេរប្រចាំខែ (USD)","Monthly fixed costs (USD)");
+ label("bpPrice","តម្លៃគម្រោង/អ្នក/ខែ (USD)","Plan price per user/month (USD)");
+ label("bpCredits","Credit ក្នុងមួយអ្នក/ខែ","Credits per user/month");
+ label("bpCreditCost","ចំណាយក្នុង 1 Credit (USD)","Cost per credit (USD)");
+ label("bpOtherVariable","ចំណាយប្រែប្រួលផ្សេងៗ/អ្នក (USD)","Other variable cost/user (USD)");
+ label("bpTargetProfit","គោលដៅចំណេញប្រចាំខែ (USD)","Monthly target profit (USD)");
+ label("bpCurrentUsers","ចំនួនអ្នកបង់ប្រាក់ដែលរំពឹង","Expected paying users");
+}
+window.applyAccountAdminLanguage=applyAccountAdminLanguage;
 
 document.getElementById('accountLanguageSelect')?.addEventListener('change',event=>setAppLanguage(event.target.value));
 // Membership summary expands to show details; the plan shortcut scrolls to available plans.
@@ -4350,14 +4416,17 @@ var songMenuFavoriteButton =
 const miniPlayerFavoriteButton =  
   document.getElementById("miniPlayerFavorite");  
   
-let miniPlayerFavoriteLoading = false;  
+let miniPlayerFavoriteLoading = false;
+let miniPlayerFavoriteStatusRequest = 0;
   
 function updateMiniPlayerFavoriteButton(isFavorite) {  
   updateBothFavoriteButtons(isFavorite);  
 }  
   
-async function loadMiniPlayerFavoriteStatus(job) {  
-  if (!job || !job.task_id) return;  
+async function loadMiniPlayerFavoriteStatus(job) {
+  if (!job || !job.task_id) return;
+  const requestId = ++miniPlayerFavoriteStatusRequest;
+  const taskId = String(job.task_id);
   
   try {  
     const {  
@@ -4387,7 +4456,11 @@ async function loadMiniPlayerFavoriteStatus(job) {
       item => String(item.task_id) === String(job.task_id)  
     );  
   
-    updateBothFavoriteButtons(isFavorite, job.task_id);  
+    if (requestId === miniPlayerFavoriteStatusRequest &&
+        !miniPlayerFavoriteLoading &&
+        String(currentMiniJob?.task_id || "") === taskId) {
+      updateBothFavoriteButtons(isFavorite, taskId);
+    }  
   
   } catch (error) {  
     console.warn("Favorite status error:", error);  
@@ -4424,11 +4497,14 @@ async function toggleCurrentSongFavorite(button) {
       throw new Error("សូម Login ម្ដងទៀត។");  
     }  
   
-    const isFavorite =  
-      button.getAttribute("aria-pressed") === "true";  
+    const taskId = String(currentMiniJob.task_id);
+    const isFavorite = button.getAttribute("aria-pressed") === "true";
+    const nextFavorite = !isFavorite;
+    ++miniPlayerFavoriteStatusRequest;
+    updateBothFavoriteButtons(nextFavorite, taskId);
   
     const response = await fetch(  
-      `${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(currentMiniJob.task_id)}/favorite`,  
+      `${BACKEND_URL}/api/v1/music/library/${encodeURIComponent(taskId)}/favorite`,  
       {  
         method: "PATCH",  
         headers: {  
@@ -4447,11 +4523,13 @@ async function toggleCurrentSongFavorite(button) {
       throw new Error(result.error || "Favorite update failed.");  
     }  
   
-    updateBothFavoriteButtons(  
-      result.favorite.is_favorite  
-    );  
+    if (typeof result?.favorite?.is_favorite !== "boolean") {
+      throw new Error("Favorite service returned an invalid response.");
+    }
+    updateBothFavoriteButtons(result.favorite.is_favorite, taskId);  
   
-  } catch (error) {  
+  } catch (error) {
+    updateBothFavoriteButtons(button.getAttribute("aria-pressed") !== "true", currentMiniJob?.task_id);
     alert(error.message);  
   
   } finally {  
