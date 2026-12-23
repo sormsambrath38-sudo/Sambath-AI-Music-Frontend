@@ -32,6 +32,7 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const pageErrors = [];
+    let favoritePatchRequests = 0;
     page.on('pageerror', error => pageErrors.push(error.message));
 
     // Keep this test deterministic and prevent calls to live Supabase/Render services.
@@ -96,6 +97,7 @@ async function main() {
         });
       }
       if (url.includes('/api/v1/music/library/') && url.endsWith('/favorite') && route.request().method() === 'PATCH') {
+        favoritePatchRequests += 1;
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, favorite: { is_favorite: true } }) });
       }
       if (url.includes('/api/v1/music/library/favorites')) {
@@ -109,6 +111,41 @@ async function main() {
     });
 
     await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
+
+    // Account/Admin language must follow the selected Khmer/English interface.
+    await page.evaluate(() => window.applyCommonAppLanguage('km'));
+    assert.match(await page.locator('#adminCreditCostPanel h3').textContent(), /ការកំណត់តម្លៃ Credit/);
+    assert.match(await page.locator('#adminDashboard > .card h3').first().textContent(), /តាមដានហិរញ្ញវត្ថុ/);
+    await page.evaluate(() => window.applyCommonAppLanguage('en'));
+    assert.match(await page.locator('#adminCreditCostPanel h3').textContent(), /Credit Cost Settings/);
+    assert.match(await page.locator('#adminDashboard > .card h3').first().textContent(), /Finance & Profit Monitor/);
+
+    // Android Mini Player Favorite must send one authenticated API update and sync both hearts.
+    await page.evaluate(() => {
+      currentMiniJob = { task_id: 'test-song-001', title: 'Test Khmer Song' };
+      updateBothFavoriteButtons(false, 'test-song-001');
+      document.getElementById('miniPlayer').classList.add('active');
+    });
+    await page.locator('#miniPlayerFavorite').click();
+    await page.waitForFunction(() => document.getElementById('miniPlayerFavorite')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(favoritePatchRequests, 1, 'Mini Player Favorite must call the favorite API exactly once.');
+    assert.equal(await page.locator('#fullPlayerFavorite').getAttribute('aria-pressed'), 'true',
+      'Favorite state must stay synchronized with Full Player.');
+
+    // Full Player must fit the Android viewport; only its lyrics panel can scroll.
+    await page.evaluate(() => {
+      miniAudio.src = 'data:audio/mpeg;base64,SUQz';
+      openFullPlayer();
+    });
+    const playerGeometry = await page.locator('#fullPlayer').evaluate(el => ({
+      clientHeight: el.clientHeight, scrollHeight: el.scrollHeight,
+      lyricsOverflow: getComputedStyle(el.querySelector('.full-player-lyrics')).overflowY
+    }));
+    assert.ok(playerGeometry.scrollHeight <= playerGeometry.clientHeight + 2,
+      'Full Player outer panel should fit the mobile viewport without page scrolling.');
+    assert.equal(playerGeometry.lyricsOverflow, 'auto', 'Lyrics should scroll inside their own panel when needed.');
+    await page.evaluate(() => closeFullPlayer());
+
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
