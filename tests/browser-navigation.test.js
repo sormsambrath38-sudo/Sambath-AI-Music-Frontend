@@ -299,7 +299,7 @@ async function main() {
       ];
       fullPlayerLyricTimingEstimated = false;
       activeFullPlayerLyricIndex = -1;
-      renderFullPlayerLyrics('First lyric line\\nSecond lyric line');
+      renderFullPlayerLyrics('First lyric line\nSecond lyric line');
       Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
       miniAudio.dispatchEvent(new Event('timeupdate'));
     });
