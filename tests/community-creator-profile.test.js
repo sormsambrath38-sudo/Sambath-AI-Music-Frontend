@@ -46,10 +46,10 @@ test("Community post avatar and name both open the Creator Profile", () => {
 });
 
 test("Creator Profile ignores stale responses and invalidates pending requests on close", () => {
-  assert.match(source, /let communityCreatorProfileRequestId=0/);
-  assert.match(source, /const requestId=\+\+communityCreatorProfileRequestId/);
-  assert.match(source, /requestId!==communityCreatorProfileRequestId\|\|panel\.hidden/);
-  assert.match(source, /function closeCommunityCreatorProfile\(\)/);
-  assert.match(source, /communityCreatorProfileRequestId\+\+/);
-  assert.match(source, /close\.addEventListener\("click",closeCommunityCreatorProfile\)/);
+  assert.match(html, /let communityCreatorProfileRequestId=0/);
+  assert.match(html, /const requestId=\+\+communityCreatorProfileRequestId/);
+  assert.match(html, /requestId!==communityCreatorProfileRequestId\|\|panel\.hidden/);
+  assert.match(html, /function closeCommunityCreatorProfile\(\)/);
+  assert.match(html, /communityCreatorProfileRequestId\+\+/);
+  assert.match(html, /close\.addEventListener\("click",closeCommunityCreatorProfile\)/);
 });
