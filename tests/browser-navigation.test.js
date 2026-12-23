@@ -272,6 +272,39 @@ async function main() {
       'Full Player must cover the complete mobile viewport without horizontal clipping.');
     assert.equal(await page.locator('#fullPlayer').evaluate(el => el.parentElement === document.body), true,
       'Full Player must be outside constrained app containers.');
+    const fullPlayerLayout = await page.locator('#fullPlayer').evaluate(el => {
+      const cover = el.querySelector('.full-player-cover');
+      const lyrics = el.querySelector('.full-player-lyrics');
+      const bottom = el.querySelector('.full-player-bottom');
+      return {
+        height: el.clientHeight,
+        scrollHeight: el.scrollHeight,
+        coverHeight: cover?.getBoundingClientRect().height || 0,
+        lyricsHeight: lyrics?.getBoundingClientRect().height || 0,
+        bottom: bottom?.getBoundingClientRect().bottom || 0,
+        viewport: window.innerHeight
+      };
+    });
+    assert.ok(fullPlayerLayout.scrollHeight <= fullPlayerLayout.height + 2,
+      'Full Player content must fit without scrolling the whole player.');
+    assert.ok(fullPlayerLayout.bottom <= fullPlayerLayout.viewport + 1,
+      'Full Player transport controls must remain inside the viewport.');
+    assert.ok(fullPlayerLayout.coverHeight <= fullPlayerLayout.viewport * 0.18 + 2,
+      'Full Player cover must stay compact on mobile.');
+    await page.evaluate(() => {
+      fullPlayerLyricLines = ['First lyric line', 'Second lyric line'];
+      fullPlayerLyricTimings = [
+        { line_index: 0, start_seconds: 0 },
+        { line_index: 1, start_seconds: 8 }
+      ];
+      fullPlayerLyricTimingEstimated = false;
+      activeFullPlayerLyricIndex = -1;
+      renderFullPlayerLyrics('First lyric line\\nSecond lyric line');
+      miniAudio.currentTime = 9;
+      miniAudio.dispatchEvent(new Event('timeupdate'));
+    });
+    assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
+      'Second lyric line', 'Auto Lyrics must update the active line from audio timeupdate events.');
     const fullPlayerMetrics = await page.locator('#fullPlayer').evaluate(el => ({
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
