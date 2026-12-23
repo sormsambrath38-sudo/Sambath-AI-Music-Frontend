@@ -298,6 +298,7 @@ async function main() {
         { line_index: 1, start_seconds: 8 }
       ];
       fullPlayerLyricTimingEstimated = false;
+      fullPlayerSyncMode = false;
       activeFullPlayerLyricIndex = -1;
       renderFullPlayerLyrics('First lyric line\nSecond lyric line');
       Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
