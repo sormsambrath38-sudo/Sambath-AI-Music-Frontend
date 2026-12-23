@@ -3633,7 +3633,8 @@ function applyAccountAdminLanguage(language){
  set("#adminDashboard > .note","ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី","Owner administration dashboard");
  set("#loadAdminOverview","🔄 ផ្ទុកផ្ទាំងគ្រប់គ្រង","🔄 Load Dashboard");
  set("#adminOverviewStatus","ចុចផ្ទុកផ្ទាំងគ្រប់គ្រង ដើម្បីទាញយកទិន្នន័យ។","Select Load Dashboard to retrieve data.");
- set("#adminDashboard .card h3","💰 តាមដានហិរញ្ញវត្ថុ និងប្រាក់ចំណេញ","💰 Finance & Profit Monitor");
+ const financeCard=document.getElementById("adminFinancePeriod")?.closest(".card");
+ if(financeCard?.querySelector("h3"))financeCard.querySelector("h3").textContent=km?"💰 តាមដានហិរញ្ញវត្ថុ និងប្រាក់ចំណេញ":"💰 Finance & Profit Monitor";
  set("#loadAdminFinance","🔄 ផ្ទុកទិន្នន័យហិរញ្ញវត្ថុ","🔄 Load Finance");
  set("#runAdminFinanceAI","🧠 វិភាគចំណេញ/ខាតដោយ AI","🧠 AI Profit/Loss Analysis");
  set("#adminGenerationUsagePanel h3","🎛️ ការប្រើប្រាស់ និងចំណាយ AI Generation","🎛️ AI Generation Usage & Cost");
@@ -3642,6 +3643,10 @@ function applyAccountAdminLanguage(language){
  set("#runBusinessPlan","🧠 គណនាផែនការអាជីវកម្ម","🧠 Calculate Business Plan");
  set("#loadAdminSecurity","🔎 ពិនិត្យសុវត្ថិភាព Admin","🔎 Check Admin Security");
  set("#loadSystemAlerts","🔎 ពិនិត្យការព្រមានប្រព័ន្ធ","🔎 Check System Alerts");
+ const securityCard=document.getElementById("loadAdminSecurity")?.closest(".card");
+ if(securityCard?.querySelector("h3"))securityCard.querySelector("h3").textContent=km?"🔐 មជ្ឈមណ្ឌលសុវត្ថិភាពគណនី Admin":"🔐 Admin Account Security Center";
+ const alertsCard=document.getElementById("loadSystemAlerts")?.closest(".card");
+ if(alertsCard?.querySelector("h3"))alertsCard.querySelector("h3").textContent=km?"🛡️ សុខភាពប្រព័ន្ធ និងការព្រមានហានិភ័យ":"🛡️ System Health & Risk Alerts";
  label("adminFinancePeriod","រយៈពេល","Period");label("adminGenerationUsageMonth","ខែ","Month");
  label("adminFinanceType","ប្រភេទ","Type");label("adminFinanceAmount","ចំនួន USD","Amount (USD)");
  label("adminFinanceCategory","ប្រភេទចំណាយ/ចំណូល","Category");label("adminFinanceSource","ប្រភព","Source");
