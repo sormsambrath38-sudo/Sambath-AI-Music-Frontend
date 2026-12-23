@@ -8435,25 +8435,11 @@ function renderCommunityPost(post){
   const who=communityNode("div","cf-who"),name=communityNode("b","",post.author_display_name||"SAMBATH AI MUSIC MEMBER");
   const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
   who.append(name,meta);head.append(avatar,who);
-  if(post.user_id===communityCurrentUserId){
-    const menu=communityNode("button","cf-menu","⋯");menu.type="button";menu.setAttribute("aria-label","Post options");
-    menu.addEventListener("click",()=>communityPostMenu(post));head.append(menu);
-  }else{
-    const report=communityNode("button","cf-menu","⚑");report.type="button";report.title="Report post";
-    report.addEventListener("click",()=>reportCommunityPost(post.id));
-    const block=communityNode("button","cf-menu","🚫");block.type="button";block.title="Block this account";
-    block.addEventListener("click",()=>{
-      showCommunityDialog({
-        title:getAppLanguage()==="en"?"Block this account?":"បិទគណនីនេះមែនទេ?",
-        hint:getAppLanguage()==="en"?"This account's posts will be hidden from your Community Feed.":"Post របស់គណនីនេះនឹងមិនបង្ហាញក្នុង Community Feed របស់អ្នកទៀតទេ។",
-        actions:[
-          {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
-          {label:getAppLanguage()==="en"?"Block account":"បិទគណនី",danger:true,primary:true,run:async()=>{block.disabled=true;try{await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(post.user_id),{method:"PUT"});closeCommunityDialog();communityStatus(getAppLanguage()==="en"?"Account blocked.":"បានបិទគណនីរួចរាល់។");await loadCommunityFeed();}finally{block.disabled=false;}}}
-        ]
-      });
-    });
-    head.append(report,block);
-  }
+  const menu=communityNode("button","cf-menu","⋯");
+  menu.type="button";
+  menu.setAttribute("aria-label","Post options");
+  menu.addEventListener("click",()=>communityPostMenu(post));
+  head.append(menu);
   const content=communityNode("p","cf-content",post.body);
   card.append(head,content);
   if(post.media_url){
