@@ -59,6 +59,27 @@ async function main() {
           body: JSON.stringify({ ok: true, answer: 'AI TEST RESPONSE: ' + (body.action || 'unknown') })
         });
       }
+      if (url.includes('/api/v1/community/posts') && route.request().method() === 'GET') {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ ok: true, posts: [
+            { id: 'owner-post-001', user_id: 'test-user', author_display_name: 'Test Owner', body: 'My community song', visibility: 'public', song_task_id: 'song-001', media_url: 'https://example.test/photo.jpg', media_mime_type: 'image/jpeg', created_at: '2026-12-22T10:00:00.000Z' },
+            { id: 'other-post-002', user_id: 'other-user', author_display_name: 'Other Creator', body: 'A community photo', visibility: 'public', media_url: 'https://example.test/other.jpg', media_mime_type: 'image/jpeg', created_at: '2026-12-22T11:00:00.000Z' }
+          ] })
+        });
+      }
+      if (url.includes('/api/v1/community/posts/') && route.request().method() === 'PATCH') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+      }
+      if (url.includes('/api/v1/community/posts/') && route.request().method() === 'DELETE') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+      }
+      if (url.includes('/api/v1/community/reports') && route.request().method() === 'POST') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+      }
+      if (url.includes('/api/v1/community/blocks/') && route.request().method() === 'PUT') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+      }
       if (url.includes('/api/v1/music/jobs/test-song-001/audio')) {
         return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from([0, 1, 2, 3, 4, 5, 6, 7]) });
       }
@@ -88,6 +109,62 @@ async function main() {
     });
 
     await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
+
+    // Exercise the role-aware Community Post Studio with mocked community APIs.
+    await page.locator('#appBottomNavigation button[data-view="community"]').click();
+    await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
+    await page.evaluate(() => {
+      communityCurrentUserId = 'test-user';
+      return loadCommunityFeed();
+    });
+    await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]');
+    await page.waitForSelector('.cf-post[data-post-id="other-post-002"]');
+
+    const ownerPost = page.locator('.cf-post[data-post-id="owner-post-001"]');
+    await ownerPost.locator('button[aria-label="Post options"]').click();
+    const postStudio = page.locator('#communityDialog');
+    await postStudio.waitFor({ state: 'visible' });
+    assert.match(await page.locator('#communityDialogTitle').textContent(), /SAMBATH Post Studio/);
+    assert.equal(await postStudio.getByRole('button', { name: /Edit post|កែសម្រួល Post/ }).count(), 1,
+      'Owners must be able to edit their own post.');
+    assert.equal(await postStudio.getByRole('button', { name: /Delete post|លុប Post/ }).count(), 1,
+      'Owners must be able to delete their own post.');
+    assert.equal(await postStudio.getByRole('button', { name: /Share post|ចែករំលែក Post/ }).count(), 1,
+      'Public posts must offer sharing.');
+    assert.equal(await postStudio.getByRole('button', { name: /Copy post link|ចម្លងតំណ Post/ }).count(), 1,
+      'Public posts must offer copy link.');
+    assert.equal(await postStudio.getByRole('button', { name: /Report post|រាយការណ៍ Post/ }).count(), 0,
+      'Owners must not see report actions for their own post.');
+    assert.equal(await postStudio.getByRole('button', { name: /Block creator|បិទគណនីអ្នកបង្ហោះ/ }).count(), 0,
+      'Owners must not see block actions for their own post.');
+    assert.equal(await postStudio.getByRole('button', { name: /Music post|Post មានបទចម្រៀង/ }).count(), 1,
+      'Music posts must be identified in the action sheet.');
+    assert.equal(await postStudio.getByRole('button', { name: /Photo \/ video post|Post មានរូបភាព\/វីដេអូ/ }).count(), 1,
+      'Media posts must be identified in the action sheet.');
+    await postStudio.getByRole('button', { name: /Close|បិទ/ }).click();
+
+    const otherPost = page.locator('.cf-post[data-post-id="other-post-002"]');
+    await otherPost.locator('button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.equal(await postStudio.getByRole('button', { name: /Report post|រាយការណ៍ Post/ }).count(), 1,
+      'Members must be able to report another creator’s post from the three-dot menu.');
+    assert.equal(await postStudio.getByRole('button', { name: /Block creator|បិទគណនីអ្នកបង្ហោះ/ }).count(), 1,
+      'Members must be able to block another creator from the three-dot menu.');
+    assert.equal(await postStudio.getByRole('button', { name: /Edit post|កែសម្រួល Post/ }).count(), 0,
+      'Members must not be able to edit another creator’s post.');
+    assert.equal(await postStudio.getByRole('button', { name: /Delete post|លុប Post/ }).count(), 0,
+      'Members must not be able to delete another creator’s post.');
+    await postStudio.getByRole('button', { name: /Block creator|បិទគណនីអ្នកបង្ហោះ/ }).click();
+    await postStudio.getByRole('button', { name: /Block account|បិទគណនី/ }).click();
+    await page.waitForFunction(() => document.getElementById('cfStatus')?.textContent.includes('Account blocked') ||
+      document.getElementById('cfStatus')?.textContent.includes('បានបិទគណនី'));
+    await otherPost.locator('button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Report post|រាយការណ៍ Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.match(await page.locator('#communityDialogTitle').textContent(), /Report|រាយការណ៍/);
+    await postStudio.getByRole('button', { name: /Cancel|បោះបង់/ }).click();
+
 
     const nav = page.locator('#appBottomNavigation button[data-view]');
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
@@ -244,7 +321,7 @@ async function main() {
       'Unsupported Instrumental generation must show an availability notice.');
 
     assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
-    console.log('Browser tests passed: five-tab navigation and all three Create Studio paths.');
+    console.log('Browser tests passed: five-tab navigation, Community Post Studio owner/member actions, Mini/Full Player, AI tools, and all three Create Studio paths.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
