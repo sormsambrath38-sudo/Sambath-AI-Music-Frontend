@@ -2300,6 +2300,8 @@ main{
     </p>
   </div>
 
+  <section id="communityCreatorProfile" class="cf-creator-profile" hidden aria-live="polite"></section>
+
   <p class="cf-note">
     Share your music. Express your emotion.
     Connect with creators around the world.
@@ -8673,6 +8675,46 @@ async function loadCommunityFeed(){
     retry.type="button";
     retry.addEventListener("click",()=>loadCommunityFeed());
     root.append(retry);
+  }
+}
+let communityCreatorProfileRequestId=0;
+function closeCommunityCreatorProfile(){
+  communityCreatorProfileRequestId++;
+  const panel=document.getElementById("communityCreatorProfile");
+  if(panel){panel.hidden=true;panel.replaceChildren();}
+}
+async function openCommunityCreatorProfile(creatorId){
+  const panel=document.getElementById("communityCreatorProfile");
+  if(!panel||!creatorId)return;
+  const requestId=++communityCreatorProfileRequestId;
+  panel.hidden=false;
+  panel.replaceChildren(communityNode("div","cf-loading","Loading Creator Profile… / កំពុងបើក Profile…"));
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  try{
+    const data=await communityRequest("/api/v1/community/creators/"+encodeURIComponent(creatorId));
+    if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
+    const creator=data.creator||{};
+    panel.replaceChildren();
+    const top=communityNode("div","cf-creator-top");
+    const avatar=communityNode("div","cf-creator-avatar","♫");
+    if(creator.avatar_url){const img=communityNode("img");img.src=creator.avatar_url;img.alt="";avatar.replaceChildren(img);}
+    const identity=communityNode("div","");
+    identity.append(communityNode("h3","cf-creator-name",creator.display_name||"SAMBATH AI MUSIC MEMBER"));
+    identity.append(communityNode("p","cf-creator-bio",creator.bio||""));
+    const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
+    close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);
+    top.append(avatar,identity,close);panel.append(top);
+    const postsBox=communityNode("div","cf-creator-posts");
+    postsBox.append(communityNode("h3","",getAppLanguage()==="en"?"Public Posts":"Post សាធារណៈ"));
+    const posts=data.posts||[];
+    if(!posts.length)postsBox.append(communityNode("p","cf-creator-empty",getAppLanguage()==="en"?"This Creator has not shared any public posts yet.":"Creator មិនទាន់មាន Post សាធារណៈទេ។"));
+    posts.forEach(post=>postsBox.append(renderCommunityPost(post)));
+    panel.append(postsBox);
+  }catch(error){
+    if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
+    panel.replaceChildren(communityNode("p","cf-error",error.message||"Could not load Creator Profile."));
+    const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
+    close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);panel.append(close);
   }
 }
 function renderCommunityPost(post){
