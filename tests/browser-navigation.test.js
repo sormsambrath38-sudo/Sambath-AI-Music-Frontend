@@ -305,6 +305,18 @@ async function main() {
       miniAudio.dispatchEvent(new Event('timeupdate'));
       updateAutoLyrics();
     });
+    const autoLyricsDebug = await page.evaluate(() => ({
+      currentTime: miniAudio.currentTime,
+      syncMode: fullPlayerSyncMode,
+      lyricLines: fullPlayerLyricLines,
+      timings: fullPlayerLyricTimings,
+      activeIndex: activeFullPlayerLyricIndex,
+      rendered: [...document.querySelectorAll('#fullPlayerLyricsContent .lyric-line')].map(line => ({
+        text: line.textContent, active: line.classList.contains('active')
+      })),
+      updaterType: typeof window.updateAutoLyrics
+    }));
+    console.log('AUTO_LYRICS_DEBUG', JSON.stringify(autoLyricsDebug));
     assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
       'Second lyric line', 'Auto Lyrics must update the active line from audio timeupdate events.');
     const fullPlayerMetrics = await page.locator('#fullPlayer').evaluate(el => ({
