@@ -2167,6 +2167,18 @@ main{
 .cf-creator-posts h3{color:#e4ce9f}
 .cf-creator-empty{padding:18px;text-align:center;color:#b9ad98}
 @media(max-width:560px){.cf-creator-profile{padding:14px}.cf-creator-avatar{width:64px;height:64px;flex-basis:64px}.cf-creator-name{font-size:17px}}
+
+/* FINAL MOBILE HEADER FIX — keep CSS inside the stylesheet. */
+body{padding-top:0!important}
+.nav{position:sticky!important;top:0!important;inset:auto!important;width:100%!important;height:68px!important;min-height:68px!important;flex-wrap:nowrap!important;gap:0!important;padding:0 20px!important;z-index:1301!important}
+main{padding-top:30px!important}
+#appUpdateNotice{top:68px!important}
+@media(max-width:720px){
+.nav{height:60px!important;min-height:60px!important;padding:0 12px!important}
+main{padding-top:30px!important}
+#appUpdateNotice{top:60px!important}
+.navlinks{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
 </style>
 </head>  
 <body>  <nav class="nav">  
@@ -9987,44 +9999,4 @@ miniAudio.addEventListener("timeupdate", () => {
   </div>
 </div>
 </body>  
-</html>  
-
-
-/* Mobile header spacing: fixed compact brand bar; preserve five bottom tabs. */
-body{padding-top:68px}
-.nav{position:fixed;inset:0 0 auto 0;top:0;width:100%;height:68px;min-height:68px;z-index:1301;flex-wrap:nowrap;gap:0;padding:0 20px}
-@media(max-width:720px){
-  body{padding-top:60px}
-  .nav{height:60px;min-height:60px;flex-wrap:nowrap;gap:0;padding:0 12px}
-  .navlinks{grid-template-columns:repeat(5,minmax(0,1fr))}
-}
-
-
-/* Restore the older in-flow sticky header and natural page spacing.
-   Unlike fixed positioning, sticky keeps the header in document flow:
-   no artificial body offset and no blank strip above the app. */
-body{padding-top:0!important}
-.nav{
-  position:sticky!important;
-  top:0!important;
-  inset:auto!important;
-  width:100%!important;
-  height:68px!important;
-  min-height:68px!important;
-  flex-wrap:nowrap!important;
-  gap:0!important;
-  padding:0 20px!important;
-  z-index:1301!important;
-}
-main{padding-top:30px!important}
-#appUpdateNotice{top:68px!important}
-@media(max-width:720px){
-  .nav{
-    height:60px!important;
-    min-height:60px!important;
-    padding:0 12px!important;
-  }
-  main{padding-top:30px!important}
-  #appUpdateNotice{top:60px!important}
-  .navlinks{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-}
+</html>
