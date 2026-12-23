@@ -300,7 +300,7 @@ async function main() {
       fullPlayerLyricTimingEstimated = false;
       activeFullPlayerLyricIndex = -1;
       renderFullPlayerLyrics('First lyric line\\nSecond lyric line');
-      miniAudio.currentTime = 9;
+      Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
       miniAudio.dispatchEvent(new Event('timeupdate'));
     });
     assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
