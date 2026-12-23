@@ -9289,7 +9289,7 @@ apply = function(lang){
     const usage=c.querySelector("#adminGenerationUsagePanel");
     if(usage){set("#adminGenerationUsagePanel h3",km?"🎛️ ការប្រើប្រាស់ និងចំណាយ AI Generation":"🎛️ AI Generation Usage & Cost");set("#adminGenerationUsagePanel > p.note",km?"ស្ថិតិការបង្កើតចម្រៀងតាម Provider/Model។ បង្ហាញចំណាយតែចំនួនដែលមានភស្តុតាង Invoice ឬ Allocation ប៉ុណ្ណោះ។":"Song generation statistics by Provider/Model. Costs are shown only when supported by invoice or allocation evidence.");set("#loadAdminGenerationUsage",km?"🔄 ផ្ទុក Usage":"🔄 Load Usage");set("#adminGenerationUsageStatus",km?"មិនទាន់បានទាញយកស្ថិតិ Generation Usage ទេ។":"Generation usage has not been loaded.");}
     const h3s=c.querySelectorAll("h3");if(h3s[1])h3s[1].textContent=km?"➕ កត់ត្រាចំណូល / ចំណាយ":"➕ Add Revenue / Expense";
-    const financeLabels=c.querySelectorAll("label");const financeKm=["ប្រភេទ","ចំនួន USD","ប្រភេទចំណាយ/ចំណូល","ប្រភព","កំណត់សម្គាល់"],financeEn=["Type","Amount (USD)","Expense/Revenue category","Source","Description"];financeLabels.forEach((e,i)=>{if((financeKm[i]||financeEn[i]))e.textContent=km?financeKm[i]:financeEn[i];});
+    const financeFields=[["adminFinanceType","ប្រភេទ","Type"],["adminFinanceAmount","ចំនួន USD","Amount (USD)"],["adminFinanceCategory","ប្រភេទចំណាយ/ចំណូល","Expense/Revenue category"],["adminFinanceSource","ប្រភព","Source"],["adminFinanceDescription","កំណត់សម្គាល់","Description"]];financeFields.forEach(([id,kh,en])=>{const input=document.getElementById(id);const label=input?.closest("div")?.querySelector("label");if(label)label.textContent=km?kh:en;});
     set("#saveAdminFinance",km?"💾 រក្សាទុកប្រតិបត្តិការហិរញ្ញវត្ថុ":"💾 Save Finance Entry");
   }
   if(cards[1]){
