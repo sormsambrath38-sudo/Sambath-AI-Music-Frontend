@@ -9485,15 +9485,17 @@ window.renderFullPlayerLyrics = renderFullPlayerLyrics;
 
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
- if(!container||!fullPlayerLyricLines.length||!fullPlayerLyricTimings.length||fullPlayerSyncMode)return;
  const time=Number(miniAudio.currentTime);
- if(!Number.isFinite(time))return;
+ window.__autoLyricsTrace={stage:"entry",hasContainer:!!container,lineCount:fullPlayerLyricLines.length,timingCount:fullPlayerLyricTimings.length,syncMode:fullPlayerSyncMode,time,activeIndex:activeFullPlayerLyricIndex};
+ if(!container||!fullPlayerLyricLines.length||!fullPlayerLyricTimings.length||fullPlayerSyncMode){window.__autoLyricsTrace.stage="guard-return";return;}
+ if(!Number.isFinite(time)){window.__autoLyricsTrace.stage="invalid-time";return;}
  let next=-1;
  for(const item of fullPlayerLyricTimings){
   if(Number(item.start_seconds)<=time)next=Number(item.line_index);
   else break;
  }
- if(next===activeFullPlayerLyricIndex)return;
+ window.__autoLyricsTrace.next=next;
+ if(next===activeFullPlayerLyricIndex){window.__autoLyricsTrace.stage="same-index";return;}
  activeFullPlayerLyricIndex=next;
  const lines=container.querySelectorAll(".lyric-line");
  lines.forEach((line,index)=>line.classList.toggle("active",index===next));
