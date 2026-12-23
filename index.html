@@ -2216,6 +2216,22 @@ main{
   .hero{padding:22px 18px 20px!important}
 }
 </style>
+
+<style id="sambath-library-compact-cards-v1">
+/* Compact My Songs rows: align artwork and card proportions with the Mini Player. */
+#songsList .library-song-card{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important;min-height:104px!important;padding:10px!important;margin:0 0 10px!important;border-radius:17px!important;box-sizing:border-box!important}
+#songsList .library-song-cover{width:64px!important;height:64px!important;aspect-ratio:1/1!important;border-radius:12px!important;font-size:27px!important}
+#songsList .library-song-heading h3{font-size:13px!important;line-height:1.35!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+#songsList .library-song-meta{margin-top:4px!important;gap:5px!important;font-size:10px!important}
+#songsList .library-song-date{margin:4px 0!important;font-size:9px!important}
+#songsList .library-song-actions{gap:6px!important}
+#songsList .library-song-actions .library-play-button{min-width:92px!important;margin-top:4px!important;padding:7px 11px!important;font-size:11px!important}
+#songsList .library-favorite-button,#songsList .library-more-button{font-size:20px!important;padding:3px 5px!important}
+#songsList .library-song-card.is-playing{padding-top:10px!important}
+#songsList .library-song-card.is-playing:before{top:4px!important;left:auto!important;right:8px!important;font-size:8px!important;padding:3px 6px!important}
+@media(max-width:380px){#songsList .library-song-card{grid-template-columns:58px minmax(0,1fr)!important;min-height:96px!important}#songsList .library-song-cover{width:58px!important;height:58px!important}}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -3495,7 +3511,7 @@ function setGenerationCard(state,title,message,step){
   if(progress)progress.className="generation-progress"+(state==="active"?" is-active":state==="complete"?" is-complete":state==="failed"?" is-failed":"");
   if(viewButton)viewButton.hidden=state!=="complete"&&state!=="queued";
 }
-function generationLanguage(km,en){return getAppLanguage()==="en"?en:km;}
+function generationLanguage(km,en){return getAppLanguage()!=="km"?en:km;}
 async function readApiResponse(response){
   const raw=await response.text();
   let data=null;
@@ -3804,6 +3820,7 @@ function setAppLanguage(language){
 function applyAppLanguage(){
  const language=getAppLanguage();
  document.documentElement.lang=language;
+ document.documentElement.dataset.appLanguage=language;
  document.documentElement.dir=language==="ar"?"rtl":"ltr";
  const languageSelect=document.getElementById("accountLanguageSelect");if(languageSelect)languageSelect.value=localStorage.getItem(APP_LANGUAGE_KEY)||"auto";
  document.getElementById("appLangKm")?.classList.toggle("active",language==="km");
@@ -3917,20 +3934,20 @@ document.getElementById("membershipViewPlans")?.addEventListener("click",()=>{
   selected=card.dataset.plan||"";selectedLabel=card.dataset.planLabel||"Membership";
   grid.querySelectorAll("[data-plan]").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));});
   submit.disabled=!selected;
-  if(selectedText)selectedText.textContent=getAppLanguage()==="en"?"Selected: "+selectedLabel+". No payment or credits will be taken.":"បានជ្រើសរើស៖ "+selectedLabel+"។ មិនមានការទូទាត់ ឬកាត់ Credit ទេ។";
-  if(status)status.textContent=getAppLanguage()==="en"?"This is a plan preview only. Checkout is not enabled.":"នេះគ្រាន់តែជាការមើលជម្រើសគម្រោងប៉ុណ្ណោះ។ មិនទាន់បើកការទូទាត់ទេ។";
+  if(selectedText)selectedText.textContent=getAppLanguage()!=="km"?"Selected: "+selectedLabel+". No payment or credits will be taken.":"បានជ្រើសរើស៖ "+selectedLabel+"។ មិនមានការទូទាត់ ឬកាត់ Credit ទេ។";
+  if(status)status.textContent=getAppLanguage()!=="km"?"This is a plan preview only. Checkout is not enabled.":"នេះគ្រាន់តែជាការមើលជម្រើសគម្រោងប៉ុណ្ណោះ។ មិនទាន់បើកការទូទាត់ទេ។";
  });
  submit.addEventListener("click",async()=>{
   if(!selected)return;
-  if(!supabaseClient){if(status)status.textContent=getAppLanguage()==="en"?"Please sign in first.":"សូម Login ជាមុនសិន។";return;}
+  if(!supabaseClient){if(status)status.textContent=getAppLanguage()!=="km"?"Please sign in first.":"សូម Login ជាមុនសិន។";return;}
   submit.disabled=true;
   try{
    const {data,error}=await supabaseClient.auth.getSession();
    if(error)throw error;
-   if(!data?.session?.user){if(status)status.textContent=getAppLanguage()==="en"?"Please sign in first.":"សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
-   if(status)status.textContent=getAppLanguage()==="en"?"Selected "+selectedLabel+". This is not a purchase request. Checkout is not enabled and no payment or credits were taken.":"បានជ្រើសរើស "+selectedLabel+"។ នេះមិនមែនជាសំណើទិញទេ។ មិនទាន់បើកការទូទាត់ ហើយមិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
+   if(!data?.session?.user){if(status)status.textContent=getAppLanguage()!=="km"?"Please sign in first.":"សូម Login ជាមុនសិន ដើម្បីបន្ត។";return;}
+   if(status)status.textContent=getAppLanguage()!=="km"?"Selected "+selectedLabel+". This is not a purchase request. Checkout is not enabled and no payment or credits were taken.":"បានជ្រើសរើស "+selectedLabel+"។ នេះមិនមែនជាសំណើទិញទេ។ មិនទាន់បើកការទូទាត់ ហើយមិនមានការកាត់ប្រាក់ ឬ Credit ឡើយ។";
   }catch(error){
-   if(status)status.textContent=getAppLanguage()==="en"?"Could not verify your sign-in. Please try again.":"មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+   if(status)status.textContent=getAppLanguage()!=="km"?"Could not verify your sign-in. Please try again.":"មិនអាចពិនិត្យស្ថានភាព Login បានទេ។ សូមព្យាយាមម្ដងទៀត។";
   }finally{submit.disabled=!selected;}
  });
 })();
@@ -3947,8 +3964,8 @@ document.getElementById("toggleAccountSettings")?.addEventListener("click",()=>{
 });
 // Supabase Auth password controls.
 function setAccountSecurityMessage(message,isError=false){const el=document.getElementById("accountSecurityStatus");if(el){el.textContent=message;el.className="note "+(isError?"auth-error":"auth-ok");}}
-document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";const confirm=document.getElementById("accountConfirmPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()==="en"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);if(password!==confirm)return setAccountSecurityMessage(getAppLanguage()==="en"?"The passwords do not match.":"Password ទាំងពីរមិនដូចគ្នាទេ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()==="en"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";document.getElementById("accountConfirmPassword").value="";setAccountSecurityMessage(getAppLanguage()==="en"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
-document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);try{const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!session?.user?.email)throw new Error(getAppLanguage()==="en"?"Please log in again before requesting a reset email.":"សូម Login ម្តងទៀត មុនស្នើសុំ Reset Password។");const {error}=await supabaseClient.auth.resetPasswordForEmail(session.user.email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()==="en"?"Password reset instructions were sent to your account email.":"បានផ្ញើការណែនាំ Reset Password ទៅ Email គណនីរបស់អ្នកហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
+document.getElementById("accountChangePassword")?.addEventListener("click",async()=>{const password=document.getElementById("accountNewPassword")?.value||"";const confirm=document.getElementById("accountConfirmPassword")?.value||"";if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);if(password.length<8)return setAccountSecurityMessage(getAppLanguage()!=="km"?"Use at least 8 characters.":"Password ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។",true);if(password!==confirm)return setAccountSecurityMessage(getAppLanguage()!=="km"?"The passwords do not match.":"Password ទាំងពីរមិនដូចគ្នាទេ។",true);try{const {data:{session},error:se}=await supabaseClient.auth.getSession();if(se)throw se;if(!session)throw new Error(getAppLanguage()!=="km"?"Please log in first.":"សូម Login ជាមុនសិន។");const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("accountNewPassword").value="";document.getElementById("accountConfirmPassword").value="";setAccountSecurityMessage(getAppLanguage()!=="km"?"Password updated successfully.":"បានប្ដូរ Password ដោយជោគជ័យ។");}catch(error){setAccountSecurityMessage(error.message||"Password update failed.",true);}});
+document.getElementById("accountResetPassword")?.addEventListener("click",async()=>{if(!supabaseClient)return setAccountSecurityMessage("Supabase Auth is not configured.",true);try{const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!session?.user?.email)throw new Error(getAppLanguage()!=="km"?"Please log in again before requesting a reset email.":"សូម Login ម្តងទៀត មុនស្នើសុំ Reset Password។");const {error}=await supabaseClient.auth.resetPasswordForEmail(session.user.email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setAccountSecurityMessage(getAppLanguage()!=="km"?"Password reset instructions were sent to your account email.":"បានផ្ញើការណែនាំ Reset Password ទៅ Email គណនីរបស់អ្នកហើយ។");}catch(error){setAccountSecurityMessage(error.message||"Could not send reset email.",true);}});
 document.getElementById("accountTogglePassword")?.addEventListener("click",()=>{const fields=["accountNewPassword","accountConfirmPassword"].map(id=>document.getElementById(id)).filter(Boolean);const show=fields.some(field=>field.type==="password");fields.forEach(field=>field.type=show?"text":"password");const button=document.getElementById("accountTogglePassword");if(button){button.textContent=show?"🙈 Hide":"👁️ Show";button.setAttribute("aria-pressed",String(show));}});
  // Supabase Auth UI.  
 function setAuthMessage(message, kind="") {  
@@ -4157,7 +4174,7 @@ async function loadAccountCreditWallet(session) {
         const purchased=Number(item.available_purchased_balance||0);
         const line=document.createElement("div");
         line.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(212,175,115,.12)";
-        const label=document.createElement("span");label.textContent=getAppLanguage()==="en"?en:km;
+        const label=document.createElement("span");label.textContent=getAppLanguage()!=="km"?en:km;
         const value=document.createElement("strong");value.textContent=(plan+purchased).toLocaleString()+" · Plan "+plan.toLocaleString()+" / Top-up "+purchased.toLocaleString();
         line.append(label,value);return line;
       }));
@@ -4276,8 +4293,8 @@ async function loadMembershipPlans(session){
 }
 function renderMembershipSignedOut(){
  const n=document.getElementById("membershipCurrentName"),m=document.getElementById("membershipCurrentMeta"),p=document.getElementById("membershipDetails"),b=document.getElementById("membershipCurrent");
- if(n)n.textContent=getAppLanguage()==="en"?"Sign in to view your membership":"សូម Login ដើម្បីមើលស្ថានភាព";
- if(m)m.textContent=getAppLanguage()==="en"?"Your membership details will appear here.":"ព័ត៌មានសមាជិកភាពរបស់អ្នកនឹងបង្ហាញនៅទីនេះ។";
+ if(n)n.textContent=getAppLanguage()!=="km"?"Sign in to view your membership":"សូម Login ដើម្បីមើលស្ថានភាព";
+ if(m)m.textContent=getAppLanguage()!=="km"?"Your membership details will appear here.":"ព័ត៌មានសមាជិកភាពរបស់អ្នកនឹងបង្ហាញនៅទីនេះ។";
  if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");
  sambathMembershipState={loaded:false,membership:null,history:[],error:null};
  sambathMembershipPlans=[];sambathMembershipPlansStatus="signed_out";renderSambathMembershipPlans();
@@ -4285,21 +4302,21 @@ function renderMembershipSignedOut(){
 async function loadAccountMembership(session){
  const n=document.getElementById("membershipCurrentName"),mta=document.getElementById("membershipCurrentMeta"),st=document.getElementById("membershipDetailStatus"),pn=document.getElementById("membershipDetailPlan"),ed=document.getElementById("membershipDetailEnd"),nt=document.getElementById("membershipDetailNote");
  if(!session||!session.access_token){renderMembershipSignedOut();return;}
- if(n)n.textContent=getAppLanguage()==="en"?"Checking membership...":"កំពុងពិនិត្យសមាជិកភាព...";
+ if(n)n.textContent=getAppLanguage()!=="km"?"Checking membership...":"កំពុងពិនិត្យសមាជិកភាព...";
  try{
   const r=await fetch(BACKEND_URL+"/api/v1/account/membership",{headers:{Authorization:"Bearer "+session.access_token}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){const e=new Error(d.error||"Membership unavailable");e.status=r.status;e.code=d.code;throw e;}
   const x=d.membership||null;sambathMembershipState={loaded:true,membership:x,history:Array.isArray(d.history)?d.history:[],error:null};
   if(!x){
-   if(n)n.textContent=getAppLanguage()==="en"?"No active membership":"មិនទាន់មាន Membership សកម្ម";
-   if(mta)mta.textContent=getAppLanguage()==="en"?"Tap to explore available plans.":"ចុចដើម្បីមើលគម្រោងសមាជិកភាព។";
+   if(n)n.textContent=getAppLanguage()!=="km"?"No active membership":"មិនទាន់មាន Membership សកម្ម";
+   if(mta)mta.textContent=getAppLanguage()!=="km"?"Tap to explore available plans.":"ចុចដើម្បីមើលគម្រោងសមាជិកភាព។";
    if(st)st.textContent="—";if(pn)pn.textContent="—";if(ed)ed.textContent="—";
-   if(nt)nt.textContent=getAppLanguage()==="en"?"No active plan is linked to this account. Viewing plans does not make a purchase.":"គណនីនេះមិនទាន់មានគម្រោងសកម្មទេ។ ការមើលគម្រោងមិនមែនជាការទិញទេ។";
+   if(nt)nt.textContent=getAppLanguage()!=="km"?"No active plan is linked to this account. Viewing plans does not make a purchase.":"គណនីនេះមិនទាន់មានគម្រោងសកម្មទេ។ ការមើលគម្រោងមិនមែនជាការទិញទេ។";
    return;
   }
   const p=x.plan||{},labels={active:"កំពុងសកម្ម",pending:"រង់ចាំការទូទាត់",past_due:"ហួសកាលបរិច្ឆេទបង់ប្រាក់",canceled:"បានបោះបង់",expired:"ផុតកំណត់"};
-  const status=getAppLanguage()==="en"?(x.status||"Unknown"):labels[x.status]||x.status||"មិនស្គាល់";
+  const status=getAppLanguage()!=="km"?(x.status||"Unknown"):labels[x.status]||x.status||"មិនស្គាល់";
   const title=p.display_name||p.code||"Membership";
   if(n)n.textContent=title;if(mta)mta.textContent=status+" · "+(p.billing_interval||"");
   if(st)st.textContent=status;if(pn)pn.textContent=title;
@@ -4902,14 +4919,14 @@ function syncLibraryPlaybackButtons(){
   const card=button.closest("[data-job-card]");
   const isCurrent=currentMiniJob&&String(currentMiniJob.task_id)===String(button.dataset.playJob);
   const playing=!!(isCurrent&&!miniAudio.paused);
-  button.textContent=playing?(getAppLanguage()==="en"?"Ⅱ Pause":"Ⅱ ផ្អាក"):(isCurrent&&miniAudio.src?(getAppLanguage()==="en"?"▶ Resume":"▶ បន្តស្ដាប់"):(getAppLanguage()==="en"?"▶ Play MP3":"▶ ចាក់ MP3"));
+  button.textContent=playing?(getAppLanguage()!=="km"?"Ⅱ Pause":"Ⅱ ផ្អាក"):(isCurrent&&miniAudio.src?(getAppLanguage()!=="km"?"▶ Resume":"▶ បន្តស្ដាប់"):(getAppLanguage()!=="km"?"▶ Play MP3":"▶ ចាក់ MP3"));
   button.setAttribute("aria-pressed",String(playing));
   if(card)card.classList.toggle("is-playing",playing);
  });
 }
 function updateLibraryCount(visible,total){
  const status=document.getElementById("songsStatus");if(!status)return;
- status.textContent=getAppLanguage()==="en"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
+ status.textContent=getAppLanguage()!=="km"?"Showing "+visible+" / "+total+" songs.":"បង្ហាញ "+visible+" / "+total+" បទចម្រៀង។";
 }
 // Account settings navigation and device-local download history.
 function getAccountDownloadStorageKey(){
@@ -5009,7 +5026,7 @@ async function loadSongs() {
   
   if (!status || !list) return;  
   
-  status.textContent = getAppLanguage() === "en" ? "Loading your music library..." : "កំពុងរៀបចំបញ្ជីចម្រៀង...";  
+  status.textContent = getAppLanguage() !== "km" ? "Loading your music library..." : "កំពុងរៀបចំបញ្ជីចម្រៀង...";  
   
   try {  
     if (!supabaseClient) {  
@@ -5022,7 +5039,7 @@ async function loadSongs() {
     if (sessionError) throw sessionError;  
   
     if (!session) {
-      status.textContent = getAppLanguage()==="en"
+      status.textContent = getAppLanguage()!=="km"
         ? "Sign in to access your personal music library."
         : "សូម Login ដើម្បីចូលមើលបណ្ណាល័យចម្រៀងរបស់អ្នក។";
       list.innerHTML = '<div class="empty">សូម Login ដើម្បីចូលមើល និងស្ដាប់បទចម្រៀងដែលអ្នកបានបង្កើត។</div>';
@@ -5103,11 +5120,11 @@ async function loadSongs() {
     const ready = /complete|success|done/i.test(String(job.status || ""));
     button.disabled = !ready;
     button.textContent = playing
-      ? (getAppLanguage()==="en" ? "Ⅱ Pause" : "Ⅱ ផ្អាក")
-      : (!ready ? (getAppLanguage()==="en" ? "Preparing..." : "កំពុងបង្កើត...")
+      ? (getAppLanguage()!=="km" ? "Ⅱ Pause" : "Ⅱ ផ្អាក")
+      : (!ready ? (getAppLanguage()!=="km" ? "Preparing..." : "កំពុងបង្កើត...")
         : (isCurrent && miniAudio.src
-          ? (getAppLanguage()==="en" ? "▶ Resume" : "▶ បន្តស្ដាប់")
-          : (getAppLanguage()==="en" ? "▶ Play" : "▶ ចាក់បទ")));
+          ? (getAppLanguage()!=="km" ? "▶ Resume" : "▶ បន្តស្ដាប់")
+          : (getAppLanguage()!=="km" ? "▶ Play" : "▶ ចាក់បទ")));
     button.setAttribute("aria-pressed",String(playing));
     button.title = playing ? "Pause this song" : "Play this song";
     card.classList.toggle("is-playing",playing);
@@ -5126,7 +5143,7 @@ async function loadSongs() {
   
     const playbackRequestId = ++sambathPlaybackRequestId;
     button.disabled = true;
-    button.textContent = getAppLanguage() === "en" ? "Loading audio..." : "កំពុងបើកសំឡេង...";
+    button.textContent = getAppLanguage() !== "km" ? "Loading audio..." : "កំពុងបើកសំឡេង...";
 
     try {  
       const {  
@@ -5186,7 +5203,7 @@ async function loadSongs() {
       }
   
       showMiniPlayer(currentJob);
-      button.title = getAppLanguage() === "en"
+      button.title = getAppLanguage() !== "km"
         ? "Audio is ready. Tap the play button below to listen."
         : "សំឡេងរួចរាល់។ សូមចុចប៊ូតុង Play នៅខាងក្រោមដើម្បីស្តាប់។";
       try {
@@ -5201,7 +5218,7 @@ async function loadSongs() {
     } catch (error) {
       if (playbackRequestId === sambathPlaybackRequestId) {
         console.error("[SAMBATH PLAYER] Could not load audio:", error);
-        button.title = getAppLanguage() === "en"
+        button.title = getAppLanguage() !== "km"
           ? "Could not load this song. Please try again."
           : "មិនអាចបើកបទចម្រៀងនេះបានទេ។ សូមព្យាយាមម្ដងទៀត។";
       }
@@ -5231,8 +5248,8 @@ async function loadSongs() {
       const created=job.created_at?safe(new Date(job.created_at).toLocaleString()):"";
       const artworkUrl=[job.artwork_url,job.cover_url,job.album_art_url,job.image_url].find(value=>typeof value==="string" && /^https?:\/\//i.test(value))||"";
       const cover=artworkUrl?`<img src="${safe(artworkUrl)}" alt="" loading="lazy">`:`<span aria-hidden="true">♫</span>`;
-      const audioStatus=job.audio_url?(getAppLanguage()==="en"?"MP3 ready":"MP3 រួចរាល់"):(getAppLanguage()==="en"?"Preparing audio":"កំពុងរៀបចំសំឡេង");
-      const statusLabel=/complete|success|done/i.test(songStatus)?(getAppLanguage()==="en"?"Completed":"រួចរាល់"):/fail|error|cancel/i.test(songStatus)?(getAppLanguage()==="en"?"Failed":"បរាជ័យ"):(getAppLanguage()==="en"?"Processing":"កំពុងដំណើរការ");
+      const audioStatus=job.audio_url?(getAppLanguage()!=="km"?"MP3 ready":"MP3 រួចរាល់"):(getAppLanguage()!=="km"?"Preparing audio":"កំពុងរៀបចំសំឡេង");
+      const statusLabel=/complete|success|done/i.test(songStatus)?(getAppLanguage()!=="km"?"Completed":"រួចរាល់"):/fail|error|cancel/i.test(songStatus)?(getAppLanguage()!=="km"?"Failed":"បរាជ័យ"):(getAppLanguage()!=="km"?"Processing":"កំពុងដំណើរការ");
       const statusClass=/complete|success|done/i.test(songStatus)?"completed":/fail|error|cancel/i.test(songStatus)?"failed":"processing";
       return `
         <article class="library-song-card" data-job-card="${taskId}"
@@ -5350,7 +5367,7 @@ async function loadSongs() {
           const rawStatus = String(updatedJob.status || "unknown");
           const completed = /complete|success|done/i.test(rawStatus);
           const failed = /fail|error|cancel/i.test(rawStatus);
-          statusElement.textContent = completed ? (getAppLanguage()==="en"?"Completed":"រួចរាល់") : failed ? (getAppLanguage()==="en"?"Failed":"បរាជ័យ") : (getAppLanguage()==="en"?"Processing":"កំពុងដំណើរការ");
+          statusElement.textContent = completed ? (getAppLanguage()!=="km"?"Completed":"រួចរាល់") : failed ? (getAppLanguage()!=="km"?"Failed":"បរាជ័យ") : (getAppLanguage()!=="km"?"Processing":"កំពុងដំណើរការ");
           statusElement.classList.toggle("completed",completed);
           statusElement.classList.toggle("failed",failed);
           card.dataset.libraryStatus = rawStatus.toLowerCase();
@@ -5358,8 +5375,8 @@ async function loadSongs() {
   
         if (audioElement) {
           audioElement.textContent = updatedJob.audio_url
-            ? (getAppLanguage() === "en" ? "MP3 ready" : "MP3 រួចរាល់")
-            : (getAppLanguage() === "en" ? "MP3 not ready yet" : "MP3 មិនទាន់រួចរាល់");
+            ? (getAppLanguage() !== "km" ? "MP3 ready" : "MP3 រួចរាល់")
+            : (getAppLanguage() !== "km" ? "MP3 not ready yet" : "MP3 មិនទាន់រួចរាល់");
         }  
   
         addPlayButton(card, updatedJob);
@@ -5381,7 +5398,7 @@ async function loadSongs() {
     
 async function playLibraryTrackAt(index, rememberCurrent = true) {
   if (!Number.isInteger(index) || index < 0 || index >= sambathLibraryPlaylist.length) {
-    alert(getAppLanguage()==="en" ? "No more songs in your library playlist." : "មិនមានបទបន្ទាប់ ឬបទមុនក្នុង Library ទេ។");
+    alert(getAppLanguage()!=="km" ? "No more songs in your library playlist." : "មិនមានបទបន្ទាប់ ឬបទមុនក្នុង Library ទេ។");
     return false;
   }
   const target=sambathLibraryPlaylist[index];
@@ -6044,7 +6061,7 @@ function openFullPlayer() {
   const audioSource = miniAudio?.currentSrc || miniAudio?.src || "";
   if (!fullPlayer || !currentMiniJob || !audioSource) {
     const notice = document.getElementById("status");
-    if (notice) notice.textContent = getAppLanguage() === "en"
+    if (notice) notice.textContent = getAppLanguage() !== "km"
       ? "Choose a completed song in My Songs before opening the player."
       : "សូមជ្រើសរើសបទចម្រៀងដែលបានបង្កើតរួចក្នុង My Songs ជាមុនសិន។";
     return false;
@@ -6085,7 +6102,7 @@ if (miniPlayer) {
   miniPlayer.querySelectorAll(".mini-player-cover,.mini-player-info").forEach(target => {
     target.setAttribute("role","button");
     target.setAttribute("tabindex","0");
-    target.setAttribute("aria-label",getAppLanguage()==="en"?"Open Full Player":"បើកកម្មវិធីចាក់ចម្រៀង");
+    target.setAttribute("aria-label",getAppLanguage()!=="km"?"Open Full Player":"បើកកម្មវិធីចាក់ចម្រៀង");
     target.style.cursor="pointer";
     target.style.touchAction="manipulation";
     target.addEventListener("click",event=>{
@@ -6143,7 +6160,7 @@ if (miniPlayerPlayPauseButton) {
         await miniAudio.play();
       } catch (error) {
         console.warn("[SAMBATH PLAYER] Tap-to-play was blocked:", error);
-        miniPlayerPlayPauseButton.title = getAppLanguage() === "en"
+        miniPlayerPlayPauseButton.title = getAppLanguage() !== "km"
           ? "Tap again to play this song."
           : "សូមចុចម្ដងទៀតដើម្បីចាក់ចម្រៀង។";
       }
@@ -6593,7 +6610,7 @@ if(fullPlayerPreviousButton){
     : -1;
   if (liveIndex >= 0) sambathLibraryIndex = liveIndex;
   if(sambathLibraryIndex>0){await playLibraryTrackAt(sambathLibraryIndex-1,false);return;}
-  alert(getAppLanguage()==="en" ? "There is no previous song in your Library." : "មិនមានបទមុនក្នុង Library ទេ។");
+  alert(getAppLanguage()!=="km" ? "There is no previous song in your Library." : "មិនមានបទមុនក្នុង Library ទេ។");
  });
 }
 // ==========================================  
@@ -7217,7 +7234,7 @@ if (songMenuShareButton) {
             URL.revokeObjectURL(downloadUrl);
           }, 30000);
 
-          songMenuShareButton.title=getAppLanguage()==="en"?"MP3 downloaded because direct sharing is unavailable in this browser.":"Browser នេះមិនគាំទ្រ Share ដោយផ្ទាល់ទេ។ MP3 ត្រូវបានទាញយករួចហើយ។";
+          songMenuShareButton.title=getAppLanguage()!=="km"?"MP3 downloaded because direct sharing is unavailable in this browser.":"Browser នេះមិនគាំទ្រ Share ដោយផ្ទាល់ទេ។ MP3 ត្រូវបានទាញយករួចហើយ។";
 
         }
 
@@ -7226,7 +7243,7 @@ if (songMenuShareButton) {
         if (error.name !== "AbortError") {
           console.error("MP3 Share Error:", error);
 
-          songMenuShareButton.title=getAppLanguage()==="en"?"Could not share this MP3. Please try again.":"មិនអាចចែករំលែក MP3 បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+          songMenuShareButton.title=getAppLanguage()!=="km"?"Could not share this MP3. Please try again.":"មិនអាចចែករំលែក MP3 បានទេ។ សូមព្យាយាមម្ដងទៀត។";
         }
 
       }
@@ -7300,10 +7317,10 @@ if (songMenuShareButton) {
         preparedShareFile = null;
         preparedShareSongKey = "";
         songMenuShareButton.textContent = "↗ Share";
-        songMenuShareButton.title=getAppLanguage()==="en"?"Choose an app to share this song.":"សូមជ្រើសកម្មវិធីសម្រាប់ចែករំលែកបទចម្រៀង។";
+        songMenuShareButton.title=getAppLanguage()!=="km"?"Choose an app to share this song.":"សូមជ្រើសកម្មវិធីសម្រាប់ចែករំលែកបទចម្រៀង។";
       } else {
         songMenuShareButton.textContent = "↗ Share MP3";
-        songMenuShareButton.title=getAppLanguage()==="en"?"MP3 is ready. Tap Share MP3 to choose an app.":"MP3 រៀបចំរួចរាល់ហើយ។ ចុច Share MP3 ដើម្បីជ្រើសកម្មវិធី។";
+        songMenuShareButton.title=getAppLanguage()!=="km"?"MP3 is ready. Tap Share MP3 to choose an app.":"MP3 រៀបចំរួចរាល់ហើយ។ ចុច Share MP3 ដើម្បីជ្រើសកម្មវិធី។";
       }
 
     } catch (error) {
@@ -7313,7 +7330,7 @@ if (songMenuShareButton) {
 
       console.error("Prepare MP3 Error:", error);
 
-      songMenuShareButton.title=(getAppLanguage()==="en"?"Could not prepare MP3: ":"មិនអាចរៀបចំ MP3 បានទេ៖ ")+(error.message||"Please try again.");
+      songMenuShareButton.title=(getAppLanguage()!=="km"?"Could not prepare MP3: ":"មិនអាចរៀបចំ MP3 បានទេ៖ ")+(error.message||"Please try again.");
 
     } finally {
 
@@ -8733,14 +8750,14 @@ async function loadCommunityFeed(){
     root.replaceChildren();
     const status=Number(error.status||0);
     const message=status===404
-      ? (getAppLanguage()==="en"
+      ? (getAppLanguage()!=="km"
         ? "Community is temporarily unavailable. Please try again in a moment."
         : "សហគមន៍មិនទាន់អាចប្រើបាននៅពេលនេះទេ។ សូមព្យាយាមម្ដងទៀតបន្តិចទៀត។")
-      : (error.message || (getAppLanguage()==="en"
+      : (error.message || (getAppLanguage()!=="km"
         ? "Could not load Community. Check your connection and try again."
         : "មិនអាចបើក Community បានទេ។ សូមពិនិត្យ Internet ហើយសាកល្បងម្ដងទៀត។"));
     root.append(communityNode("div","cf-error",message));
-    const retry=communityNode("button","cf-retry",getAppLanguage()==="en"?"↻ Retry":"↻ ព្យាយាមម្ដងទៀត");
+    const retry=communityNode("button","cf-retry",getAppLanguage()!=="km"?"↻ Retry":"↻ ព្យាយាមម្ដងទៀត");
     retry.type="button";
     retry.addEventListener("click",()=>loadCommunityFeed());
     root.append(retry);
@@ -8770,21 +8787,21 @@ async function openCommunityCreatorProfile(creatorId){
     const identity=communityNode("div","");
     identity.append(communityNode("h3","cf-creator-name",creator.display_name||"SAMBATH AI MUSIC MEMBER"));
     const creatorCode=String(creator.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
-    if(creatorCode)identity.append(communityNode("small","cf-creator-code",(getAppLanguage()==="en"?"Creator ID · ":"លេខសម្គាល់ Creator · ")+creatorCode));
+    if(creatorCode)identity.append(communityNode("small","cf-creator-code",(getAppLanguage()!=="km"?"Creator ID · ":"លេខសម្គាល់ Creator · ")+creatorCode));
     identity.append(communityNode("p","cf-creator-bio",creator.bio||""));
-    const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
+    const close=communityNode("button","cf-creator-close",getAppLanguage()!=="km"?"Close":"បិទ");
     close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);
     top.append(avatar,identity,close);panel.append(top);
     const postsBox=communityNode("div","cf-creator-posts");
-    postsBox.append(communityNode("h3","",getAppLanguage()==="en"?"Public Posts":"Post សាធារណៈ"));
+    postsBox.append(communityNode("h3","",getAppLanguage()!=="km"?"Public Posts":"Post សាធារណៈ"));
     const posts=data.posts||[];
-    if(!posts.length)postsBox.append(communityNode("p","cf-creator-empty",getAppLanguage()==="en"?"This Creator has not shared any public posts yet.":"Creator មិនទាន់មាន Post សាធារណៈទេ។"));
+    if(!posts.length)postsBox.append(communityNode("p","cf-creator-empty",getAppLanguage()!=="km"?"This Creator has not shared any public posts yet.":"Creator មិនទាន់មាន Post សាធារណៈទេ។"));
     posts.forEach(post=>postsBox.append(renderCommunityPost(post)));
     panel.append(postsBox);
   }catch(error){
     if(requestId!==communityCreatorProfileRequestId||panel.hidden)return;
     panel.replaceChildren(communityNode("p","cf-error",error.message||"Could not load Creator Profile."));
-    const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
+    const close=communityNode("button","cf-creator-close",getAppLanguage()!=="km"?"Close":"បិទ");
     close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);panel.append(close);
   }
 }
@@ -8801,7 +8818,7 @@ function renderCommunityPost(post){
   const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
   who.append(name,meta);
   const creatorCode=String(post.user_id||"").replace(/-/g,"").slice(0,8).toUpperCase();
-  if(creatorCode)who.append(communityNode("small","cf-creator-code",(getAppLanguage()==="en"?"Creator ID · ":"លេខសម្គាល់ Creator · ")+creatorCode));
+  if(creatorCode)who.append(communityNode("small","cf-creator-code",(getAppLanguage()!=="km"?"Creator ID · ":"លេខសម្គាល់ Creator · ")+creatorCode));
   head.append(avatar,who);
   const menu=communityNode("button","cf-menu","⋯");
   menu.type="button";
@@ -8816,7 +8833,7 @@ function renderCommunityPost(post){
       const video=communityNode("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=post.media_url;
       video.setAttribute("aria-label","Community post video");media.append(video);
     }else{
-      const img=communityNode("img");img.src=post.media_url;img.alt=getAppLanguage()==="en"?"Photo shared with the community":"រូបភាពដែលបានចែករំលែកក្នុងសហគមន៍";img.loading="lazy";media.append(img);
+      const img=communityNode("img");img.src=post.media_url;img.alt=getAppLanguage()!=="km"?"Photo shared with the community":"រូបភាពដែលបានចែករំលែកក្នុងសហគមន៍";img.loading="lazy";media.append(img);
     }
     card.append(media);
   }
@@ -8849,23 +8866,23 @@ async function loadCommunityComments(postId,container){
     const replyComposer=communityNode("div","cf-reply-composer");
     const replyHint=communityNode("small","cf-reply-hint","");
     const input=communityNode("input","cf-comment-input");
-    input.placeholder=getAppLanguage()==="en"?"Write a comment…":"សរសេរមតិយោបល់…";
-    const cancel=communityNode("button","cf-reply-cancel",getAppLanguage()==="en"?"Cancel":"បោះបង់");
+    input.placeholder=getAppLanguage()!=="km"?"Write a comment…":"សរសេរមតិយោបល់…";
+    const cancel=communityNode("button","cf-reply-cancel",getAppLanguage()!=="km"?"Cancel":"បោះបង់");
     cancel.type="button";cancel.hidden=true;
-    const send=communityNode("button","",getAppLanguage()==="en"?"Send":"ផ្ញើ");
+    const send=communityNode("button","",getAppLanguage()!=="km"?"Send":"ផ្ញើ");
     send.type="button";
     const row=communityNode("div","cf-comment-row");
     row.append(input,send);replyComposer.append(replyHint,cancel,row);
     function selectReplyTarget(comment){
       replyTarget=comment;
-      replyHint.textContent=(getAppLanguage()==="en"?"Replying to ":"ឆ្លើយតបទៅកាន់ ")+(comment.author_display_name||"SAMBATH AI MUSIC MEMBER");
+      replyHint.textContent=(getAppLanguage()!=="km"?"Replying to ":"ឆ្លើយតបទៅកាន់ ")+(comment.author_display_name||"SAMBATH AI MUSIC MEMBER");
       cancel.hidden=false;
-      input.placeholder=getAppLanguage()==="en"?"Write a reply…":"សរសេរការឆ្លើយតប…";
+      input.placeholder=getAppLanguage()!=="km"?"Write a reply…":"សរសេរការឆ្លើយតប…";
       input.focus();
     }
     cancel.addEventListener("click",()=>{
       replyTarget=null;replyHint.textContent="";cancel.hidden=true;
-      input.placeholder=getAppLanguage()==="en"?"Write a comment…":"សរសេរមតិយោបល់…";
+      input.placeholder=getAppLanguage()!=="km"?"Write a comment…":"សរសេរមតិយោបល់…";
     });
     function appendComment(comment,isReply=false){
       const item=communityNode("div",isReply?"cf-comment cf-comment-reply":"cf-comment");
@@ -8879,18 +8896,18 @@ async function loadCommunityComments(postId,container){
       const body=communityNode("div","cf-comment-body",comment.body);
       const actions=communityNode("div","cf-comment-actions");
       if(!isReply){
-        const reply=communityNode("button","cf-comment-reply-btn",getAppLanguage()==="en"?"Reply":"ឆ្លើយតប");
+        const reply=communityNode("button","cf-comment-reply-btn",getAppLanguage()!=="km"?"Reply":"ឆ្លើយតប");
         reply.type="button";reply.addEventListener("click",()=>selectReplyTarget(comment));actions.append(reply);
       }
       if(comment.user_id===communityCurrentUserId){
-        const del=communityNode("button","cf-comment-delete",getAppLanguage()==="en"?"Delete":"លុប");
-        del.type="button";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));
+        const del=communityNode("button","cf-comment-delete",getAppLanguage()!=="km"?"Delete":"លុប");
+        del.type="button";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()!=="km"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()!=="km"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()!=="km"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()!=="km"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));
         actions.append(del);
       }
       item.append(head,body,actions);
       return item;
     }
-    if(!roots.length)container.append(communityNode("div","cf-empty",getAppLanguage()==="en"?"No comments yet. Be the first to comment.":"មិនទាន់មានមតិយោបល់ទេ។ សូមបញ្ចេញមតិដំបូង។"));
+    if(!roots.length)container.append(communityNode("div","cf-empty",getAppLanguage()!=="km"?"No comments yet. Be the first to comment.":"មិនទាន់មានមតិយោបល់ទេ។ សូមបញ្ចេញមតិដំបូង។"));
     roots.forEach(comment=>{
       const thread=communityNode("div","cf-comment-thread");
       thread.append(appendComment(comment,false));
@@ -8948,7 +8965,7 @@ document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!document.getElementById("communityDialog")?.hidden)closeCommunityDialog();
 });
 async function copyCommunityPostLink(post){
-  const en=getAppLanguage()==="en";
+  const en=getAppLanguage()!=="km";
   const url=communityPostUrl(post);
   try{
     if(navigator.clipboard?.writeText){
@@ -8968,14 +8985,14 @@ async function copyCommunityPostLink(post){
   }
 }
 async function blockCommunityAccount(userId){
-  const en=getAppLanguage()==="en";
+  const en=getAppLanguage()!=="km";
   await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(userId),{method:"PUT"});
   closeCommunityDialog();
   communityStatus(en?"Account blocked. Its posts will be hidden from your feed.":"បានបិទគណនីនេះ។ Post របស់គណនីនេះនឹងត្រូវលាក់ពី Feed របស់អ្នក។");
   await loadCommunityFeed();
 }
 function communityPostMenu(post){
-  const en=getAppLanguage()==="en";
+  const en=getAppLanguage()!=="km";
   const isOwner=post.user_id===communityCurrentUserId;
   const hasPublicLink=post.visibility==="public";
   const isMusic=Boolean(post.song_task_id);
@@ -9052,13 +9069,13 @@ function communityPostMenu(post){
 }
 async function reportCommunityPost(postId){
   showCommunityDialog({
-    title:getAppLanguage()==="en"?"Report post":"រាយការណ៍ Post",
-    hint:getAppLanguage()==="en"?"Choose the reason that best describes the issue.":"សូមជ្រើសរើសមូលហេតុដែលសមស្រប។",
+    title:getAppLanguage()!=="km"?"Report post":"រាយការណ៍ Post",
+    hint:getAppLanguage()!=="km"?"Choose the reason that best describes the issue.":"សូមជ្រើសរើសមូលហេតុដែលសមស្រប។",
     mode:"select",
     options:[["spam","Spam"],["harassment","Harassment"],["hate","Hate or discrimination"],["sexual","Sexual content"],["violence","Violence"],["copyright","Copyright"],["other","Other"]].map(([value,label])=>({value,label})),
     actions:[
-      {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
-      {label:getAppLanguage()==="en"?"Submit report":"បញ្ជូនរបាយការណ៍",primary:true,run:async reason=>{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason})});closeCommunityDialog();communityStatus(getAppLanguage()==="en"?"Report submitted. Thank you for helping keep the community safe.":"បានបញ្ជូនរបាយការណ៍រួចរាល់។ សូមអរគុណដែលជួយរក្សាសុវត្ថិភាពសហគមន៍។");}}
+      {label:getAppLanguage()!=="km"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+      {label:getAppLanguage()!=="km"?"Submit report":"បញ្ជូនរបាយការណ៍",primary:true,run:async reason=>{await communityRequest("/api/v1/community/reports",{method:"POST",body:JSON.stringify({post_id:postId,reason})});closeCommunityDialog();communityStatus(getAppLanguage()!=="km"?"Report submitted. Thank you for helping keep the community safe.":"បានបញ្ជូនរបាយការណ៍រួចរាល់។ សូមអរគុណដែលជួយរក្សាសុវត្ថិភាពសហគមន៍។");}}
     ]
   });
 }
@@ -9090,7 +9107,7 @@ function showCommunityMediaPreview(file){
       try{await communityRequest("/api/v1/community/posts/"+encodeURIComponent(pendingId),{method:"DELETE"});await loadCommunityFeed();}
       catch(error){communityStatus(error.message,true);return;}
     }
-    communityStatus(getAppLanguage()==="en"?"Attachment removed.":"បានដកឯកសារភ្ជាប់ចេញ។");
+    communityStatus(getAppLanguage()!=="km"?"Attachment removed.":"បានដកឯកសារភ្ជាប់ចេញ។");
   });
   preview.append(media,details,remove);
 }
@@ -9103,11 +9120,11 @@ communityMediaInput?.addEventListener("change",()=>{
   const maxBytes=file.type.startsWith("video/")?20*1024*1024:5*1024*1024;
   if(!valid||file.size===0||file.size>maxBytes){
     communityMediaInput.value="";
-    communityStatus(getAppLanguage()==="en"?"Choose JPG, PNG or WEBP (up to 5 MB), or MP4/WEBM video (up to 20 MB).":"សូមជ្រើសរូប JPG, PNG, WEBP (មិនលើស 5 MB) ឬវីដេអូ MP4/WEBM (មិនលើស 20 MB)។",true);
+    communityStatus(getAppLanguage()!=="km"?"Choose JPG, PNG or WEBP (up to 5 MB), or MP4/WEBM video (up to 20 MB).":"សូមជ្រើសរូប JPG, PNG, WEBP (មិនលើស 5 MB) ឬវីដេអូ MP4/WEBM (មិនលើស 20 MB)។",true);
     return;
   }
   showCommunityMediaPreview(file);
-  communityStatus(getAppLanguage()==="en"?"Attachment ready to publish.":"ឯកសារភ្ជាប់រួចរាល់សម្រាប់បង្ហោះ។");
+  communityStatus(getAppLanguage()!=="km"?"Attachment ready to publish.":"ឯកសារភ្ជាប់រួចរាល់សម្រាប់បង្ហោះ។");
 });
 async function uploadCommunityPostMedia(postId,file){
   const {data:{session}}=await supabaseClient.auth.getSession();
@@ -9123,8 +9140,8 @@ function communityPostUrl(post){
   const url=new URL(window.location.href);url.hash="community-post-"+encodeURIComponent(post.id);return url.toString();
 }
 async function shareCommunityPost(post){
-  if(post.visibility!=="public"){communityStatus(getAppLanguage()==="en"?"Private posts cannot be shared publicly.":"Post ឯកជនមិនអាចចែករំលែកជាសាធារណៈបានទេ។",true);return;}
-  const en=getAppLanguage()==="en",url=communityPostUrl(post),title=en?"SAMBATH Music Community":"សហគមន៍តន្ត្រី SAMBATH";
+  if(post.visibility!=="public"){communityStatus(getAppLanguage()!=="km"?"Private posts cannot be shared publicly.":"Post ឯកជនមិនអាចចែករំលែកជាសាធារណៈបានទេ។",true);return;}
+  const en=getAppLanguage()!=="km",url=communityPostUrl(post),title=en?"SAMBATH Music Community":"សហគមន៍តន្ត្រី SAMBATH";
   const message=(post.body||"").slice(0,1800)+(post.song_task_id?"\n🎵 SAMBATH AI MUSIC":"");
   try{
     if(window.SambathNativeDownload&&typeof window.SambathNativeDownload.shareText==="function"){
@@ -9138,31 +9155,31 @@ async function shareCommunityPost(post){
 async function previewCommunityPost(){
   const input=document.getElementById("cfPostText"),body=input?.value.trim()||"";
   const visibility=document.getElementById("cfVisibility")?.value||"public";
-  if(!body&&!selectedCommunityMediaFile){communityStatus(getAppLanguage()==="en"?"Write something or attach a photo/video first.":"សូមសរសេរអត្ថបទ ឬភ្ជាប់រូបភាព/វីដេអូជាមុនសិន។",true);return;}
+  if(!body&&!selectedCommunityMediaFile){communityStatus(getAppLanguage()!=="km"?"Write something or attach a photo/video first.":"សូមសរសេរអត្ថបទ ឬភ្ជាប់រូបភាព/វីដេអូជាមុនសិន។",true);return;}
   const button=document.querySelector('#communityFeed button[onclick="previewCommunityPost()"]');
   if(button)button.disabled=true;
   try{
     let postId=pendingCommunityMediaPostId;
     if(!postId){
-      communityStatus(getAppLanguage()==="en"?"Publishing post…":"កំពុងបង្ហោះ Post…");
+      communityStatus(getAppLanguage()!=="km"?"Publishing post…":"កំពុងបង្ហោះ Post…");
       const created=await communityRequest("/api/v1/community/posts",{method:"POST",body:JSON.stringify({body:body||"",visibility,song_task_id:communitySelectedSongTaskId,media_pending:Boolean(selectedCommunityMediaFile)})});
       postId=created.post.id;
       pendingCommunityMediaPostId=selectedCommunityMediaFile?postId:null;
       input.value="";
     }
     if(selectedCommunityMediaFile){
-      communityStatus(getAppLanguage()==="en"?"Uploading your attachment…":"កំពុង Upload រូបភាព/វីដេអូ…");
+      communityStatus(getAppLanguage()!=="km"?"Uploading your attachment…":"កំពុង Upload រូបភាព/វីដេអូ…");
       await uploadCommunityPostMedia(postId,selectedCommunityMediaFile);
       clearCommunityMediaSelection(true);
-      communityStatus(getAppLanguage()==="en"?"Post published with media successfully.":"បានបង្ហោះ Post និងឯកសារភ្ជាប់ជោគជ័យ។");
+      communityStatus(getAppLanguage()!=="km"?"Post published with media successfully.":"បានបង្ហោះ Post និងឯកសារភ្ជាប់ជោគជ័យ។");
     }else{
-      communityStatus(getAppLanguage()==="en"?"Post published successfully.":"បានបង្ហោះ Post ជោគជ័យ។");
+      communityStatus(getAppLanguage()!=="km"?"Post published successfully.":"បានបង្ហោះ Post ជោគជ័យ។");
     }
     pendingCommunityMediaPostId=null;communitySelectedSongTaskId=null;
     await loadCommunityFeed();
   }catch(error){
     if(selectedCommunityMediaFile&&pendingCommunityMediaPostId){
-      communityStatus((getAppLanguage()==="en"?"Post was created, but media upload failed. Tap Publish again to retry. ":"បានបង្កើត Post រួច ប៉ុន្តែ Upload មិនបាន។ ចុចបង្ហោះម្ដងទៀតដើម្បីសាកល្បង។ ")+error.message,true);
+      communityStatus((getAppLanguage()!=="km"?"Post was created, but media upload failed. Tap Publish again to retry. ":"បានបង្កើត Post រួច ប៉ុន្តែ Upload មិនបាន។ ចុចបង្ហោះម្ដងទៀតដើម្បីសាកល្បង។ ")+error.message,true);
     }else communityStatus(error.message,true);
   }finally{if(button)button.disabled=false;}
 }
@@ -9173,20 +9190,20 @@ async function shareSongFromCommunity(){
   try{
     const data=await communityRequest("/api/v1/music/jobs");
     const songs=(data.jobs||[]).filter(song=>song?.task_id&&String(song.status||"").toLowerCase()==="completed");
-    if(!songs.length){communityStatus(getAppLanguage()==="en"?"No completed songs are ready to share yet.":"មិនទាន់មានបទចម្រៀងដែលបានបង្កើតរួចសម្រាប់ចែករំលែកទេ។",true);return;}
+    if(!songs.length){communityStatus(getAppLanguage()!=="km"?"No completed songs are ready to share yet.":"មិនទាន់មានបទចម្រៀងដែលបានបង្កើតរួចសម្រាប់ចែករំលែកទេ។",true);return;}
     showCommunityDialog({
-      title:getAppLanguage()==="en"?"Choose a song":"ជ្រើសរើសបទចម្រៀង",
-      hint:getAppLanguage()==="en"?"Attach one of your completed songs to this Community post.":"ជ្រើសរើសបទចម្រៀងដែលបានបង្កើតរួច ដើម្បីភ្ជាប់ជាមួយ Post នេះ។",
+      title:getAppLanguage()!=="km"?"Choose a song":"ជ្រើសរើសបទចម្រៀង",
+      hint:getAppLanguage()!=="km"?"Attach one of your completed songs to this Community post.":"ជ្រើសរើសបទចម្រៀងដែលបានបង្កើតរួច ដើម្បីភ្ជាប់ជាមួយ Post នេះ។",
       mode:"select",
       options:songs.map(song=>({value:String(song.task_id),label:String(song.title||"Untitled Song")})),
       actions:[
-        {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},
-        {label:getAppLanguage()==="en"?"Attach song":"ភ្ជាប់បទចម្រៀង",primary:true,run:async taskId=>{
+        {label:getAppLanguage()!=="km"?"Cancel":"បោះបង់",run:closeCommunityDialog},
+        {label:getAppLanguage()!=="km"?"Attach song":"ភ្ជាប់បទចម្រៀង",primary:true,run:async taskId=>{
           const chosen=songs.find(song=>String(song.task_id)===String(taskId));
           if(!chosen)throw new Error("សូមជ្រើសរើសបទចម្រៀងមួយ។");
           communitySelectedSongTaskId=String(chosen.task_id);
           closeCommunityDialog();
-          communityStatus((getAppLanguage()==="en"?"Song attached: ":"បានជ្រើសរើសបទ៖ ")+(chosen.title||"Untitled Song"));
+          communityStatus((getAppLanguage()!=="km"?"Song attached: ":"បានជ្រើសរើសបទ៖ ")+(chosen.title||"Untitled Song"));
         }}
       ]
     });
@@ -9833,7 +9850,7 @@ async function loadFullPlayerLyricsData(){
  try{
   const {data:{session},error}=await supabaseClient.auth.getSession();
   if(error)throw error;
-  if(!session)throw new Error(getAppLanguage()==="en"?"Please sign in again.":"សូម Login ម្ដងទៀត។");
+  if(!session)throw new Error(getAppLanguage()!=="km"?"Please sign in again.":"សូម Login ម្ដងទៀត។");
   const headers={Authorization:"Bearer "+session.access_token};
   const [detailsResult,timingResult]=await Promise.allSettled([
    fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/details`,{headers}),
@@ -9845,7 +9862,7 @@ async function loadFullPlayerLyricsData(){
   const details=await detailsResponse.json().catch(()=>({}));
   if(!detailsResponse.ok || !details.ok || !details.song){
    renderFullPlayerLyrics("");
-   updateFullPlayerSyncStatus(getAppLanguage()==="en"?"Could not load this song's lyrics. Please try again.":"មិនអាចទាញយក Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
+   updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load this song's lyrics. Please try again.":"មិនអាចទាញយក Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
    return;
   }
   currentMiniJob.lyrics=details.song.lyrics||"";
@@ -9867,8 +9884,8 @@ async function loadFullPlayerLyricsData(){
    fullPlayerLyricTimings=timing.timings.slice().sort((a,b)=>Number(a.line_index)-Number(b.line_index));
    updateAutoLyrics();
    updateFullPlayerSyncStatus(fullPlayerLyricTimings.length
-    ?(getAppLanguage()==="en"?"Saved synchronization loaded. Lyrics follow the song as it plays.":"បានទាញយកការកំណត់ Sync រួចរាល់។ Lyrics នឹងរត់តាមសំឡេង។")
-    :(getAppLanguage()==="en"?"Lyrics are loaded. Use Sync Lyrics to mark each line while listening.":"បានបង្ហាញ Lyrics ហើយ។ សូមប្រើ Sync Lyrics ដើម្បីសម្គាល់ពេលវេលាបន្ទាត់នីមួយៗ។"));
+    ?(getAppLanguage()!=="km"?"Saved synchronization loaded. Lyrics follow the song as it plays.":"បានទាញយកការកំណត់ Sync រួចរាល់។ Lyrics នឹងរត់តាមសំឡេង។")
+    :(getAppLanguage()!=="km"?"Lyrics are loaded. Use Sync Lyrics to mark each line while listening.":"បានបង្ហាញ Lyrics ហើយ។ សូមប្រើ Sync Lyrics ដើម្បីសម្គាល់ពេលវេលាបន្ទាត់នីមួយៗ។"));
   }else{
    // Estimate line timing for readable auto-scroll; this is not verified lyric synchronization.
    fullPlayerLyricTimingEstimated=true;
@@ -9877,13 +9894,13 @@ async function loadFullPlayerLyricsData(){
    const interval=usableDuration/Math.max(fullPlayerLyricLines.length,1);
    fullPlayerLyricTimings=fullPlayerLyricLines.map((line,index)=>({line_index:index,start_seconds:index*interval}));
    updateAutoLyrics();
-   updateFullPlayerSyncStatus(getAppLanguage()==="en"
+   updateFullPlayerSyncStatus(getAppLanguage()!=="km"
     ?"Auto-scroll is using estimated line timing. Use Sync Lyrics to fine-tune it."
     :"Lyrics កំពុងរត់តាមពេលវេលាប៉ាន់ស្មាន។ ប្រើ Sync Lyrics ដើម្បីកែឱ្យត្រឹមត្រូវ។");
   }
  }catch(error){
   console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
-  updateFullPlayerSyncStatus(getAppLanguage()==="en"?"Could not load lyric information. You can still listen to the song.":"មិនអាចទាញយកព័ត៌មាន Lyrics បានទេ។ បងនៅតែអាចស្ដាប់ចម្រៀងបាន។");
+  updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load lyric information. You can still listen to the song.":"មិនអាចទាញយកព័ត៌មាន Lyrics បានទេ។ បងនៅតែអាចស្ដាប់ចម្រៀងបាន។");
  }
 }
 document.getElementById("fullPlayerSyncStart")?.addEventListener("click",async()=>{
