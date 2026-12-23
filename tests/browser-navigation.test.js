@@ -314,7 +314,8 @@ async function main() {
       rendered: [...document.querySelectorAll('#fullPlayerLyricsContent .lyric-line')].map(line => ({
         text: line.textContent, active: line.classList.contains('active')
       })),
-      updaterType: typeof window.updateAutoLyrics
+      updaterType: typeof window.updateAutoLyrics,
+      updaterTrace: window.__autoLyricsTrace || null
     }));
     console.log('AUTO_LYRICS_DEBUG', JSON.stringify(autoLyricsDebug));
     assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
