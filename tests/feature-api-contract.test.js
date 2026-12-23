@@ -157,7 +157,8 @@ requireText('set("#songDownloadStudio .song-menu-header h3",d.downloadStudio)', 
 
 // Android playback and account-session regressions.
 requireText('openSongMenu();', 'Full Player More opens the current song menu without passing the click event as a song');
-requireText('event.stopPropagation();\n    toggleCurrentSongFavorite(miniPlayerFavoriteButton);', 'Mini Player favorite tap is isolated from the player surface');
+requireText('event.stopImmediatePropagation();\n      if (!currentMiniJob?.task_id)', 'Mini Player favorite tap is captured and isolated from the player surface');
+requireText('toggleCurrentSongFavorite(miniFavoriteControl)', 'Mini Player favorite invokes the authenticated favorite action');
 requireText('function clearSignedOutAccountAndPlayerState()', 'Clear account-specific profile and playback presentation after logout');
 requireText('window.__sambathAccountId = null;', 'Clear previous account identity from the signed-out UI');
 requireText('image.removeAttribute("src")', 'Remove previous account profile and cover image URLs on logout');
