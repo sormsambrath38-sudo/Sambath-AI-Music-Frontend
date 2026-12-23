@@ -2159,6 +2159,7 @@ main{
 .cf-creator-top{display:flex;align-items:center;gap:14px}
 .cf-creator-avatar{width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#302719;border:2px solid #c6a36c;font-size:28px}
 .cf-creator-avatar img{width:100%;height:100%;object-fit:cover}
+.cf-creator-code{display:block;color:var(--muted);font-size:11px;letter-spacing:.04em;margin-top:3px;overflow-wrap:anywhere}
 .cf-creator-name{margin:0;color:#ead8b2;font-size:20px}
 .cf-creator-bio{margin:6px 0 0;color:#c7bdad;white-space:pre-wrap}
 .cf-creator-close{margin-left:auto;align-self:flex-start;border:1px solid rgba(214,184,121,.35);border-radius:10px;background:#1c1913;color:#e7d4ad;padding:8px 12px}
@@ -8720,6 +8721,8 @@ async function openCommunityCreatorProfile(creatorId){
     if(creator.avatar_url){const img=communityNode("img");img.src=creator.avatar_url;img.alt="";avatar.replaceChildren(img);}
     const identity=communityNode("div","");
     identity.append(communityNode("h3","cf-creator-name",creator.display_name||"SAMBATH AI MUSIC MEMBER"));
+    const creatorCode=String(creator.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
+    if(creatorCode)identity.append(communityNode("small","cf-creator-code",(getAppLanguage()==="en"?"Creator ID · ":"លេខសម្គាល់ Creator · ")+creatorCode));
     identity.append(communityNode("p","cf-creator-bio",creator.bio||""));
     const close=communityNode("button","cf-creator-close",getAppLanguage()==="en"?"Close":"បិទ");
     close.type="button";close.addEventListener("click",closeCommunityCreatorProfile);
@@ -8748,7 +8751,10 @@ function renderCommunityPost(post){
   avatar.addEventListener("click",openCreator);name.addEventListener("click",openCreator);
   name.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openCreator();}});
   const meta=communityNode("small","",(post.visibility==="private"?"🔒 Private":"🌍 Public")+" · "+new Date(post.created_at).toLocaleString());
-  who.append(name,meta);head.append(avatar,who);
+  who.append(name,meta);
+  const creatorCode=String(post.user_id||"").replace(/-/g,"").slice(0,8).toUpperCase();
+  if(creatorCode)who.append(communityNode("small","cf-creator-code",(getAppLanguage()==="en"?"Creator ID · ":"លេខសម្គាល់ Creator · ")+creatorCode));
+  head.append(avatar,who);
   const menu=communityNode("button","cf-menu","⋯");
   menu.type="button";
   menu.setAttribute("aria-label","Post options");
