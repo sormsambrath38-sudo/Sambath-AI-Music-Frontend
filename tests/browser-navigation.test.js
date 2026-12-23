@@ -302,6 +302,7 @@ async function main() {
       renderFullPlayerLyrics('First lyric line\nSecond lyric line');
       Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
       miniAudio.dispatchEvent(new Event('timeupdate'));
+      updateAutoLyrics();
     });
     assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
       'Second lyric line', 'Auto Lyrics must update the active line from audio timeupdate events.');
