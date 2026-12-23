@@ -38,8 +38,8 @@ import android.widget.Toast;
 
 public final class MainActivity extends ComponentActivity {
     private static final String APP_URL =
-            "https://sambath-ai-music-preview.onrender.com/";
-    private static final String APP_HOST = "sambath-ai-music-preview.onrender.com";
+            "https://sormsambrath38-sudo.github.io/Sambath-AI-Music-Frontend/";
+    private static final String APP_HOST = "sormsambrath38-sudo.github.io";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
     private WebView webView;
