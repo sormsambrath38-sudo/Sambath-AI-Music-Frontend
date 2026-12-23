@@ -111,6 +111,8 @@ async function main() {
     await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
+    await page.locator('#appBottomNavigation button[data-view="community"]').click();
+    await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
     await page.evaluate(() => {
       communityCurrentUserId = 'test-user';
       return loadCommunityFeed();
