@@ -1000,7 +1000,7 @@ color: #e58b8b;
 .cf-media-preview span{flex:1;min-width:0;font-size:11px;overflow-wrap:anywhere;color:#d9c18e}
 .cf-media-preview button{border:1px solid #80643c;border-radius:8px;background:#211b12;color:#e8cfa0;padding:8px}
 .cf-actions{flex-wrap:wrap}
-.cf-actions button{min-height:38px}.cf-counts{padding:10px 0;color:#9e927f;border-bottom:1px solid #80643c44;font-size:11px}.cf-actions{justify-content:flex-start}.cf-actions button{padding:8px 10px;color:#d7c8ad;background:transparent;border:0;border-radius:8px;font-size:12px}.cf-actions button.active{color:#f28a9c}.cf-comment{margin:7px 0;padding:9px 11px;color:#e8ddc9;background:#191713;border-radius:9px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.cf-comment-row{display:flex;gap:8px;margin-top:8px}.cf-comment-input{min-width:0;flex:1;padding:10px;color:#f5f0e7;background:#100f0d;border:1px solid #51432d;border-radius:9px}.cf-comment-row button{padding:0 12px;color:#21190f;background:#d6b879;border:0;border-radius:9px}.cf-loading,.cf-empty,.cf-error{padding:25px 14px;text-align:center;color:#b8ad9a;background:#100f0d;border:1px dashed #80643c66;border-radius:12px;font-size:12px;line-height:1.7}.cf-error{color:#e9a3a3}.cf-more{display:block;margin:16px auto;padding:10px 18px;color:#d9c18e;background:#211c14;border:1px solid #80643c;border-radius:10px}.cf-note{margin-top:17px;color:#8e8372;font-size:10px;line-height:1.6}
+.cf-actions button{min-height:38px}.cf-counts{padding:10px 0;color:#9e927f;border-bottom:1px solid #80643c44;font-size:11px}.cf-actions{justify-content:flex-start}.cf-actions button{padding:8px 10px;color:#d7c8ad;background:transparent;border:0;border-radius:8px;font-size:12px}.cf-actions button.active{color:#f28a9c}.cf-comment{margin:7px 0;padding:9px 11px;color:#e8ddc9;background:#191713;border-radius:9px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.cf-comment-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.cf-comment-avatar{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#d6b879;color:#21190f;font-weight:800}.cf-comment-avatar img{width:100%;height:100%;object-fit:cover}.cf-comment-name{color:#ead6a8}.cf-comment-body{padding-left:36px;white-space:pre-wrap}.cf-comment-actions{display:flex;gap:12px;padding-left:36px;margin-top:5px}.cf-comment-actions button,.cf-reply-cancel{padding:2px 0;border:0;background:transparent;color:#d6b879;font-size:11px}.cf-comment-reply{margin-left:24px;border-left:2px solid #80643c}.cf-reply-hint{display:block;color:#d6b879;margin:6px 0}.cf-reply-composer{margin-top:10px}.cf-comment-row{display:flex;gap:8px;margin-top:8px}.cf-comment-input{min-width:0;flex:1;padding:10px;color:#f5f0e7;background:#100f0d;border:1px solid #51432d;border-radius:9px}.cf-comment-row button{padding:0 12px;color:#21190f;background:#d6b879;border:0;border-radius:9px}.cf-loading,.cf-empty,.cf-error{padding:25px 14px;text-align:center;color:#b8ad9a;background:#100f0d;border:1px dashed #80643c66;border-radius:12px;font-size:12px;line-height:1.7}.cf-error{color:#e9a3a3}.cf-more{display:block;margin:16px auto;padding:10px 18px;color:#d9c18e;background:#211c14;border:1px solid #80643c;border-radius:10px}.cf-note{margin-top:17px;color:#8e8372;font-size:10px;line-height:1.6}
 @media(max-width:520px){.community-feed{padding:15px}.cf-head{align-items:flex-start}.cf-compose-row{align-items:flex-start}.cf-compose-row>div:last-child{width:100%}.cf-compose select{flex:1}.cf-post{padding:12px}}
 
 /* SAMBATH AI MUSIC — Dark Premium + Champagne Gold */
@@ -8783,15 +8783,76 @@ async function loadCommunityComments(postId,container){
   try{
     const data=await communityRequest("/api/v1/community/posts/"+postId+"/comments");
     container.replaceChildren();
-    (data.comments||[]).forEach(comment=>{
-      const item=communityNode("div","cf-comment",comment.author_display_name+": "+comment.body);
-      if(comment.user_id===communityCurrentUserId){const del=communityNode("button","cf-menu","×");del.type="button";del.title=getAppLanguage()==="en"?"Delete comment":"លុបមតិយោបល់";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));item.append(del);}
-      container.append(item);
+    const comments=data.comments||[];
+    const roots=comments.filter(comment=>!comment.parent_comment_id);
+    const repliesByParent=new Map();
+    comments.filter(comment=>comment.parent_comment_id).forEach(reply=>{
+      if(!repliesByParent.has(reply.parent_comment_id))repliesByParent.set(reply.parent_comment_id,[]);
+      repliesByParent.get(reply.parent_comment_id).push(reply);
     });
-    const row=communityNode("div","cf-comment-row"),input=communityNode("input","cf-comment-input");input.placeholder="Write a comment…";
-    const send=communityNode("button","","Send");send.type="button";
-    send.addEventListener("click",async()=>{const body=input.value.trim();if(!body)return;send.disabled=true;try{await communityRequest("/api/v1/community/posts/"+postId+"/comments",{method:"POST",body:JSON.stringify({body})});await loadCommunityFeed();}catch(e){communityStatus(e.message,true);}finally{send.disabled=false;}});
-    row.append(input,send);container.append(row);
+    let replyTarget=null;
+    const replyComposer=communityNode("div","cf-reply-composer");
+    const replyHint=communityNode("small","cf-reply-hint","");
+    const input=communityNode("input","cf-comment-input");
+    input.placeholder=getAppLanguage()==="en"?"Write a comment…":"សរសេរមតិយោបល់…";
+    const cancel=communityNode("button","cf-reply-cancel",getAppLanguage()==="en"?"Cancel":"បោះបង់");
+    cancel.type="button";cancel.hidden=true;
+    const send=communityNode("button","",getAppLanguage()==="en"?"Send":"ផ្ញើ");
+    send.type="button";
+    const row=communityNode("div","cf-comment-row");
+    row.append(input,send);replyComposer.append(replyHint,cancel,row);
+    function selectReplyTarget(comment){
+      replyTarget=comment;
+      replyHint.textContent=(getAppLanguage()==="en"?"Replying to ":"ឆ្លើយតបទៅកាន់ ")+(comment.author_display_name||"SAMBATH AI MUSIC MEMBER");
+      cancel.hidden=false;
+      input.placeholder=getAppLanguage()==="en"?"Write a reply…":"សរសេរការឆ្លើយតប…";
+      input.focus();
+    }
+    cancel.addEventListener("click",()=>{
+      replyTarget=null;replyHint.textContent="";cancel.hidden=true;
+      input.placeholder=getAppLanguage()==="en"?"Write a comment…":"សរសេរមតិយោបល់…";
+    });
+    function appendComment(comment,isReply=false){
+      const item=communityNode("div",isReply?"cf-comment cf-comment-reply":"cf-comment");
+      const head=communityNode("div","cf-comment-head");
+      const avatar=communityNode("div","cf-comment-avatar");
+      if(comment.author_avatar_url){
+        const img=communityNode("img");img.src=comment.author_avatar_url;img.alt="";avatar.append(img);
+      }else avatar.textContent=(comment.author_display_name||"S").trim().charAt(0).toUpperCase();
+      const name=communityNode("b","cf-comment-name",comment.author_display_name||"SAMBATH AI MUSIC MEMBER");
+      head.append(avatar,name);
+      const body=communityNode("div","cf-comment-body",comment.body);
+      const actions=communityNode("div","cf-comment-actions");
+      if(!isReply){
+        const reply=communityNode("button","cf-comment-reply-btn",getAppLanguage()==="en"?"Reply":"ឆ្លើយតប");
+        reply.type="button";reply.addEventListener("click",()=>selectReplyTarget(comment));actions.append(reply);
+      }
+      if(comment.user_id===communityCurrentUserId){
+        const del=communityNode("button","cf-comment-delete",getAppLanguage()==="en"?"Delete":"លុប");
+        del.type="button";del.addEventListener("click",()=>showCommunityDialog({title:getAppLanguage()==="en"?"Delete this comment?":"លុបមតិយោបល់នេះមែនទេ?",hint:getAppLanguage()==="en"?"This comment will be removed from the post.":"មតិយោបល់នេះនឹងត្រូវដកចេញពី Post។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/comments/"+comment.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();}}]}));
+        actions.append(del);
+      }
+      item.append(head,body,actions);
+      return item;
+    }
+    if(!roots.length)container.append(communityNode("div","cf-empty",getAppLanguage()==="en"?"No comments yet. Be the first to comment.":"មិនទាន់មានមតិយោបល់ទេ។ សូមបញ្ចេញមតិដំបូង។"));
+    roots.forEach(comment=>{
+      const thread=communityNode("div","cf-comment-thread");
+      thread.append(appendComment(comment,false));
+      (repliesByParent.get(comment.id)||[]).forEach(reply=>thread.append(appendComment(reply,true)));
+      container.append(thread);
+    });
+    send.addEventListener("click",async()=>{
+      const body=input.value.trim();if(!body)return;
+      send.disabled=true;
+      try{
+        await communityRequest("/api/v1/community/posts/"+postId+"/comments",{method:"POST",body:JSON.stringify({body,parent_comment_id:replyTarget?.id||null})});
+        await loadCommunityFeed();
+      }catch(e){communityStatus(e.message,true);}
+      finally{send.disabled=false;}
+    });
+    input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();send.click();}});
+    container.append(replyComposer);
   }catch(error){container.replaceChildren(communityNode("div","cf-error",error.message));}
 }
 function closeCommunityDialog(){
