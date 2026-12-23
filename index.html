@@ -2217,19 +2217,20 @@ main{
 }
 </style>
 
-<style id="sambath-library-compact-cards-v1">
-/* Compact My Songs rows: align artwork and card proportions with the Mini Player. */
-#songsList .library-song-card{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important;min-height:104px!important;padding:10px!important;margin:0 0 10px!important;border-radius:17px!important;box-sizing:border-box!important}
-#songsList .library-song-cover{width:64px!important;height:64px!important;aspect-ratio:1/1!important;border-radius:12px!important;font-size:27px!important}
-#songsList .library-song-heading h3{font-size:13px!important;line-height:1.35!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
-#songsList .library-song-meta{margin-top:4px!important;gap:5px!important;font-size:10px!important}
-#songsList .library-song-date{margin:4px 0!important;font-size:9px!important}
-#songsList .library-song-actions{gap:6px!important}
-#songsList .library-song-actions .library-play-button{min-width:92px!important;margin-top:4px!important;padding:7px 11px!important;font-size:11px!important}
-#songsList .library-favorite-button,#songsList .library-more-button{font-size:20px!important;padding:3px 5px!important}
+<style id="sambath-library-mini-player-match-v2">
+#songsList .library-song-card{grid-template-columns:48px minmax(0,1fr)!important;gap:10px!important;align-items:center!important;min-height:88px!important;padding:10px 12px!important;margin:0 0 9px!important;border-radius:17px!important;box-sizing:border-box!important}
+#songsList .library-song-cover{width:48px!important;height:48px!important;aspect-ratio:1/1!important;border-radius:10px!important;font-size:23px!important}
+#songsList .library-song-heading{align-items:center!important}
+#songsList .library-song-heading h3{font-size:14px!important;line-height:1.35!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;cursor:pointer!important}
+#songsList .library-song-content{min-width:0!important}
+#songsList .library-song-meta{margin-top:3px!important;gap:5px!important;font-size:10px!important}
+#songsList .library-song-date{margin:3px 0!important;font-size:9px!important}
+#songsList .library-song-actions{gap:6px!important;align-items:center!important}
+#songsList .library-song-actions .library-play-button{min-width:70px!important;margin-top:2px!important;padding:6px 9px!important;font-size:10px!important}
+#songsList .library-favorite-button,#songsList .library-more-button{font-size:19px!important;padding:2px 5px!important}
 #songsList .library-song-card.is-playing{padding-top:10px!important}
-#songsList .library-song-card.is-playing:before{top:4px!important;left:auto!important;right:8px!important;font-size:8px!important;padding:3px 6px!important}
-@media(max-width:380px){#songsList .library-song-card{grid-template-columns:58px minmax(0,1fr)!important;min-height:96px!important}#songsList .library-song-cover{width:58px!important;height:58px!important}}
+#songsList .library-song-card.is-playing:before{top:3px!important;left:auto!important;right:8px!important;font-size:8px!important;padding:2px 6px!important}
+#songsList .library-song-cover,#songsList .library-song-heading h3{cursor:pointer!important;touch-action:manipulation!important}
 </style>
 
 </head>  
@@ -3817,6 +3818,20 @@ function setAppLanguage(language){
  localStorage.setItem(APP_LANGUAGE_KEY,language);
  applyAppLanguage();
 }
+function applyCreateStudioLanguage(language=getAppLanguage()){
+ const km=language==="km",set=(q,k,e)=>{const x=document.querySelector(q);if(x)x.textContent=km?k:e;},put=(id,k,e)=>{const x=document.getElementById(id);if(x)x.textContent=km?k:e;},ph=(id,k,e)=>{const x=document.getElementById(id);if(x)x.placeholder=km?k:e;};
+ set("#chooseCreation .creation-intro h2","តើអ្នកចង់បង្កើតចម្រៀងបែបណា?","What kind of song would you like to create?");
+ set("#chooseCreation .creation-intro p","ចាប់ផ្តើមពីអ្វីដែលអ្នកមាន។ AI នឹងជួយរៀបចំគំនិត និងទិសដៅតន្ត្រីរបស់អ្នក។","Start with what you have. AI will help shape your ideas and musical direction.");
+ const cards=document.querySelectorAll("#chooseCreation .creation-card"),copy=km?[["ខ្ញុំមាន Lyrics រួចហើយ","Paste Lyrics របស់អ្នក រួចជ្រើស Vocal និង Music Style ដើម្បីបង្កើតបទចម្រៀង។"],["បង្កើត Lyrics ដោយ AI","ប្រាប់រឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ Sambath AI នឹងជួយរៀបចំ Lyrics ជាភាសាដែលអ្នកជ្រើសរើស។"],["Instrumental","បង្កើតតន្ត្រីគ្មានសំឡេងច្រៀង។"]]:[["I already have lyrics","Paste your lyrics, then choose vocals and music style."],["Create lyrics with AI","Tell us your story and emotions. Sambath AI will prepare lyrics in your selected language."],["Instrumental","Create music without vocals."]];
+ cards.forEach((c,i)=>{const a=c.querySelector("strong"),b=c.querySelector("span");if(a)a.textContent=copy[i][0];if(b)b.textContent=copy[i][1];});
+ const map={createBackButton:["← ត្រឡប់ទៅជ្រើសរើស","← Back to choices"],createHeading:["🎼 បង្កើតចម្រៀង","🎼 Create Music"],createTitleLabel:["ចំណងជើងបទចម្រៀង","Song title"],lyricsIdeaLabel:["រឿងរ៉ាវ ឬសារសំខាន់","Story or key message"],lyricsLanguageLabel:["ភាសា Lyrics","Lyrics language"],lyricsStructureLabel:["រចនាសម្ព័ន្ធ","Song structure"],songDescriptionLabel:["🎼 Song Description / ពិពណ៌នាប្រភេទបទចម្រៀង","🎼 Song Description"],descFeelingLabel:["អារម្មណ៍","Feeling"],descSoundLabel:["សំឡេង និងឧបករណ៍","Sound and instruments"],vocalLabel:["សំឡេងច្រៀង / Vocal","Vocal"],moodLabel:["អារម្មណ៍ / Mood","Mood"],musicStyleLabel:["Music Style","Music Style"],tempoLabel:["ល្បឿន / Tempo","Tempo"],vocalLanguageLabel:["ភាសាច្រៀង","Singing language"],songDurationLabel:["រយៈពេលបទចម្រៀង","Song duration"],instrumentalLabel:["ប្រភេទបទ","Song type"],lyricsGuideButton:["🧭 រៀបចំ Lyrics Guide","🧭 Build Lyrics Guide"],lyricsDraftButton:["✨ AI សរសេរ Lyrics Draft","✨ Create AI Lyrics Draft"],lyricsInsertButton:["＋ ដាក់ Structure ក្នុង Lyrics","＋ Insert Structure into Lyrics"],generateBtn:["✨ Generate Music","✨ Generate Music"],rightsConfirmText:["ខ្ញុំបញ្ជាក់ថា ខ្ញុំមានសិទ្ធិប្រើប្រាស់ Lyrics និងសម្ភារៈដែលបានផ្ដល់ ហើយសំណើនេះមិនមែនជា Cover ឬការចម្លងបទដែលមានសិទ្ធិអ្នកដទៃទេ។","I confirm that I own or have permission to use the lyrics and materials provided. This is not an unauthorized cover or copy."],rightsDeclarationText:["SAMBATH AI MUSIC មិនអនុញ្ញាតឱ្យបង្កើត Cover ឬចម្លងបទចម្រៀងដែលមានសិទ្ធិអ្នកដទៃទេ។","SAMBATH AI MUSIC does not allow unauthorized covers or copying copyrighted songs."]};
+ Object.entries(map).forEach(([id,v])=>put(id,v[0],v[1]));
+ [["title","ឧ. ស្រវឹងដើម្បីភ្លេច តែចិត្តនៅនឹកអូន","e.g. Drunk to Forget, Still Missing You"],["lyrics","Paste Lyrics របស់អ្នកនៅទីនេះ...","Paste your lyrics here..."],["lyricsIdea","ឧ. ស្រឡាញ់គ្នា តែត្រូវបែកគ្នាដោយសារចម្ងាយ...","e.g. Two people in love, separated by distance..."],["songDescription","សរសេរជាភាសាខ្មែរ ឬ English បាន...","Describe the sound and feeling in Khmer or English..."]].forEach(v=>ph(v[0],v[1],v[2]));
+ set("#lyricsAssistant h3","✍️ ជំនួយសរសេរ Lyrics","✍️ Lyrics Writing Assistant");set("#lyricsAssistant > .note","ជំនួយរៀបចំគំនិត និងរចនាសម្ព័ន្ធ Lyrics។ អ្នកអាចកែគ្រប់ពាក្យបាន។","Organize your ideas and lyric structure.");
+ set("#songDescriptionBuilder h3","🎼 Song Description Builder","🎼 Song Description Builder");set("#songDescriptionBuilder > .note","ជ្រើសអារម្មណ៍ និងសំឡេង ដើម្បីបង្កើតសេចក្តីពិពណ៌នាគំរូដែលអាចកែបាន។","Choose a feeling and sound to create an editable song description.");
+ put("songDescriptionHint","អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។","You can write or paste your description in Khmer or English.");
+}
+window.applyCreateStudioLanguage=applyCreateStudioLanguage;
 function applyAppLanguage(){
  const language=getAppLanguage();
  document.documentElement.lang=language;
@@ -5138,6 +5153,7 @@ async function loadSongs() {
       if(miniAudio.paused){try{await miniAudio.play();}catch(error){console.warn("[SAMBATH PLAYER] Resume failed:",error);}}
       else miniAudio.pause();
       syncLibraryPlaybackButtons();
+      if(button.dataset.openFullPlayerAfterLoad==="true"){delete button.dataset.openFullPlayerAfterLoad;openFullPlayer();}
       return;
     }  
   
@@ -5215,6 +5231,7 @@ async function loadSongs() {
           console.warn("[SAMBATH PLAYER] Playback requires a user tap:", playError);
         }
       }
+      if(button.dataset.openFullPlayerAfterLoad==="true"){delete button.dataset.openFullPlayerAfterLoad;openFullPlayer();}
     } catch (error) {
       if (playbackRequestId === sambathPlaybackRequestId) {
         console.error("[SAMBATH PLAYER] Could not load audio:", error);
@@ -5301,6 +5318,8 @@ async function loadSongs() {
         }catch(error){alert(error.message);}finally{button.disabled=false;}
       });
       card.querySelector("[data-song-menu-job]")?.addEventListener("click",()=>openSongMenu(job));
+      const openFromCard=()=>{const play=card.querySelector("[data-play-job]");if(!play||play.disabled)return;play.dataset.openFullPlayerAfterLoad="true";play.click();};
+      [card.querySelector(".library-song-cover"),card.querySelector(".library-song-heading h3")].forEach(target=>{if(!target)return;target.setAttribute("role","button");target.setAttribute("tabindex","0");target.setAttribute("aria-label",getAppLanguage()!=="km"?"Play song and open Full Player":"ចាក់បទ និងបើក Full Player");target.addEventListener("click",event=>{event.stopPropagation();openFromCard();});target.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openFromCard();}});});
     });
 
     // ពិនិត្យ Status និង MP3 នៅផ្ទៃខាងក្រោយ។  
