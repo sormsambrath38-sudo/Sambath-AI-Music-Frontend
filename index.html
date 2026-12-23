@@ -2179,6 +2179,42 @@ main{padding-top:30px!important}
 #appUpdateNotice{top:60px!important}
 .navlinks{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+
+/* FINAL MOBILE HEADER + HOME SPACING — fixed opaque header, compact first fold. */
+body{
+  padding-top:60px!important;
+}
+.nav{
+  position:fixed!important;
+  inset:0 0 auto 0!important;
+  z-index:2001!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:calc(60px + env(safe-area-inset-top,0px))!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px!important;
+  background:#090908!important;
+  border-bottom:1px solid rgba(214,184,121,.24)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  isolation:isolate!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.42)!important;
+}
+main{
+  padding-top:10px!important;
+}
+.hero{
+  margin-top:0!important;
+  padding-top:22px!important;
+}
+@media(max-width:600px){
+  main{padding-top:10px!important}
+  .hero{padding:22px 18px 20px!important}
+}
 </style>
 </head>  
 <body>  <nav class="nav">  
