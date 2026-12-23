@@ -10092,6 +10092,109 @@ miniAudio.addEventListener("timeupdate", () => {
     <select id="communityDialogSelect" hidden></select>
     <div id="communityDialogActions" class="community-dialog-actions"></div>
   </div>
+
+<script>
+/* Chinese UI coverage for the currently exposed zh locale. Lyrics and singing language stay independent. */
+(function(){
+ const zh={
+  "#chooseCreation .creation-intro h2":"你想创作什么类型的歌曲？",
+  "#chooseCreation .creation-intro p":"从你的想法开始。AI 将帮助你整理创意并确定音乐方向。",
+  "#chooseCreation .creation-card:nth-child(1) strong":"我已经有歌词",
+  "#chooseCreation .creation-card:nth-child(1) span":"粘贴歌词，然后选择人声和音乐风格。",
+  "#chooseCreation .creation-card:nth-child(2) strong":"我有一个故事",
+  "#chooseCreation .creation-card:nth-child(2) span":"告诉我们你的故事和情感，让 AI 帮你创作歌词。",
+  "#chooseCreation .creation-card:nth-child(3) strong":"手动创作",
+  "#chooseCreation .creation-card:nth-child(3) span":"自行设置歌词、人声和音乐风格。",
+  "#createBackButton":"← 返回创作选项","#createHeading":"🎼 创作音乐",
+  "#createTitleLabel":"歌曲名称","#lyricsIdeaLabel":"故事或核心信息",
+  "#lyricsLanguageLabel":"歌词语言","#lyricsStructureLabel":"歌曲结构",
+  "#lyricsAssistant h3":"✍️ 歌词写作助手","#lyricsAssistant > .note":"整理你的创意和歌词结构。每个字都可以自行修改。",
+  "#songDescriptionLabel":"🎼 歌曲描述","#songDescriptionBuilder h3":"🎼 歌曲描述编辑器",
+  "#songDescriptionBuilder > .note":"选择情绪和声音，生成可编辑的歌曲描述。",
+  "#songDescriptionHint":"你可以使用中文或英文编写、粘贴歌曲描述。",
+  "#descFeelingLabel":"情绪","#descSoundLabel":"声音与乐器",
+  "#vocalLabel":"演唱人声","#moodLabel":"情绪 / 氛围","#musicStyleLabel":"音乐风格",
+  "#tempoLabel":"速度","#vocalLanguageLabel":"演唱语言","#songDurationLabel":"歌曲时长",
+  "#instrumentalLabel":"歌曲类型","#lyricsGuideButton":"🧭 创建歌词指南",
+  "#lyricsDraftButton":"✨ AI 生成歌词草稿","#lyricsInsertButton":"＋ 将结构插入歌词",
+  "#rightsDeclaration strong":"🛡️ 原创与版权保护",
+  "#rightsDeclarationText":"请勿创作翻唱或复制受版权保护的歌曲。仅使用你拥有或获授权使用的歌词和素材。",
+  "#rightsConfirmText":"我确认拥有使用所提供歌词和素材的权利，并且此请求不是翻唱或复制受版权保护的作品。",
+  "#generateBtn":"✨ 生成音乐",
+  "#communityFeed .cf-head > div > p:not(.cf-kicker)":"分享你的音乐与情感。",
+  "#communityFeed .cf-head h2":"社区动态",
+  'label[for="cfPostText"]':"发布内容",
+  "#cfPostText":"你想与社区分享什么？",
+  '#communityFeed button[onclick="shareSongFromCommunity()"]':"🎵 分享我的歌曲",
+  '#communityFeed button[onclick="communityPhotoNotice()"]':"📷 照片 / 视频",
+  '#communityFeed button[onclick="previewCommunityPost()"]':"发布动态",
+  "#communityFeed .cf-toolbar h3":"发现创作者",
+  "#communityFeed .cf-note":"分享音乐，表达情感，与世界各地的创作者建立联系。",
+  "#accountLanguageCard h3":"🌐 应用语言",
+  "#accountLanguageCard .note":"选择应用界面语言。界面语言不会改变歌词或歌曲语言。",
+  'label[for="accountLanguageSelect"]':"应用语言",
+  "#accountLanguageStatus":"此设置仅更改应用界面语言。",
+  "#account .section-title h2":"👤 账户",
+  "#toggleAccountSettings":"⚙️ 设置",
+  "#accountSecurityHelp":"请通过 Supabase Auth 安全管理密码。",
+  "#accountNewPasswordLabel":"新密码",
+  "#accountChangePassword":"更新密码",
+  "#accountResetPassword":"发送密码重置邮件",
+  "#accountPrivacyHelp":"你的账户和个人音乐库与当前登录账户关联。请妥善保管登录信息。",
+  "#accountPrivacyLimit":"隐私控制和账户数据删除功能目前尚未开放。",
+  "#songs .section-title h2":"🎼 我的歌曲",
+  "#submitPlanRequest":"提交套餐申请",
+  "#accountCreditPolicy":"只有在后端确认生成成功后才会扣除积分。失败任务应通过后台账本交易退款。",
+  ".full-player-label":"正在播放",
+  ".full-player-section-title > span:first-child":"歌词 · 自动滚动",
+  ".lyrics-placeholder":"有歌词时将在此显示。",
+  "#fullPlayerQueue":"☷ 播放队列",
+  "#fullPlayerSpeed":"1× 播放速度",
+  "#songMenu .song-menu-header h3":"歌曲菜单",
+  "#songMenuFavorite":"♡ 收藏","#songMenuShare":"↗ 分享",
+  "#songMenuPlayNext":"⏭ 下一首播放","#songMenuAddToQueue":"☷ 添加到队列",
+  "#songMenuDetails":"ⓘ 歌曲详情","#songMenuUploadArtwork":"🖼 上传封面",
+  "#songMenuDownload":"↓ 下载","#songMenuEditLyrics":"✎ 编辑歌词",
+  "#songMenuEditDescription":"✎ 编辑歌曲描述","#songMenuVersionHistory":"◷ 版本历史",
+  "#playingQueue .playing-queue-header h3":"播放队列",
+  "#playingQueue .queue-empty":"播放队列为空。",
+  "#playingQueueClear":"清空队列",
+  "#miniPlayerClose":"关闭播放器","#fullPlayerClose":"关闭播放器",
+  "#librarySearch":"搜索歌曲名称"
+ };
+ function apply(){
+  if((window.getAppLanguage?.()||"en")!=="zh")return;
+  document.documentElement.lang="zh";
+  Object.entries(zh).forEach(([selector,value])=>{
+   document.querySelectorAll(selector).forEach(el=>{
+    if(selector==="#cfPostText"||selector==="#librarySearch")el.placeholder=value;
+    else if(el.matches("input,textarea,select"))el.setAttribute("aria-label",value);
+    else el.textContent=value;
+   });
+  });
+  const options={
+   "accountLanguageSelect":["🌐 自动","🇰🇭 高棉语","🇬🇧 英语","🇨🇳 中文","🇪🇸 西班牙语","🇮🇳 印地语","🇸🇦 阿拉伯语","🇫🇷 法语","🇧🇷 葡萄牙语","🇯🇵 日语","🇰🇷 韩语","🇻🇳 越南语","🇹🇭 泰语","🇮🇩 印度尼西亚语","🇩🇪 德语","🇷🇺 俄语"]
+  };
+  Object.entries(options).forEach(([id,labels])=>{const el=document.getElementById(id);if(el)Array.from(el.options).forEach((o,i)=>{if(labels[i])o.textContent=labels[i];});});
+  const placeholders={
+   title:"例如：醉意中仍然想念你",
+   lyrics:"在这里粘贴你的歌词……",
+   lyricsIdea:"例如：相爱的人却因距离而分开……",
+   songDescription:"用中文或英文描述歌曲的声音与情绪……",
+   accountNewPassword:"至少 8 个字符"
+  };
+  Object.entries(placeholders).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.placeholder=value;});
+ }
+ const original=window.setAppLanguage;
+ if(typeof original==="function"&&!original.__zhWrapped){
+  const wrapped=function(language){original(language);apply();};
+  wrapped.__zhWrapped=true;window.setAppLanguage=wrapped;
+ }
+ document.addEventListener("DOMContentLoaded",apply);
+ apply();
+ window.addEventListener("pageshow",apply);
+})();
+</script>
 </div>
 </body>  
 </html>
