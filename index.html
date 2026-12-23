@@ -9509,6 +9509,7 @@ function updateAutoLyrics(){
   }
  }
 }
+window.updateAutoLyrics = updateAutoLyrics;
 
 // Drive lyric highlighting/scrolling from the same audio clock as playback.
 miniAudio.addEventListener("timeupdate", updateAutoLyrics);
