@@ -8532,15 +8532,107 @@ document.getElementById("communityDialog")?.addEventListener("click",event=>{
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!document.getElementById("communityDialog")?.hidden)closeCommunityDialog();
 });
+async function copyCommunityPostLink(post){
+  const en=getAppLanguage()==="en";
+  const url=communityPostUrl(post);
+  try{
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(url);
+      communityStatus(en?"Post link copied.":"បានចម្លងតំណ Post រួចរាល់។");
+      return;
+    }
+    const field=document.createElement("textarea");
+    field.value=url;field.setAttribute("readonly","");
+    field.style.position="fixed";field.style.opacity="0";
+    document.body.append(field);field.select();
+    const copied=document.execCommand("copy");field.remove();
+    if(!copied)throw new Error("Clipboard is not available on this device.");
+    communityStatus(en?"Post link copied.":"បានចម្លងតំណ Post រួចរាល់។");
+  }catch(error){
+    communityStatus(error.message||(en?"Could not copy this link.":"មិនអាចចម្លងតំណនេះបានទេ។"),true);
+  }
+}
+async function blockCommunityAccount(userId){
+  const en=getAppLanguage()==="en";
+  await communityRequest("/api/v1/community/blocks/"+encodeURIComponent(userId),{method:"PUT"});
+  closeCommunityDialog();
+  communityStatus(en?"Account blocked. Its posts will be hidden from your feed.":"បានបិទគណនីនេះ។ Post របស់គណនីនេះនឹងត្រូវលាក់ពី Feed របស់អ្នក។");
+  await loadCommunityFeed();
+}
 function communityPostMenu(post){
+  const en=getAppLanguage()==="en";
+  const isOwner=post.user_id===communityCurrentUserId;
+  const hasPublicLink=post.visibility==="public";
+  const isMusic=Boolean(post.song_task_id);
+  const isMedia=Boolean(post.media_url);
+  const actions=[];
+  if(isOwner){
+    actions.push({
+      label:en?"✎  Edit post":"✎  កែសម្រួល Post",
+      primary:true,
+      run:async()=>{
+        closeCommunityDialog();
+        showCommunityDialog({
+          title:en?"Edit post":"កែសម្រួល Post",
+          hint:en?"Update the caption for this post. Your attached media and shared song stay unchanged.":"កែសម្រួលអត្ថបទ Post។ រូបភាព/វីដេអូ និងបទចម្រៀងដែលបានភ្ជាប់នឹងនៅដដែល។",
+          mode:"textarea",
+          value:post.body||"",
+          actions:[
+            {label:en?"Cancel":"បោះបង់",run:closeCommunityDialog},
+            {label:en?"Save changes":"រក្សាទុក",primary:true,run:async body=>{
+              if(!String(body||"").trim()&&!post.media_url&&!post.song_task_id)throw new Error(en?"Add a caption or keep attached media.":"សូមបញ្ចូលអត្ថបទ ឬរក្សាទុកឯកសារភ្ជាប់។");
+              await communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body:String(body||"").trim()})});
+              closeCommunityDialog();await loadCommunityFeed();
+              communityStatus(en?"Post updated.":"បានកែសម្រួល Post រួចរាល់។");
+            }}
+          ]
+        });
+      }
+    });
+  }
+  if(hasPublicLink){
+    actions.push({label:en?"↗  Share post":"↗  ចែករំលែក Post",run:async()=>{closeCommunityDialog();await shareCommunityPost(post);}});
+    actions.push({label:en?"⌁  Copy post link":"⌁  ចម្លងតំណ Post",run:async()=>{closeCommunityDialog();await copyCommunityPostLink(post);}});
+  }
+  if(isMusic)actions.push({label:en?"♫  Music post":"♫  Post មានបទចម្រៀង",run:()=>{closeCommunityDialog();communityStatus(en?"This post includes a shared song. Use Share post to send its link.":"Post នេះមានភ្ជាប់បទចម្រៀង។ សូមប្រើ ចែករំលែក Post ដើម្បីផ្ញើតំណ។");}});
+  if(isMedia)actions.push({label:en?"▧  Photo / video post":"▧  Post មានរូបភាព/វីដេអូ",run:()=>{closeCommunityDialog();communityStatus(en?"Media is attached to this post.":"Post នេះមានឯកសាររូបភាព/វីដេអូភ្ជាប់។");}});
+  if(!isOwner){
+    actions.push({label:en?"⚑  Report post":"⚑  រាយការណ៍ Post",run:()=>{closeCommunityDialog();reportCommunityPost(post.id);}});
+    actions.push({label:en?"⊘  Block creator":"⊘  បិទគណនីអ្នកបង្ហោះ",danger:true,run:()=>{
+      closeCommunityDialog();
+      showCommunityDialog({
+        title:en?"Block this creator?":"បិទគណនីអ្នកបង្ហោះនេះមែនទេ?",
+        hint:en?"Their posts will be hidden from your Community Feed.":"Post របស់គណនីនេះនឹងត្រូវលាក់ពី Community Feed របស់អ្នក។",
+        actions:[
+          {label:en?"Cancel":"បោះបង់",run:closeCommunityDialog},
+          {label:en?"Block account":"បិទគណនី",danger:true,primary:true,run:()=>blockCommunityAccount(post.user_id)}
+        ]
+      });
+    }});
+  }else{
+    actions.push({label:en?"⌫  Delete post":"⌫  លុប Post",danger:true,run:()=>{
+      closeCommunityDialog();
+      showCommunityDialog({
+        title:en?"Delete this post?":"លុប Post នេះមែនទេ?",
+        hint:en?"This removes the post and cannot be undone.":"Post នេះនឹងត្រូវលុប ហើយមិនអាចត្រឡប់វិញបានទេ។",
+        actions:[
+          {label:en?"Keep post":"រក្សាទុក Post",run:closeCommunityDialog},
+          {label:en?"Delete permanently":"លុបជាស្ថាពរ",danger:true,primary:true,run:async()=>{
+            await communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"});
+            closeCommunityDialog();await loadCommunityFeed();
+            communityStatus(en?"Post deleted.":"បានលុប Post រួចរាល់។");
+          }}
+        ]
+      });
+    }});
+  }
+  actions.push({label:en?"Close":"បិទ",run:closeCommunityDialog});
   showCommunityDialog({
-    title:getAppLanguage()==="en"?"Post options":"ជម្រើស Post",
-    hint:getAppLanguage()==="en"?"Choose what you want to do with this post.":"សូមជ្រើសរើសសកម្មភាពសម្រាប់ Post នេះ។",
-    actions:[
-      {label:getAppLanguage()==="en"?"Edit post":"កែសម្រួល Post",primary:true,run:async()=>{closeCommunityDialog();showCommunityDialog({title:getAppLanguage()==="en"?"Edit post":"កែសម្រួល Post",hint:getAppLanguage()==="en"?"Update your post and save your changes.":"កែសម្រួលអត្ថបទ រួចចុចរក្សាទុក។",mode:"textarea",value:post.body||"",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Save changes":"រក្សាទុក",primary:true,run:async body=>{if(!String(body||"").trim())throw new Error("សូមបញ្ចូលអត្ថបទ Post។");await communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body:String(body).trim()})});closeCommunityDialog();await loadCommunityFeed();communityStatus(getAppLanguage()==="en"?"Post updated.":"បានកែសម្រួល Post រួចរាល់។");}}]});}},
-      {label:getAppLanguage()==="en"?"Delete post":"លុប Post",danger:true,run:async()=>{closeCommunityDialog();showCommunityDialog({title:getAppLanguage()==="en"?"Delete this post?":"លុប Post នេះមែនទេ?",hint:getAppLanguage()==="en"?"This action cannot be undone.":"សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",actions:[{label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog},{label:getAppLanguage()==="en"?"Delete":"លុប",danger:true,primary:true,run:async()=>{await communityRequest("/api/v1/community/posts/"+post.id,{method:"DELETE"});closeCommunityDialog();await loadCommunityFeed();communityStatus(getAppLanguage()==="en"?"Post deleted.":"បានលុប Post រួចរាល់។");}}]});}},
-      {label:getAppLanguage()==="en"?"Cancel":"បោះបង់",run:closeCommunityDialog}
-    ]
+    title:en?"SAMBATH Post Studio":"SAMBATH Post Studio",
+    hint:en
+      ?(isOwner?"Manage your post, share its link, or remove it.": "Choose how you want to interact with this community post.")
+      :(isOwner?"គ្រប់គ្រង Post របស់អ្នក ចែករំលែកតំណ ឬលុប Post។":"ជ្រើសរើសសកម្មភាពដែលអ្នកចង់ធ្វើជាមួយ Post នេះ។"),
+    actions
   });
 }
 async function reportCommunityPost(postId){
