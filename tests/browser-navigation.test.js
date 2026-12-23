@@ -292,24 +292,19 @@ async function main() {
     assert.ok(fullPlayerLayout.coverHeight <= fullPlayerLayout.viewport * 0.18 + 2,
       'Full Player cover must stay compact on mobile.');
     await page.evaluate(() => {
-      renderFullPlayerLyrics('First lyric line\nSecond lyric line');
-      fullPlayerLyricTimings = [
+      window.renderFullPlayerLyrics('First lyric line\nSecond lyric line');
+      window.__setFullPlayerLyricsTestState([
         { line_index: 0, start_seconds: 0 },
         { line_index: 1, start_seconds: 8 }
-      ];
-      fullPlayerLyricTimingEstimated = false;
-      fullPlayerSyncMode = false;
-      activeFullPlayerLyricIndex = -1;
+      ]);
       Object.defineProperty(miniAudio, 'currentTime', { configurable: true, value: 9 });
       miniAudio.dispatchEvent(new Event('timeupdate'));
       updateAutoLyrics();
     });
     const autoLyricsDebug = await page.evaluate(() => ({
       currentTime: miniAudio.currentTime,
-      syncMode: fullPlayerSyncMode,
-      lyricLines: fullPlayerLyricLines,
-      timings: fullPlayerLyricTimings,
-      activeIndex: activeFullPlayerLyricIndex,
+      lyricText: document.querySelectorAll('#fullPlayerLyricsContent .lyric-line').length,
+      activeIndex: document.querySelectorAll('#fullPlayerLyricsContent .lyric-line.active').length,
       rendered: [...document.querySelectorAll('#fullPlayerLyricsContent .lyric-line')].map(line => ({
         text: line.textContent, active: line.classList.contains('active')
       })),
