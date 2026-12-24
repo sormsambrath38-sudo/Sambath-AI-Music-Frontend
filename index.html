@@ -3920,7 +3920,6 @@ async function generateDemo(){
   const button=document.getElementById("generateBtn");
   const instrumental=getSelected("instrumental").includes("Instrumental Only");
   let provider="";
-  if(provider==="heartmula"&&instrumental){status.textContent=generationLanguage("មុខងារបង្កើតតន្ត្រីគ្មានសំឡេងច្រៀង មិនទាន់បើកប្រើបានទេ។ សូមជ្រើសរើសបទមានសំឡេងច្រៀង។","Instrumental-only creation is not available yet. Please choose a vocal song.");return;}
   if(!title||(!lyrics&&!instrumental)){
     status.textContent=generationLanguage("សូមបញ្ចូលចំណងជើង និង Lyrics ជាមុនសិន។","Please enter a song title and lyrics first.");
     return;
@@ -3954,6 +3953,10 @@ async function generateDemo(){
       return;
     }
     provider=readiness.selected_provider;
+    if(provider==="heartmula"&&instrumental){
+      status.textContent=generationLanguage("HeartMuLa មិនទាន់គាំទ្រការបង្កើតតន្ត្រី Instrumental Only ទេ។ សូមជ្រើសរើសបទមានសំឡេងច្រៀង។","HeartMuLa does not currently support instrumental-only generation. Please choose a vocal song.");
+      return;
+    }
   }catch(providerError){
     console.warn("[MUSIC PROVIDER READINESS]",providerError);
     status.textContent=generationLanguage(
