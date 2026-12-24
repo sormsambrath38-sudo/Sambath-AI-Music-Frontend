@@ -143,6 +143,21 @@ async function main() {
       'Media posts must be identified in the action sheet.');
     await postStudio.getByRole('button', { name: /Close|បិទ/ }).click();
 
+    // Reject an empty caption before calling the backend PATCH endpoint.
+    const patchRequests = [];
+    page.on('request', request => {
+      if (request.method() === 'PATCH' && request.url().includes('/api/v1/community/posts/')) patchRequests.push(request.url());
+    });
+    await ownerPost.locator('button[aria-label="Post options"]').click();
+    await postStudio.getByRole('button', { name: /Edit post|កែសម្រួល Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    await page.locator('#communityDialogInput').fill('');
+    await postStudio.getByRole('button', { name: /Save changes|រក្សាទុក/ }).click();
+    await page.waitForFunction(() => document.getElementById('cfStatus')?.textContent.includes('Write a caption') ||
+      document.getElementById('cfStatus')?.textContent.includes('សូមសរសេរអត្ថបទ'));
+    assert.equal(patchRequests.length, 0, 'An empty caption must be rejected before calling the PATCH endpoint.');
+    await postStudio.getByRole('button', { name: /Cancel|បោះបង់/ }).click();
+
     const otherPost = page.locator('.cf-post[data-post-id="other-post-002"]');
     await otherPost.locator('button[aria-label="Post options"]').click();
     await postStudio.waitFor({ state: 'visible' });
