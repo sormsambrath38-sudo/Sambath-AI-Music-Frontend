@@ -2499,6 +2499,51 @@ main > .view > *,
   margin-right:0!important;
 }
 </style>
+
+<style id="sambath-android-header-safe-area-v1">
+/* Android: keep the pinned brand/language header below the system status bar. */
+body{
+  padding-top:calc(66px + env(safe-area-inset-top,0px))!important;
+}
+.nav{
+  top:0!important;
+  height:calc(66px + env(safe-area-inset-top,0px))!important;
+  padding-top:env(safe-area-inset-top,0px)!important;
+  padding-left:max(12px,env(safe-area-inset-left,0px))!important;
+  padding-right:max(12px,env(safe-area-inset-right,0px))!important;
+}
+.nav .logo{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  font-size:clamp(15px,4.2vw,18px)!important;
+  line-height:1.2!important;
+  letter-spacing:clamp(.35px,.24vw,1px)!important;
+  white-space:nowrap!important;
+}
+.nav .lang{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:4px!important;
+}
+.nav .lang button{
+  min-height:42px!important;
+  padding:8px clamp(8px,2.5vw,13px)!important;
+  font-size:clamp(13px,3.7vw,16px)!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+#appUpdateNotice{
+  top:calc(66px + env(safe-area-inset-top,0px))!important;
+}
+@media(max-width:380px){
+  .nav{gap:6px!important}
+  .nav .logo{font-size:14px!important;letter-spacing:.25px!important}
+  .nav .lang{gap:2px!important}
+  .nav .lang button{padding-left:7px!important;padding-right:7px!important}
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
