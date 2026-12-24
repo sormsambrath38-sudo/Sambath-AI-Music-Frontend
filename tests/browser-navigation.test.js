@@ -143,6 +143,54 @@ async function main() {
       'Media posts must be identified in the action sheet.');
     await postStudio.getByRole('button', { name: /Close|បិទ/ }).click();
 
+    // Verify the owner Edit flow sends the edited caption through the existing PATCH API.
+    await ownerPost.locator('button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Edit post|កែសម្រួល Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.match(await page.locator('#communityDialogTitle').textContent(), /Edit post|កែសម្រួល Post/);
+    const editedCaption = 'Updated caption by owner';
+    await page.locator('#communityDialogInput').fill(editedCaption);
+    const editRequestPromise = page.waitForRequest(request =>
+      request.url().endsWith('/api/v1/community/posts/owner-post-001') &&
+      request.method() === 'PATCH');
+    await postStudio.getByRole('button', { name: /Save changes|រក្សាទុក/ }).click();
+    const editRequest = await editRequestPromise;
+    assert.deepEqual(editRequest.postDataJSON(), { body: editedCaption },
+      'Saving an owner edit must PATCH only the updated caption.');
+    await page.waitForFunction(() => document.getElementById('cfStatus')?.textContent.includes('Post updated') ||
+      document.getElementById('cfStatus')?.textContent.includes('បានកែសម្រួល Post'));
+
+    // Verify Delete has a safe cancellation path and only confirms after explicit intent.
+    await page.locator('.cf-post[data-post-id="owner-post-001"] button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Delete post|លុប Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.match(await page.locator('#communityDialogTitle').textContent(), /Delete this post|លុប Post នេះ/);
+    let deleteRequestCount = 0;
+    const countDeleteRequests = request => {
+      if (request.url().endsWith('/api/v1/community/posts/owner-post-001') && request.method() === 'DELETE') {
+        deleteRequestCount += 1;
+      }
+    };
+    page.on('request', countDeleteRequests);
+    await postStudio.getByRole('button', { name: /Keep post|រក្សាទុក Post/ }).click();
+    await postStudio.waitFor({ state: 'hidden' });
+    assert.equal(deleteRequestCount, 0, 'Canceling the delete confirmation must not call the DELETE API.');
+
+    await page.locator('.cf-post[data-post-id="owner-post-001"] button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Delete post|លុប Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    const deleteRequestPromise = page.waitForRequest(request =>
+      request.url().endsWith('/api/v1/community/posts/owner-post-001') &&
+      request.method() === 'DELETE');
+    await postStudio.getByRole('button', { name: /Delete permanently|លុបជាស្ថាពរ/ }).click();
+    await deleteRequestPromise;
+    await page.waitForFunction(() => document.getElementById('cfStatus')?.textContent.includes('Post deleted') ||
+      document.getElementById('cfStatus')?.textContent.includes('បានលុប Post'));
+    page.off('request', countDeleteRequests);
+
     const otherPost = page.locator('.cf-post[data-post-id="other-post-002"]');
     await otherPost.locator('button[aria-label="Post options"]').click();
     await postStudio.waitFor({ state: 'visible' });
