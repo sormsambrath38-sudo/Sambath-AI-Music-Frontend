@@ -9365,7 +9365,7 @@ function communityPostMenu(post){
           actions:[
             {label:en?"Cancel":"បោះបង់",run:closeCommunityDialog},
             {label:en?"Save changes":"រក្សាទុក",primary:true,run:async body=>{
-              if(!String(body||"").trim()&&!post.media_url&&!post.song_task_id)throw new Error(en?"Add a caption or keep attached media.":"សូមបញ្ចូលអត្ថបទ ឬរក្សាទុកឯកសារភ្ជាប់។");
+              if(!String(body||"").trim())throw new Error(en?"Write a caption before saving this post.":"សូមសរសេរអត្ថបទមុនពេលរក្សាទុក Post។");
               await communityRequest("/api/v1/community/posts/"+post.id,{method:"PATCH",body:JSON.stringify({body:String(body||"").trim()})});
               closeCommunityDialog();await loadCommunityFeed();
               communityStatus(en?"Post updated.":"បានកែសម្រួល Post រួចរាល់។");
