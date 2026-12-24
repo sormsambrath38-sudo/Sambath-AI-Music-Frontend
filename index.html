@@ -3962,10 +3962,23 @@ async function generateDemo(){
     );
     return;
   }
-  // Show the exact owner-configured SAMBATH generation cost before any provider request.
-  // The backend still performs the authoritative atomic reservation.
+  // Ask the backend for the selected provider's own price. The legacy shared
+  // generation price is deliberately not used for HeartMuLa or future Suno pricing.
   let generationCreditCost=0;
   try{
+    const quoteResponse=await fetch(BACKEND_URL+"/api/v1/music/generation-quote",{
+      headers:{Authorization:"Bearer "+session.access_token}
+    });
+    const quoteData=await readApiResponse(quoteResponse);
+    if(!quoteResponse.ok||quoteData.ok!==true||quoteData.provider!==provider){
+      status.textContent=generationLanguage("តម្លៃ Credit របស់ Music Provider មិនទាន់រួចរាល់ទេ។ មិនមានការកាត់ Credit ឬផ្ញើសំណើទៅ AI ទេ។","The selected music provider's credit price is not ready. No credits were reserved and no AI request was sent.");
+      return;
+    }
+    generationCreditCost=Number(quoteData.credits_per_song);
+    if(!Number.isSafeInteger(generationCreditCost)||generationCreditCost<1){
+      status.textContent=generationLanguage("តម្លៃ Credit មិនត្រឹមត្រូវទេ។ សូមទាក់ទង Support។","The provider credit price is invalid. Please contact support.");
+      return;
+    }
     const walletResponse=await fetch(BACKEND_URL+"/api/v1/account/credits",{
       headers:{Authorization:"Bearer "+session.access_token}
     });
@@ -3974,18 +3987,8 @@ async function generateDemo(){
       status.textContent=generationLanguage("សេវាបង្កើតចម្រៀងមិនទាន់អាចប្រើបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","Song creation is temporarily unavailable. Please try again later.");
       return;
     }
-    const generationRule=(walletData.costs||[]).find(item=>item.credit_type==="generation"&&item.is_enabled===true);
-    if(!generationRule){
-      status.textContent=generationLanguage("ការបង្កើតចម្រៀងមិនទាន់រួចរាល់ទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","Song creation is not available yet. Please try again later.");
-      return;
-    }
-    generationCreditCost=Number(generationRule.credits_per_unit);
     const generationWallet=(walletData.wallets||[]).find(item=>item.credit_type==="generation")||{};
     const available=Number(generationWallet.available_plan_balance||0)+Number(generationWallet.available_purchased_balance||0);
-    if(!Number.isSafeInteger(generationCreditCost)||generationCreditCost<1){
-      status.textContent=generationLanguage("មិនអាចបន្តការបង្កើតចម្រៀងបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","We could not continue creating your song. Please try again later.");
-      return;
-    }
     if(available<generationCreditCost){
       status.textContent=generationLanguage("Credit មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ "+generationCreditCost+" Credits ប៉ុន្តែអ្នកមាន "+available+" Credits ប៉ុណ្ណោះ។","Not enough credits. This song requires "+generationCreditCost+" credits, but you have "+available+" available.");
       return;
