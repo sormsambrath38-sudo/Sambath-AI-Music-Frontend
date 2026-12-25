@@ -108,6 +108,15 @@ jobs:
           gradle --no-daemon :app:assembleRelease
           gradle --no-daemon :app:bundleRelease
 
+      - name: Verify signed release AAB
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          aab="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$aab"
+          jarsigner -verify "$aab"
+          echo "Release AAB exists and its JAR signature verifies."
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
