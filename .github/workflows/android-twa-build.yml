@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
+      - "main"
       - "release/sambath-ai-music-final-candidate-2026-12-21"
   push:
     paths:
@@ -72,11 +73,33 @@ jobs:
         working-directory: android
         run: gradle --no-daemon :app:lintDebug
 
+      - name: Check release signing configuration
+        shell: bash
+        run: |
+          configured=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            value="$(printenv "$name" || true)"
+            if [ -n "$value" ]; then configured=$((configured + 1)); fi
+          done
+          if [ "$configured" -ne 0 ] && [ "$configured" -ne 4 ]; then
+            echo "::error::Android release signing is partially configured. Set all four signing secrets or none."
+            exit 1
+          fi
+          if [ "$configured" -eq 0 ]; then
+            echo "Release signing secrets are not configured; this run will produce debug APK and lint results only."
+          else
+            echo "All four release signing secrets are present. The keystore will be validated before release build."
+          fi
+
       - name: Prepare upload signing key
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
         run: |
+          set -euo pipefail
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sambath-upload.jks"
+          test -s "$RUNNER_TEMP/sambath-upload.jks"
+          keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sambath-upload.jks" >> "$GITHUB_ENV"
+          echo "Upload keystore file and alias validated."
 
       - name: Build signed release APK and AAB
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
