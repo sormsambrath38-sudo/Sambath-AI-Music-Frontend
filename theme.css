@@ -144,3 +144,21 @@ hr, .footer { border-color: var(--border) !important; }
 :root[data-theme="light"] .community-post, :root[data-theme="light"] .community-post-card {
   background: #fff !important; color: #262132 !important; border-color: var(--border) !important;
 }
+
+.sambath-appearance-controls {
+  margin: 14px 0 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.sambath-appearance-controls h4 { margin: 0 0 7px; font-size: 16px; color: var(--text); }
+.sambath-appearance-controls label { margin: 12px 0 6px; color: var(--text); }
+.sambath-appearance-controls select,
+.sambath-appearance-controls input { min-height: 48px; border-radius: 12px; }
+.sambath-theme-schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
+.sambath-theme-schedule[hidden] { display: none !important; }
+.sambath-theme-schedule label { margin: 0; align-self: end; font-size: 12px; }
+.sambath-theme-schedule input { grid-row: 2; }
+@media (max-width: 420px) { .sambath-theme-schedule { grid-template-columns: 1fr; } }
