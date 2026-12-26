@@ -443,3 +443,138 @@ html { scroll-padding-top:calc(88px + env(safe-area-inset-top,0px)); }
     right: 7px !important;
   }
 }
+
+
+/* SAMBATH AI MUSIC — classic Gold Night / Clean Day theme
+   User-approved visual direction. Existing app structure and features remain unchanged. */
+:root {
+  color-scheme: dark;
+  --bg:#07060b;
+  --panel:#111018;
+  --panel2:#17151f;
+  --text:#ffffff;
+  --muted:#aaa08e;
+  --accent:#d6b879;
+  --accent2:#a98246;
+  --border:#30291e;
+  --surface-soft:#211c14;
+  --surface-raised:#0c0b10;
+  --focus:#e7ca91;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#07060b;
+  --panel:#111018;
+  --panel2:#17151f;
+  --text:#ffffff;
+  --muted:#c0b6a4;
+  --accent:#d6b879;
+  --accent2:#a98246;
+  --border:#403521;
+  --surface-soft:#211c14;
+  --surface-raised:#0c0b10;
+  --focus:#e7ca91;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f7f7f9;
+  --panel:#ffffff;
+  --panel2:#f1eef5;
+  --text:#262232;
+  --muted:#625d6b;
+  --accent:#b28a51;
+  --accent2:#7654c8;
+  --border:#e2dce8;
+  --surface-soft:#f1eef5;
+  --surface-raised:#ffffff;
+  --focus:#7654c8;
+}
+html, body { background-color:var(--bg)!important; color:var(--text)!important; }
+body { background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--accent) 10%,var(--bg)),var(--bg) 54%)!important; }
+.nav {
+  background:color-mix(in srgb,var(--panel) 96%,transparent)!important;
+  border-bottom:1px solid var(--border)!important;
+}
+.nav .logo { color:var(--text)!important; }
+.nav .logo span,.logo span,h1 span { color:var(--accent)!important; }
+.nav .lang button { color:var(--muted)!important; }
+.nav .lang button.active { color:var(--accent2)!important;background:var(--surface-soft)!important;border-color:var(--border)!important; }
+#appBottomNavigation.navlinks {
+  background:var(--panel)!important;
+  border-color:var(--border)!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.28)!important;
+}
+#appBottomNavigation button { color:var(--muted)!important; }
+#appBottomNavigation button.active {
+  color:var(--accent2)!important;
+  background:color-mix(in srgb,var(--accent) 13%,var(--panel))!important;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border))!important;
+}
+.card,.builder,.home-tool,.community-feed,.cf-compose,.cf-empty,
+.account-quick-menu,.account-settings-menu,.account-settings-grid>.card,
+.account-profile-shell,.account-profile-editor,.account .card,
+.result,.empty,.generation-card,.creation-card,.home-action-card {
+  background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+.card h3,.section-title h2,.home-tool h2,.cf-head h2,.account-settings-heading h3,
+.account-profile-identity h3,.account-info-row strong,.creation-card strong,
+.home-action-card h3 { color:var(--text)!important; }
+.card p,.hero p,.note,.cf-note,.cf-head p,.account-settings-row small,
+.account-info-row span,.account-profile-identity p,.creation-card span,
+.home-action-card p { color:var(--muted)!important; }
+label { color:var(--text)!important; }
+input,textarea,select {
+  background:var(--surface-raised)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:.82!important; }
+.small,.choice button,.cf-file,.account-settings-row,.account-quick-item {
+  background:var(--surface-soft)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+.primary,.cf-primary,.library-play-button {
+  color:#17130d!important;background:linear-gradient(135deg,#e5cc98,#b28a51)!important;border-color:transparent!important;
+}
+.hero {
+  background:radial-gradient(ellipse at 88% 8%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 42%),
+    linear-gradient(135deg,var(--panel2),var(--panel))!important;
+  border:1px solid var(--border)!important;
+}
+.hero h1 { color:var(--text)!important;text-shadow:none!important; }
+.hero h1 span { color:var(--accent)!important; }
+.hero p { color:var(--muted)!important; }
+.hero .badge { color:var(--accent)!important;background:var(--surface-soft)!important;border-color:var(--border)!important; }
+.home-action-card .icon,.settings-row-icon,.account-quick-item>span {
+  background:var(--surface-soft)!important;color:var(--accent2)!important;
+}
+.home-action-card .note { color:var(--accent2)!important; }
+#songsList .card,#songsList .library-song-card {
+  background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+.library-song-card.is-playing { background:var(--surface-soft)!important;border-color:var(--accent)!important; }
+#miniPlayer,.full-player,#fullPlayer,.song-menu,.playing-queue {
+  background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+#fullPlayer { background:radial-gradient(circle at 50% 10%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 45%),var(--bg)!important; }
+#miniPlayer .mini-player-title,#fullPlayerTitle { color:var(--text)!important; }
+.cf-post,.cf-post-card,.community-post,.community-post-card {
+  background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+.sambath-theme-quick {
+  min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+  padding:7px 10px;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface-soft);color:var(--text);font-size:18px;font-weight:800;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.sambath-theme-quick:focus-visible { outline:2px solid var(--focus);outline-offset:2px; }
+.sambath-appearance-controls { background:var(--surface-soft)!important;color:var(--text)!important;border-color:var(--border)!important; }
+.sambath-appearance-controls h4,.sambath-appearance-controls label { color:var(--text)!important; }
+:root[data-theme="light"] .account-logout-button { color:#b42336!important; }
+@media(max-width:720px) {
+  .nav { gap:6px!important;padding-inline:10px!important; }
+  .nav .logo { font-size:13px!important;letter-spacing:.2px!important; }
+  .nav .lang { display:flex;align-items:center;gap:2px!important; }
+  .nav .lang button { padding-inline:6px!important; }
+  .sambath-theme-quick { min-width:36px;min-height:36px;padding:5px 8px;font-size:16px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  body,.nav,.card,#miniPlayer,#fullPlayer { transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
+}
