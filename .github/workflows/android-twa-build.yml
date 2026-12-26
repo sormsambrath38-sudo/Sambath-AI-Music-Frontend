@@ -6,6 +6,7 @@ on:
     branches:
       - "main"
       - "release/sambath-ai-music-final-candidate-2026-12-21"
+      - "release/android-signing-workflow-hardening-2026-12-25"
   push:
     paths:
       - "android/**"
@@ -95,11 +96,61 @@ jobs:
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
         run: |
           set -euo pipefail
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sambath-upload.jks"
+          python - <<'PY'
+          import base64
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          encoded = os.environ.get("ANDROID_KEYSTORE_BASE64", "")
+          compact = re.sub(r"\s+", "", encoded)
+          if not compact:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 is empty.")
+          if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", compact):
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 contains invalid Base64 characters.")
+          payload = compact.rstrip("=")
+          remainder = len(payload) % 4
+          if remainder == 1:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 length is invalid; the encoded value appears incomplete.")
+          padding = (-len(payload)) % 4
+          compact = payload + ("=" * padding)
+          print(f"Base64 length check passed; canonical padding applied ({padding} character(s); value not shown).")
+          try:
+              decoded = base64.b64decode(compact, validate=True)
+          except Exception:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 still cannot be decoded after padding normalization.")
+          if not decoded:
+              sys.exit("::error::Decoded upload keystore is empty.")
+          Path(os.environ["RUNNER_TEMP"], "sambath-upload.jks").write_bytes(decoded)
+          print("Upload keystore Base64 decoded successfully.")
+          PY
           test -s "$RUNNER_TEMP/sambath-upload.jks"
-          keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "Decoded keystore file size: $(wc -c < "$RUNNER_TEMP/sambath-upload.jks") bytes"
+          echo "Decoded keystore SHA-256: $(sha256sum "$RUNNER_TEMP/sambath-upload.jks" | cut -d' ' -f1)"
+          if keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/keytool-default.err"; then
+            echo "Keystore opened successfully using automatic format detection."
+          else
+            echo "Automatic keystore detection failed:"
+            sed -n '1,2p' "$RUNNER_TEMP/keytool-default.err"
+            for store_type in JKS PKCS12; do
+              if keytool -list -storetype "$store_type" -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/keytool-$store_type.err"; then
+                echo "Keystore opened successfully when explicitly using store type: $store_type"
+                break
+              else
+                echo "Explicit $store_type check failed:"
+                sed -n '1,2p' "$RUNNER_TEMP/keytool-$store_type.err"
+              fi
+            done
+            echo "::error::The decoded file could not be opened. Compare the file fingerprint and confirm the exact keystore password used when this file was created."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore password is valid, but ANDROID_KEY_ALIAS was not found. Check the alias secret."
+            exit 1
+          fi
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sambath-upload.jks" >> "$GITHUB_ENV"
-          echo "Upload keystore file and alias validated."
+          echo "Upload keystore file, password, and alias validated."
 
       - name: Build signed release APK and AAB
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
