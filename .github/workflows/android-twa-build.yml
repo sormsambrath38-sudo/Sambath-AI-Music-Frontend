@@ -6,6 +6,7 @@ on:
     branches:
       - "main"
       - "release/sambath-ai-music-final-candidate-2026-12-21"
+      - "release/android-signing-workflow-hardening-2026-12-25"
   push:
     paths:
       - "android/**"
@@ -125,9 +126,16 @@ jobs:
           print("Upload keystore Base64 decoded successfully.")
           PY
           test -s "$RUNNER_TEMP/sambath-upload.jks"
-          keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          if ! keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::The keystore file decoded, but ANDROID_KEYSTORE_PASSWORD could not open it. Check the keystore password secret."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore password is valid, but ANDROID_KEY_ALIAS was not found. Check the alias secret."
+            exit 1
+          fi
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sambath-upload.jks" >> "$GITHUB_ENV"
-          echo "Upload keystore file and alias validated."
+          echo "Upload keystore file, password, and alias validated."
 
       - name: Build signed release APK and AAB
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
