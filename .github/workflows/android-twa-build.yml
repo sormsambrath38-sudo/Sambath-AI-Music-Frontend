@@ -95,7 +95,28 @@ jobs:
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
         run: |
           set -euo pipefail
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sambath-upload.jks"
+          python - <<'PY'
+          import base64
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          encoded = os.environ.get("ANDROID_KEYSTORE_BASE64", "")
+          compact = re.sub(r"\\s+", "", encoded)
+          if not compact:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 is empty.")
+          if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", compact):
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 contains invalid Base64 characters.")
+          try:
+              decoded = base64.b64decode(compact, validate=True)
+          except Exception:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 is malformed or has invalid padding.")
+          if not decoded:
+              sys.exit("::error::Decoded upload keystore is empty.")
+          Path(os.environ["RUNNER_TEMP"], "sambath-upload.jks").write_bytes(decoded)
+          print("Upload keystore Base64 decoded successfully.")
+          PY
           test -s "$RUNNER_TEMP/sambath-upload.jks"
           keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sambath-upload.jks" >> "$GITHUB_ENV"
