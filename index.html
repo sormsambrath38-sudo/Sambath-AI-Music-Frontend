@@ -10253,7 +10253,7 @@ async function loadFullPlayerLyricsData(){
   if(typeof details.song.lyrics==="string" && details.song.lyrics.trim()){
    currentMiniJob.lyrics=details.song.lyrics||"";
   }
-  if(typeof currentMiniJob.lyrics==="string"&&currentMiniJob.lyrics.trim())saveSongLyricsCache(window.__sambathAccountId||"",taskId,currentMiniJob.lyrics);
+  if(typeof currentMiniJob.lyrics==="string"&&currentMiniJob.lyrics.trim())saveSongLyricsCache(session.user?.id||window.__sambathAccountId||"",taskId,currentMiniJob.lyrics);
   if(typeof details.song.song_description==="string")currentMiniJob.song_description=details.song.song_description;
   currentMiniJob.mood=details.song.mood||currentMiniJob.mood||"";
   currentMiniJob.music_style=details.song.music_style||currentMiniJob.music_style||"";
