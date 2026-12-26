@@ -8,7 +8,7 @@
   const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const read = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
-  const validTime = (value, fallback) => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value) ? value : fallback;
+  const validTime = (value, fallback) => /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value) ? value : fallback;
   const minutes = value => { const [h,m] = value.split(":").map(Number); return h * 60 + m; };
   function scheduledTheme() {
     const start = minutes(validTime(read(START_KEY, "06:00"), "06:00"));
