@@ -136,7 +136,7 @@ jobs:
             for store_type in JKS PKCS12; do
               if keytool -list -storetype "$store_type" -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/keytool-$store_type.err"; then
                 echo "Keystore opened successfully when explicitly using store type: $store_type"
-                exit 0
+                break
               else
                 echo "Explicit $store_type check failed:"
                 sed -n '1,2p' "$RUNNER_TEMP/keytool-$store_type.err"
