@@ -10151,6 +10151,29 @@ window.__setFullPlayerLyricsTestState = function(timings){
  activeFullPlayerLyricIndex=-1;
 };
 
+function estimateFullPlayerLyricTimings(duration){
+ const total=Number(duration);
+ if(!fullPlayerLyricLines.length || !Number.isFinite(total) || total<=0)return [];
+ // Character-weighted timing gives longer lyric lines more screen time.
+ // It remains an estimate until real vocal timestamps are saved.
+ const weights=fullPlayerLyricLines.map(line=>{
+  const count=Array.from(String(line).replace(/\s/gu,"").replace(/\p{P}/gu,"")).length;
+  return Math.max(1,count);
+ });
+ const leadIn=Math.min(2.5,total*0.06);
+ const usable=Math.max(0.5,total-leadIn);
+ const weightTotal=weights.reduce((sum,value)=>sum+value,0)||1;
+ let elapsed=leadIn;
+ fullPlayerLyricTimings=weights.map((weight,index)=>{
+  const item={line_index:index,start_seconds:Math.round(elapsed*100)/100};
+  elapsed+=usable*(weight/weightTotal);
+  return item;
+ });
+ fullPlayerLyricTimingEstimated=true;
+ activeFullPlayerLyricIndex=-1;
+ return fullPlayerLyricTimings;
+}
+
 function updateAutoLyrics(){
  const container=document.getElementById("fullPlayerLyricsContent");
  const time=Number(miniAudio.currentTime);
@@ -10188,9 +10211,7 @@ miniAudio.addEventListener("loadedmetadata", () => {
  if(!fullPlayerLyricTimingEstimated || !fullPlayerLyricLines.length) return;
  const duration=Number(miniAudio.duration);
  if(!Number.isFinite(duration)||duration<=0)return;
- const interval=duration/Math.max(fullPlayerLyricLines.length,1);
- fullPlayerLyricTimings=fullPlayerLyricLines.map((line,index)=>({line_index:index,start_seconds:index*interval}));
- activeFullPlayerLyricIndex=-1;
+ estimateFullPlayerLyricTimings(duration);
  updateAutoLyrics();
 });
 
@@ -10199,7 +10220,14 @@ async function loadFullPlayerLyricsData(){
  const song=currentMiniJob;
  if(!song?.task_id || !supabaseClient)return;
  const taskId=String(song.task_id);
+ const isNewSong=fullPlayerLyricsLoadTask!==taskId;
  fullPlayerLyricsLoadTask=taskId;
+ if(isNewSong){
+  fullPlayerLyricTimings=[];
+  fullPlayerLyricTimingEstimated=false;
+  activeFullPlayerLyricIndex=-1;
+  if(song.lyrics)renderFullPlayerLyrics(song.lyrics);
+ }
  try{
   const {data:{session},error}=await supabaseClient.auth.getSession();
   if(error)throw error;
@@ -10240,12 +10268,9 @@ async function loadFullPlayerLyricsData(){
     ?(getAppLanguage()!=="km"?"Saved synchronization loaded. Lyrics follow the song as it plays.":"បានទាញយកការកំណត់ Sync រួចរាល់។ Lyrics នឹងរត់តាមសំឡេង។")
     :(getAppLanguage()!=="km"?"Lyrics are loaded. Use Sync Lyrics to mark each line while listening.":"បានបង្ហាញ Lyrics ហើយ។ សូមប្រើ Sync Lyrics ដើម្បីសម្គាល់ពេលវេលាបន្ទាត់នីមួយៗ។"));
   }else{
-   // Estimate line timing for readable auto-scroll; this is not verified lyric synchronization.
-   fullPlayerLyricTimingEstimated=true;
+   // Estimate pacing by line length until accurate saved timestamps are available.
    const duration=Number(miniAudio?.duration);
-   const usableDuration=Number.isFinite(duration)&&duration>0?duration:180;
-   const interval=usableDuration/Math.max(fullPlayerLyricLines.length,1);
-   fullPlayerLyricTimings=fullPlayerLyricLines.map((line,index)=>({line_index:index,start_seconds:index*interval}));
+   estimateFullPlayerLyricTimings(Number.isFinite(duration)&&duration>0?duration:180);
    updateAutoLyrics();
    updateFullPlayerSyncStatus(getAppLanguage()!=="km"
     ?"Auto-scroll is using estimated line timing. Use Sync Lyrics to fine-tune it."
@@ -10253,7 +10278,16 @@ async function loadFullPlayerLyricsData(){
   }
  }catch(error){
   console.warn("[FULL PLAYER] Lyrics/timing load failed:",error);
-  updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load lyric information. You can still listen to the song.":"មិនអាចទាញយកព័ត៌មាន Lyrics បានទេ។ បងនៅតែអាចស្ដាប់ចម្រៀងបាន។");
+  if(String(currentMiniJob?.task_id)===taskId && fullPlayerLyricsLoadTask===taskId && fullPlayerLyricLines.length){
+   const duration=Number(miniAudio?.duration);
+   estimateFullPlayerLyricTimings(Number.isFinite(duration)&&duration>0?duration:180);
+   updateAutoLyrics();
+   updateFullPlayerSyncStatus(getAppLanguage()!=="km"
+    ?"Lyrics are shown with estimated auto-scroll. Sign in and use Sync Lyrics to save exact line timings."
+    :"បានបង្ហាញ Lyrics ជាមួយ Auto-scroll ប៉ាន់ស្មាន។ សូម Login ហើយប្រើ Sync Lyrics ដើម្បីរក្សាទុកពេលវេលាពិត។");
+  }else{
+   updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load lyric information. Please sign in and try again.":"មិនអាចទាញយក Lyrics បានទេ។ សូម Login ហើយសាកល្បងម្ដងទៀត។");
+  }
  }
 }
 document.getElementById("fullPlayerSyncStart")?.addEventListener("click",async()=>{
