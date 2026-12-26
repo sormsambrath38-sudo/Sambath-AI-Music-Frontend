@@ -578,3 +578,256 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
 @media(prefers-reduced-motion:no-preference) {
   body,.nav,.card,#miniPlayer,#fullPlayer { transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
 }
+
+
+/* SAMBATH AI MUSIC — Day Mode accessibility and small-screen readability
+   Final contrast layer: overrides legacy inline-era palette rules without changing app behavior. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:#f5f3f8;
+  --panel:#ffffff;
+  --panel2:#f0edf5;
+  --text:#211b2d;
+  --muted:#514a5d;
+  --accent:#65409e;
+  --accent2:#523183;
+  --border:#d8d1e1;
+  --surface-soft:#f0edf5;
+  --surface-raised:#ffffff;
+  --focus:#56358d;
+}
+:root[data-theme="light"] html,
+:root[data-theme="light"] body {
+  background:var(--bg)!important;
+  color:var(--text)!important;
+}
+:root[data-theme="light"] body {
+  background:linear-gradient(180deg,#f4f1f8 0%,#faf9fc 42%,#f1eef5 100%)!important;
+}
+:root[data-theme="light"] main,
+:root[data-theme="light"] .view { color:var(--text)!important; }
+
+/* Header and navigation */
+:root[data-theme="light"] .nav {
+  background:rgba(255,255,255,.98)!important;
+  border-bottom:1px solid var(--border)!important;
+  box-shadow:0 3px 14px rgba(35,25,52,.08)!important;
+}
+:root[data-theme="light"] .nav .logo { color:#211b2d!important; }
+:root[data-theme="light"] .nav .logo span { color:#79552a!important; }
+:root[data-theme="light"] .nav .lang button { color:#514a5d!important; }
+:root[data-theme="light"] .nav .lang button.active {
+  color:#523183!important;background:#f0edf5!important;border:1px solid #d8d1e1!important;
+}
+:root[data-theme="light"] #appBottomNavigation.navlinks {
+  background:rgba(255,255,255,.99)!important;
+  border:1px solid #ddd6e7!important;border-bottom:0!important;
+  box-shadow:0 -5px 22px rgba(35,25,52,.12)!important;
+}
+:root[data-theme="light"] #appBottomNavigation.navlinks>button { color:#514a5d!important; }
+:root[data-theme="light"] #appBottomNavigation.navlinks>button.active {
+  color:#523183!important;background:#f0edf7!important;border:1px solid #cfc2e2!important;
+}
+:root[data-theme="light"] #appBottomNavigation .nav-label { color:inherit!important; }
+
+/* Headings and body copy — replace legacy pale gold/grey text with readable ink. */
+:root[data-theme="light"] body :is(h1,h2,h3,h4,h5,h6,p,small,label,li,dt,dd,
+  .note,.footer,.account-info-row span,.account-settings-row strong,
+  .account-settings-row small,.account-quick-item strong,.account-quick-item small,
+  .membership-heading p,.membership-section-title p,.membership-disclaimer,
+  .credit-box-heading small,.credit-box-heading strong,.credit-box-heading span,
+  .account-profile-identity p,.account-profile-email,.account-profile-birthday,
+  .creation-card span,.home-action-card p,.home-action-card h3,
+  .cf-head p,.cf-kicker,.cf-tag,.cf-note,.cf-counts,.cf-comment,
+  .library-song-heading h3,.library-song-meta,.library-song-date,
+  .mini-player-title,.mini-player-time,#fullPlayerTitle,#fullPlayerArtist,
+  .full-player-lyrics .lyric-line,.song-menu p,.playing-queue,
+  .account-status,.account-credit-box strong,.account-plan span,
+  .account-plan b,.account-cover-content strong) {
+  color:var(--text)!important;
+}
+:root[data-theme="light"] body :is(p,.note,.footer,.account-info-row span,
+  .account-settings-row small,.account-quick-item small,.membership-heading p,
+  .membership-section-title p,.membership-disclaimer,.credit-box-heading small,
+  .account-profile-identity p,.account-profile-email,.account-profile-birthday,
+  .creation-card span,.home-action-card p,.cf-head p,.cf-note,.cf-counts,
+  .library-song-meta,.library-song-date,.mini-player-time,.song-menu p,
+  .account-plan span) {
+  color:var(--muted)!important;
+}
+:root[data-theme="light"] .account-quick-menu h3,
+:root[data-theme="light"] .account-settings-heading h3,
+:root[data-theme="light"] #accountQuickMenuTitle,
+:root[data-theme="light"] .section-title h2,
+:root[data-theme="light"] .section-title h2 *,
+:root[data-theme="light"] .home-tool h2,
+:root[data-theme="light"] .cf-head h2,
+:root[data-theme="light"] .creation-intro h2,
+:root[data-theme="light"] .account .card h3,
+:root[data-theme="light"] .account-profile-identity h3 {
+  color:#211b2d!important;
+}
+:root[data-theme="light"] .account-quick-menu .note,
+:root[data-theme="light"] .account-settings-heading .note,
+:root[data-theme="light"] #accountQuickMenuStatus {
+  color:#514a5d!important;
+}
+
+/* Light surfaces for every main working area, including account, create and feed. */
+:root[data-theme="light"] :is(.card,.builder,.home-tool,.community-feed,.cf-compose,.cf-empty,
+  .account-quick-menu,.account-settings-menu,.account-settings-grid>.card,
+  .account-profile-shell,.account-profile-editor,.account .card,.result,.empty,
+  .generation-card,.creation-card,.home-action-card,.library-toolbar,
+  .account-plan,.account-credit-box,.membership-current,.membership-details,
+  .account-download-entry,.sambath-appearance-controls) {
+  background:#ffffff!important;
+  color:#211b2d!important;
+  border-color:#d8d1e1!important;
+  box-shadow:0 5px 18px rgba(35,25,52,.055)!important;
+}
+:root[data-theme="light"] .account-quick-item,
+:root[data-theme="light"] .account-settings-row {
+  background:#f5f2f8!important;color:#211b2d!important;border-color:#e0d9e9!important;
+}
+:root[data-theme="light"] .settings-row-icon,
+:root[data-theme="light"] .account-quick-item>span,
+:root[data-theme="light"] .home-action-card .icon {
+  background:#eee8f6!important;color:#523183!important;
+}
+:root[data-theme="light"] .home-action-card .note,
+:root[data-theme="light"] .home-action-card a {
+  color:#523183!important;font-weight:800!important;
+}
+
+/* The Day hero is also a light surface; no white-on-white or pale gold text. */
+:root[data-theme="light"] .hero {
+  background:radial-gradient(ellipse at 90% 0%,rgba(118,80,187,.10),transparent 42%),#ffffff!important;
+  border:1px solid #d8d1e1!important;
+  box-shadow:0 8px 26px rgba(35,25,52,.07)!important;
+}
+:root[data-theme="light"] .hero h1,
+:root[data-theme="light"] .hero h1 span { color:#211b2d!important;text-shadow:none!important; }
+:root[data-theme="light"] .hero h1 span { color:#65409e!important; }
+:root[data-theme="light"] .hero p { color:#514a5d!important; }
+:root[data-theme="light"] .hero .badge {
+  color:#523183!important;background:#f0edf7!important;border-color:#d8d1e1!important;
+}
+:root[data-theme="light"] .hero:after { color:rgba(101,64,158,.07)!important; }
+
+/* Inputs and form guidance */
+:root[data-theme="light"] body :is(input,textarea,select) {
+  background:#ffffff!important;color:#211b2d!important;border:1px solid #cfc7db!important;
+}
+:root[data-theme="light"] body :is(input,textarea,select)::placeholder {
+  color:#625a6d!important;opacity:1!important;
+}
+:root[data-theme="light"] body :is(input,textarea,select):focus {
+  border-color:#65409e!important;box-shadow:0 0 0 3px rgba(101,64,158,.13)!important;
+}
+:root[data-theme="light"] body label { color:#30283d!important; }
+:root[data-theme="light"] .choice button,
+:root[data-theme="light"] .small,
+:root[data-theme="light"] .cf-file {
+  background:#f0edf5!important;color:#30283d!important;border-color:#d8d1e1!important;
+}
+:root[data-theme="light"] .choice button.selected {
+  background:#e9e0f5!important;color:#452773!important;border-color:#9c83c5!important;
+}
+
+/* Primary actions retain clear contrast; gold controls use dark ink. */
+:root[data-theme="light"] body :is(.primary,.cf-primary) {
+  background:linear-gradient(135deg,#7049ad,#56358d)!important;
+  color:#ffffff!important;border:1px solid #56358d!important;
+  box-shadow:0 5px 15px rgba(86,53,141,.16)!important;
+}
+:root[data-theme="light"] body :is(.generate,.library-play-button,.download-studio-primary) {
+  background:linear-gradient(135deg,#e5cc98,#c19a5b)!important;
+  color:#21180b!important;border:1px solid #9a7138!important;
+}
+:root[data-theme="light"] button:focus-visible,
+:root[data-theme="light"] input:focus-visible,
+:root[data-theme="light"] textarea:focus-visible,
+:root[data-theme="light"] select:focus-visible {
+  outline:3px solid #65409e!important;outline-offset:3px!important;
+}
+
+/* Library cards and both players: readable title, metadata, timer and controls. */
+:root[data-theme="light"] #songsList .card,
+:root[data-theme="light"] #songsList .library-song-card {
+  background:#ffffff!important;color:#211b2d!important;border:1px solid #d8d1e1!important;
+  box-shadow:0 5px 18px rgba(35,25,52,.06)!important;
+}
+:root[data-theme="light"] .library-song-card.is-playing {
+  background:#f5f0fb!important;border-color:#7650bb!important;
+}
+:root[data-theme="light"] .library-song-card.is-playing:before {
+  background:#eee6f8!important;color:#523183!important;
+}
+:root[data-theme="light"] #miniPlayer,
+:root[data-theme="light"] #fullPlayer,
+:root[data-theme="light"] .full-player,
+:root[data-theme="light"] .song-menu,
+:root[data-theme="light"] .playing-queue {
+  background:#ffffff!important;color:#211b2d!important;border:1px solid #d8d1e1!important;
+  box-shadow:0 8px 24px rgba(35,25,52,.14)!important;
+}
+:root[data-theme="light"] #miniPlayer :is(.mini-player-title,.mini-player-time,strong,span,p),
+:root[data-theme="light"] #fullPlayer :is(h1,h2,h3,p,span,strong,small),
+:root[data-theme="light"] .full-player :is(h1,h2,h3,p,span,strong,small) {
+  color:#211b2d!important;
+}
+:root[data-theme="light"] #miniPlayer :is(.mini-player-time,.note,small),
+:root[data-theme="light"] #fullPlayer :is(.note,small),
+:root[data-theme="light"] .full-player :is(.note,small) { color:#514a5d!important; }
+:root[data-theme="light"] #miniPlayer button,
+:root[data-theme="light"] #fullPlayer button,
+:root[data-theme="light"] .full-player button {
+  color:#523183!important;border-color:#d8d1e1!important;
+}
+:root[data-theme="light"] #miniPlayer .mini-player-progress,
+:root[data-theme="light"] #miniPlayer #miniPlayerProgress { background:#ded8e7!important; }
+
+/* Avoid pale champagne text on white for download, membership and community components. */
+:root[data-theme="light"] :is(.membership-eyebrow,.membership-current-copy>span,
+  .download-studio-label,.download-studio-song small,.download-format-option small,
+  .download-studio-note,.cf-comment-name,.cf-actions button,.cf-more,
+  .account-plan b,.account-status,.account-credit-box strong) {
+  color:#523183!important;
+}
+:root[data-theme="light"] .download-format-option,
+:root[data-theme="light"] .download-studio-song,
+:root[data-theme="light"] .download-studio-status {
+  background:#f5f2f8!important;color:#211b2d!important;border-color:#d8d1e1!important;
+}
+:root[data-theme="light"] .download-format-option :is(strong,small),
+:root[data-theme="light"] .download-studio-song :is(strong,small) { color:#211b2d!important; }
+:root[data-theme="light"] .account-cover-content strong { color:#ffffff!important; }
+:root[data-theme="light"] .account-cover-shade { background:linear-gradient(0deg,rgba(8,7,6,.62),transparent 75%)!important; }
+
+/* Compact phone layout: prevent header controls and navigation labels colliding. */
+@media(max-width:720px) {
+  :root[data-theme="light"] .nav {
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:5px!important;
+    padding-left:12px!important;padding-right:10px!important;
+  }
+  :root[data-theme="light"] .nav .logo {
+    flex:0 1 auto!important;min-width:0!important;font-size:clamp(11px,3.5vw,14px)!important;
+    letter-spacing:0!important;white-space:nowrap!important;
+  }
+  :root[data-theme="light"] .nav .lang {
+    flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:1px!important;
+  }
+  :root[data-theme="light"] .nav .lang button { padding:7px 6px!important;min-width:0!important; }
+  :root[data-theme="light"] .sambath-theme-quick { min-width:34px!important;min-height:36px!important;padding:4px 6px!important; }
+  :root[data-theme="light"] main { padding-left:13px!important;padding-right:13px!important; }
+  :root[data-theme="light"] #miniPlayer {
+    left:10px!important;right:10px!important;max-width:none!important;
+    bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+@media(max-width:380px) {
+  :root[data-theme="light"] .nav .logo { font-size:11px!important; }
+  :root[data-theme="light"] .nav .lang button { padding-inline:4px!important; }
+  :root[data-theme="light"] #miniPlayer { left:6px!important;right:6px!important; }
+}
