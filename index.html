@@ -10227,7 +10227,7 @@ async function loadFullPlayerLyricsData(){
   }
   // An empty metadata response must not erase Lyrics already cached for this song.
   if(typeof details.song.lyrics==="string" && details.song.lyrics.trim()){
-   currentMiniJob.lyrics=details.song.lyrics;
+   currentMiniJob.lyrics=details.song.lyrics||"";
   }
   if(typeof details.song.song_description==="string")currentMiniJob.song_description=details.song.song_description;
   currentMiniJob.mood=details.song.mood||currentMiniJob.mood||"";
