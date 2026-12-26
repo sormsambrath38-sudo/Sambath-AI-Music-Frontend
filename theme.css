@@ -836,7 +836,7 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
 /* SAMBATH AI MUSIC — final player contrast and consistent My Songs layout */
 #miniPlayer #miniPlayerTitle,
 #miniPlayer #miniPlayerArtist {
-  color: #211b2d !important;
+  color: var(--text) !important;
   text-shadow: none !important;
 }
 #miniPlayer #miniPlayerTitle {
@@ -844,7 +844,7 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   line-height: 1.35 !important;
 }
 #miniPlayer #miniPlayerArtist {
-  color: #514a5d !important;
+  color: var(--muted) !important;
   font-weight: 700 !important;
 }
 #fullPlayer #fullPlayerTitle { color: #f7f4fc !important; }
@@ -888,21 +888,21 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   align-self: center !important;
 }
 #songsList .library-song-card .library-song-heading h3 {
-  color: #211b2d !important;
+  color: var(--text) !important;
   font-size: 15px !important;
   font-weight: 800 !important;
   line-height: 1.45 !important;
 }
 #songsList .library-song-card .library-song-meta,
 #songsList .library-song-card .library-song-date {
-  color: #514a5d !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
   line-height: 1.45 !important;
 }
 #songsList .library-song-card .library-status-pill.completed {
-  color: #155b35 !important;
-  background: #d9f2e2 !important;
-  border: 1px solid #9acdae !important;
+  color: #d7f5df !important;
+  background: rgba(38,120,72,.24) !important;
+  border: 1px solid rgba(140,210,165,.5) !important;
   font-weight: 800 !important;
 }
 #songsList .library-song-card .library-status-pill.failed {
@@ -918,8 +918,8 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   font-weight: 800 !important;
 }
 #songsList .library-song-card.is-playing {
-  background: #f5f0fb !important;
-  border-color: #7650bb !important;
+  background: var(--surface-soft) !important;
+  border-color: var(--accent) !important;
 }
 #songsList .library-song-card.is-playing::before {
   position: absolute !important;
@@ -927,8 +927,8 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   right: 12px !important;
   margin: 0 !important;
   z-index: 1 !important;
-  background: #eee6f8 !important;
-  color: #523183 !important;
+  background: rgba(214,184,121,.18) !important;
+  color: #e6ca91 !important;
 }
 #songsList .library-song-card .library-play-button {
   min-width: 112px !important;
