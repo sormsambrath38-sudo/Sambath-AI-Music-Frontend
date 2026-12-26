@@ -1469,3 +1469,45 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   background: #211c14 !important;
   border-color: #b28a51 !important;
 }
+
+
+
+/* v19 — Full Player action buttons must remain readable in both themes. */
+#fullPlayer .full-player-extra {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+#fullPlayer .full-player-extra button {
+  min-width: 112px !important;
+  min-height: 44px !important;
+  padding: 10px 16px !important;
+  border: 1px solid #b38a52 !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, #e5cd9f, #c29a5c) !important;
+  color: #21180d !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: .2px !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.18) !important;
+}
+#fullPlayer .full-player-extra button:focus-visible,
+#fullPlayer .full-player-extra button:active {
+  outline: 3px solid #7652a5 !important;
+  outline-offset: 2px !important;
+  filter: brightness(1.04) !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-extra button {
+  background: linear-gradient(145deg, #ead9b7, #c9a66d) !important;
+  color: #241a0d !important;
+  border-color: #98703a !important;
+}
+:root[data-theme="dark"] #fullPlayer .full-player-extra button {
+  background: linear-gradient(145deg, #e5cd9f, #b78a4d) !important;
+  color: #21180d !important;
+  border-color: #d6b879 !important;
+}
