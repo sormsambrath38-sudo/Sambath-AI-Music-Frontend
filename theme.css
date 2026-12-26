@@ -1,0 +1,146 @@
+/* SAMBATH AI MUSIC — Modern Ivory & Purple Design System
+   Global theme layer. Existing component structure and behavior are preserved. */
+:root {
+  color-scheme: dark;
+  --bg: #171522;
+  --panel: #211e2e;
+  --panel2: #29253a;
+  --text: #f7f4fc;
+  --muted: #b8b1c8;
+  --accent: #a78bfa;
+  --accent2: #7654c8;
+  --border: #403952;
+  --surface-soft: #302b42;
+  --surface-raised: #262236;
+  --focus: #bba5ff;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f2ec;
+  --panel: #ffffff;
+  --panel2: #eeeaf4;
+  --text: #262132;
+  --muted: #716b7c;
+  --accent: #8058c8;
+  --accent2: #6240a6;
+  --border: #e1dbe9;
+  --surface-soft: #eeeaf4;
+  --surface-raised: #ffffff;
+  --focus: #7046bd;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171522;
+  --panel: #211e2e;
+  --panel2: #29253a;
+  --text: #f7f4fc;
+  --muted: #b8b1c8;
+  --accent: #a78bfa;
+  --accent2: #7654c8;
+  --border: #403952;
+  --surface-soft: #302b42;
+  --surface-raised: #262236;
+  --focus: #bba5ff;
+}
+html { background: var(--bg); color-scheme: inherit; }
+body {
+  background: radial-gradient(circle at 50% -12%, color-mix(in srgb, var(--accent) 17%, var(--bg)), var(--bg) 54%) !important;
+  color: var(--text) !important;
+  transition: background-color .2s ease, color .2s ease;
+}
+.nav {
+  background: color-mix(in srgb, var(--panel) 94%, transparent) !important;
+  border-bottom-color: var(--border) !important;
+  box-shadow: 0 5px 18px color-mix(in srgb, #000 12%, transparent) !important;
+}
+.logo span, h1 span { color: var(--accent) !important; }
+.navlinks {
+  background: color-mix(in srgb, var(--panel) 96%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border)) !important;
+  box-shadow: 0 -8px 28px color-mix(in srgb, #000 15%, transparent) !important;
+}
+.navlinks button, .lang button { color: var(--muted) !important; }
+.navlinks button.active, .lang button.active {
+  color: var(--accent2) !important;
+  background: color-mix(in srgb, var(--accent) 15%, transparent) !important;
+}
+.card, .builder, .account-quick-menu, .account-settings-menu,
+.account-settings-grid > .card, .account-profile-shell,
+.account-profile-editor, .cf-compose, .cf-empty, .cf-creator-profile,
+.result, .empty, .generation-card, .creation-card {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 7%, transparent);
+}
+.card p, .hero p, .note, .cf-note, .cf-head p, .account-settings-row small,
+.account-info-row span, .account-profile-identity p { color: var(--muted) !important; }
+.section-title h2, .account-settings-heading h3, .account-profile-identity h3,
+.cf-head h2, .cf-toolbar h3, .creation-intro h2 { color: var(--text) !important; }
+.badge, .cf-tag {
+  color: var(--accent2) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel)) !important;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border)) !important;
+}
+.primary, .cf-primary, .library-play-button {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+.small, .choice button, .cf-file, .account-settings-row, .account-quick-item {
+  background: var(--surface-soft) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+.choice button.selected, .account-settings-row:focus-visible,
+.account-quick-item:focus-visible { border-color: var(--accent) !important; }
+input, textarea, select {
+  background: var(--surface-raised) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+input::placeholder, textarea::placeholder { color: var(--muted) !important; opacity: .78; }
+input:focus, textarea:focus, select:focus, button:focus-visible {
+  outline-color: var(--focus) !important;
+  border-color: var(--focus) !important;
+}
+hr, .footer { border-color: var(--border) !important; }
+.footer { color: var(--muted) !important; }
+#miniPlayer, .full-player, .song-menu {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+.library-song-card.is-playing {
+  border-color: var(--accent) !important;
+  background: var(--surface-soft) !important;
+}
+.library-song-card.is-playing:before {
+  color: var(--accent2) !important;
+  background: color-mix(in srgb, var(--accent) 15%, transparent) !important;
+}
+.account-settings-row { border-bottom-color: var(--border) !important; }
+.settings-row-icon, .account-quick-item > span {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel2)) !important;
+  color: var(--accent2) !important;
+}
+.account-profile-editor, .account-profile-shell { background: var(--panel) !important; }
+.account-profile-identity h3, .account-info-row strong { color: var(--text) !important; }
+.account-profile-identity p, .account-profile-email, .account-profile-birthday { color: var(--muted) !important; }
+.cf-avatar, .cf-compose-identity .cf-avatar { border-color: var(--accent) !important; }
+@media (max-width: 600px) {
+  main { padding-left: 16px !important; padding-right: 16px !important; }
+  .card, .builder, .account-quick-menu, .account-settings-grid > .card { border-radius: 18px !important; }
+  button, input, select { min-height: 44px; }
+  .navlinks button { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+:root[data-theme="light"] body { background-color: #f5f2ec !important; }
+:root[data-theme="light"] .account-logout-button { color: #b42336 !important; }
+:root[data-theme="light"] .cf-post, :root[data-theme="light"] .cf-post-card,
+:root[data-theme="light"] .community-post, :root[data-theme="light"] .community-post-card {
+  background: #fff !important; color: #262132 !important; border-color: var(--border) !important;
+}
