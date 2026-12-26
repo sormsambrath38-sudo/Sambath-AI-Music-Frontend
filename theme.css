@@ -1172,3 +1172,33 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   #miniPlayer #miniPlayerTitle { font-size: 13px !important; }
   #fullPlayer #fullPlayerLyricsContent .lyric-line { font-size: 15px !important; }
 }
+
+
+/* v18 — Full Player controls: high-contrast Queue and Speed buttons. */
+#fullPlayer .full-player-extra {
+  gap: 12px !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+}
+#fullPlayer .full-player-extra button,
+#fullPlayer #fullPlayerQueue,
+#fullPlayer #fullPlayerSpeed {
+  min-width: 124px !important;
+  min-height: 48px !important;
+  padding: 11px 18px !important;
+  border: 1px solid #c6a36c !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg, #e2c895, #bd985d) !important;
+  color: #21180e !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: .15px !important;
+  text-shadow: none !important;
+  box-shadow: 0 3px 10px rgba(75, 53, 22, .18) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #21180e !important;
+}
+#fullPlayer .full-player-extra button:focus-visible {
+  outline: 3px solid #6d4aa2 !important;
+  outline-offset: 3px !important;
+}
