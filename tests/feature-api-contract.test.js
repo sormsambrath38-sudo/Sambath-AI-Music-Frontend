@@ -221,6 +221,6 @@ assert.ok(!html.includes('data-plan="monthly"'), 'Sample membership plans must n
 requireText('Promise.allSettled([', 'Load lyrics independently from optional timing data');
 requireText('detailsResponse.json().catch(()=>({}))', 'Safely parse song details response');
 requireText('timingResponse.json().catch(()=>({}))', 'Handle missing or non-JSON lyric timing response');
-requireText('currentMiniJob.lyrics=details.song.lyrics||"";', 'Populate Full Player from saved song metadata');
+requireText('if(typeof details.song.lyrics==="string" && details.song.lyrics.trim())', 'Populate Full Player from saved song metadata without overwriting cached Lyrics with an empty value');
 requireText('Auto-scroll is using estimated line timing.', 'Keep original lyrics visible and provide estimated auto-scroll when synchronization is missing');
 console.log('Full Player lyrics loading resilience assertions passed.');

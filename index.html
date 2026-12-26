@@ -10210,16 +10210,26 @@ async function loadFullPlayerLyricsData(){
    fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(taskId)}/lyrics-timing`,{headers})
   ]);
   if(String(currentMiniJob?.task_id)!==taskId || fullPlayerLyricsLoadTask!==taskId)return;
-  if(detailsResult.status!=="fulfilled")throw detailsResult.reason;
+  if(detailsResult.status!=="fulfilled"){
+   // Keep any Lyrics already present on the selected song if the details request fails.
+   const cachedLyrics=typeof currentMiniJob.lyrics==="string"?currentMiniJob.lyrics.trim():"";
+   if(cachedLyrics)renderFullPlayerLyrics(cachedLyrics);
+   updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Song details could not be reached. Any saved Lyrics already on this device were kept.":"មិនអាចភ្ជាប់ទៅព័ត៌មានបទចម្រៀងបានទេ។ Lyrics ដែលមានស្រាប់ត្រូវបានរក្សាទុកដដែល។");
+   return;
+  }
   const detailsResponse=detailsResult.value;
   const details=await detailsResponse.json().catch(()=>({}));
   if(!detailsResponse.ok || !details.ok || !details.song){
-   renderFullPlayerLyrics("");
-   updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load this song's lyrics. Please try again.":"មិនអាចទាញយក Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
+   const cachedLyrics=typeof currentMiniJob.lyrics==="string"?currentMiniJob.lyrics.trim():"";
+   if(cachedLyrics)renderFullPlayerLyrics(cachedLyrics);
+   updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load song details. Existing Lyrics were kept when available.":"មិនអាចទាញយកព័ត៌មានបទនេះបានទេ។ Lyrics ដែលមានស្រាប់ត្រូវបានរក្សាទុក ប្រសិនបើមាន។");
    return;
   }
-  currentMiniJob.lyrics=details.song.lyrics||"";
-  currentMiniJob.song_description=details.song.song_description||"";
+  // An empty metadata response must not erase Lyrics already cached for this song.
+  if(typeof details.song.lyrics==="string" && details.song.lyrics.trim()){
+   currentMiniJob.lyrics=details.song.lyrics||"";
+  }
+  if(typeof details.song.song_description==="string")currentMiniJob.song_description=details.song.song_description;
   currentMiniJob.mood=details.song.mood||currentMiniJob.mood||"";
   currentMiniJob.music_style=details.song.music_style||currentMiniJob.music_style||"";
   currentMiniJob.current_version_number=details.song.current_version_number||currentMiniJob.current_version_number;
