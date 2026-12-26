@@ -10126,8 +10126,16 @@ function renderFullPlayerLyrics(rawLyrics){
  if(syncTools)syncTools.hidden=fullPlayerLyricLines.length===0;
  if(!fullPlayerLyricLines.length){
   const empty=document.createElement("p");empty.className="lyrics-placeholder";
-  empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);
-  fullPlayerLyricTimings=[];updateFullPlayerSyncStatus("បទនេះមិនទាន់មាន Lyrics សម្រាប់ Sync ទេ។");return;
+  empty.textContent=getAppLanguage()!=="km"
+   ?"No saved lyrics are available for this song yet. Add lyrics in Edit Song to enable Auto Scroll."
+   :"បទនេះមិនទាន់មាន Lyrics ដែលបានរក្សាទុកទេ។ សូមបញ្ចូល Lyrics ក្នុង Edit Song ដើម្បីប្រើ Auto Scroll។";
+  container.appendChild(empty);
+  fullPlayerLyricTimings=[];
+  fullPlayerLyricTimingEstimated=false;
+  updateFullPlayerSyncStatus(getAppLanguage()!=="km"
+   ?"Auto Scroll needs saved song lyrics. It cannot transcribe words from the MP3 yet."
+   :"Auto Scroll ត្រូវការអត្ថបទ Lyrics ដែលបានរក្សាទុក។ វាមិនទាន់អាចស្ដាប់ MP3 ដើម្បីបម្លែងជាអក្សរបានទេ។");
+  return;
  }
  fullPlayerLyricLines.forEach((line,index)=>{
   const el=document.createElement("span");
@@ -10218,7 +10226,11 @@ async function loadFullPlayerLyricsData(){
    updateFullPlayerSyncStatus(getAppLanguage()!=="km"?"Could not load this song's lyrics. Please try again.":"មិនអាចទាញយក Lyrics របស់បទនេះបានទេ។ សូមសាកល្បងម្ដងទៀត។");
    return;
   }
-  currentMiniJob.lyrics=details.song.lyrics||"";
+  // Never erase lyrics already held by the current player when the details response is blank.
+  // Server metadata remains the source of truth when it contains non-empty lyrics.
+  const serverLyrics=typeof details.song.lyrics==="string"?details.song.lyrics.trim():"";
+  if(serverLyrics) currentMiniJob.lyrics=details.song.lyrics;
+  else if(typeof currentMiniJob.lyrics!=="string") currentMiniJob.lyrics="";
   currentMiniJob.song_description=details.song.song_description||"";
   currentMiniJob.mood=details.song.mood||currentMiniJob.mood||"";
   currentMiniJob.music_style=details.song.music_style||currentMiniJob.music_style||"";
