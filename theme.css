@@ -1346,3 +1346,159 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   #miniPlayer #miniPlayerPlayPause { width: 40px !important; height: 40px !important; }
   #songsList .library-song-card { min-height: 100px !important; }
 }
+
+
+/* v20 — Library cards aligned with Mini Player; keep Favorite unobstructed. */
+#songsList .library-song-card {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 48px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 112px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 12px !important;
+  margin: 0 0 10px !important;
+  overflow: visible !important;
+  border-radius: 18px !important;
+}
+#songsList .library-song-cover {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  flex: 0 0 48px !important;
+  border-radius: 10px !important;
+  font-size: 23px !important;
+}
+#songsList .library-song-content {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#songsList .library-song-heading {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 34px !important;
+  padding-top: 15px !important;
+}
+#songsList .library-song-heading h3 {
+  min-width: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+#songsList .library-song-heading .library-favorite-button {
+  position: relative !important;
+  z-index: 5 !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 23px !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#songsList .library-song-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 3px !important;
+  font-size: 10px !important;
+}
+#songsList .library-song-date {
+  margin: 3px 0 4px !important;
+  font-size: 9px !important;
+}
+#songsList .library-song-actions {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 36px !important;
+  gap: 8px !important;
+}
+#songsList .library-song-actions .library-play-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+}
+#songsList .library-song-card.is-playing::before {
+  top: 7px !important;
+  right: 49px !important;
+  left: auto !important;
+  z-index: 2 !important;
+  max-width: calc(100% - 105px) !important;
+  margin: 0 !important;
+  padding: 3px 7px !important;
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+#songsList .library-song-card.is-playing .library-song-heading {
+  padding-top: 15px !important;
+}
+#songsList .library-more-button {
+  margin-left: auto !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+:root[data-theme="light"] .nav .lang button {
+  color: #34234e !important;
+  -webkit-text-fill-color: #34234e !important;
+  opacity: 1 !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+:root[data-theme="light"] .nav .lang button.active {
+  color: #3e216d !important;
+  -webkit-text-fill-color: #3e216d !important;
+  background: #eee7f8 !important;
+  border: 1px solid #9277bd !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLanguage {
+  color: #3e216d !important;
+  -webkit-text-fill-color: #3e216d !important;
+  opacity: 1 !important;
+  font-weight: 900 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line {
+  color: #51445f !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line.active {
+  color: #32175f !important;
+  background: #eee7f8 !important;
+  border-color: #8c70b5 !important;
+}
+@media (max-width: 380px) {
+  #songsList .library-song-card {
+    grid-template-columns: 44px minmax(0,1fr) !important;
+    min-height: 108px !important;
+    padding: 10px !important;
+  }
+  #songsList .library-song-cover {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    flex-basis: 44px !important;
+  }
+}
