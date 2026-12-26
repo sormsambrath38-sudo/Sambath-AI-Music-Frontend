@@ -1011,3 +1011,164 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
 :root[data-theme="light"] #fullPlayer .full-player-section-title {
   color: #211b2d !important;
 }
+
+
+/* v17 — unified My Songs cards, Mini Player proportions, and readable Auto Lyrics. */
+#songsList .library-song-card {
+  height: 154px !important;
+  min-height: 154px !important;
+  max-height: 154px !important;
+  overflow: hidden !important;
+}
+#songsList .library-song-card .library-song-heading h3 {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+}
+#songsList .library-song-card .library-song-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 44px !important;
+  gap: 8px !important;
+}
+#songsList .library-song-card .library-play-slot {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+}
+#songsList .library-song-card .library-play-button {
+  margin: 0 !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+}
+
+/* Mini Player follows the same compact card proportions as a My Songs item. */
+#miniPlayer {
+  box-sizing: border-box !important;
+  min-height: 154px !important;
+  padding: 12px 13px 9px !important;
+  border-radius: 20px !important;
+}
+#miniPlayer .mini-player-top {
+  min-height: 82px !important;
+  align-items: center !important;
+  gap: 11px !important;
+}
+#miniPlayer .mini-player-cover {
+  width: 72px !important;
+  height: 72px !important;
+  flex: 0 0 72px !important;
+  border-radius: 14px !important;
+}
+#miniPlayer .mini-player-controls { gap: 6px !important; }
+#miniPlayer .mini-player-btn {
+  width: 42px !important;
+  height: 42px !important;
+}
+#miniPlayer #miniPlayerPlayPause {
+  width: 46px !important;
+  height: 46px !important;
+}
+#miniPlayer #miniPlayerClose {
+  width: 24px !important;
+  height: 36px !important;
+}
+#miniPlayer #miniPlayerTitle {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  font-size: 14px !important;
+}
+#miniPlayer #miniPlayerProgress { margin-top: 7px !important; }
+
+/* Auto Lyrics: each line is a real row so the active lyric can scroll into view. */
+#fullPlayer .full-player-lyrics {
+  scroll-behavior: smooth;
+  scroll-padding-block: 42%;
+  overscroll-behavior: contain;
+}
+#fullPlayer #fullPlayerLyricsContent {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  padding: 14px 10px !important;
+}
+#fullPlayer #fullPlayerLyricsContent .lyric-line {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 10px 13px !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  color: var(--muted) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.8 !important;
+  text-align: center !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  opacity: .78 !important;
+  transition: color .22s ease, background .22s ease, border-color .22s ease, opacity .22s ease, transform .22s ease !important;
+}
+#fullPlayer #fullPlayerLyricsContent .lyric-line.active {
+  color: var(--text) !important;
+  background: var(--surface-soft) !important;
+  border-color: var(--accent) !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  transform: scale(1.015);
+  box-shadow: 0 5px 16px rgba(118,80,187,.12);
+}
+#fullPlayer #fullPlayerLyricsContent .lyric-line.sync-target {
+  color: var(--text) !important;
+  background: rgba(214,184,121,.18) !important;
+  border-color: #c6a36c !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line {
+  color: #71677f !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line.active {
+  color: #3f2866 !important;
+  background: #eee6f8 !important;
+  border-color: #9c83c5 !important;
+}
+:root[data-theme="light"] #songsList .library-song-card .library-status-pill.completed {
+  color: #17633b !important;
+  background: #e3f5e9 !important;
+  border-color: #9ccdad !important;
+}
+@media (max-width: 420px) {
+  #songsList .library-song-card {
+    height: 146px !important;
+    min-height: 146px !important;
+    max-height: 146px !important;
+  }
+  #songsList .library-song-card .library-song-cover {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  #miniPlayer {
+    min-height: 146px !important;
+    padding: 10px 11px 8px !important;
+  }
+  #miniPlayer .mini-player-top { min-height: 76px !important; gap: 8px !important; }
+  #miniPlayer .mini-player-cover {
+    width: 64px !important;
+    height: 64px !important;
+    flex-basis: 64px !important;
+  }
+  #miniPlayer .mini-player-btn { width: 38px !important; height: 38px !important; }
+  #miniPlayer #miniPlayerPlayPause { width: 42px !important; height: 42px !important; }
+  #miniPlayer #miniPlayerTitle { font-size: 13px !important; }
+  #fullPlayer #fullPlayerLyricsContent .lyric-line { font-size: 15px !important; }
+}
