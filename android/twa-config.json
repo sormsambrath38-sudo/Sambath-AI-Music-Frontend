@@ -11,8 +11,8 @@
   "display": "standalone",
   "orientation": "portrait",
   "iconSource": "../icons/app-icon.svg",
-  "versionName": "1.0.0",
-  "versionCode": 1,
+  "versionName": "1.2.0",
+  "versionCode": 3,
   "signing": "not-configured",
   "assetLinks": "must-be-generated-from-the-final-release-signing-certificate"
 }
