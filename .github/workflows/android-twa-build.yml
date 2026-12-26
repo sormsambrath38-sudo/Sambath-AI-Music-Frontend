@@ -108,10 +108,17 @@ jobs:
               sys.exit("::error::ANDROID_KEYSTORE_BASE64 is empty.")
           if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", compact):
               sys.exit("::error::ANDROID_KEYSTORE_BASE64 contains invalid Base64 characters.")
+          remainder = len(compact) % 4
+          if remainder == 1:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 length cannot be repaired; recopy the complete value.")
+          missing_padding = (-len(compact)) % 4
+          if missing_padding:
+              compact += "=" * missing_padding
+              print(f"Normalized Base64 padding (added {missing_padding} padding character(s); value not shown).")
           try:
               decoded = base64.b64decode(compact, validate=True)
           except Exception:
-              sys.exit("::error::ANDROID_KEYSTORE_BASE64 is malformed or has invalid padding.")
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 still cannot be decoded after padding normalization.")
           if not decoded:
               sys.exit("::error::Decoded upload keystore is empty.")
           Path(os.environ["RUNNER_TEMP"], "sambath-upload.jks").write_bytes(decoded)
