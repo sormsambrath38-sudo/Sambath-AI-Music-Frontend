@@ -1,4 +1,4 @@
-/* SAMBATH AI MUSIC — Appearance preferences */
+/* SAMBATH AI MUSIC — Day / Night appearance preferences */
 (() => {
   "use strict";
   const MODE_KEY = "sambath-theme-mode";
@@ -18,33 +18,69 @@
     const isDay = start < night ? current >= start && current < night : current >= start || current < night;
     return start === night ? "dark" : (isDay ? "light" : "dark");
   }
+  function currentMode() { return read(MODE_KEY, "schedule"); }
   function applyTheme() {
-    const mode = read(MODE_KEY, "system");
+    const mode = currentMode();
     const theme = mode === "light" || mode === "dark" ? mode :
-      mode === "schedule" ? scheduledTheme() :
-      (media && media.matches ? "dark" : "light");
+      mode === "system" ? (media && media.matches ? "dark" : "light") : scheduledTheme();
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#f5f2ec" : "#171522");
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f7f7f9" : "#07060b");
+    updateQuickButton(theme, mode);
+  }
+  function updateQuickButton(theme, mode) {
+    const button = document.getElementById("sambathThemeQuick");
+    if (!button) return;
+    const label = mode === "light" ? "Day Mode" : mode === "dark" ? "Night Mode" : mode === "system" ? "Auto · Phone" : "Auto · Schedule";
+    button.textContent = theme === "light" ? "☀️" : "🌙";
+    button.setAttribute("aria-label", "Theme: " + label + ". Tap to change.");
+    button.title = label + " — tap to change";
+    button.dataset.mode = mode;
+  }
+  function cycleMode() {
+    const modes = ["schedule", "light", "dark"];
+    const current = currentMode();
+    const next = modes[(modes.indexOf(current) + 1) % modes.length];
+    write(MODE_KEY, next);
+    applyTheme();
+    const status = document.getElementById("sambathThemeStatus");
+    if (status) status.textContent = next === "schedule" ? "Auto: Day 06:00–18:00, Night 18:00–06:00." : next === "light" ? "Day Mode is active." : "Night Mode is active.";
+    const select = document.getElementById("sambathThemeMode");
+    if (select) select.value = next;
+    const schedule = document.getElementById("sambathThemeSchedule");
+    if (schedule) schedule.hidden = next !== "schedule";
+  }
+  function ensureQuickButton() {
+    const lang = document.querySelector(".nav .lang");
+    if (!lang || document.getElementById("sambathThemeQuick")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "sambathThemeQuick";
+    button.className = "sambath-theme-quick";
+    button.addEventListener("click", cycleMode);
+    button.setAttribute("aria-label", "Change app theme");
+    lang.appendChild(button);
+    updateQuickButton(root.dataset.theme || "dark", currentMode());
   }
   function ensureControls() {
+    ensureQuickButton();
     const card = document.getElementById("accountSecurityCard");
     if (!card || document.getElementById("sambathAppearanceControls")) return;
     const section = document.createElement("section");
     section.id = "sambathAppearanceControls";
     section.className = "sambath-appearance-controls";
     section.innerHTML = '<h4>🎨 Appearance · រូបរាងកម្មវិធី</h4>' +
-      '<p class="note">ជ្រើសរើសពណ៌កម្មវិធីតាមពេលវេលា ឬតាមការកំណត់ទូរស័ព្ទ។</p>' +
+      '<p class="note">ជ្រើសរើស Auto, Day ឬ Night Mode។ Auto ប្ដូរតាមម៉ោងក្នុងទូរស័ព្ទ។</p>' +
       '<label for="sambathThemeMode">Theme mode</label>' +
       '<select id="sambathThemeMode" aria-label="Choose app theme">' +
-      '<option value="system">Automatic · Follow phone</option>' +
-      '<option value="light">Light Mode · ពេលថ្ងៃ</option>' +
-      '<option value="dark">Dark Mode · ពេលយប់</option>' +
-      '<option value="schedule">Scheduled · តាមម៉ោង</option></select>' +
+      '<option value="schedule">Auto · តាមម៉ោង (06:00–18:00)</option>' +
+      '<option value="light">Day Mode · ពេលថ្ងៃ</option>' +
+      '<option value="dark">Night Mode · ពេលយប់</option>' +
+      '<option value="system">Follow phone setting · តាមទូរស័ព្ទ</option></select>' +
       '<div id="sambathThemeSchedule" class="sambath-theme-schedule" hidden>' +
-      '<label for="sambathDayStart">Light Mode starts</label><input id="sambathDayStart" type="time" value="06:00">' +
-      '<label for="sambathNightStart">Dark Mode starts</label><input id="sambathNightStart" type="time" value="18:00">' +
+      '<label for="sambathDayStart">Day Mode starts</label><input id="sambathDayStart" type="time" value="06:00">' +
+      '<label for="sambathNightStart">Night Mode starts</label><input id="sambathNightStart" type="time" value="18:00">' +
       '</div><p id="sambathThemeStatus" class="note" role="status" aria-live="polite"></p>';
     const heading = card.querySelector("h3");
     if (heading && heading.nextSibling) card.insertBefore(section, heading.nextSibling);
@@ -54,7 +90,7 @@
     const day = section.querySelector("#sambathDayStart");
     const night = section.querySelector("#sambathNightStart");
     const status = section.querySelector("#sambathThemeStatus");
-    mode.value = read(MODE_KEY, "system");
+    mode.value = currentMode();
     day.value = validTime(read(START_KEY, "06:00"), "06:00");
     night.value = validTime(read(END_KEY, "18:00"), "18:00");
     const update = () => {
@@ -64,8 +100,8 @@
       schedule.hidden = mode.value !== "schedule";
       applyTheme();
       status.textContent = mode.value === "system" ? "Theme follows your phone settings." :
-        mode.value === "schedule" ? "Light and Dark modes switch using your selected local times." :
-        mode.value === "light" ? "Light Mode is active." : "Dark Mode is active.";
+        mode.value === "schedule" ? "Auto: Day and Night switch using your selected local times." :
+        mode.value === "light" ? "Day Mode is active." : "Night Mode is active.";
     };
     mode.addEventListener("change", update);
     day.addEventListener("change", update);
@@ -73,9 +109,9 @@
     update();
   }
   applyTheme();
-  window.setInterval(() => { if (read(MODE_KEY, "system") === "schedule") applyTheme(); }, 60000);
+  window.setInterval(() => { if (currentMode() === "schedule") applyTheme(); }, 60000);
   if (media) {
-    const onChange = () => { if (read(MODE_KEY, "system") === "system") applyTheme(); };
+    const onChange = () => { if (currentMode() === "system") applyTheme(); };
     if (media.addEventListener) media.addEventListener("change", onChange);
     else if (media.addListener) media.addListener(onChange);
   }
