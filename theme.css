@@ -1346,3 +1346,127 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   #miniPlayer #miniPlayerPlayPause { width: 40px !important; height: 40px !important; }
   #songsList .library-song-card { min-height: 100px !important; }
 }
+
+
+/* v20 — enforce Mini Player artwork parity in My Songs and prevent the
+   NOW PLAYING badge from covering the Favorite control. */
+#songsList .library-song-card .library-song-cover,
+#songsList .library-song-card .library-song-cover img {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: 0 0 48px !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+}
+#songsList .library-song-card {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 10px 12px !important;
+  overflow: visible !important;
+}
+#songsList .library-song-card .library-song-content {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#songsList .library-song-card .library-song-heading h3 {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+}
+#songsList .library-song-card .library-song-meta {
+  margin-top: 3px !important;
+  gap: 5px !important;
+  font-size: 10px !important;
+}
+#songsList .library-song-card .library-song-date {
+  margin: 3px 0 !important;
+  font-size: 9px !important;
+}
+#songsList .library-song-card .library-song-actions .library-play-button {
+  min-width: 0 !important;
+  min-height: 32px !important;
+  height: auto !important;
+  margin: 2px 0 0 !important;
+  padding: 6px 10px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+}
+#songsList .library-song-card.is-playing:before {
+  top: 5px !important;
+  right: 44px !important;
+  z-index: 2 !important;
+  padding: 3px 6px !important;
+  color: #4b3109 !important;
+  background: #fff0c9 !important;
+  border: 1px solid #b58b42 !important;
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#songsList .library-song-card.is-playing .library-favorite-button {
+  position: relative !important;
+  z-index: 3 !important;
+  transform: translateY(10px) !important;
+}
+#songsList .library-song-card.is-playing .library-song-heading h3 {
+  padding-right: 0 !important;
+}
+#fullPlayer #fullPlayerLanguage.sync-needed {
+  color: #8a4c08 !important;
+  background: #fff0cf !important;
+  border: 1px solid #d8b56c !important;
+  border-radius: 8px !important;
+  padding: 3px 7px !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #8a4c08 !important;
+}
+#fullPlayer #fullPlayerLanguage.sync-ready {
+  color: #17633b !important;
+  background: #e3f5e9 !important;
+  border: 1px solid #9ccdad !important;
+  border-radius: 8px !important;
+  padding: 3px 7px !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #17633b !important;
+}
+:root[data-theme="light"] .nav .logo,
+:root[data-theme="light"] .nav .logo span,
+:root[data-theme="light"] .nav .lang button {
+  opacity: 1 !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+@media (max-width: 420px) {
+  #songsList .library-song-card {
+    grid-template-columns: 48px minmax(0, 1fr) !important;
+    min-height: 0 !important;
+    padding: 9px 10px !important;
+  }
+  #songsList .library-song-card .library-song-cover,
+  #songsList .library-song-card .library-song-cover img {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    flex-basis: 48px !important;
+  }
+}
