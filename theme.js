@@ -16,7 +16,7 @@
     const now = new Date();
     const current = now.getHours() * 60 + now.getMinutes();
     const isDay = start < night ? current >= start && current < night : current >= start || current < night;
-    return isDay ? "light" : "dark";
+    return start === night ? "dark" : (isDay ? "light" : "dark");
   }
   function applyTheme() {
     const mode = read(MODE_KEY, "system");
