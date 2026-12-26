@@ -64,7 +64,8 @@ async function main() {
           status: 200, contentType: 'application/json',
           body: JSON.stringify({ ok: true, posts: [
             { id: 'owner-post-001', user_id: 'test-user', author_display_name: 'Test Owner', body: 'My community song', visibility: 'public', song_task_id: 'song-001', media_url: 'https://example.test/photo.jpg', media_mime_type: 'image/jpeg', created_at: '2026-12-22T10:00:00.000Z' },
-            { id: 'other-post-002', user_id: 'other-user', author_display_name: 'Other Creator', body: 'A community photo', visibility: 'public', media_url: 'https://example.test/other.jpg', media_mime_type: 'image/jpeg', created_at: '2026-12-22T11:00:00.000Z' }
+            { id: 'other-post-002', user_id: 'other-user', author_display_name: 'Other Creator', body: 'A community photo', visibility: 'public', media_url: 'https://example.test/other.jpg', media_mime_type: 'image/jpeg', created_at: '2026-12-22T11:00:00.000Z' },
+            { id: 'private-post-003', user_id: 'test-user', author_display_name: 'Test Owner', body: 'My private note', visibility: 'private', created_at: '2026-12-22T12:00:00.000Z' }
           ] })
         });
       }
@@ -119,6 +120,7 @@ async function main() {
     });
     await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]');
     await page.waitForSelector('.cf-post[data-post-id="other-post-002"]');
+    await page.waitForSelector('.cf-post[data-post-id="private-post-003"]');
 
     const ownerPost = page.locator('.cf-post[data-post-id="owner-post-001"]');
     await ownerPost.locator('button[aria-label="Post options"]').click();
@@ -141,6 +143,66 @@ async function main() {
       'Music posts must be identified in the action sheet.');
     assert.equal(await postStudio.getByRole('button', { name: /Photo \/ video post|Post មានរូបភាព\/វីដេអូ/ }).count(), 1,
       'Media posts must be identified in the action sheet.');
+    await postStudio.getByRole('button', { name: /Close|បិទ/ }).click();
+
+    // Verify the owner Edit flow sends the edited caption through the existing PATCH API.
+    await ownerPost.locator('button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Edit post|កែសម្រួល Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.match(await page.locator('#communityDialogTitle').textContent(), /Edit post|កែសម្រួល Post/);
+    const editedCaption = 'Updated caption by owner';
+    await page.locator('#communityDialogInput').fill(editedCaption);
+    const editRequestPromise = page.waitForRequest(request =>
+      request.url().endsWith('/api/v1/community/posts/owner-post-001') &&
+      request.method() === 'PATCH');
+    await postStudio.getByRole('button', { name: /Save changes|រក្សាទុក/ }).click();
+    const editRequest = await editRequestPromise;
+    assert.deepEqual(editRequest.postDataJSON(), { body: editedCaption },
+      'Saving an owner edit must PATCH only the updated caption.');
+    await page.waitForFunction(() => document.getElementById('cfStatus')?.textContent.includes('Post updated') ||
+      document.getElementById('cfStatus')?.textContent.includes('បានកែសម្រួល Post'));
+
+    // Verify Delete has a safe cancellation path and only confirms after explicit intent.
+    await page.locator('.cf-post[data-post-id="owner-post-001"] button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Delete post|លុប Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.match(await page.locator('#communityDialogTitle').textContent(), /Delete this post|លុប Post នេះ/);
+    let deleteRequestCount = 0;
+    const countDeleteRequests = request => {
+      if (request.url().endsWith('/api/v1/community/posts/owner-post-001') && request.method() === 'DELETE') {
+        deleteRequestCount += 1;
+      }
+    };
+    page.on('request', countDeleteRequests);
+    await postStudio.getByRole('button', { name: /Keep post|រក្សាទុក Post/ }).click();
+    await postStudio.waitFor({ state: 'hidden' });
+    assert.equal(deleteRequestCount, 0, 'Canceling the delete confirmation must not call the DELETE API.');
+
+    await page.locator('.cf-post[data-post-id="owner-post-001"] button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    await postStudio.getByRole('button', { name: /Delete post|លុប Post/ }).click();
+    await postStudio.waitFor({ state: 'visible' });
+    const deleteRequestPromise = page.waitForRequest(request =>
+      request.url().endsWith('/api/v1/community/posts/owner-post-001') &&
+      request.method() === 'DELETE');
+    await postStudio.getByRole('button', { name: /Delete permanently|លុបជាស្ថាពរ/ }).click();
+    await deleteRequestPromise;
+    await page.waitForFunction(() => document.getElementById('cfStatus')?.textContent.includes('Post deleted') ||
+      document.getElementById('cfStatus')?.textContent.includes('បានលុប Post'));
+    page.off('request', countDeleteRequests);
+
+    // Private owner posts must never expose public share or copy-link actions.
+    const privatePost = page.locator('.cf-post[data-post-id="private-post-003"]');
+    await privatePost.locator('button[aria-label="Post options"]').click();
+    await postStudio.waitFor({ state: 'visible' });
+    assert.equal(await postStudio.getByRole('button', { name: /Share post|ចែករំលែក Post/ }).count(), 0,
+      'Private posts must not offer public sharing.');
+    assert.equal(await postStudio.getByRole('button', { name: /Copy post link|ចម្លងតំណ Post/ }).count(), 0,
+      'Private posts must not expose a public copy-link action.');
+    assert.equal(await postStudio.getByRole('button', { name: /Edit post|កែសម្រួល Post/ }).count(), 1,
+      'Owners must retain edit access to their private posts.');
     await postStudio.getByRole('button', { name: /Close|បិទ/ }).click();
 
     const otherPost = page.locator('.cf-post[data-post-id="other-post-002"]');
