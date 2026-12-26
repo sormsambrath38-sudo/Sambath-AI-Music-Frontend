@@ -108,13 +108,13 @@ jobs:
               sys.exit("::error::ANDROID_KEYSTORE_BASE64 is empty.")
           if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", compact):
               sys.exit("::error::ANDROID_KEYSTORE_BASE64 contains invalid Base64 characters.")
-          remainder = len(compact) % 4
+          payload = compact.rstrip("=")
+          remainder = len(payload) % 4
           if remainder == 1:
-              sys.exit("::error::ANDROID_KEYSTORE_BASE64 length cannot be repaired; recopy the complete value.")
-          missing_padding = (-len(compact)) % 4
-          if missing_padding:
-              compact += "=" * missing_padding
-              print(f"Normalized Base64 padding (added {missing_padding} padding character(s); value not shown).")
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 length is invalid; the encoded value appears incomplete.")
+          padding = (-len(payload)) % 4
+          compact = payload + ("=" * padding)
+          print(f"Base64 length check passed; canonical padding applied ({padding} character(s); value not shown).")
           try:
               decoded = base64.b64decode(compact, validate=True)
           except Exception:
