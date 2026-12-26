@@ -10126,7 +10126,7 @@ function renderFullPlayerLyrics(rawLyrics){
  if(syncTools)syncTools.hidden=fullPlayerLyricLines.length===0;
  if(!fullPlayerLyricLines.length){
   const empty=document.createElement("p");empty.className="lyrics-placeholder";
-  empty.textContent="Lyrics មិនទាន់មានក្នុងបទនេះទេ។";container.appendChild(empty);
+  empty.textContent=getAppLanguage()!=="km"?"No saved lyrics for this song yet. Add the song lyrics in Song Menu → Edit Lyrics, then use Sync Lyrics to make each line follow the vocal.":"បទនេះមិនទាន់មានអត្ថបទ Lyrics រក្សាទុកទេ។ សូមចូល Song Menu → Edit Lyrics ដាក់អត្ថបទចម្រៀង រួចប្រើ Sync Lyrics ដើម្បីឱ្យបន្ទាត់នីមួយៗរត់តាមសំឡេងច្រៀង។";container.appendChild(empty);
   fullPlayerLyricTimings=[];updateFullPlayerSyncStatus("បទនេះមិនទាន់មាន Lyrics សម្រាប់ Sync ទេ។");return;
  }
  fullPlayerLyricLines.forEach((line,index)=>{
@@ -10567,5 +10567,81 @@ apply();
 </div>
 <link rel="stylesheet" href="./theme.css">
 <script src="./theme.js" defer></script>
+
+<style id="sambath-library-mini-player-parity-v3">
+/* Final mobile parity: My Songs artwork uses the exact Mini Player artwork footprint. */
+#songsList .library-song-card{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:48px minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-height:78px!important;
+  padding:10px 12px!important;
+  margin:0 0 10px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#songsList .library-song-cover{
+  width:48px!important;height:48px!important;min-width:48px!important;
+  flex:0 0 48px!important;aspect-ratio:1/1!important;
+  border-radius:10px!important;font-size:23px!important;
+}
+#songsList .library-song-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+#songsList .library-song-content{min-width:0!important;width:100%!important}
+#songsList .library-song-heading{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important}
+#songsList .library-song-heading h3{
+  flex:1 1 auto!important;min-width:0!important;margin:0!important;
+  padding-right:0!important;font-size:13px!important;line-height:1.35!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#songsList .library-favorite-button,#songsList .library-more-button{
+  flex:0 0 30px!important;width:30px!important;min-width:30px!important;
+  height:30px!important;padding:2px!important;font-size:19px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;z-index:2!important;
+}
+#songsList .library-song-meta{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;margin:3px 0 0!important;font-size:10px!important;line-height:1.3!important}
+#songsList .library-song-date{margin:3px 0!important;font-size:9px!important;line-height:1.3!important}
+#songsList .library-song-actions{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;margin-top:3px!important}
+#songsList .library-song-actions .library-play-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:30px!important;margin:0!important;padding:6px 10px!important;
+  border-radius:10px!important;font-size:10px!important;line-height:1.2!important;
+  white-space:nowrap!important;
+}
+#songsList .library-song-card.is-playing:before{
+  position:absolute!important;top:7px!important;right:43px!important;left:auto!important;
+  display:block!important;width:max-content!important;max-width:calc(100% - 145px)!important;
+  margin:0!important;padding:3px 6px!important;border-radius:12px!important;
+  font-size:8px!important;line-height:1.2!important;letter-spacing:.5px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  z-index:1!important;
+}
+#songsList .library-song-card.is-playing .library-song-heading h3{padding-right:0!important}
+#songsList .library-song-cover,#songsList .library-song-heading h3{touch-action:manipulation!important}
+@media(max-width:380px){
+  #songsList .library-song-card{grid-template-columns:48px minmax(0,1fr)!important;padding:9px 10px!important;gap:9px!important}
+  #songsList .library-song-heading h3{font-size:12px!important}
+}
+/* Lyrics stay visible; the active line is unmistakable and scrolls into the center. */
+.full-player-lyrics{overflow-y:auto!important;overscroll-behavior:contain!important;scroll-behavior:smooth}
+#fullPlayerLyricsContent{min-height:100%!important;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#fullPlayerLyricsContent .lyric-line{
+  display:block!important;width:100%!important;padding:7px 8px!important;
+  color:var(--text,#eee7db)!important;font-size:16px!important;line-height:1.9!important;
+  opacity:.72;scroll-margin:42% 0;text-align:center!important;
+}
+#fullPlayerLyricsContent .lyric-line.active{
+  color:#8a5b16!important;background:rgba(214,184,121,.22)!important;
+  border-radius:10px!important;font-size:18px!important;font-weight:900!important;
+  opacity:1!important;text-shadow:none!important;transform:none!important;
+}
+#fullPlayerLanguage.sync-needed{color:#9b5b18!important;font-weight:800!important}
+#fullPlayerLanguage.sync-ready{color:#287447!important;font-weight:800!important}
+@media(prefers-color-scheme:dark){
+ #fullPlayerLyricsContent .lyric-line.active{color:#f8dfa9!important;background:rgba(214,184,121,.2)!important}
+}
+</style>
 </body>  
 </html>
