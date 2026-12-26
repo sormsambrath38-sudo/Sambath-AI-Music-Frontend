@@ -73,6 +73,7 @@
     update();
   }
   applyTheme();
+  window.setInterval(() => { if (read(MODE_KEY, "system") === "schedule") applyTheme(); }, 60000);
   if (media) {
     const onChange = () => { if (read(MODE_KEY, "system") === "system") applyTheme(); };
     if (media.addEventListener) media.addEventListener("change", onChange);
