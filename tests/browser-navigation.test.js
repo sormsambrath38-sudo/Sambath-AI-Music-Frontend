@@ -210,6 +210,15 @@ async function main() {
     await page.locator('#appBottomNavigation button[data-view="songs"]').click();
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
+    const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
+    const compactCardMetrics = await compactSongCard.evaluate(el => ({
+      height: el.getBoundingClientRect().height,
+      cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
+      dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display
+    }));
+    assert.equal(compactCardMetrics.height, 78, 'My Songs cards must use the fixed compact Mini Player row height.');
+    assert.equal(compactCardMetrics.cover, 48, 'My Songs artwork must match the 48px Mini Player artwork.');
+    assert.equal(compactCardMetrics.dateDisplay, 'none', 'Compact My Songs rows must not expand due to date metadata.');
     await page.locator('#songsList [data-play-job="test-song-001"]').click();
     await page.waitForFunction(() => {
       const player = document.getElementById('miniPlayer');
