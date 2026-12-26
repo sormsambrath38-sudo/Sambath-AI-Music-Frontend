@@ -1820,6 +1820,60 @@ html,body{overscroll-behavior-y:contain}
   min-height:clamp(150px,20dvh,210px)!important;
 }
 </style>
+<style id="sambath-full-player-compact-viewport-v2">
+/* Fit the Full Player to Android screens; only the lyrics panel may scroll. */
+#fullPlayer{
+  height:100dvh!important;max-height:100dvh!important;
+  overflow:hidden!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px calc(8px + env(safe-area-inset-bottom,0px))!important;
+  gap:0!important;
+}
+#fullPlayer .full-player-header{
+  flex:0 0 auto!important;margin:0 0 clamp(4px,1dvh,10px)!important;
+  min-height:34px!important;
+}
+#fullPlayer .full-player-song{
+  flex:0 0 auto!important;gap:clamp(3px,.7dvh,7px)!important;
+  margin:0 0 clamp(5px,1dvh,10px)!important;
+}
+#fullPlayer .full-player-cover{
+  width:min(58vw,220px)!important;
+  height:auto!important;max-height:clamp(112px,25dvh,220px)!important;
+  aspect-ratio:16/10!important;
+}
+#fullPlayer .full-player-song-info{min-height:0!important}
+#fullPlayer #fullPlayerTitle{font-size:clamp(14px,3.8vw,18px)!important;line-height:1.3!important;margin:0 0 2px!important}
+#fullPlayer #fullPlayerArtist{font-size:11px!important}
+#fullPlayer #fullPlayerFavorite{font-size:24px!important;padding:3px 8px!important;min-height:30px!important}
+#fullPlayer .full-player-lyrics{
+  flex:1 1 0!important;min-height:0!important;max-height:none!important;
+  margin:0 0 8px!important;padding:clamp(8px,1.3dvh,13px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+}
+#fullPlayer .full-player-section-title{margin-bottom:6px!important;font-size:10px!important}
+#fullPlayer .full-player-sync-tools p{margin:4px 0!important;font-size:11px!important;line-height:1.35!important}
+#fullPlayer .full-player-sync-actions{gap:5px!important;flex-wrap:wrap!important}
+#fullPlayer .full-player-sync-actions button{min-height:30px!important;padding:5px 8px!important;font-size:11px!important}
+#fullPlayer .full-player-bottom{flex:0 0 auto!important}
+#fullPlayer .full-player-time{margin-top:2px!important;font-size:10px!important}
+#fullPlayer .full-player-controls{margin:clamp(4px,1dvh,9px) 0!important;gap:clamp(1px,1vw,7px)!important}
+#fullPlayer .full-player-controls button{min-height:38px!important;font-size:clamp(17px,4.5vw,21px)!important}
+#fullPlayer #fullPlayerPlayPause{width:clamp(48px,14vw,58px)!important;height:clamp(48px,14vw,58px)!important;flex:0 0 clamp(48px,14vw,58px)!important}
+#fullPlayer .full-player-extra{gap:8px!important}
+#fullPlayer .full-player-extra button{min-height:34px!important;padding:6px 12px!important;font-size:12px!important}
+@media(max-height:700px){
+  #fullPlayer .full-player-cover{max-height:18dvh!important;width:min(48vw,150px)!important}
+  #fullPlayer .full-player-song{margin-bottom:4px!important}
+  #fullPlayer .full-player-lyrics{padding:7px!important;margin-bottom:5px!important}
+  #fullPlayer .full-player-sync-tools{display:none}
+  #fullPlayer .full-player-controls{margin:3px 0!important}
+  #fullPlayer .full-player-extra{display:none}
+}
+@media(min-height:900px){
+  #fullPlayer .full-player-cover{max-height:27dvh!important}
+  #fullPlayer .full-player-lyrics{min-height:130px!important}
+}
+</style>
 <style id="sambath-community-dialog-v1">
 #communityDialog[hidden]{display:none!important}
 #communityDialog{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
@@ -5131,12 +5185,24 @@ async function toggleCurrentSongFavorite(button) {
   }  
 }  
   
-if (miniPlayerFavoriteButton) {  
-  miniPlayerFavoriteButton.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    toggleCurrentSongFavorite(miniPlayerFavoriteButton);
-  });  
+if (miniPlayer) {
+  const miniFavoriteControl = miniPlayer.querySelector("#miniPlayerFavorite");
+  if (miniFavoriteControl) {
+    // Capture the Android tap before any player-surface handler can consume it.
+    miniFavoriteControl.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      if (!currentMiniJob?.task_id) {
+        const status = document.getElementById("status");
+        if (status) status.textContent = getAppLanguage() === "en"
+          ? "Play a song before adding it to Favorites."
+          : "សូមចាក់បទចម្រៀងជាមុនសិន មុនពេលបន្ថែមទៅ Favorites។";
+        return;
+      }
+      toggleCurrentSongFavorite(miniFavoriteControl);
+    }, true);
+  }
 }  
   
 // ==========================================  
@@ -9987,6 +10053,67 @@ apply = function(lang) {
   else if(state==="synced"||state==="បាន sync")syncState.textContent=words.synced;
  }
  document.querySelectorAll("#songDownloadStudio .download-format-option small").forEach((el,index)=>{if(words.downloadDescriptions[index])el.textContent=words.downloadDescriptions[index];});
+};
+/* Complete bilingual labels for the Owner/Admin dashboard. */
+const applyBaseAdminLanguage = apply;
+apply = function(lang){
+  applyBaseAdminLanguage(lang);
+  const km = lang !== "en";
+  const cards = document.querySelectorAll("#adminDashboard > .card");
+  const set = (selector, value) => { const el=document.querySelector(selector); if(el) el.textContent=value; };
+  const setPlaceholder = (selector,value) => { const el=document.querySelector(selector); if(el) el.placeholder=value; };
+  set("#adminDashboard > .result-title", km ? "🛡️ SAMBATH AI MUSIC — ផ្ទាំងគ្រប់គ្រង Admin" : "🛡️ SAMBATH AI MUSIC — Admin Dashboard");
+  set("#adminCreditCostPanel h3", km ? "🪙 ការកំណត់តម្លៃ Credit" : "🪙 Credit Cost Settings");
+  set("#adminCreditCostPanel > p.note", km ? "សម្រាប់ Owner ប៉ុណ្ណោះ · កំណត់ Credit តាមសេវា។ តម្លៃមិនត្រូវបានកំណត់ដោយស្វ័យប្រវត្តិទេ។" : "Owner only · Configure credits per service. No default prices are enabled automatically.");
+  const costRows=[...document.querySelectorAll("#adminCreditCostFields > div")];
+  const costNames=km?["ការបង្កើតចម្រៀង","ទាញយក MP3 · កំពុងរៀបចំ","Song Doctor · កំពុងរៀបចំ"]:["Song Generation","MP3 Download · Coming soon","Song Doctor · Coming soon"];
+  costRows.forEach((row,i)=>{const strong=row.querySelector("strong");if(strong)strong.textContent=costNames[i]||strong.textContent;const label=row.querySelector("label");if(label){const input=label.querySelector("input");label.textContent=km?" បើកដំណើរការ":" Enable";if(input)label.prepend(input);}const button=row.querySelector("button");if(button&&!button.disabled)button.textContent=km?"រក្សាទុក":"Save";else if(button)button.textContent=km?"មិនទាន់ប្រើ":"Not active";});
+  setPlaceholder("#adminCostGeneration",km?"ចំនួន Credit":"Credits");
+  set("#adminCreditCostPanel > .note:nth-of-type(2)",km?"បច្ចុប្បន្នមានតែការបង្កើតចម្រៀងប៉ុណ្ណោះដែលមានប្រព័ន្ធកាត់ និងសង Credit ពេញលេញ។ Download និង Song Doctor មិនទាន់អាចកំណត់ការកាត់ Credit បានទេ។":"Only Song Generation currently has a complete wallet charge/refund flow. Download and Song Doctor cannot be configured for Credit charges yet.");
+  set("#loadAdminCreditCosts",km?"↻ ផ្ទុកតម្លៃ Credit ឡើងវិញ":"↻ Refresh Credit Costs");
+  set("#adminCreditCostStatus",km?"សូម Login ជា Owner/Admin ដើម្បីផ្ទុកការកំណត់តម្លៃ។":"Login as Owner/Admin to load cost settings.");
+  set("#adminDashboard > .note",km?"ផ្ទាំងគ្រប់គ្រងសម្រាប់ម្ចាស់កម្មវិធី":"Owner control panel");
+  set("#loadAdminOverview",km?"🔄 ផ្ទុក Dashboard":"🔄 Load Dashboard");
+  set("#adminOverviewStatus",km?"ចុច ផ្ទុក Dashboard ដើម្បីទាញយកទិន្នន័យ។":"Select Load Dashboard to retrieve data.");
+  if(cards[0]){
+    const c=cards[0];const h=c.querySelector("h3"),p=c.querySelector(":scope > p.note");
+    if(h)h.textContent=km?"💰 តាមដានហិរញ្ញវត្ថុ និងប្រាក់ចំណេញ":"💰 Finance & Profit Monitor";
+    if(p)p.textContent=km?"កត់ត្រាចំណូល និងចំណាយជា USD ដោយ Admin។ តួលេខផ្អែកលើទិន្នន័យដែលបានបញ្ចូល មិនមែនការទាញប្រាក់ពី Payment Provider ដោយស្វ័យប្រវត្តិទេ។":"Record revenue and expenses in USD. Values are based on entered records, not automatic Payment Provider withdrawals.";
+    const labels=c.querySelectorAll(".row label");if(labels[0])labels[0].textContent=km?"រយៈពេល":"Period";
+    const period=c.querySelector("#adminFinancePeriod");if(period){const opts=km?["ថ្ងៃនេះ","ខែនេះ","7 ថ្ងៃ","30 ថ្ងៃ","90 ថ្ងៃ","ទាំងអស់"]:["Today","This month","7 days","30 days","90 days","All"];period.querySelectorAll("option").forEach((o,i)=>{if(opts[i])o.textContent=opts[i];});}
+    set("#loadAdminFinance",km?"🔄 ផ្ទុកហិរញ្ញវត្ថុ":"🔄 Load Finance");
+    set("#adminFinanceStatus",km?"មិនទាន់បានទាញយកទិន្នន័យហិរញ្ញវត្ថុទេ។":"Finance records have not been loaded.");
+    set("#runAdminFinanceAI",km?"🧠 AI វិភាគចំណេញ/ខាត":"🧠 AI Profit & Loss Analysis");
+    set("#adminFinanceAIStatus",km?"AI នឹងវិភាគតែទិន្នន័យហិរញ្ញវត្ថុដែលបានកត់ត្រាប៉ុណ្ណោះ។":"AI analyzes only recorded finance entries.");
+    const usage=c.querySelector("#adminGenerationUsagePanel");
+    if(usage){set("#adminGenerationUsagePanel h3",km?"🎛️ ការប្រើប្រាស់ និងចំណាយ AI Generation":"🎛️ AI Generation Usage & Cost");set("#adminGenerationUsagePanel > p.note",km?"ស្ថិតិការបង្កើតចម្រៀងតាម Provider/Model។ បង្ហាញចំណាយតែចំនួនដែលមានភស្តុតាង Invoice ឬ Allocation ប៉ុណ្ណោះ។":"Song generation statistics by Provider/Model. Costs are shown only when supported by invoice or allocation evidence.");set("#loadAdminGenerationUsage",km?"🔄 ផ្ទុក Usage":"🔄 Load Usage");set("#adminGenerationUsageStatus",km?"មិនទាន់បានទាញយកស្ថិតិ Generation Usage ទេ។":"Generation usage has not been loaded.");}
+    const h3s=c.querySelectorAll("h3");if(h3s[1])h3s[1].textContent=km?"➕ កត់ត្រាចំណូល / ចំណាយ":"➕ Add Revenue / Expense";
+    const financeFields=[["adminFinanceType","ប្រភេទ","Type"],["adminFinanceAmount","ចំនួន USD","Amount (USD)"],["adminFinanceCategory","ប្រភេទចំណាយ/ចំណូល","Expense/Revenue category"],["adminFinanceSource","ប្រភព","Source"],["adminFinanceDescription","កំណត់សម្គាល់","Description"]];financeFields.forEach(([id,kh,en])=>{const input=document.getElementById(id);const label=input?.closest("div")?.querySelector("label");if(label)label.textContent=km?kh:en;});
+    set("#saveAdminFinance",km?"💾 រក្សាទុកប្រតិបត្តិការហិរញ្ញវត្ថុ":"💾 Save Finance Entry");
+  }
+  if(cards[1]){
+    const c=cards[1],h=c.querySelector("h3"),p=c.querySelector(":scope > p.note");
+    if(h)h.textContent=km?"🧮 គម្រោងអាជីវកម្ម AI · គណនាចំណុចស្មើដើម":"🧮 AI Business Planner · Break-even Calculator";
+    if(p)p.textContent=km?"គណនាចំនួនអតិថិជនបង់ប្រាក់ដែលត្រូវការ ដើម្បីគ្រប់ចំណាយ និងសម្រេចគោលដៅចំណេញ។ លទ្ធផលផ្អែកលើសន្មត់ដែល Admin បញ្ចូល មិនមែនការព្យាករណ៍ទីផ្សារដោយស្វ័យប្រវត្តិទេ។":"Estimate the number of paying customers needed to cover costs and reach a profit target. Results use Admin-entered assumptions, not automatic market forecasts.";
+    const kmLabels=["ចំណាយថេរប្រចាំខែ (USD)","តម្លៃគម្រោង/អ្នក/ខែ (USD)","Credit ក្នុងមួយអ្នក/ខែ","ចំណាយក្នុង 1 Credit (USD)","ចំណាយប្រែប្រួលផ្សេងៗ/អ្នក (USD)","គោលដៅចំណេញប្រចាំខែ (USD)","ចំនួនអ្នកបង់ប្រាក់ដែលរំពឹង"];
+    const enLabels=["Monthly fixed costs (USD)","Plan price / user / month (USD)","Credits per user / month","Cost per Credit (USD)","Other variable cost / user (USD)","Monthly profit target (USD)","Expected paying users"];
+    c.querySelectorAll("label").forEach((e,i)=>{if(kmLabels[i])e.textContent=km?kmLabels[i]:enLabels[i];});
+    set("#runBusinessPlan",km?"🧠 គណនាផែនការអាជីវកម្ម":"🧠 Calculate Business Plan");
+    set("#businessPlanResult",km?"បញ្ចូលសន្មត់ រួចចុច គណនា ដើម្បីមើលចំណុចស្មើដើម និងចំណេញ/ខាត។":"Enter assumptions, then calculate break-even and profit/loss.");
+  }
+  if(cards[2]){
+    const c=cards[2],h=c.querySelector("h3"),p=c.querySelector(":scope > p.note");
+    if(h)h.textContent=km?"🔐 មជ្ឈមណ្ឌលសុវត្ថិភាពគណនី Admin":"🔐 Admin Account Security Center";
+    if(p)p.textContent=km?"កត់ត្រាការចូលប្រើ Admin API និងការបដិសេធសិទ្ធិ។ ជួយសម្គាល់សកម្មភាពគួរឱ្យសង្ស័យ ប៉ុន្តែមិនអាចធានាការពារការលួចចូលគ្រប់ប្រភេទបានទេ។":"Records Admin API access and permission denials. It can highlight suspicious activity but cannot guarantee protection from every intrusion.";
+    set("#loadAdminSecurity",km?"🔎 ពិនិត្យសុវត្ថិភាព Admin":"🔎 Check Admin Security");
+    const note=c.querySelectorAll(":scope > p.note");if(note[1])note[1].textContent=km?"ការណែនាំ៖ បើក MFA/TOTP នៅ Supabase Auth សម្រាប់ Admin។ សាកល្បង Login MFA ឱ្យជោគជ័យ មុនកំណត់ ADMIN_REQUIRE_MFA=true នៅ Backend Environment។":"Recommendation: Enable MFA/TOTP in Supabase Auth for Admin. Test MFA login successfully before setting ADMIN_REQUIRE_MFA=true in Backend Environment.";
+  }
+  if(cards[3]){
+    const c=cards[3],h=c.querySelector("h3"),p=c.querySelector(":scope > p.note");
+    if(h)h.textContent=km?"🛡️ សុខភាពប្រព័ន្ធ និងការជូនដំណឹងហានិភ័យ":"🛡️ System Health & Risk Alerts";
+    if(p)p.textContent=km?"ពិនិត្យការកំណត់ Provider និង Server។ នេះមិនមែនជាប្រព័ន្ធរកឃើញ Hacker ឬការវាយប្រហារពេញលេញទេ។":"Check Provider and Server configuration. This is not a complete hacker or intrusion detection system.";
+    set("#loadAdminAlerts",km?"🔎 ពិនិត្យការជូនដំណឹងប្រព័ន្ធ":"🔎 Check System Alerts");
+  }
 };
 window.applyCommonAppLanguage=function(lang){
   apply(lang);
