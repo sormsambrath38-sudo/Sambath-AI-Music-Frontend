@@ -1,8 +1,10 @@
-const CACHE_NAME = "sambath-ai-music-v12";
+const CACHE_NAME = "sambath-ai-music-v13";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./theme.css",
+  "./theme.js",
   "./icons/app-icon.svg",
   "./icons/icon-192.svg",
   "./icons/icon-512.svg"

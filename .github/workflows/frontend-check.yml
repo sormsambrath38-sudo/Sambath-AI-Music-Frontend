@@ -39,6 +39,8 @@ jobs:
           scripts.forEach((source, index) => new vm.Script(source, { filename: 'inline-script-' + (index + 1) + '.js' }));
           console.log('Validated ' + scripts.length + ' inline JavaScript blocks.');
           NODE
+      - name: Check appearance script syntax
+        run: node --check theme.js
       - name: Check service worker syntax
         run: node --check sw.js
       - name: Validate PWA manifest JSON
