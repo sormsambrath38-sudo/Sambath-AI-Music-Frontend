@@ -126,8 +126,23 @@ jobs:
           print("Upload keystore Base64 decoded successfully.")
           PY
           test -s "$RUNNER_TEMP/sambath-upload.jks"
-          if ! keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
-            echo "::error::The keystore file decoded, but ANDROID_KEYSTORE_PASSWORD could not open it. Check the keystore password secret."
+          echo "Decoded keystore file size: $(wc -c < "$RUNNER_TEMP/sambath-upload.jks") bytes"
+          echo "Decoded keystore SHA-256: $(sha256sum "$RUNNER_TEMP/sambath-upload.jks" | cut -d' ' -f1)"
+          if keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/keytool-default.err"; then
+            echo "Keystore opened successfully using automatic format detection."
+          else
+            echo "Automatic keystore detection failed:"
+            sed -n '1,2p' "$RUNNER_TEMP/keytool-default.err"
+            for store_type in JKS PKCS12; do
+              if keytool -list -storetype "$store_type" -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/keytool-$store_type.err"; then
+                echo "Keystore opened successfully when explicitly using store type: $store_type"
+                exit 0
+              else
+                echo "Explicit $store_type check failed:"
+                sed -n '1,2p' "$RUNNER_TEMP/keytool-$store_type.err"
+              fi
+            done
+            echo "::error::The decoded file could not be opened. Compare the file fingerprint and confirm the exact keystore password used when this file was created."
             exit 1
           fi
           if ! keytool -list -keystore "$RUNNER_TEMP/sambath-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
