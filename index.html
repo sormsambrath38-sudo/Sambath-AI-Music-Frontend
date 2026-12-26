@@ -10157,7 +10157,7 @@ function estimateFullPlayerLyricTimings(duration){
  // Character-weighted timing gives longer lyric lines more screen time.
  // It remains an estimate until real vocal timestamps are saved.
  const weights=fullPlayerLyricLines.map(line=>{
-  const count=Array.from(String(line).replace(/[\\s\\p{P}]/gu,"")).length;
+  const count=Array.from(String(line).replace(/\s/gu,"").replace(/\p{P}/gu,"")).length;
   return Math.max(1,count);
  });
  const leadIn=Math.min(2.5,total*0.06);
