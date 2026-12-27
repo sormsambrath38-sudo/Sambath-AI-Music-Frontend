@@ -2830,7 +2830,7 @@ body{
 </div>
 <div class="actions" style="margin-top:8px">
   <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
-  <button type="button" class="small" id="songDoctorButton" onclick="runSongDoctor()">🩺 Song Doctor</button>
+  <button type="button" class="small" id="songDoctorButton" onclick="runCreateSongDoctor()">🩺 Song Doctor</button>
   <button type="button" class="small" id="songBlueprintButton" onclick="buildSongBlueprint()">🧭 Song Blueprint</button>
   <button type="button" class="small" id="singabilityButton" onclick="checkLyricsSingability()">🎼 Khmer Singability Check</button>
   <button type="button" class="small" id="hookImproveButton" onclick="improveSongHook()">💡 Improve Chorus Hook</button>
@@ -8899,7 +8899,7 @@ document.getElementById("copyBlueprintButton")?.addEventListener("click",async()
  try{await navigator.clipboard.writeText(blueprintAsText());if(status)status.textContent=assistantUiText("✓ បានចម្លង Blueprint។","✓ Blueprint copied.");}
  catch(_){if(status)status.textContent=assistantUiText("មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។","Could not copy automatically on this device.");}
 });
-async function runSongDoctor(){
+async function runCreateSongDoctor(){
  clearLyricsAssistantFeedback();
  const lyrics=document.getElementById("lyrics")?.value.trim()||"",out=document.getElementById("lyricsGuideOutput");
  if(!lyrics){out.textContent=assistantUiText("សូមបញ្ចូល Lyrics មុនពេលប្រើ Song Doctor។","Please enter lyrics before using Song Doctor.");return;}
@@ -9008,7 +9008,23 @@ async function prepareSongBlueprint(){
  o.textContent="⏳ Sambath AI កំពុងរៀបចំ Song Blueprint...";
  try{
   const language=document.documentElement.lang==="en"?"English":"Khmer";
-  o.textContent=await callSambathAI("lyrics_guide",{story:theme,language,mood,music_style:genre,output:o});
+  const raw=await callSambathAI("song_blueprint",{story:theme,language,mood,music_style:genre,output:o});
+  const cleaned=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  const data=JSON.parse(cleaned);
+  o.textContent=[
+   "SONG BLUEPRINT",
+   "",
+   "Story Summary: "+(data.story_summary||""),
+   "Story Emotion: "+(data.story_emotion||""),
+   "Desired Music Feeling: "+(data.desired_music_feeling||""),
+   "Core Message: "+(data.core_message||""),
+   "Song Structure: "+(data.song_structure||""),
+   "Original Hook Direction: "+(data.original_hook_direction||""),
+   "Vocal Direction: "+(data.vocal_direction||""),
+   "Instruments & Arrangement: "+(data.instruments_arrangement||""),
+   "Tempo & Groove: "+(data.tempo_groove||""),
+   "Song Description: "+(data.draft_song_description||"")
+  ].join("\n");
  }catch(error){o.textContent="មិនអាចបង្កើត AI Song Blueprint បានទេ៖ "+error.message+"\n\nប្រធានបទ និងការជ្រើសរើសរបស់អ្នកនៅដដែល។";}
 }
 function sendBlueprintToCreate(){
