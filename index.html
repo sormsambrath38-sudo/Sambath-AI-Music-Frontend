@@ -10868,8 +10868,8 @@ apply();
 @media(max-width:720px){
   body.sambath-keyboard-open .nav{
     position:fixed!important;
-    inset:var(--sambath-visual-viewport-top,0px) 0 auto 0!important;
-    top:var(--sambath-visual-viewport-top,0px)!important;
+    inset:0 0 auto 0!important;
+    top:0!important;
     bottom:auto!important;
     width:100%!important;
     z-index:2147483001!important;
@@ -10893,7 +10893,7 @@ apply();
   }
   body.sambath-keyboard-open #miniPlayer{display:none!important}
   body.sambath-keyboard-open main{
-    padding-top:calc(72px + env(safe-area-inset-top,0px))!important;
+    padding-top:18px!important;
     padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
   }
 }
