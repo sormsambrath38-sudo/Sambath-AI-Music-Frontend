@@ -7454,8 +7454,16 @@ if (songMenuCloseButton) {
 async function resolveSelectedSongAudioUrl(song, session) {
   if (!song?.task_id || !session?.access_token) throw new Error("សូម Login និងជ្រើសបទចម្រៀងជាមុនសិន។");
   if (song.audio_url) return song.audio_url;
+
+  // Completed library entries already have a private Storage audio endpoint.
+  // Try it directly first instead of polling the generation provider again.
+  if (/complete|success|done/i.test(String(song.status || ""))) {
+    song.audio_url = `/api/v1/music/jobs/${encodeURIComponent(song.task_id)}/audio`;
+    return song.audio_url;
+  }
+
   const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}`,{headers:{Authorization:`Bearer ${session.access_token}`}});
-  const result=await response.json();
+  const result=await response.json().catch(()=>({}));
   if(!response.ok || !result.ok || !result.audio_url)throw new Error(result.error||"បទនេះមិនទាន់មាន MP3 រួចរាល់ទេ។");
   song.audio_url=result.audio_url;
   return result.audio_url;
