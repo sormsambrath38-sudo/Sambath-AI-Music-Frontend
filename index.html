@@ -9024,7 +9024,7 @@ async function prepareSongBlueprint(){
    "Instruments & Arrangement: "+(data.instruments_arrangement||""),
    "Tempo & Groove: "+(data.tempo_groove||""),
    "Song Description: "+(data.draft_song_description||"")
-  ].join("\\n");
+  ].join("\n");
  }catch(error){o.textContent="មិនអាចបង្កើត AI Song Blueprint បានទេ៖ "+error.message+"\n\nប្រធានបទ និងការជ្រើសរើសរបស់អ្នកនៅដដែល។";}
 }
 function sendBlueprintToCreate(){
