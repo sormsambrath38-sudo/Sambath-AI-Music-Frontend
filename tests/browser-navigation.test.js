@@ -211,6 +211,12 @@ async function main() {
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
+    // Wait for the browser to finish the active-view transition and compute the
+    // final card layout before measuring its fixed compact dimensions.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      return !!card && Math.abs(card.getBoundingClientRect().height - 78) < 0.5;
+    }, null, { timeout: 3000 });
     const compactCardMetrics = await compactSongCard.evaluate(el => ({
       height: el.getBoundingClientRect().height,
       cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
