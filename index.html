@@ -1,7 +1,7 @@
 <!DOCTYPE html>  <html lang="km">  
 <head>  
 <meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#171522">
 <meta name="description" content="SAMBATH AI MUSIC is a multilingual AI music creation platform. Create original songs, explore music tools, and share your story and emotion.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -4094,16 +4094,37 @@ document.getElementById("viewSongsBtn")?.addEventListener("click",()=>{
   if(typeof loadSongs==="function")loadSongs();
 });
 
-// Mobile keyboard visibility: keep bottom navigation clear of the on-screen keyboard.
+// Mobile keyboard viewport coordination: keep the app header and five-tab dock
+// anchored to the visible screen while Android resizes the viewport for the IME.
 (function installMobileKeyboardLayout(){
  const body=document.body,viewport=window.visualViewport;
  let baselineHeight=window.innerHeight,focusedEditor=false;
  const isEditor=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!el.readOnly;
- function sync(){const currentHeight=viewport?viewport.height:window.innerHeight;const open=focusedEditor&&baselineHeight-currentHeight>140;body.classList.toggle("sambath-keyboard-open",open);if(!focusedEditor)baselineHeight=window.innerHeight;}
- document.addEventListener("focusin",event=>{if(isEditor(event.target)){focusedEditor=true;sync();}},true);
- document.addEventListener("focusout",event=>{if(isEditor(event.target)){focusedEditor=false;body.classList.remove("sambath-keyboard-open");baselineHeight=window.innerHeight;}},true);
- viewport?.addEventListener("resize",sync);
- window.addEventListener("resize",()=>{if(!focusedEditor)baselineHeight=window.innerHeight;sync();});
+ function sync(){
+  const visibleHeight=viewport?viewport.height:window.innerHeight;
+  const offsetTop=viewport?viewport.offsetTop:0;
+  const layoutHeight=window.innerHeight;
+  const keyboardOpen=focusedEditor&&(baselineHeight-visibleHeight>120||baselineHeight-layoutHeight>120);
+  body.classList.toggle("sambath-keyboard-open",keyboardOpen);
+  body.style.setProperty("--sambath-visual-viewport-top",Math.max(0,offsetTop)+"px");
+  body.style.setProperty("--sambath-visual-viewport-bottom-gap",Math.max(0,layoutHeight-(offsetTop+visibleHeight))+"px");
+  if(!focusedEditor)baselineHeight=window.innerHeight;
+ }
+ document.addEventListener("focusin",event=>{
+  if(isEditor(event.target)){baselineHeight=Math.max(baselineHeight,window.innerHeight);focusedEditor=true;sync();}
+ },true);
+ document.addEventListener("focusout",event=>{
+  if(isEditor(event.target)){
+   focusedEditor=false;body.classList.remove("sambath-keyboard-open");
+   body.style.setProperty("--sambath-visual-viewport-top","0px");
+   body.style.setProperty("--sambath-visual-viewport-bottom-gap","0px");
+   baselineHeight=window.innerHeight;
+  }
+ },true);
+ viewport?.addEventListener("resize",sync,{passive:true});
+ viewport?.addEventListener("scroll",sync,{passive:true});
+ window.addEventListener("resize",sync,{passive:true});
+ sync();
 })();
 
 // One app-wide language controller. App language is separate from singing language.

@@ -1584,3 +1584,36 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
 /* Keep KH visible in its original language control; contrast only. */
 .nav .lang #appLangKm .lang-code{color:inherit!important;font-weight:800!important;opacity:1!important;text-shadow:none!important;letter-spacing:0!important;}
 :root[data-theme="light"] .nav .lang #appLangKm .lang-code{color:#30263f!important;}
+
+
+/* Stable mobile chrome while editing: anchor fixed app controls to the
+   visible viewport instead of the keyboard-resized layout viewport. */
+@media(max-width:720px){
+  .nav{
+    top:var(--sambath-visual-viewport-top,0px)!important;
+    transform:translateZ(0)!important;
+    -webkit-transform:translateZ(0)!important;
+    backface-visibility:hidden!important;
+    -webkit-backface-visibility:hidden!important;
+  }
+  #appBottomNavigation.navlinks{
+    bottom:var(--sambath-visual-viewport-bottom-gap,0px)!important;
+    transform:translateZ(0)!important;
+    -webkit-transform:translateZ(0)!important;
+    backface-visibility:hidden!important;
+    -webkit-backface-visibility:hidden!important;
+  }
+  body.sambath-keyboard-open #appBottomNavigation.navlinks{
+    display:grid!important;
+  }
+  body.sambath-keyboard-open main{
+    scroll-padding-top:calc(78px + env(safe-area-inset-top,0px));
+    scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));
+  }
+  body.sambath-keyboard-open input:focus,
+  body.sambath-keyboard-open textarea:focus,
+  body.sambath-keyboard-open select:focus{
+    scroll-margin-top:calc(82px + env(safe-area-inset-top,0px));
+    scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom,0px));
+  }
+}
