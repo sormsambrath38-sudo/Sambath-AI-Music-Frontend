@@ -2548,7 +2548,7 @@ body{
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
 <div class="lang" role="group" aria-label="App language">
-  <button type="button" id="appLangKm" onclick="setAppLanguage('km')">🇰🇭 ខ្មែរ</button>
+  <button type="button" id="appLangKm" onclick="setAppLanguage('km')">ខ្មែរ</button>
   <button type="button" id="appLangEn" onclick="setAppLanguage('en')">EN</button>
 </div>  
 </nav>
@@ -2868,7 +2868,7 @@ body{
   <div>  
     <label id="vocalLabel">Vocal</label>  
     <div class="choice" id="vocal">  
-      <button class="selected">🎤 Male</button><button>🎤 Female</button><button>🎤 Duet</button>  
+      <button class="selected" type="button" data-value="male">🎤 Male</button><button type="button" data-value="female">🎤 Female</button><button type="button" data-value="duet">🎤 Duet</button>  
     </div>  
   </div>  
 
@@ -3652,7 +3652,7 @@ document.querySelectorAll('.choice').forEach(group=>{
 });  
 function getSelected(id){  
   const el=document.querySelector('#'+id+' .selected');  
-  return el ? el.textContent.trim() : '';  
+  return el ? (el.dataset.value || el.textContent.trim()) : '';  
 }  
     
 function selectCreation(type) {
