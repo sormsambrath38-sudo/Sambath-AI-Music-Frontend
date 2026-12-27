@@ -5243,11 +5243,25 @@ if (miniProgress) {
 function syncLibraryPlaybackButtons(){
  document.querySelectorAll("#songsList [data-play-job]").forEach(button=>{
   const card=button.closest("[data-job-card]");
-  const isCurrent=currentMiniJob&&String(currentMiniJob.task_id)===String(button.dataset.playJob);
+  const isCurrent=!!(currentMiniJob&&String(currentMiniJob.task_id)===String(button.dataset.playJob)&&miniAudio.src);
   const playing=!!(isCurrent&&!miniAudio.paused);
-  button.textContent=playing?(getAppLanguage()!=="km"?"Ⅱ Pause":"Ⅱ ផ្អាក"):(isCurrent&&miniAudio.src?(getAppLanguage()!=="km"?"▶ Resume":"▶ បន្តស្ដាប់"):(getAppLanguage()!=="km"?"▶ Play MP3":"▶ ចាក់ MP3"));
+  button.textContent=playing?(getAppLanguage()!=="km"?"Ⅱ Pause":"Ⅱ ផ្អាក"):(isCurrent?(getAppLanguage()!=="km"?"▶ Resume":"▶ បន្តស្ដាប់"):(getAppLanguage()!=="km"?"▶ Play MP3":"▶ ចាក់ MP3"));
   button.setAttribute("aria-pressed",String(playing));
-  if(card)card.classList.toggle("is-playing",playing);
+  if(card){
+   card.classList.toggle("is-current",isCurrent);
+   card.classList.toggle("is-playing",playing);
+   const title=card.querySelector(".library-song-heading h3");
+   if(title){
+    const overflowing=isCurrent&&title.scrollWidth>title.clientWidth+2;
+    if(overflowing){
+     title.style.setProperty("--song-title-shift",String(-(title.scrollWidth-title.clientWidth))+"px");
+     title.classList.add("is-overflowing");
+    }else{
+     title.classList.remove("is-overflowing");
+     title.style.removeProperty("--song-title-shift");
+    }
+   }
+  }
  });
 }
 function updateLibraryCount(visible,total){

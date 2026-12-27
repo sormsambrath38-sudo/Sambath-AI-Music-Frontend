@@ -1530,3 +1530,45 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   #miniPlayer #miniPlayerTitle { font-size: 12px !important; }
   #miniPlayer #miniPlayerArtist { font-size: 9px !important; }
 }
+
+
+/* v23 — clearly identify the selected song, animate only long active titles,
+   and keep Mini Player Favorite red in Day Mode. */
+#songsList .library-song-card.is-current{
+  border-color:#b89552!important;
+  background:linear-gradient(110deg,rgba(214,184,121,.16),rgba(214,184,121,.045))!important;
+  box-shadow:0 0 0 1px rgba(184,149,82,.18),0 7px 20px rgba(30,22,10,.08)!important;
+}
+#songsList .library-song-card.is-current:before{
+  content:"♫ SELECTED"!important;
+  position:absolute!important;top:5px!important;right:9px!important;
+  z-index:2!important;padding:3px 6px!important;border-radius:12px!important;
+  color:#684716!important;background:#fff0cf!important;
+  border:1px solid #d8b56c!important;font-size:8px!important;font-weight:800!important;
+  line-height:1.2!important;letter-spacing:.3px!important;
+}
+#songsList .library-song-card.is-playing:before{content:"♫ NOW PLAYING"!important}
+#songsList .library-song-card .library-song-heading{min-width:0!important;overflow:hidden!important}
+#songsList .library-song-card .library-song-heading h3.is-overflowing{
+  display:block!important;width:max-content!important;max-width:none!important;
+  min-width:100%!important;overflow:visible!important;text-overflow:clip!important;
+  white-space:nowrap!important;animation:sambathSongTitleMarquee 9s linear infinite!important;
+  will-change:transform;
+}
+@keyframes sambathSongTitleMarquee{
+  0%,12%{transform:translateX(0)}
+  88%,100%{transform:translateX(var(--song-title-shift, -24px))}
+}
+:root[data-theme="light"] #miniPlayer #miniPlayerFavorite.active,
+:root[data-theme="light"] #miniPlayer #miniPlayerFavorite[aria-pressed="true"]{
+  color:#e11d48!important;-webkit-text-fill-color:#e11d48!important;
+  background:#ffe4eb!important;border-color:#f3a7b8!important;
+  text-shadow:none!important;opacity:1!important;
+}
+:root[data-theme="light"] #miniPlayer #miniPlayerFavorite.active svg,
+:root[data-theme="light"] #miniPlayer #miniPlayerFavorite[aria-pressed="true"] svg{
+  fill:#e11d48!important;stroke:#e11d48!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #songsList .library-song-card .library-song-heading h3.is-overflowing{animation:none!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
