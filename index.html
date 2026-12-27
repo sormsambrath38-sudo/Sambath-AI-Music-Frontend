@@ -2965,14 +2965,15 @@ body{
 </div>
 <button type="button" class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>  
 <div id="status" class="generation-status" role="status" aria-live="polite">រួចរាល់សម្រាប់រៀបចំចម្រៀង។</div>
-<div id="creditShortagePanel" class="card" role="region" aria-labelledby="creditShortageTitle" hidden style="margin-top:12px;padding:16px;border:1px solid var(--accent);border-radius:16px;background:var(--card-bg,rgba(255,255,255,.72))">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span aria-hidden="true" style="font-size:24px">◈</span><strong id="creditShortageTitle">Credit មិនគ្រប់គ្រាន់ / Not enough credits</strong></div>
-  <p id="creditShortageMessage" class="note" style="margin:0 0 12px" aria-live="polite">សូមបន្ថែម Credit ឬ Upgrade គម្រោង ដើម្បីបន្តបង្កើតចម្រៀង។</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
-    <button type="button" class="primary" id="creditShortageTopup">＋ Buy More Credits</button>
-    <button type="button" class="small" id="creditShortageUpgrade">♛ Upgrade Plan</button>
+<div id="creditShortagePanel" class="card" role="region" aria-labelledby="creditShortageTitle" hidden>
+  <div class="credit-shortage-heading"><span aria-hidden="true">▣</span><strong id="creditShortageTitle">Credit មិនគ្រប់គ្រាន់ / Not enough credits</strong></div>
+  <strong id="creditShortageBalance" class="credit-shortage-balance">0 Credits</strong>
+  <p id="creditShortageMessage" class="credit-shortage-message" aria-live="polite">បទនេះត្រូវការ 10 Credits ប៉ុន្តែអ្នកមាន 0 ប៉ុណ្ណោះ។ សូមបន្ថែម Credit ឬ Upgrade គម្រោង។</p>
+  <div class="credit-shortage-actions">
+    <button type="button" id="creditShortageTopup">＋ Buy More Credits</button>
+    <button type="button" id="creditShortageUpgrade">♛ Upgrade Plan</button>
   </div>
-  <p id="creditShortagePaymentNote" class="note" style="margin:10px 0 0">ការទូទាត់មិនទាន់បើកទេ។ Payment checkout នឹងអាចប្រើបានបន្ទាប់ពី Sandbox testing និង Merchant approval។</p>
+  <p id="creditShortagePaymentNote" class="credit-shortage-note">ការទូទាត់មិនទាន់បើកនៅឡើយ។</p>
 </div>
 <div id="result" class="result" aria-live="polite">
   <div class="generation-card-head">
@@ -3836,11 +3837,22 @@ function generationLanguage(km,en){return getAppLanguage()!=="km"?en:km;}
 function showCreditShortagePanel(required=0,available=0){
  const panel=document.getElementById("creditShortagePanel");
  const message=document.getElementById("creditShortageMessage");
+ const balance=document.getElementById("creditShortageBalance");
  if(!panel)return;
  panel.hidden=false;
- if(message)message.textContent=getAppLanguage()==="km"
+ const km=getAppLanguage()==="km";
+ if(balance)balance.textContent=String(available)+" Credits";
+ if(message)message.textContent=km
   ? "បទនេះត្រូវការ "+required+" Credits ប៉ុន្តែអ្នកមាន "+available+" ប៉ុណ្ណោះ។ សូមបន្ថែម Credit ឬ Upgrade គម្រោង។"
   : "This song requires "+required+" credits, but you have "+available+" available. Top up credits or upgrade your plan.";
+ const topup=document.getElementById("creditShortageTopup");
+ const upgrade=document.getElementById("creditShortageUpgrade");
+ const note=document.getElementById("creditShortagePaymentNote");
+ const title=document.getElementById("creditShortageTitle");
+ if(title)title.textContent=km?"Credit មិនគ្រប់គ្រាន់":"Not enough credits";
+ if(topup)topup.textContent=km?"＋ បន្ថែម Credit":"＋ Buy More Credits";
+ if(upgrade)upgrade.textContent=km?"♛ ដំឡើងគម្រោង":"♛ Upgrade Plan";
+ if(note)note.textContent=km?"ការទូទាត់មិនទាន់បើកនៅឡើយ។":"Checkout is not available yet.";
 }
 (function initCreditShortageActions(){
  const topup=document.getElementById("creditShortageTopup");
@@ -3850,16 +3862,16 @@ function showCreditShortagePanel(required=0,available=0){
   target?.scrollIntoView({behavior:"smooth",block:"center"});
   const status=document.getElementById("accountCreditStatus");
   if(status)status.textContent=getAppLanguage()==="km"
-   ?"ការទិញ Credit មិនទាន់បើកទេ។ សូមរង់ចាំការភ្ជាប់ ABA PayWay Sandbox និងការផ្ទៀងផ្ទាត់ការទូទាត់។"
-   :"Credit checkout is not enabled yet. ABA PayWay sandbox integration and payment verification are still required.";
+   ?"ការទិញ Credit មិនទាន់បើកនៅឡើយ។"
+   :"Credit purchases are not available yet.";
  });
  upgrade?.addEventListener("click",()=>{
   const target=document.getElementById("accountPlanGrid")||document.getElementById("membershipTitle");
   target?.scrollIntoView({behavior:"smooth",block:"center"});
   const status=document.getElementById("accountPlanStatus");
   if(status)status.textContent=getAppLanguage()==="km"
-   ?"សូមមើលគម្រោងដែល Owner បានកំណត់។ ការទូទាត់ Subscription មិនទាន់បើកទេ។"
-   :"Review owner-configured plans. Subscription checkout is not enabled yet.";
+   ?"ការដំឡើងគម្រោងមិនទាន់បើកនៅឡើយ។"
+   :"Plan upgrades are not available yet.";
  });
 })();
 async function readApiResponse(response){
@@ -10952,6 +10964,25 @@ apply();
 #rightsDeclaration label{display:flex!important;align-items:flex-start!important;gap:9px!important;font-size:13px!important;line-height:1.5!important;font-weight:600!important}
 #rightsDeclaration #rightsConfirmed{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex:0 0 22px!important;margin:1px 0 0!important;padding:0!important}
 #status{font-size:13px!important;line-height:1.5!important}
+</style>
+
+<style id="sambath-credit-shortage-compact-v2">
+#creditShortagePanel{margin:12px 0 0!important;padding:18px!important;border:1px solid rgba(167,139,250,.28)!important;border-radius:20px!important;background:#09080e!important;color:#f7f5fb!important;box-shadow:0 12px 30px rgba(0,0,0,.18)!important}
+#creditShortagePanel[hidden]{display:none!important}
+.credit-shortage-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#f7f5fb;font-size:15px;line-height:1.35}
+.credit-shortage-heading>span{color:#a78bfa;font-size:23px}
+.credit-shortage-balance{display:block;margin:8px 0 14px;color:#fff;font-size:30px;line-height:1.2;font-weight:850}
+.credit-shortage-message{margin:0 0 16px!important;color:#aaa5b5!important;font-size:14px!important;line-height:1.6!important}
+.credit-shortage-actions{display:grid;grid-template-columns:1fr;gap:10px}
+.credit-shortage-actions button{width:100%;min-height:52px;border:0!important;border-radius:14px!important;font-size:16px!important;font-weight:800!important}
+#creditShortageTopup{background:#160f25!important;color:#b99aff!important}
+#creditShortageUpgrade{background:#292929!important;color:#fff!important}
+.credit-shortage-note{margin:12px 0 0!important;color:#9993a4!important;font-size:12px!important;line-height:1.5!important}
+@media(prefers-color-scheme:light){
+ html:not([data-theme="dark"]) #creditShortagePanel{background:#fff!important;color:#272235!important;border-color:rgba(124,92,190,.28)!important}
+ html:not([data-theme="dark"]) .credit-shortage-heading,html:not([data-theme="dark"]) .credit-shortage-balance{color:#272235}
+ html:not([data-theme="dark"]) .credit-shortage-message,html:not([data-theme="dark"]) .credit-shortage-note{color:#625b70!important}
+}
 </style>
 </body>  
 </html>
