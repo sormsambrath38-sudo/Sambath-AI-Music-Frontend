@@ -2965,6 +2965,15 @@ body{
 </div>
 <button type="button" class="primary generate" id="generateBtn" onclick="generateDemo()">✨ Generate Music</button>  
 <div id="status" class="generation-status" role="status" aria-live="polite">បានភ្ជាប់ប្រព័ន្ធ។ សូមពិនិត្យបទចម្រៀងរបស់អ្នក មុនពេល Generate។</div>
+<div id="creditShortagePanel" class="card" role="region" aria-labelledby="creditShortageTitle" hidden style="margin-top:12px;padding:16px;border:1px solid var(--accent);border-radius:16px;background:var(--card-bg,rgba(255,255,255,.72))">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span aria-hidden="true" style="font-size:24px">◈</span><strong id="creditShortageTitle">Credit មិនគ្រប់គ្រាន់ / Not enough credits</strong></div>
+  <p id="creditShortageMessage" class="note" style="margin:0 0 12px" aria-live="polite">សូមបន្ថែម Credit ឬ Upgrade គម្រោង ដើម្បីបន្តបង្កើតចម្រៀង។</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+    <button type="button" class="primary" id="creditShortageTopup">＋ Buy More Credits</button>
+    <button type="button" class="small" id="creditShortageUpgrade">♛ Upgrade Plan</button>
+  </div>
+  <p id="creditShortagePaymentNote" class="note" style="margin:10px 0 0">ការទូទាត់មិនទាន់បើកទេ។ Payment checkout នឹងអាចប្រើបានបន្ទាប់ពី Sandbox testing និង Merchant approval។</p>
+</div>
 <div id="result" class="result" aria-live="polite">
   <div class="generation-card-head">
     <div class="generation-art" aria-hidden="true">♫</div>
@@ -3824,6 +3833,35 @@ function setGenerationCard(state,title,message,step){
   if(viewButton)viewButton.hidden=state!=="complete"&&state!=="queued";
 }
 function generationLanguage(km,en){return getAppLanguage()!=="km"?en:km;}
+function showCreditShortagePanel(required=0,available=0){
+ const panel=document.getElementById("creditShortagePanel");
+ const message=document.getElementById("creditShortageMessage");
+ if(!panel)return;
+ panel.hidden=false;
+ if(message)message.textContent=getAppLanguage()==="km"
+  ? "បទនេះត្រូវការ "+required+" Credits ប៉ុន្តែអ្នកមាន "+available+" ប៉ុណ្ណោះ។ សូមបន្ថែម Credit ឬ Upgrade គម្រោង។"
+  : "This song requires "+required+" credits, but you have "+available+" available. Top up credits or upgrade your plan.";
+}
+(function initCreditShortageActions(){
+ const topup=document.getElementById("creditShortageTopup");
+ const upgrade=document.getElementById("creditShortageUpgrade");
+ topup?.addEventListener("click",()=>{
+  const target=document.getElementById("accountCreditWalletTitle");
+  target?.scrollIntoView({behavior:"smooth",block:"center"});
+  const status=document.getElementById("accountCreditStatus");
+  if(status)status.textContent=getAppLanguage()==="km"
+   ?"ការទិញ Credit មិនទាន់បើកទេ។ សូមរង់ចាំការភ្ជាប់ ABA PayWay Sandbox និងការផ្ទៀងផ្ទាត់ការទូទាត់។"
+   :"Credit checkout is not enabled yet. ABA PayWay sandbox integration and payment verification are still required.";
+ });
+ upgrade?.addEventListener("click",()=>{
+  const target=document.getElementById("accountPlanGrid")||document.getElementById("membershipTitle");
+  target?.scrollIntoView({behavior:"smooth",block:"center"});
+  const status=document.getElementById("accountPlanStatus");
+  if(status)status.textContent=getAppLanguage()==="km"
+   ?"សូមមើលគម្រោងដែល Owner បានកំណត់។ ការទូទាត់ Subscription មិនទាន់បើកទេ។"
+   :"Review owner-configured plans. Subscription checkout is not enabled yet.";
+ });
+})();
 async function readApiResponse(response){
   const raw=await response.text();
   let data=null;
@@ -3988,8 +4026,11 @@ async function generateDemo(){
     }
     if(available<generationCreditCost){
       status.textContent=generationLanguage("Credit មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ "+generationCreditCost+" Credits ប៉ុន្តែអ្នកមាន "+available+" Credits ប៉ុណ្ណោះ។","Not enough credits. This song requires "+generationCreditCost+" credits, but you have "+available+" available.");
+      showCreditShortagePanel(generationCreditCost,available);
       return;
     }
+    const shortagePanel=document.getElementById("creditShortagePanel");
+    if(shortagePanel)shortagePanel.hidden=true;
   }catch(walletError){
     console.warn("[GENERATION CREDIT PREFLIGHT]",walletError);
     status.textContent=generationLanguage("មិនអាចពិនិត្យ Credit Wallet បានទេ។ មិនទាន់មានការផ្ញើសំណើទៅ AI ទេ។","Could not verify your Credit Wallet. No AI request has been sent.");
