@@ -1572,3 +1572,10 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
 @media(prefers-reduced-motion:reduce){
  #songsList .library-song-card .library-song-heading h3.is-overflowing{animation:none!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
+
+
+:root[data-theme="light"] .nav .lang button{color:#34264b!important;font-weight:800!important;opacity:1!important;text-shadow:none!important}
+:root[data-theme="light"] .nav .lang button.active{color:#4d2d85!important;background:#eee7fa!important;border:1px solid #b9a6d8!important}
+:root[data-theme="light"] .note,:root[data-theme="light"] .card p,:root[data-theme="light"] .hero p,:root[data-theme="light"] .cf-note,:root[data-theme="light"] .cf-head p,:root[data-theme="light"] .account-settings-row small,:root[data-theme="light"] .account-info-row span,:root[data-theme="light"] .account-profile-identity p,:root[data-theme="light"] .creation-card span,:root[data-theme="light"] #status,:root[data-theme="light"] #result .generation-card p{color:#51485e!important;opacity:1!important}
+:root[data-theme="light"] .generation-card h3,:root[data-theme="light"] .generation-card strong,:root[data-theme="light"] .generation-card .generation-title,:root[data-theme="light"] label,:root[data-theme="light"] .field label,:root[data-theme="light"] .section-title h2{color:#30263f!important;opacity:1!important}
+:root[data-theme="light"] .choice button{color:#332942!important;font-weight:650!important}
