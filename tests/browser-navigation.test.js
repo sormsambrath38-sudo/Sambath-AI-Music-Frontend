@@ -219,10 +219,17 @@ async function main() {
     }, null, { timeout: 3000 });
     const compactCardMetrics = await compactSongCard.evaluate(el => ({
       height: el.getBoundingClientRect().height,
+      offsetHeight: el.offsetHeight,
+      display: getComputedStyle(el).display,
+      hidden: el.hidden,
+      parentDisplay: getComputedStyle(el.parentElement).display,
+      parentHeight: el.parentElement.getBoundingClientRect().height,
+      sectionDisplay: getComputedStyle(document.getElementById('songs')).display,
+      sectionHeight: document.getElementById('songs').getBoundingClientRect().height,
       cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
       dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display
     }));
-    assert.equal(compactCardMetrics.height, 78, 'My Songs cards must use the fixed compact Mini Player row height.');
+    assert.equal(compactCardMetrics.height, 78, 'My Songs cards must use the fixed compact Mini Player row height. ' + JSON.stringify(compactCardMetrics));
     assert.equal(compactCardMetrics.cover, 48, 'My Songs artwork must match the 48px Mini Player artwork.');
     assert.equal(compactCardMetrics.dateDisplay, 'none', 'Compact My Songs rows must not expand due to date metadata.');
     await page.locator('#songsList [data-play-job="test-song-001"]').click();
