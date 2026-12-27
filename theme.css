@@ -1557,7 +1557,7 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
 }
 @keyframes sambathSongTitleMarquee{
   0%,12%{transform:translateX(0)}
-  88%,100%{transform:translateX(calc(-100% + var(--song-title-visible-width, 100%)))}
+  88%,100%{transform:translateX(var(--song-title-shift, -24px))}
 }
 :root[data-theme="light"] #miniPlayer #miniPlayerFavorite.active,
 :root[data-theme="light"] #miniPlayer #miniPlayerFavorite[aria-pressed="true"]{
