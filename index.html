@@ -5251,7 +5251,16 @@ function syncLibraryPlaybackButtons(){
    card.classList.toggle("is-current",isCurrent);
    card.classList.toggle("is-playing",playing);
    const title=card.querySelector(".library-song-heading h3");
-   if(title)title.classList.toggle("is-overflowing",isCurrent&&title.scrollWidth>title.clientWidth+2);
+   if(title){
+    const overflowing=isCurrent&&title.scrollWidth>title.clientWidth+2;
+    if(overflowing){
+     title.style.setProperty("--song-title-shift",String(-(title.scrollWidth-title.clientWidth))+"px");
+     title.classList.add("is-overflowing");
+    }else{
+     title.classList.remove("is-overflowing");
+     title.style.removeProperty("--song-title-shift");
+    }
+   }
   }
  });
 }
