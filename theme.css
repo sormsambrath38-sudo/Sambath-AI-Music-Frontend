@@ -1617,3 +1617,18 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
     scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom,0px));
   }
 }
+
+
+/* Make generation guidance and wallet errors readable in both themes. */
+#status.generation-status{
+  color:#30263f!important;
+  opacity:1!important;
+  font-size:14px!important;
+  font-weight:650!important;
+  line-height:1.65!important;
+  text-shadow:none!important;
+}
+:root[data-theme="dark"] #status.generation-status{
+  color:#f0e9fb!important;
+}
+#status.generation-status:empty{display:none!important}
