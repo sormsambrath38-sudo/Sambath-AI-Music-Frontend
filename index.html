@@ -9086,7 +9086,7 @@ async function buildSongDescription(){
  setAssistantButtonBusy("buildDescriptionButton",true);
  out.textContent="⏳ Sambath AI កំពុងវិភាគ Story, Title, Lyrics និងទិសដៅតន្ត្រី ដើម្បីរៀបចំ Description Draft...";
  try{
-  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story,lyrics,title,language});
+  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story,lyrics,title,language,song_description:""});
   if(!answer||!answer.trim())throw new Error("AI បានត្រឡប់មកវិញដោយគ្មាន Description។");
   pendingDescriptionDraft=answer.trim();
   const preview=document.getElementById("songDescriptionDraftPreview"),panel=document.getElementById("songDescriptionDraftReview");
