@@ -80,7 +80,12 @@ requireText('miniAudio.currentTime = resumeAt', 'Restore playback position when 
 // Song Description Builder must call the backend assistant and retain a safe error path.
 requireText('async function buildSongDescription()', 'Song Description Builder action');
 requireText('callSambathAI("generate_description"', 'Song Description AI backend action');
-requireText('target.value=previous', 'Preserve existing Song Description on cancellation/failure');
+requireId('songDescriptionDraftReview', 'Reviewable Song Description Draft panel');
+requireId('songDescriptionDraftPreview', 'Editable Song Description Draft field');
+requireText('function applyPendingDescriptionDraft()', 'Explicit Song Description Apply handler');
+requireText('function discardPendingDescriptionDraft()', 'Song Description Draft discard handler');
+requireText('pendingDescriptionDraft=answer.trim()', 'Keep generated Description as a separate pending draft');
+requireText('target.value=next;', 'Apply Song Description only after explicit user confirmation');
 
 console.log('Feature contract tests passed: unique IDs, My Songs, Player, Account, Wallet and Community wiring.');
 
