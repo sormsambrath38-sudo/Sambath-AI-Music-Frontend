@@ -226,21 +226,44 @@ async function main() {
         'The five-tab dock must not move or resize while the page is swiped.');
     }
 
+    // Isolate the Assistant browser flow from the long Community/navigation/player scenario.
+    // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
+    const assistantPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const assistantPageErrors = [];
+    assistantPage.on('pageerror', error => assistantPageErrors.push(error.message));
+    await assistantPage.route('https://**/*', route => {
+      const url = route.request().url();
+      if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
+        return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user' } } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } }) };` });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
+        const body = route.request().postDataJSON() || {};
+        assistantRequests.push(body);
+        const answer = body.action === 'companion_chat'
+          ? (String(body.message || '').toLowerCase().includes('description')
+              ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+              : 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.\\n\\n### Story notes\\n**Keep the emotion clear.**')
+          : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer }) });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, wallets: [], legacy_credits: 0, posts: [], songs: [], jobs: [], comments: [] }) });
+    });
+    await assistantPage.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
     // Exercise the multi-turn AI Assistant and verify title/lyrics are applied to separate fields.
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
-    await page.locator('.home-action-card').nth(0).click();
-    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
-    await page.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
-    await page.locator('#assistantChatSend').click();
-    await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
-    assert.equal(await page.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
-    assert.equal(await page.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
-    assert.equal(await page.locator('#assistantChatMessages').textContent().includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
+    await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
+    assert.equal(await assistantPage.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages').textContent().includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
-    await page.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
-    await page.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
-    await page.locator('#assistantChatSend').click();
-    await page.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 5);
+    await assistantPage.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
+    await assistantPage.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 5);
     assert.equal(assistantRequests.length, 2, 'The second Assistant message must make a second backend request.');
     assert.equal(assistantRequests[1].message, 'Keep the same heartbreak story, but make the chorus more memorable.',
       'The latest user message must be sent separately from prior conversation history.');
@@ -252,70 +275,72 @@ async function main() {
       'The second request must preserve the first Assistant response.');
     assert.match(assistantRequests[1].reference_material, /slow, melancholic piano-ballad/,
       'Optional reference material must be included in the second request.');
-    assert.equal(await page.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
-    await page.locator('#assistantUseAsLyrics').click();
-    assert.equal(await page.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
-    assert.equal(await page.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
-    assert.equal(await page.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
-    assert.equal(await page.locator('#lyrics').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Lyrics field.');
-    assert.equal(await page.locator('#title').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Title field.');
-    await page.locator('#discardLyricsDraftButton').click();
-    assert.equal(await page.locator('#lyricsDraftReview').isVisible(), false, 'Discarding a Lyrics Draft must close its review panel.');
-    assert.equal(await page.locator('#lyrics').inputValue(), '', 'Discarding a Lyrics Draft must preserve original Lyrics.');
+    assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
+    await assistantPage.locator('#assistantUseAsLyrics').click();
+    assert.equal(await assistantPage.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
+    assert.equal(await assistantPage.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
+    assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
+    assert.equal(await assistantPage.locator('#lyrics').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Lyrics field.');
+    assert.equal(await assistantPage.locator('#title').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Title field.');
+    await assistantPage.locator('#discardLyricsDraftButton').click();
+    assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), false, 'Discarding a Lyrics Draft must close its review panel.');
+    assert.equal(await assistantPage.locator('#lyrics').inputValue(), '', 'Discarding a Lyrics Draft must preserve original Lyrics.');
     // Opening the Lyrics review can switch the active tool; restore the Assistant panel before the next chat turn.
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
-    await page.locator('.home-action-card').nth(0).click();
-    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
 
     // Description drafts must remain separate until explicit Apply, and Clear Chat must reset context.
     // The Song Description field lives in Create Studio; the chat panel lives on Home.
-    await page.locator('#appBottomNavigation button[data-view="create"]').click();
-    assert.equal(await page.locator('#builder').isVisible(), true, 'Create Studio must reopen before editing Song Description.');
-    await page.locator('#songDescription').fill('Original description must remain until Apply.');
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
-    await page.locator('.home-action-card').nth(0).click();
-    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen for the Description request.');
-    await page.locator('#assistantChatInput').fill('Please create a production-ready song description.');
-    await page.locator('#assistantChatSend').click();
-    await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
+    await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
+    assert.equal(await assistantPage.locator('#builder').isVisible(), true, 'Create Studio must reopen before editing Song Description.');
+    await assistantPage.locator('#songDescription').fill('Original description must remain until Apply.');
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen for the Description request.');
+    await assistantPage.locator('#assistantChatInput').fill('Please create a production-ready song description.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
     assert.equal(assistantRequests.length, 3, 'The Description request must make exactly one additional backend request.');
-    await page.locator('#assistantUseAsDescription').click();
-    assert.equal(await page.locator('#songDescriptionDraftReview').isVisible(), true, 'Use as Song Description must open its review panel.');
-    assert.match(await page.locator('#songDescriptionDraftPreview').inputValue(), /slow Khmer heartbreak ballad/,
+    await assistantPage.locator('#assistantUseAsDescription').click();
+    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), true, 'Use as Song Description must open its review panel.');
+    assert.match(await assistantPage.locator('#songDescriptionDraftPreview').inputValue(), /slow Khmer heartbreak ballad/,
       'The Assistant response must populate the editable Description preview.');
-    assert.equal(await page.locator('#songDescription').inputValue(), 'Original description must remain until Apply.',
+    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Original description must remain until Apply.',
       'Opening a Description Draft must not overwrite the original Song Description.');
-    await page.locator('#songDescriptionDraftPreview').fill('Edited description approved by the user.');
+    await assistantPage.locator('#songDescriptionDraftPreview').fill('Edited description approved by the user.');
     // Applying over an existing description intentionally asks the user to confirm replacement.
-    page.once('dialog', dialog => dialog.accept());
-    await page.locator('#applySongDescriptionDraftButton').click();
-    assert.equal(await page.locator('#songDescription').inputValue(), 'Edited description approved by the user.',
+    assistantPage.once('dialog', dialog => dialog.accept());
+    await assistantPage.locator('#applySongDescriptionDraftButton').click();
+    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Edited description approved by the user.',
       'Only the edited Description Draft may be applied to the original field.');
-    assert.equal(await page.locator('#songDescriptionDraftReview').isVisible(), false,
+    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), false,
       'Applying a Description Draft must close its review panel.');
     // Applying the draft navigates to Create Studio; reopen Home Assistant before chat assertions.
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
-    await page.locator('.home-action-card').nth(0).click();
-    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
 
-    await page.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
-    await page.locator('#assistantChatInput').fill('A final message before clearing.');
-    await page.locator('#assistantChatSend').click();
-    await page.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 9);
+    await assistantPage.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
+    await assistantPage.locator('#assistantChatInput').fill('A final message before clearing.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 9);
     assert.equal(assistantRequests.length, 4, 'The pre-clear message must be sent.');
-    await page.locator('#assistantClearChat').click();
-    assert.equal(await page.locator('#assistantChatInput').inputValue(), '', 'Clear Chat must empty the message input.');
-    assert.equal(await page.locator('#assistantReferenceMaterial').inputValue(), '', 'Clear Chat must clear reference material.');
-    assert.equal(await page.locator('#assistantUseAsLyrics').isEnabled(), false, 'Clear Chat must disable the Lyrics Draft action.');
-    assert.equal(await page.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
-    assert.equal(await page.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
-    await page.locator('#assistantChatInput').fill('Start a completely new song conversation.');
-    await page.locator('#assistantChatSend').click();
-    await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('A new original lyric.'));
+    await assistantPage.locator('#assistantClearChat').click();
+    assert.equal(await assistantPage.locator('#assistantChatInput').inputValue(), '', 'Clear Chat must empty the message input.');
+    assert.equal(await assistantPage.locator('#assistantReferenceMaterial').inputValue(), '', 'Clear Chat must clear reference material.');
+    assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), false, 'Clear Chat must disable the Lyrics Draft action.');
+    assert.equal(await assistantPage.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
+    await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('A new original lyric.'));
     assert.deepEqual(assistantRequests[4].conversation, [], 'The first request after Clear Chat must not include previous conversation history.');
     assert.equal(assistantRequests[4].reference_material, '', 'The first request after Clear Chat must not include previous reference material.');
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
-    await page.locator('.home-action-card').nth(0).click();
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+
+    assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
     // Existing Home songwriting tools remain available alongside the new chat.
     await page.locator('.home-action-card').nth(1).click();
