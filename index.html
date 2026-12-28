@@ -4641,6 +4641,7 @@ async function loadCreditPackages() {
     });
     const result=await response.json().catch(()=>({}));
     if(!response.ok||result.ok!==true)throw new Error(result.error||"មិនអាចផ្ទុក Credit Packages បានទេ។");
+    const checkoutEnabled=result.checkout_enabled===true&&result.checkout_environment==="sandbox";
     const packages=(Array.isArray(result.packages)?result.packages:[]).filter(item=>
       item&&item.currency==="USD"&&Number.isSafeInteger(Number(item.credits))&&Number(item.credits)>0&&Number(item.amount)>0
     );
@@ -4661,12 +4662,16 @@ async function loadCreditPackages() {
       const buy=document.createElement("button");
       buy.type="button";
       buy.className="small";
-      buy.textContent="USD "+Number(item.amount).toFixed(2)+" · Buy";
-      buy.addEventListener("click",()=>startAbaCreditTopup(item.id,buy));
+      buy.textContent=checkoutEnabled?"USD "+Number(item.amount).toFixed(2)+" · Buy":"Sandbox setup pending";
+      buy.disabled=!checkoutEnabled;
+      buy.title=checkoutEnabled?"Continue to ABA PayWay Sandbox":"ABA PayWay Sandbox configuration is incomplete.";
+      if(checkoutEnabled)buy.addEventListener("click",()=>startAbaCreditTopup(item.id,buy));
       card.append(info,buy);
       list.append(card);
     });
-    setCreditTopupStatus("ជ្រើសរើស Package ដើម្បីបន្តទៅ ABA PayWay Sandbox។");
+    setCreditTopupStatus(checkoutEnabled
+      ?"ជ្រើសរើស Package ដើម្បីបន្តទៅ ABA PayWay Sandbox។"
+      :"កញ្ចប់មានរួចហើយ ប៉ុន្តែការទូទាត់នៅបិទសិន។ Owner ត្រូវកំណត់ ABA PayWay Sandbox credentials, Callback URL និង Mobile Return Schemes ជាមុន។");
   }catch(error){
     setCreditTopupStatus(error.message||"មិនអាចផ្ទុក Credit Packages បានទេ។",true);
   }
