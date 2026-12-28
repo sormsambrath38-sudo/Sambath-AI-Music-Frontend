@@ -9147,7 +9147,7 @@ async function sendAssistantChatMessage(){
  const songDescription=document.getElementById("songDescription")?.value.trim()||"";
  const title=document.getElementById("title")?.value.trim()||"";
  try{
-  const answer=await callSambathAI("companion_chat",{message,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:resolveCreateLanguage()});
+  const answer=await callSambathAI("companion_chat",{message,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:detectCreateLanguage(message)});
   assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:answer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
