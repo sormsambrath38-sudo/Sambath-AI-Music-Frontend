@@ -259,6 +259,10 @@ async function main() {
     await page.locator('#discardLyricsDraftButton').click();
     assert.equal(await page.locator('#lyricsDraftReview').isVisible(), false, 'Discarding a Lyrics Draft must close its review panel.');
     assert.equal(await page.locator('#lyrics').inputValue(), '', 'Discarding a Lyrics Draft must preserve original Lyrics.');
+    // Opening the Lyrics review can switch the active tool; restore the Assistant panel before the next chat turn.
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.locator('.home-action-card').nth(0).click();
+    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
 
     // Description drafts must remain separate until explicit Apply, and Clear Chat must reset context.
     await page.locator('#songDescription').fill('Original description must remain until Apply.');
