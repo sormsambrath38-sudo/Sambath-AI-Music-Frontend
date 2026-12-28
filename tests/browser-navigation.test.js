@@ -228,10 +228,10 @@ async function main() {
 
     // Isolate the Assistant browser flow from the long Community/navigation/player scenario.
     // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
-    const assistantPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const assistantPage = await assistantContext.newPage();
     const assistantPageErrors = [];
     const assistantLifecycle = [];
-    const assistantContext = assistantPage.context();
     assistantPage.on('pageerror', error => assistantPageErrors.push(error.message));
     assistantPage.on('close', () => { assistantLifecycle.push('page:close'); console.error('ASSISTANT_LIFECYCLE page:close'); });
     assistantPage.on('crash', () => { assistantLifecycle.push('page:crash'); console.error('ASSISTANT_LIFECYCLE page:crash'); });
