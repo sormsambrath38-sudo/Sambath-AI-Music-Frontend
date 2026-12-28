@@ -229,3 +229,21 @@ requireText('timingResponse.json().catch(()=>({}))', 'Handle missing or non-JSON
 requireText('if(typeof details.song.lyrics==="string" && details.song.lyrics.trim())', 'Populate Full Player from saved song metadata without overwriting cached Lyrics with an empty value');
 requireText('Auto-scroll is using estimated line timing.', 'Keep original lyrics visible and provide estimated auto-scroll when synchronization is missing');
 console.log('Full Player lyrics loading resilience assertions passed.');
+
+ 
+// Assistant and Create Studio regressions: keep Title, Lyrics and Description independent.
+requireText('function parseAssistantLyricsDraft(answer)', 'Structured AI title/lyrics draft parser');
+requireText('replace(/\\r\\n?/g,"\\n")', 'Normalize line endings before parsing AI lyrics');
+requireText('const titleMatch=clean.match(', 'Extract AI song title separately');
+requireText('const lyricsMatch=clean.match(', 'Extract AI lyrics separately');
+requireText('song_description:""', 'Generate a fresh Song Description without stale description input');
+requireText('document.addEventListener("DOMContentLoaded",initCreditShortageActions,{once:true})', 'Bind Credit Shortage actions only after modal DOM exists');
+requireText('function initCreditShortageActions()', 'Credit Shortage click handler initializer');
+requireText('document.querySelector(\'[data-view="account"]\')', 'Credit actions navigate to the Account tab');
+for (const id of ['assistantChatMessages','assistantChatInput','assistantChatSend','assistantUseAsLyrics','assistantUseAsDescription','assistantReferenceMaterial']) requireId(id);
+requireText('async function sendAssistantChatMessage()', 'Multi-turn AI Assistant chat sender');
+requireText('assistantConversationHistory.slice(-12)', 'Bound client-side conversation history');
+requireText('callSambathAI("companion_chat"', 'AI Assistant multi-turn backend action');
+requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
+requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
+console.log('AI Assistant chat, structured draft, Song Description and Credit modal regression assertions passed.');
