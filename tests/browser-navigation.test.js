@@ -308,7 +308,7 @@ async function main() {
     assert.equal(await page.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
     await page.locator('#assistantChatInput').fill('Start a completely new song conversation.');
     await page.locator('#assistantChatSend').click();
-    await page.waitForFunction(() => assistantRequests.length === 5);
+    await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('A new original lyric.'));
     assert.deepEqual(assistantRequests[4].conversation, [], 'The first request after Clear Chat must not include previous conversation history.');
     assert.equal(assistantRequests[4].reference_material, '', 'The first request after Clear Chat must not include previous reference material.');
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
