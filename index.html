@@ -2549,6 +2549,13 @@ body{
 #creditShortageOverlay{position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,7,12,.72);backdrop-filter:blur(7px)}
 #creditShortageOverlay.is-open{display:flex}
 #creditShortageCard{width:min(100%,560px);border:1px solid rgba(180,145,255,.22);border-radius:26px;padding:24px;background:#09080d;color:#f8f5ff;box-shadow:0 24px 80px rgba(0,0,0,.42)}
+#creditShortageCard,#creditShortageCard *{opacity:1!important;filter:none!important}
+#creditShortageCard{color:#f8f5ff!important;isolation:isolate;pointer-events:auto}
+#creditShortageCard h2,#creditShortageBalance{color:#fff!important}
+#creditShortageDetail{color:#ddd6e8!important}
+#creditShortageFootnote{color:#bcb4c9!important}
+#creditShortageClose{color:#eee7f5!important;min-height:44px;position:relative;z-index:2}
+#creditShortageBuy,#creditShortageUpgrade{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
 #creditShortageCard h2{margin:0 0 22px;font-size:clamp(19px,4.8vw,25px);line-height:1.35}
 #creditShortageBalance{font-size:clamp(34px,9vw,48px);font-weight:850;letter-spacing:-1.5px;margin:8px 0 16px}
 #creditShortageDetail{color:#b9b4c4;line-height:1.65;margin:0 0 20px}
@@ -8941,15 +8948,20 @@ async function buildLyricsGuide(){
 }
 function parseAssistantLyricsDraft(answer){
  const normalized=String(answer||"").replace(/\r\n?/g,"\n").trim();
- const notesMatch=normalized.match(/^\s*(?:#{1,6}\s*)?Writer's Notes\s*:?\s*$/im);
- const clean=(notesMatch?normalized.slice(0,notesMatch.index):normalized).replace(/\*\*/g,"").trim();
- const titleMatch=clean.match(/^\s*(?:#{1,6}\s*)?(?:TITLE|ចំណងជើង)\s*[:：]\s*(.*?)\s*$/im);
- const lyricsMatch=clean.match(/^\s*(?:#{1,6}\s*)?(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]\s*([\s\S]*)$/im);
- const title=titleMatch?titleMatch[1].replace(/^[\"“”']|[\"“”']$/g,"").trim():"";
- let lyrics=lyricsMatch?lyricsMatch[1].trim():"";
- if(!lyrics&&titleMatch)lyrics=clean.slice(titleMatch.index+titleMatch[0].length).replace(/^\s*(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]\s*/i,"").trim();
- if(!lyrics)lyrics=clean;
- return {title,lyrics};
+ const lines=normalized.split("\n");
+ const cleaned=lines.map(line=>line.replace(/^\s{0,3}#{1,6}\s*/,"").replace(/\*\*/g,"").replace(/^\s*[-*]\s*/,"").trimEnd());
+ const titleIndex=cleaned.findIndex(line=>/^\s*(?:TITLE|ចំណងជើង)\s*[:：]/i.test(line));
+ const lyricsIndex=cleaned.findIndex((line,index)=>index>(titleIndex<0?-1:titleIndex)&&/^\s*(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]/i.test(line));
+ const notesIndex=cleaned.findIndex(line=>/^\s*(?:WRITER'?S NOTES|NOTES|កំណត់ចំណាំ)\s*:?\s*$/i.test(line));
+ const title=titleIndex>=0?cleaned[titleIndex].replace(/^\s*(?:TITLE|ចំណងជើង)\s*[:：]\s*/i,"").replace(/^[\"“”']|[\"“”']$/g,"").trim():"";
+ let lyrics="";
+ if(lyricsIndex>=0){
+  const end=notesIndex>lyricsIndex?notesIndex:cleaned.length;
+  lyrics=cleaned.slice(lyricsIndex,end).join("\n").replace(/^\s*(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]\s*/i,"").trim();
+ }else{
+  lyrics=cleaned.filter((line,index)=>index!==titleIndex&&(notesIndex<0||index<notesIndex)).join("\n").trim();
+ }
+ return {title,lyrics:lyrics||normalized};
 }
 async function generateLyricsWithAI(){
  clearLyricsAssistantFeedback();
