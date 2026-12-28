@@ -2864,6 +2864,7 @@ body{
   <div class="field"><label for="lyricsDraftPreview">Draft Lyrics / អត្ថបទចម្រៀង</label><textarea id="lyricsDraftPreview" rows="12" style="white-space:pre-wrap;overflow-wrap:anywhere"></textarea></div>
   <div class="actions">
     <button type="button" class="small" id="applyLyricsDraftButton">✓ Apply Draft</button>
+    <button type="button" class="small" id="copyLyricsDraftButton">Copy Lyrics</button>
     <button type="button" class="small" id="discardLyricsDraftButton">Keep Original Lyrics</button>
   </div>
 </div>
@@ -2906,6 +2907,7 @@ body{
  <div class="field"><label for="songDescriptionDraftPreview">Draft Song Description</label><textarea id="songDescriptionDraftPreview" rows="7"></textarea></div>
  <div class="actions">
   <button type="button" class="small" id="applySongDescriptionDraftButton" onclick="applyPendingDescriptionDraft()">✓ Apply Draft</button>
+  <button type="button" class="small" id="copySongDescriptionDraftButton" onclick="copyPendingDescriptionDraft()">Copy Song Description</button>
   <button type="button" class="small" id="discardSongDescriptionDraftButton" onclick="discardPendingDescriptionDraft()">Keep Original Description</button>
  </div>
 </div>
@@ -9066,6 +9068,7 @@ async function buildVocalDirection(){
 }
 document.getElementById("applyLyricsDraftButton")?.addEventListener("click",applyPendingLyricsDraft);
 document.getElementById("discardLyricsDraftButton")?.addEventListener("click",discardPendingLyricsDraft);
+document.getElementById("copyLyricsDraftButton")?.addEventListener("click",copyPendingLyricsDraft);
 document.getElementById("reviewLyricsButton")?.addEventListener("click",reviewCurrentLyrics);
 function insertLyricsStructure(){
  const target=document.getElementById("lyrics"),kind=document.getElementById("lyricsStructure").value;
@@ -9114,6 +9117,20 @@ function applyPendingDescriptionDraft(){
  const out=document.getElementById("lyricsGuideOutput");
  if(out)out.textContent="✓ Song Description Draft ត្រូវបាន Apply។ សូមពិនិត្យចុងក្រោយមុន Generate Music។";
 }
+async function copyPendingDescriptionDraft(){
+ const value=document.getElementById("songDescriptionDraftPreview")?.value.trim()||pendingDescriptionDraft;
+ if(!value)return;
+ const out=document.getElementById("lyricsGuideOutput");
+ try{await navigator.clipboard.writeText(value);if(out)out.textContent="✓ Song Description Draft ត្រូវបានចម្លង។";}
+ catch(error){if(out)out.textContent="មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។ សូមជ្រើសអត្ថបទ ហើយចម្លងដោយដៃ។";}
+}
+async function copyPendingLyricsDraft(){
+ const value=document.getElementById("lyricsDraftPreview")?.value.trim()||pendingLyricsDraft?.lyrics||"";
+ if(!value)return;
+ const out=document.getElementById("lyricsGuideOutput");
+ try{await navigator.clipboard.writeText(value);if(out)out.textContent="✓ Lyrics Draft ត្រូវបានចម្លង។";}
+ catch(error){if(out)out.textContent="មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ។ សូមជ្រើសអត្ថបទ ហើយចម្លងដោយដៃ។";}
+}
 function discardPendingDescriptionDraft(){
  pendingDescriptionDraft="";
  const panel=document.getElementById("songDescriptionDraftReview");
@@ -9128,6 +9145,13 @@ function openHomeTool(which){
 }
 let assistantConversationHistory=[];
 let assistantLastResponse="";
+function getAssistantRequestedLanguage(message,story="",lyrics=""){
+ const picker=document.getElementById("lyricsLanguage");
+ if(picker&&picker.value&&picker.value!=="Auto")return picker.value;
+ const source=[message,story,lyrics].filter(Boolean).join("\n");
+ if(/(?:write|make|create|generate|sing|lyrics?).{0,50}\\bkhmer\\b|\\bkhmer\\b.{0,50}(?:lyrics?|song|language)/i.test(String(message||"")))return "Khmer";
+ return detectCreateLanguage(source);
+}
 function appendAssistantInlineMarkdown(parent,text){
  const source=String(text||"");
  const pattern=/\*\*(.+?)\*\*|\*(.+?)\*|\x60([^\x60]+)\x60/g;
@@ -9151,7 +9175,7 @@ function renderAssistantMarkdown(parent,markdown){
   const heading=line.match(/^(#{1,3})\s+(.+)$/);
   const bullet=line.match(/^[-*]\s+(.+)$/);
   if(heading){
-   flushList();const h=document.createElement("h"+Math.min(heading[1].length+2,5));
+   flushList();const h=document.createElement("h"+(6-heading[1].length));
    appendAssistantInlineMarkdown(h,heading[2]);parent.appendChild(h);continue;
   }
   if(bullet){
@@ -9182,7 +9206,7 @@ async function sendAssistantChatMessage(){
  const songDescription=document.getElementById("songDescription")?.value.trim()||"";
  const title=document.getElementById("title")?.value.trim()||"";
  try{
-  const answer=await callSambathAI("companion_chat",{message,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:detectCreateLanguage(message)});
+  const answer=await callSambathAI("companion_chat",{message,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:getAssistantRequestedLanguage(message,story,lyrics),singing_language:getSingingLanguageName()});
   assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:answer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
