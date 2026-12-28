@@ -295,11 +295,20 @@ async function main() {
         cover && Math.abs(cover.getBoundingClientRect().width - 48) < 0.5 &&
         date && getComputedStyle(date).display === 'none';
     });
-    const compactCardMetrics = await page.locator('#songsList [data-job-card="test-song-001"]').evaluate(el => ({
-      height: el.getBoundingClientRect().height,
-      cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
-      dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display
-    }));
+    // Read all measurements in one browser task. Playwright locator.evaluate()
+    // can resolve a node just before the asynchronous library refresh replaces it,
+    // yielding a detached element with a zero-sized rectangle.
+    const compactCardMetrics = await page.evaluate(() => {
+      const el = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      if (!el || !document.getElementById('songs')?.classList.contains('active')) return null;
+      const cover = el.querySelector('.library-song-cover');
+      const date = el.querySelector('.library-song-date');
+      return {
+        height: el.getBoundingClientRect().height,
+        cover: cover?.getBoundingClientRect().width ?? null,
+        dateDisplay: date ? getComputedStyle(date).display : null
+      };
+    });
     assert.equal(compactCardMetrics.height, 78, 'My Songs cards must use the fixed compact Mini Player row height.');
     assert.equal(compactCardMetrics.cover, 48, 'My Songs artwork must match the 48px Mini Player artwork.');
     assert.equal(compactCardMetrics.dateDisplay, 'none', 'Compact My Songs rows must not expand due to date metadata.');
