@@ -2821,8 +2821,9 @@ body{
 </div>
 <div id="lyricsDraftReview" class="card" hidden style="margin-top:10px">
   <h4 id="lyricsDraftReviewTitle">AI Lyrics Draft — Review before applying</h4>
-  <p id="lyricsDraftReviewHint" class="note">Your current lyrics stay unchanged until you choose Apply Draft.</p>
-  <pre id="lyricsDraftPreview" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto"></pre>
+  <p id="lyricsDraftReviewHint" class="note">ពិនិត្យ និងកែចំណងជើង/អត្ថបទខាងក្រោម។ Title និង Lyrics ដើមនៅដដែល រហូតដល់អ្នកចុច Apply។</p>
+  <div class="field"><label for="lyricsDraftTitlePreview">Draft Song Title / ចំណងជើងថ្មី</label><input id="lyricsDraftTitlePreview" type="text" maxlength="200"></div>
+  <div class="field"><label for="lyricsDraftPreview">Draft Lyrics / អត្ថបទចម្រៀង</label><textarea id="lyricsDraftPreview" rows="12" style="white-space:pre-wrap;overflow-wrap:anywhere"></textarea></div>
   <div class="actions">
     <button type="button" class="small" id="applyLyricsDraftButton">✓ Apply Draft</button>
     <button type="button" class="small" id="discardLyricsDraftButton">Keep Original Lyrics</button>
@@ -8783,7 +8784,7 @@ function resolveCreateLanguage(){
  if(note)note.textContent="Detected language: "+detected+". You can change this selection before generating.";
  return detected;
 }
-let pendingLyricsDraft="";
+let pendingLyricsDraft=null;
 function clearLyricsAssistantFeedback(){
  ["lyricsGuideOutput","hookImprovementOutput","vocalDirectionOutput"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="";});
 }
@@ -8807,22 +8808,28 @@ function setAssistantButtonBusy(id,busy){
  if(busy)button.setAttribute("aria-busy","true");else button.removeAttribute("aria-busy");
 }
 function applyPendingLyricsDraft(){
- const target=document.getElementById("lyrics"),panel=document.getElementById("lyricsDraftReview");
- if(!pendingLyricsDraft||!target)return;
- target.value=pendingLyricsDraft;
- target.dispatchEvent(new Event("input",{bubbles:true}));
- target.focus();
- pendingLyricsDraft="";
+ const lyricsTarget=document.getElementById("lyrics"),titleTarget=document.getElementById("title"),panel=document.getElementById("lyricsDraftReview");
+ if(!pendingLyricsDraft||!lyricsTarget)return;
+ const nextTitle=document.getElementById("lyricsDraftTitlePreview")?.value.trim()||pendingLyricsDraft.title||"";
+ const nextLyrics=document.getElementById("lyricsDraftPreview")?.value.trim()||pendingLyricsDraft.lyrics||"";
+ if(!nextLyrics)return;
+ const hasExisting=!!(lyricsTarget.value.trim()||(titleTarget&&titleTarget.value.trim()));
+ if(hasExisting&&!confirm("Title ឬ Lyrics មានអត្ថបទរួចហើយ។ តើអ្នកយល់ព្រមជំនួសទាំងពីរដោយ Draft ថ្មីនេះទេ?"))return;
+ lyricsTarget.value=nextLyrics;
+ lyricsTarget.dispatchEvent(new Event("input",{bubbles:true}));
+ if(titleTarget&&nextTitle){titleTarget.value=nextTitle;titleTarget.dispatchEvent(new Event("input",{bubbles:true}));}
+ lyricsTarget.focus();
+ pendingLyricsDraft=null;
  if(panel)panel.hidden=true;
  const out=document.getElementById("lyricsGuideOutput");
- if(out)out.textContent="✓ Draft applied. Your previous lyrics were replaced only after your confirmation.";
+ if(out)out.textContent="✓ Title និង Lyrics Draft ត្រូវបាន Apply។";
 }
 function discardPendingLyricsDraft(){
- pendingLyricsDraft="";
+ pendingLyricsDraft=null;
  const panel=document.getElementById("lyricsDraftReview");
  if(panel)panel.hidden=true;
  const out=document.getElementById("lyricsGuideOutput");
- if(out)out.textContent="Original lyrics kept unchanged. The draft was discarded.";
+ if(out)out.textContent="បានរក្សា Title និង Lyrics ដើមដដែល។ Draft ថ្មីត្រូវបានបោះបង់។";
 }
 async function buildLyricsGuide(){
  clearLyricsAssistantFeedback();
@@ -8842,14 +8849,20 @@ async function generateLyricsWithAI(){
  out.textContent="⏳ AI កំពុងរៀបចំ Lyrics Draft ជាភាសា "+language+"...";
  try{
   const answer=await callSambathAI("generate_lyrics",{story:idea,language,structure:document.getElementById("lyricsStructure").value});
-  const split=answer.split(/(?:^|\n)\s*(?:#{1,6}\s*)?(?:\*\*)?Writer's Notes(?:\*\*)?\s*:?\s*(?:\n|$)/i),draft=split[0].trim();
-  if(!draft){out.textContent="AI មិនទាន់អាចបង្កើត Draft បានទេ។";return;}
-  pendingLyricsDraft=draft;
-  const panel=document.getElementById("lyricsDraftReview"),preview=document.getElementById("lyricsDraftPreview");
-  if(preview)preview.textContent=draft;if(panel)panel.hidden=false;
-  out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យមុន Apply។ Lyrics ដើមនៅដដែល។";
+  const clean=answer.split(/(?:^|\\n)\\s*(?:#{1,6}\\s*)?(?:\\*\\*)?Writer's Notes(?:\\*\\*)?\\s*:?\\s*(?:\\n|$)/i)[0].trim();
+  const titleMatch=clean.match(/(?:^|\\n)\\s*(?:TITLE|ចំណងជើង)\\s*[:：]\\s*(.+?)\\s*(?=\\n|$)/i);
+  const lyricsMatch=clean.match(/(?:^|\\n)\\s*(?:LYRICS|អត្ថបទចម្រៀង)\\s*[:：]\\s*([\\s\\S]*)$/i);
+  const draftTitle=titleMatch?titleMatch[1].replace(/^["“”']|["“”']$/g,"").trim():"";
+  const draftLyrics=lyricsMatch?lyricsMatch[1].trim():clean;
+  if(!draftLyrics){out.textContent="AI មិនទាន់អាចបង្កើត Lyrics Draft បានទេ។";return;}
+  pendingLyricsDraft={title:draftTitle,lyrics:draftLyrics};
+  const panel=document.getElementById("lyricsDraftReview"),preview=document.getElementById("lyricsDraftPreview"),titlePreview=document.getElementById("lyricsDraftTitlePreview");
+  if(preview)preview.value=draftLyrics;
+  if(titlePreview)titlePreview.value=draftTitle;
+  if(panel)panel.hidden=false;
+  out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យចំណងជើង និង Lyrics មុន Apply។ អត្ថបទដើមនៅដដែល។";
   panel?.scrollIntoView({behavior:"smooth",block:"nearest"});
- }catch(error){out.textContent=assistantFriendlyError(error)+"\n\nStory និង Lyrics ដើមរបស់អ្នកនៅដដែល។";}
+ }catch(error){out.textContent=assistantFriendlyError(error)+"\\n\\nStory និង Title/Lyrics ដើមរបស់អ្នកនៅដដែល។";}
  finally{setAssistantButtonBusy("lyricsDraftButton",false);}
 }
 async function reviewCurrentLyrics(){
