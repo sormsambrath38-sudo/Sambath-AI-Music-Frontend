@@ -103,8 +103,7 @@ public final class MainActivity extends ComponentActivity {
 
     private void notifyPaymentReturnToWebView() {
         if (webView == null) return;
-        webView.post(() -> webView.evaluateJavascript(
-                "window.dispatchEvent(new Event('sambath:payment-return'));", null));
+        webView.post(() -> webView.loadUrl(APP_URL + "?payment_return=1"));
     }
 
     private void configureSystemBars() {
