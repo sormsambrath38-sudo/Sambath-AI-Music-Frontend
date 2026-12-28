@@ -2559,6 +2559,17 @@ body{
 #creditShortageFootnote{color:#8f8999;font-size:13px;line-height:1.55;margin:16px 0 0}
 @media(prefers-reduced-motion:no-preference){#creditShortageCard{animation:creditShortageIn .18s ease-out}@keyframes creditShortageIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 </style>
+<style id="assistant-chat-workspace-v1">
+.assistant-chat-messages{display:flex;flex-direction:column;gap:12px;max-height:min(54vh,560px);min-height:180px;overflow-y:auto;padding:12px;border:1px solid var(--border,#ddd);border-radius:18px;background:var(--surface-soft,rgba(128,110,150,.06));scroll-behavior:smooth}
+.assistant-chat-message{max-width:94%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.assistant-chat-message p{margin:5px 0 0}
+.assistant-chat-message.assistant{align-self:flex-start;background:var(--surface-card,#f2eff6);color:var(--text,#252231);border:1px solid var(--border,#ddd)}
+.assistant-chat-message.user{align-self:flex-end;background:#392454;color:#fff}
+.assistant-chat-actions{display:flex;flex-wrap:wrap;gap:8px}
+.assistant-chat-actions button{min-height:44px}
+.assistant-chat-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){.assistant-chat-message{max-width:100%}.assistant-chat-messages{max-height:48vh}}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -2605,10 +2616,22 @@ body{
     <button type="button" class="card home-action-card" onclick="openHomeTool('doctor')"><div class="icon">🩺</div><h3>Song Doctor</h3><p>ពិនិត្យ Lyrics និង Song Description ជាមួយការណែនាំ។</p><span class="note">Review Lyrics →</span></button>
   </div>
   <section class="home-tool" id="homeCompanion" hidden>
-    <h2>💭 AI Companion</h2><p class="note">សរសេរគំនិត ឬរឿងរ៉ាវរបស់អ្នក ដើម្បីឱ្យ Sambath AI ជួយស្វែងយល់ពីសារសំខាន់ អារម្មណ៍ និងទិសដៅចម្រៀង។</p>
-    <label for="companionStory">រឿងរ៉ាវ / អារម្មណ៍</label><textarea id="companionStory" rows="3" placeholder="ថ្ងៃមួយ ខ្ញុំបាន... ខ្ញុំមានអារម្មណ៍ថា..."></textarea>
-    <button class="small" type="button" onclick="prepareCompanionStory()">រៀបចំគំនិត</button><div id="companionOutput" class="note" aria-live="polite"></div>
-    <button class="small" type="button" onclick="sendCompanionToCreate()">បន្តទៅ Create Song →</button>
+    <h2>✨ SAMBATH AI Assistant</h2>
+    <p class="note">Your creative music partner · អាចសន្ទនា សិក្សាពីគំនិតចម្រៀង សរសេរ Lyrics និងរៀបចំ Song Description ជាមួយអ្នក។</p>
+    <div id="assistantChatMessages" class="assistant-chat-messages" role="log" aria-live="polite" aria-label="AI Assistant conversation">
+      <div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀងរបស់អ្នក។ យើងអាចពិភាក្សា និងកែលម្អវាជាមួយគ្នា។</p></div>
+    </div>
+    <label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label>
+    <textarea id="assistantReferenceMaterial" rows="4" placeholder="Paste reference lyrics or describe a song. AI will study high-level craft and create original material, not copy it."></textarea>
+    <label for="assistantChatInput">Your message / សាររបស់អ្នក</label>
+    <textarea id="assistantChatInput" rows="3" placeholder="ឧ. ជួយខ្ញុំបង្កើតបទចម្រៀងសោកសៅមួយបទ..."></textarea>
+    <div class="actions assistant-chat-actions">
+      <button class="primary" type="button" id="assistantChatSend" onclick="sendAssistantChatMessage()">➤ Send Message</button>
+      <button class="small" type="button" id="assistantUseAsLyrics" onclick="applyAssistantResponseAsLyrics()" disabled>✍️ Use as Lyrics Draft</button>
+      <button class="small" type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>🎼 Use as Song Description</button>
+      <button class="small" type="button" id="assistantClearChat" onclick="clearAssistantChat()">Clear Chat</button>
+    </div>
+    <p class="note">Conversation stays in this active app session. AI writing usage is subject to the configured assistant budget; music generation uses separate SAMBATH Credits.</p>
   </section>
   <section class="home-tool" id="homeBlueprint" hidden>
     <h2>🎼 Song Blueprint</h2><p class="note">បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីឱ្យ AI រៀបចំ Blueprint សម្រាប់បទចម្រៀង។</p>
@@ -3947,7 +3970,7 @@ function closeCreditShortage(){
 }
 function openCreditAccountTarget(targetId){
  closeCreditShortage();
- const accountNav=document.querySelector('.navlinks [data-view="account"]');
+ const accountNav=document.querySelector('[data-view="account"]');
  if(accountNav)accountNav.click();
  window.setTimeout(()=>{
   const target=document.getElementById(targetId);
@@ -3955,13 +3978,19 @@ function openCreditAccountTarget(targetId){
   if(target&&targetId==="accountCreditWalletTitle")target.closest(".account-credit-box")?.classList.add("credit-shortage-highlight");
  },80);
 }
-(function initCreditShortageActions(){
- document.getElementById("creditShortageBuy")?.addEventListener("click",()=>openCreditAccountTarget("accountCreditWalletTitle"));
- document.getElementById("creditShortageUpgrade")?.addEventListener("click",()=>openCreditAccountTarget("membershipTitle"));
- document.getElementById("creditShortageClose")?.addEventListener("click",closeCreditShortage);
- document.getElementById("creditShortageOverlay")?.addEventListener("click",event=>{if(event.target?.id==="creditShortageOverlay")closeCreditShortage();});
+function initCreditShortageActions(){
+ const buy=document.getElementById("creditShortageBuy");
+ const upgrade=document.getElementById("creditShortageUpgrade");
+ const close=document.getElementById("creditShortageClose");
+ const overlay=document.getElementById("creditShortageOverlay");
+ buy?.addEventListener("click",()=>openCreditAccountTarget("accountCreditWalletTitle"));
+ upgrade?.addEventListener("click",()=>openCreditAccountTarget("membershipTitle"));
+ close?.addEventListener("click",closeCreditShortage);
+ overlay?.addEventListener("click",event=>{if(event.target?.id==="creditShortageOverlay")closeCreditShortage();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCreditShortage();});
-})();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCreditShortageActions,{once:true});
+else initCreditShortageActions();
 
 let pendingGenerationKey = null;
 let pendingGenerationFingerprint = "";
@@ -8784,7 +8813,10 @@ async function callSambathAI(action, extra = {}) {
    vocal:extra.vocal ?? getSelected("vocal"),
    instruments:extra.instruments ?? document.getElementById("descSound")?.selectedOptions?.[0]?.text ?? "",
    goal:extra.goal ?? document.getElementById("doctorGoal")?.value ?? "balanced",
-   title:extra.title ?? document.getElementById("title")?.value ?? ""
+   title:extra.title ?? document.getElementById("title")?.value ?? "",
+   message:extra.message ?? "",
+   conversation:Array.isArray(extra.conversation)?extra.conversation:[],
+   reference_material:extra.reference_material ?? ""
   })
  });
  const raw=await response.text();
@@ -8905,28 +8937,36 @@ async function buildLyricsGuide(){
  catch(error){out.textContent=assistantFriendlyError(error)+"\n\nគំនិតរបស់អ្នកនៅដដែល។";}
  finally{setAssistantButtonBusy("lyricsGuideButton",false);}
 }
+function parseAssistantLyricsDraft(answer){
+ const normalized=String(answer||"").replace(/\r\n?/g,"\n").trim();
+ const notesMatch=normalized.match(/^\s*(?:#{1,6}\s*)?Writer's Notes\s*:?\s*$/im);
+ const clean=(notesMatch?normalized.slice(0,notesMatch.index):normalized).replace(/\*\*/g,"").trim();
+ const titleMatch=clean.match(/^\s*(?:#{1,6}\s*)?(?:TITLE|ចំណងជើង)\s*[:：]\s*(.*?)\s*$/im);
+ const lyricsMatch=clean.match(/^\s*(?:#{1,6}\s*)?(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]\s*([\s\S]*)$/im);
+ const title=titleMatch?titleMatch[1].replace(/^[\"“”']|[\"“”']$/g,"").trim():"";
+ let lyrics=lyricsMatch?lyricsMatch[1].trim():"";
+ if(!lyrics&&titleMatch)lyrics=clean.slice(titleMatch.index+titleMatch[0].length).replace(/^\s*(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]\s*/i,"").trim();
+ if(!lyrics)lyrics=clean;
+ return {title,lyrics};
+}
 async function generateLyricsWithAI(){
  clearLyricsAssistantFeedback();
  const idea=document.getElementById("lyricsIdea").value.trim(),out=document.getElementById("lyricsGuideOutput");
- if(!idea){out.textContent="សូមបញ្ចូលរឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។";return;}
+ if(!idea){out.textContent=assistantUiText("សូមបញ្ចូលរឿងរ៉ាវ ឬសារសំខាន់ជាមុនសិន។","Please add a story or main idea first.");return;}
  const language=resolveCreateLanguage();setAssistantButtonBusy("lyricsDraftButton",true);
  out.textContent="⏳ AI កំពុងរៀបចំ Lyrics Draft ជាភាសា "+language+"...";
  try{
   const answer=await callSambathAI("generate_lyrics",{story:idea,language,structure:document.getElementById("lyricsStructure").value});
-  const clean=answer.split(/(?:^|\\n)\\s*(?:#{1,6}\\s*)?(?:\\*\\*)?Writer's Notes(?:\\*\\*)?\\s*:?\\s*(?:\\n|$)/i)[0].trim();
-  const titleMatch=clean.match(/(?:^|\\n)\\s*(?:TITLE|ចំណងជើង)\\s*[:：]\\s*(.+?)\\s*(?=\\n|$)/i);
-  const lyricsMatch=clean.match(/(?:^|\\n)\\s*(?:LYRICS|អត្ថបទចម្រៀង)\\s*[:：]\\s*([\\s\\S]*)$/i);
-  const draftTitle=titleMatch?titleMatch[1].replace(/^["“”']|["“”']$/g,"").trim():"";
-  const draftLyrics=lyricsMatch?lyricsMatch[1].trim():clean;
-  if(!draftLyrics){out.textContent="AI មិនទាន់អាចបង្កើត Lyrics Draft បានទេ។";return;}
-  pendingLyricsDraft={title:draftTitle,lyrics:draftLyrics};
+  const draft=parseAssistantLyricsDraft(answer);
+  if(!draft.lyrics){out.textContent=assistantUiText("AI មិនទាន់អាចបង្កើត Lyrics Draft បានទេ។","The AI did not return a usable lyrics draft.");return;}
+  pendingLyricsDraft=draft;
   const panel=document.getElementById("lyricsDraftReview"),preview=document.getElementById("lyricsDraftPreview"),titlePreview=document.getElementById("lyricsDraftTitlePreview");
-  if(preview)preview.value=draftLyrics;
-  if(titlePreview)titlePreview.value=draftTitle;
+  if(preview)preview.value=draft.lyrics;
+  if(titlePreview)titlePreview.value=draft.title;
   if(panel)panel.hidden=false;
-  out.textContent="✓ AI Draft រួចរាល់។ សូមពិនិត្យចំណងជើង និង Lyrics មុន Apply។ អត្ថបទដើមនៅដដែល។";
+  out.textContent=assistantUiText("✓ Draft ចំណងជើង និង Lyrics រួចរាល់។ សូមពិនិត្យមុន Apply។ អត្ថបទដើមនៅដដែល។","✓ Title and lyrics drafts are ready. Review them before applying. Your originals are unchanged.");
   panel?.scrollIntoView({behavior:"smooth",block:"nearest"});
- }catch(error){out.textContent=assistantFriendlyError(error)+"\\n\\nStory និង Title/Lyrics ដើមរបស់អ្នកនៅដដែល។";}
+ }catch(error){out.textContent=assistantFriendlyError(error)+"\n\n"+assistantUiText("Title និង Lyrics ដើមរបស់អ្នកនៅដដែល។","Your original title and lyrics remain unchanged.");}
  finally{setAssistantButtonBusy("lyricsDraftButton",false);}
 }
 async function reviewCurrentLyrics(){
@@ -9086,19 +9126,77 @@ function openHomeTool(which){
  ["companion","blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
  document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
 }
-async function prepareCompanionStory(){
- const v=document.getElementById("companionStory").value.trim(),o=document.getElementById("companionOutput");
- if(!v){o.textContent="សូមសរសេររឿងរ៉ាវ ឬអារម្មណ៍ជាមុនសិន។";return;}
- o.textContent="⏳ Sambath AI កំពុងស្វែងយល់ពីរឿងរ៉ាវ និងអារម្មណ៍...";
+let assistantConversationHistory=[];
+let assistantLastResponse="";
+function appendAssistantChatMessage(role,content){
+ const container=document.getElementById("assistantChatMessages");if(!container)return;
+ const bubble=document.createElement("div");bubble.className="assistant-chat-message "+(role==="user"?"user":"assistant");
+ const label=document.createElement("strong");label.textContent=role==="user"?assistantUiText("អ្នក","You"):"SAMBATH AI";
+ const body=document.createElement("p");body.textContent=String(content||"");
+ bubble.append(label,body);container.appendChild(bubble);container.scrollTop=container.scrollHeight;
+}
+async function sendAssistantChatMessage(){
+ const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
+ const message=input?.value.trim()||"";if(!message)return;
+ const history=assistantConversationHistory.slice(-12);
+ appendAssistantChatMessage("user",message);input.value="";
+ if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
+ const reference=document.getElementById("assistantReferenceMaterial")?.value.trim()||"";
+ const story=document.getElementById("lyricsIdea")?.value.trim()||"";
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"";
+ const songDescription=document.getElementById("songDescription")?.value.trim()||"";
+ const title=document.getElementById("title")?.value.trim()||"";
  try{
-  const language=document.documentElement.lang==="en"?"English":"Khmer";
-  o.textContent=await callSambathAI("companion",{story:v,language,output:o});
- }catch(error){o.textContent="មិនអាចទទួល AI Companion បានទេ៖ "+error.message+"\n\nសូមពិនិត្យការភ្ជាប់ Backend និង AI Provider។ រឿងរ៉ាវរបស់អ្នកនៅដដែល។";}
+  const answer=await callSambathAI("companion_chat",{message,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:resolveCreateLanguage()});
+  assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:answer});
+  assistantConversationHistory=assistantConversationHistory.slice(-12);
+  assistantLastResponse=answer;
+  appendAssistantChatMessage("assistant",answer);
+  const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
+  if(lyricsButton)lyricsButton.disabled=false;if(descriptionButton)descriptionButton.disabled=false;
+ }catch(error){appendAssistantChatMessage("assistant",assistantFriendlyError(error));}
+ finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
+}
+function applyAssistantResponseAsLyrics(){
+ if(!assistantLastResponse)return;
+ const draft=parseAssistantLyricsDraft(assistantLastResponse);
+ if(!draft.lyrics)return;
+ pendingLyricsDraft=draft;
+ const titlePreview=document.getElementById("lyricsDraftTitlePreview"),lyricsPreview=document.getElementById("lyricsDraftPreview"),panel=document.getElementById("lyricsDraftReview");
+ if(titlePreview)titlePreview.value=draft.title;if(lyricsPreview)lyricsPreview.value=draft.lyrics;if(panel)panel.hidden=false;
+ document.querySelector('[data-view="create"]')?.click();
+ panel?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function applyAssistantResponseAsDescription(){
+ if(!assistantLastResponse)return;
+ pendingDescriptionDraft=assistantLastResponse.trim();
+ const preview=document.getElementById("songDescriptionDraftPreview"),panel=document.getElementById("songDescriptionDraftReview");
+ if(preview)preview.value=pendingDescriptionDraft;if(panel)panel.hidden=false;
+ document.querySelector('[data-view="create"]')?.click();
+ panel?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function clearAssistantChat(){
+ assistantConversationHistory=[];assistantLastResponse="";
+ const container=document.getElementById("assistantChatMessages");
+ if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមគំនិតចម្រៀងថ្មីរបស់អ្នក។</p></div>';
+ const input=document.getElementById("assistantChatInput");if(input)input.value="";
+ const reference=document.getElementById("assistantReferenceMaterial");if(reference)reference.value="";
+ const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
+ if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ const input=document.getElementById("assistantChatInput");
+ input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
+});
+async function prepareCompanionStory(){
+ const input=document.getElementById("companionStory");
+ if(input)document.getElementById("assistantChatInput").value=input.value;
+ return sendAssistantChatMessage();
 }
 function sendCompanionToCreate(){
- const v=document.getElementById("companionStory").value.trim();if(!v){prepareCompanionStory();return;}
+ const v=document.getElementById("assistantChatInput")?.value.trim()||"";
+ if(v)document.getElementById("lyricsIdea").value=v;
  document.querySelector('[data-view="create"]')?.click();
- document.getElementById("lyricsIdea").value=v;
  document.getElementById("lyricsIdea").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function prepareSongBlueprint(){
