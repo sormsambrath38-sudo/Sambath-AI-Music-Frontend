@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
@@ -247,3 +248,12 @@ requireText('callSambathAI("companion_chat"', 'AI Assistant multi-turn backend a
 requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
 console.log('AI Assistant chat, structured draft, Song Description and Credit modal regression assertions passed.');
+
+const parserStart = html.indexOf('function parseAssistantLyricsDraft(answer){');
+const parserEnd = html.indexOf('async function generateLyricsWithAI(){', parserStart);
+assert.ok(parserStart >= 0 && parserEnd > parserStart, 'Lyrics draft parser must be present as an isolated function.');
+const parserSource = html.slice(parserStart, parserEnd);
+const parseAssistantLyricsDraft = vm.runInNewContext(parserSource + '\\nparseAssistantLyricsDraft');
+const parsedDraft = parseAssistantLyricsDraft('TITLE: New Khmer Title\\n\\nLYRICS:\\n[Verse 1]\\nNew lyric line\\n\\nWriter\'s Notes:\\nDo not include this note.');
+assert.equal(parsedDraft.title, 'New Khmer Title', 'AI title must be extracted into its own field.');
+assert.equal(parsedDraft.lyrics, '[Verse 1]\\nNew lyric line', 'AI lyrics must not contain the title or writer notes.');
