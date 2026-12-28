@@ -2862,6 +2862,15 @@ body{
 <div><label id="descSoundLabel" for="descSound">សំឡេង និងឧបករណ៍</label><select id="descSound"><option value="gentle piano, expressive guitar, warm strings and restrained drums">Piano + Guitar + Strings</option><option value="acoustic guitar, soft piano and organic percussion">Acoustic</option><option value="modern synths, punchy drums and deep bass">Modern Pop / EDM</option><option value="blues guitar, mellow piano and slow soulful drums">Rainy Bar / Blues</option><option value="cinematic strings, piano and gradual orchestral build">Cinematic</option><option value="traditional folk instruments blended with modern production">Traditional Fusion</option></select></div>
 </div>
 <button type="button" class="small" id="buildDescriptionButton" onclick="buildSongDescription()">✨ បង្កើត Description គំរូ</button>
+<div id="songDescriptionDraftReview" class="card" hidden style="margin-top:10px">
+ <h4>AI Song Description Draft — Review & Edit</h4>
+ <p class="note">ពិនិត្យ និងកែសម្រួល Draft ខាងក្រោម។ Song Description ដើមនឹងមិនផ្លាស់ប្ដូរទេ រហូតដល់អ្នកចុច Apply Draft។</p>
+ <div class="field"><label for="songDescriptionDraftPreview">Draft Song Description</label><textarea id="songDescriptionDraftPreview" rows="7"></textarea></div>
+ <div class="actions">
+  <button type="button" class="small" id="applySongDescriptionDraftButton" onclick="applyPendingDescriptionDraft()">✓ Apply Draft</button>
+  <button type="button" class="small" id="discardSongDescriptionDraftButton" onclick="discardPendingDescriptionDraft()">Keep Original Description</button>
+ </div>
+</div>
 </div>  
 </div>  
 
@@ -8785,6 +8794,7 @@ function resolveCreateLanguage(){
  return detected;
 }
 let pendingLyricsDraft=null;
+let pendingDescriptionDraft="";
 function clearLyricsAssistantFeedback(){
  ["lyricsGuideOutput","hookImprovementOutput","vocalDirectionOutput"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="";});
 }
@@ -8970,30 +8980,52 @@ function insertLyricsStructure(){
  target.value=maps[kind];target.focus();
 }
 async function buildSongDescription(){
- const feeling=document.getElementById("descFeeling").selectedOptions[0]?.text||"Sad / Heartbroken";
+ const feeling=document.getElementById("descFeeling").selectedOptions[0]?.text||"";
  const sound=document.getElementById("descSound").value;
  const target=document.getElementById("songDescription");
- const previous=target.value;
- if(previous.trim()&&!confirm("Song Description មានស្រាប់។ តើអ្នកចង់បង្កើត Draft ថ្មី ហើយជំនួសអត្ថបទចាស់ក្រោយពេលពិនិត្យឬទេ?"))return;
- target.value=previous;
+ const story=document.getElementById("lyricsIdea")?.value.trim()||"";
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"";
+ const title=document.getElementById("title")?.value.trim()||"";
+ const language=resolveCreateLanguage();
  const out=document.getElementById("lyricsGuideOutput");
- out.textContent="⏳ Sambath AI កំពុងវិភាគ Lyrics, Story, Mood និងឧបករណ៍ ដើម្បីរៀបចំ Song Description...";
- try {
-  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story:document.getElementById("lyricsIdea").value.trim()});
+ if(!story&&!lyrics&&!title){out.textContent="សូមបញ្ចូល Story ឬ Lyrics មុនបង្កើត Song Description។";return;}
+ setAssistantButtonBusy("buildDescriptionButton",true);
+ out.textContent="⏳ Sambath AI កំពុងវិភាគ Story, Title, Lyrics និងទិសដៅតន្ត្រី ដើម្បីរៀបចំ Description Draft...";
+ try{
+  const answer=await callSambathAI("generate_description",{mood:feeling,instruments:sound,story,lyrics,title,language});
   if(!answer||!answer.trim())throw new Error("AI បានត្រឡប់មកវិញដោយគ្មាន Description។");
-  if(confirm("AI Description Draft រួចរាល់។ ចុច OK ដើម្បីដាក់ Draft ក្នុង Song Description Editor។")){
-   target.value=answer.trim();
-   target.dispatchEvent(new Event("input",{bubbles:true}));
-   out.textContent="✓ Song Description Draft ត្រូវបានដាក់ក្នុង Editor។ សូមអាន និងកែសម្រួលមុន Generate។";
-  }else{
-   target.value=previous;
-   out.textContent="បានរក្សា Song Description ចាស់ដដែល។ Draft ថ្មីមិនបានជំនួសទេ។";
-  }
- } catch(error) {
-  target.value=previous;
-  out.textContent="⚠️ AI Description មិនទាន់អាចប្រើបាន៖ "+error.message+"\n\nអត្ថបទ Description ចាស់ត្រូវបានរក្សាទុក។";
+  pendingDescriptionDraft=answer.trim();
+  const preview=document.getElementById("songDescriptionDraftPreview"),panel=document.getElementById("songDescriptionDraftReview");
+  if(preview)preview.value=pendingDescriptionDraft;
+  if(panel)panel.hidden=false;
+  out.textContent="✓ Song Description Draft រួចរាល់។ សូមពិនិត្យ និងកែសម្រួលមុន Apply។ Description ដើមនៅដដែល។";
+  panel?.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(error){
+  out.textContent="⚠️ AI Description មិនទាន់អាចប្រើបាន៖ "+error.message+"\\n\\nSong Description ដើមនៅដដែល។";
+ }finally{
+  setAssistantButtonBusy("buildDescriptionButton",false);
  }
+}
+function applyPendingDescriptionDraft(){
+ const target=document.getElementById("songDescription"),preview=document.getElementById("songDescriptionDraftPreview"),panel=document.getElementById("songDescriptionDraftReview");
+ if(!target||!pendingDescriptionDraft)return;
+ const next=preview?.value.trim()||"";
+ if(!next)return;
+ if(target.value.trim()&&!confirm("Song Description មានអត្ថបទស្រាប់។ តើអ្នកយល់ព្រមជំនួសអត្ថបទចាស់ដោយ Draft ដែលបានពិនិត្យនេះទេ?"))return;
+ target.value=next;
+ target.dispatchEvent(new Event("input",{bubbles:true}));
+ pendingDescriptionDraft="";
+ if(panel)panel.hidden=true;
  target.focus();
+ const out=document.getElementById("lyricsGuideOutput");
+ if(out)out.textContent="✓ Song Description Draft ត្រូវបាន Apply។ សូមពិនិត្យចុងក្រោយមុន Generate Music។";
+}
+function discardPendingDescriptionDraft(){
+ pendingDescriptionDraft="";
+ const panel=document.getElementById("songDescriptionDraftReview");
+ if(panel)panel.hidden=true;
+ const out=document.getElementById("lyricsGuideOutput");
+ if(out)out.textContent="បានរក្សា Song Description ដើមដដែល។ Draft ថ្មីត្រូវបានបោះបង់។";
 }
 
 function openHomeTool(which){
