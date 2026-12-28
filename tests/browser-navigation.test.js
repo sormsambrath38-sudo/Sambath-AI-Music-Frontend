@@ -244,16 +244,17 @@ async function main() {
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
-    const layoutDiagnostic = await compactSongCard.evaluate(el => {
-      const chain=[];
-      for(let node=el;node&&node.nodeType===1;node=node.parentElement){
-        const style=getComputedStyle(node),rect=node.getBoundingClientRect();
-        chain.push({tag:node.tagName,id:node.id,className:String(node.className||''),hidden:node.hidden,display:style.display,visibility:style.visibility,position:style.position,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},offsetParent:node.offsetParent?.id||node.offsetParent?.tagName||null});
-        if(node===document.body)break;
-      }
-      return {chain,activeViews:[...document.querySelectorAll('.view.active')].map(v=>v.id),songsListChildren:el.parentElement?.children.length};
+    // The Songs view can replace/reflow its card immediately after the async list render.
+    // Wait for the actual compact layout to settle before measuring it; selector attachment alone is insufficient.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      if (!card || !document.getElementById('songs')?.classList.contains('active')) return false;
+      const cover = card.querySelector('.library-song-cover');
+      const date = card.querySelector('.library-song-date');
+      return Math.abs(card.getBoundingClientRect().height - 78) < 0.5 &&
+        cover && Math.abs(cover.getBoundingClientRect().width - 48) < 0.5 &&
+        date && getComputedStyle(date).display === 'none';
     });
-    console.log('MY_SONGS_LAYOUT_DIAGNOSTIC',JSON.stringify(layoutDiagnostic));
     const compactCardMetrics = await compactSongCard.evaluate(el => ({
       height: el.getBoundingClientRect().height,
       cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
