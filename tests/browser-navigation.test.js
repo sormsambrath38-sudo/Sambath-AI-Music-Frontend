@@ -290,6 +290,10 @@ async function main() {
       'Only the edited Description Draft may be applied to the original field.');
     assert.equal(await page.locator('#songDescriptionDraftReview').isVisible(), false,
       'Applying a Description Draft must close its review panel.');
+    // Applying the draft navigates to Create Studio; reopen Home Assistant before chat assertions.
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.locator('.home-action-card').nth(0).click();
+    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
 
     await page.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
     await page.locator('#assistantChatInput').fill('A final message before clearing.');
