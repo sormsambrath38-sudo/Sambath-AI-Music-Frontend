@@ -255,6 +255,35 @@ async function main() {
         cover && Math.abs(cover.getBoundingClientRect().width - 48) < 0.5 &&
         date && getComputedStyle(date).display === 'none';
     });
+    const compactCardDiagnostic = await page.evaluate(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      const list = document.getElementById('songsList');
+      const chain = [];
+      for (let node = card; node && chain.length < 6; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        chain.push({
+          tag: node.tagName,
+          id: node.id || null,
+          className: typeof node.className === 'string' ? node.className : '',
+          display: style.display,
+          visibility: style.visibility,
+          height: rect.height,
+          width: rect.width,
+          offsetHeight: node.offsetHeight,
+          hidden: node.hidden
+        });
+      }
+      return {
+        activeViews: [...document.querySelectorAll('.view.active')].map(node => node.id),
+        songsActive: document.getElementById('songs')?.classList.contains('active'),
+        cardExists: !!card,
+        listChildren: list?.children.length ?? -1,
+        cardCount: list?.querySelectorAll('[data-job-card]').length ?? -1,
+        chain
+      };
+    });
+    console.log('MY_SONGS_CARD_DIAGNOSTIC', JSON.stringify(compactCardDiagnostic));
     const compactCardMetrics = await compactSongCard.evaluate(el => ({
       height: el.getBoundingClientRect().height,
       cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
