@@ -66,7 +66,9 @@ async function main() {
               tempo_groove: 'Slow 68 BPM',
               draft_song_description: 'A melancholic Khmer ballad'
             })
-          : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+          : body.action === 'companion_chat'
+            ? 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.'
+            : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -220,13 +222,21 @@ async function main() {
         'The five-tab dock must not move or resize while the page is swiped.');
     }
 
-    // Exercise Home AI tools with a deterministic mocked assistant API.
+    // Exercise the multi-turn AI Assistant and verify title/lyrics are applied to separate fields.
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
     await page.locator('.home-action-card').nth(0).click();
-    await page.locator('#companionStory').fill('A lonely night in the rain.');
-    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Companion panel must open from its Home card.');
-    await page.locator('#homeCompanion button').first().click();
-    await page.waitForFunction(() => document.querySelector('#companionOutput')?.textContent.includes('AI TEST RESPONSE: companion'));
+    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
+    await page.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
+    await page.locator('#assistantChatSend').click();
+    await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
+    assert.equal(await page.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
+    await page.locator('#assistantUseAsLyrics').click();
+    assert.equal(await page.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
+    assert.equal(await page.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
+    assert.equal(await page.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+
+    // Existing Home songwriting tools remain available alongside the new chat.
     await page.locator('.home-action-card').nth(1).click();
     await page.locator('#blueprintTheme').fill('A love that cannot return.');
     assert.equal(await page.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
