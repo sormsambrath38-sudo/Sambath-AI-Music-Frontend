@@ -67,7 +67,7 @@ async function main() {
               draft_song_description: 'A melancholic Khmer ballad'
             })
           : body.action === 'companion_chat'
-            ? 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.'
+            ? 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.'
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
           status: 200,
@@ -232,7 +232,7 @@ async function main() {
     assert.equal(await page.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
     await page.locator('#assistantUseAsLyrics').click();
     assert.equal(await page.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
-    assert.equal(await page.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
+    assert.equal(await page.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
     assert.equal(await page.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
 
