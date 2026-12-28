@@ -71,7 +71,7 @@ async function main() {
           : body.action === 'companion_chat'
             ? (String(body.message || '').toLowerCase().includes('description')
                 ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
-                : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.')
+                : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
           status: 200,
@@ -233,6 +233,9 @@ async function main() {
     await page.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     await page.locator('#assistantChatSend').click();
     await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
+    assert.equal(await page.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
+    assert.equal(await page.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
+    assert.equal(await page.locator('#assistantChatMessages').textContent().includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await page.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
     await page.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
@@ -329,6 +332,7 @@ async function main() {
 
     // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
     await page.locator('#appBottomNavigation button[data-view="songs"]').click();
+    await page.waitForFunction(() => document.getElementById('songs')?.classList.contains('active'), null, { timeout: 5000 });
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
