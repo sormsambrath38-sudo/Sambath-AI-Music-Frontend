@@ -296,6 +296,7 @@ async function main() {
     assert.deepEqual(assistantRequests[4].conversation, [], 'The first request after Clear Chat must not include previous conversation history.');
     assert.equal(assistantRequests[4].reference_material, '', 'The first request after Clear Chat must not include previous reference material.');
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.locator('.home-action-card').nth(0).click();
 
     // Existing Home songwriting tools remain available alongside the new chat.
     await page.locator('.home-action-card').nth(1).click();
