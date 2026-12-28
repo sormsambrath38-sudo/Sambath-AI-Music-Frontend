@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const root = process.cwd();
 const htmlPath = path.join(root, 'index.html');
 const html = fs.readFileSync(htmlPath);
+const assistantRequests = [];
 
 async function main() {
   const server = http.createServer((req, res) => {
@@ -53,6 +54,7 @@ async function main() {
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
+        assistantRequests.push(body);
         const answer = body.action === 'song_blueprint'
           ? JSON.stringify({
               story_summary: 'AI TEST RESPONSE: song_blueprint',
@@ -229,6 +231,22 @@ async function main() {
     await page.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     await page.locator('#assistantChatSend').click();
     await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
+    assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
+    await page.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
+    await page.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
+    await page.locator('#assistantChatSend').click();
+    await page.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 5);
+    assert.equal(assistantRequests.length, 2, 'The second Assistant message must make a second backend request.');
+    assert.equal(assistantRequests[1].message, 'Keep the same heartbreak story, but make the chorus more memorable.',
+      'The latest user message must be sent separately from prior conversation history.');
+    assert.equal(assistantRequests[1].conversation.length, 2,
+      'The second request must include the prior user and assistant messages.');
+    assert.equal(assistantRequests[1].conversation[0].content, 'Please write an original Khmer heartbreak song.',
+      'The second request must preserve the first user message.');
+    assert.match(assistantRequests[1].conversation[1].content, /Chat Draft Title/,
+      'The second request must preserve the first Assistant response.');
+    assert.match(assistantRequests[1].reference_material, /slow, melancholic piano-ballad/,
+      'Optional reference material must be included in the second request.');
     assert.equal(await page.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
     await page.locator('#assistantUseAsLyrics').click();
     assert.equal(await page.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
