@@ -9163,6 +9163,7 @@ function applyAssistantResponseAsLyrics(){
  if(!draft.lyrics)return;
  pendingLyricsDraft=draft;
  document.querySelector('[data-view="create"]')?.click();
+ selectCreation("lyrics");
  const titlePreview=document.getElementById("lyricsDraftTitlePreview"),lyricsPreview=document.getElementById("lyricsDraftPreview"),panel=document.getElementById("lyricsDraftReview");
  if(titlePreview)titlePreview.value=draft.title;
  if(lyricsPreview)lyricsPreview.value=draft.lyrics;
@@ -9173,6 +9174,7 @@ function applyAssistantResponseAsDescription(){
  if(!assistantLastResponse)return;
  pendingDescriptionDraft=assistantLastResponse.trim();
  document.querySelector('[data-view="create"]')?.click();
+ selectCreation("lyrics");
  const preview=document.getElementById("songDescriptionDraftPreview"),panel=document.getElementById("songDescriptionDraftReview");
  if(preview)preview.value=pendingDescriptionDraft;
  if(panel)panel.hidden=false;
