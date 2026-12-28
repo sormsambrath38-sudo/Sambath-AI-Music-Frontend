@@ -265,7 +265,13 @@ async function main() {
     assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
 
     // Description drafts must remain separate until explicit Apply, and Clear Chat must reset context.
+    // The Song Description field lives in Create Studio; the chat panel lives on Home.
+    await page.locator('#appBottomNavigation button[data-view="create"]').click();
+    assert.equal(await page.locator('#builder').isVisible(), true, 'Create Studio must reopen before editing Song Description.');
     await page.locator('#songDescription').fill('Original description must remain until Apply.');
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.locator('.home-action-card').nth(0).click();
+    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen for the Description request.');
     await page.locator('#assistantChatInput').fill('Please create a production-ready song description.');
     await page.locator('#assistantChatSend').click();
     await page.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
