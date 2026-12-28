@@ -2544,6 +2544,21 @@ body{
 }
 </style>
 
+
+<style id="credit-shortage-actions-v1">
+#creditShortageOverlay{position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,7,12,.72);backdrop-filter:blur(7px)}
+#creditShortageOverlay.is-open{display:flex}
+#creditShortageCard{width:min(100%,560px);border:1px solid rgba(180,145,255,.22);border-radius:26px;padding:24px;background:#09080d;color:#f8f5ff;box-shadow:0 24px 80px rgba(0,0,0,.42)}
+#creditShortageCard h2{margin:0 0 22px;font-size:clamp(19px,4.8vw,25px);line-height:1.35}
+#creditShortageBalance{font-size:clamp(34px,9vw,48px);font-weight:850;letter-spacing:-1.5px;margin:8px 0 16px}
+#creditShortageDetail{color:#b9b4c4;line-height:1.65;margin:0 0 20px}
+.credit-shortage-action{width:100%;min-height:58px;border:0;border-radius:18px;padding:14px 18px;font-size:clamp(16px,4.2vw,20px);font-weight:750;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+#creditShortageBuy{background:#1a1028;color:#c8a8ff;border:1px solid rgba(190,150,255,.18)}
+#creditShortageUpgrade{background:#292929;color:#fff;margin-top:14px}
+#creditShortageClose{display:block;margin:14px auto 0;border:0;background:transparent;color:#aaa4b4;padding:8px 14px;cursor:pointer}
+#creditShortageFootnote{color:#8f8999;font-size:13px;line-height:1.55;margin:16px 0 0}
+@media(prefers-reduced-motion:no-preference){#creditShortageCard{animation:creditShortageIn .18s ease-out}@keyframes creditShortageIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo">SAMBATH <span>AI MUSIC</span></div>
@@ -3911,6 +3926,43 @@ function estimateHeartMuLaDurationSeconds(lyrics){
   const singingSeconds=Math.max(lines*5.2,words*1.7);
   return Math.min(360,Math.max(60,Math.ceil((singingSeconds+30)/30)*30));
 }
+
+function showCreditShortage(available=0,required=0){
+ const overlay=document.getElementById("creditShortageOverlay");
+ const balance=document.getElementById("creditShortageBalance");
+ const detail=document.getElementById("creditShortageDetail");
+ if(!overlay)return;
+ const safeAvailable=Math.max(0,Number(available)||0),safeRequired=Math.max(0,Number(required)||0);
+ if(balance)balance.textContent=safeAvailable.toLocaleString()+" Credits";
+ if(detail)detail.textContent=getAppLanguage()==="km"
+  ?"បទនេះត្រូវការ "+safeRequired.toLocaleString()+" Credits ប៉ុន្តែអ្នកមាន "+safeAvailable.toLocaleString()+" Credits ប៉ុណ្ណោះ។ សូមពិនិត្យ Wallet ឬ Membership។"
+  :"This song requires "+safeRequired.toLocaleString()+" credits, but you have "+safeAvailable.toLocaleString()+" available. Review your Wallet or Membership.";
+ overlay.classList.add("is-open");
+ document.body.classList.add("credit-shortage-open");
+ document.getElementById("creditShortageClose")?.focus();
+}
+function closeCreditShortage(){
+ document.getElementById("creditShortageOverlay")?.classList.remove("is-open");
+ document.body.classList.remove("credit-shortage-open");
+}
+function openCreditAccountTarget(targetId){
+ closeCreditShortage();
+ const accountNav=document.querySelector('.navlinks [data-view="account"]');
+ if(accountNav)accountNav.click();
+ window.setTimeout(()=>{
+  const target=document.getElementById(targetId);
+  target?.scrollIntoView({behavior:"smooth",block:"center"});
+  if(target&&targetId==="accountCreditWalletTitle")target.closest(".account-credit-box")?.classList.add("credit-shortage-highlight");
+ },80);
+}
+(function initCreditShortageActions(){
+ document.getElementById("creditShortageBuy")?.addEventListener("click",()=>openCreditAccountTarget("accountCreditWalletTitle"));
+ document.getElementById("creditShortageUpgrade")?.addEventListener("click",()=>openCreditAccountTarget("membershipTitle"));
+ document.getElementById("creditShortageClose")?.addEventListener("click",closeCreditShortage);
+ document.getElementById("creditShortageOverlay")?.addEventListener("click",event=>{if(event.target?.id==="creditShortageOverlay")closeCreditShortage();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCreditShortage();});
+})();
+
 let pendingGenerationKey = null;
 let pendingGenerationFingerprint = "";
 function syncMusicProviderSettings(){
@@ -3997,7 +4049,8 @@ async function generateDemo(){
       return;
     }
     if(available<generationCreditCost){
-      status.textContent=generationLanguage("Credit មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ "+generationCreditCost+" Credits ប៉ុន្តែអ្នកមាន "+available+" Credits ប៉ុណ្ណោះ។","Not enough credits. This song requires "+generationCreditCost+" credits, but you have "+available+" available.");
+      showCreditShortage(available,generationCreditCost);
+      status.textContent=generationLanguage("Credit មិនគ្រប់គ្រាន់ទេ។ សូមជ្រើសរើស Buy More Credits ឬ Upgrade Plan ដើម្បីពិនិត្យជម្រើស។","Not enough credits. Choose Buy More Credits or Upgrade Plan to review your options.");
       return;
     }
   }catch(walletError){
@@ -4062,6 +4115,7 @@ async function generateDemo(){
       }else if(data.code==="MUSIC_PROVIDER_NOT_READY"){
         message=generationLanguage("មិនទាន់មាន Music Provider ដែលបានអនុម័ត និងភ្ជាប់រួចរាល់ទេ។ Credit របស់អ្នកមិនត្រូវបានកាត់ទេ។","No approved music provider is ready yet. Your credits were not charged.");
       }else if(data.code==="INSUFFICIENT_CREDITS"){
+        showCreditShortage(0,generationCreditCost);
         message=generationLanguage("Credit ក្នុង SAMBATH Wallet មិនគ្រប់គ្រាន់ទេ។ សូមពិនិត្យ Membership ឬ Credit Wallet។","Your SAMBATH Credit Wallet does not have enough credits. Please review your membership or wallet.");
       }else if(response.status===402){
         message=generationLanguage("សេវាបង្កើតចម្រៀងមិនទាន់អាចដំណើរការសំណើនេះបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","The music service could not process this request. Please try again later.");
@@ -10990,6 +11044,18 @@ main{
 }
 </style>
 
+
+<div id="creditShortageOverlay" role="dialog" aria-modal="true" aria-labelledby="creditShortageTitle" aria-describedby="creditShortageDetail">
+ <section id="creditShortageCard">
+  <h2 id="creditShortageTitle">◈ Credit មិនគ្រប់គ្រាន់ / Not enough credits</h2>
+  <div id="creditShortageBalance">0 Credits</div>
+  <p id="creditShortageDetail">បទនេះត្រូវការ Credit បន្ថែម។ សូមពិនិត្យ Credit Wallet ឬ Membership របស់អ្នក។</p>
+  <button type="button" class="credit-shortage-action" id="creditShortageBuy">＋ Buy More Credits</button>
+  <button type="button" class="credit-shortage-action" id="creditShortageUpgrade">♛ Upgrade Plan</button>
+  <p id="creditShortageFootnote">ការចុចប៊ូតុងនឹងនាំអ្នកទៅកាន់ Account។ មិនមានការទូទាត់ ឬកាត់ប្រាក់ដោយស្វ័យប្រវត្តិទេ។</p>
+  <button type="button" id="creditShortageClose">Close · បិទ</button>
+ </section>
+</div>
 </body>  
 </html>
 
