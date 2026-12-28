@@ -244,6 +244,16 @@ async function main() {
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
+    const layoutDiagnostic = await compactSongCard.evaluate(el => {
+      const chain=[];
+      for(let node=el;node&&node.nodeType===1;node=node.parentElement){
+        const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+        chain.push({tag:node.tagName,id:node.id,className:String(node.className||''),hidden:node.hidden,display:style.display,visibility:style.visibility,position:style.position,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},offsetParent:node.offsetParent?.id||node.offsetParent?.tagName||null});
+        if(node===document.body)break;
+      }
+      return {chain,activeViews:[...document.querySelectorAll('.view.active')].map(v=>v.id),songsListChildren:el.parentElement?.children.length};
+    });
+    console.log('MY_SONGS_LAYOUT_DIAGNOSTIC',JSON.stringify(layoutDiagnostic));
     const compactCardMetrics = await compactSongCard.evaluate(el => ({
       height: el.getBoundingClientRect().height,
       cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
