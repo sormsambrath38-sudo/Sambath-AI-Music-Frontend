@@ -473,6 +473,13 @@ async function main() {
     await page.locator('#create .creation-card').nth(0).click();
     assert.equal(await page.locator('#builder').isVisible(), true,
       'Choosing existing Lyrics must open the song builder.');
+    const originalSingabilityLyrics = '[Verse 1]\\nភ្លៀងធ្លាក់លើបេះដូង\\n[Chorus]\\nខ្ញុំនៅតែនឹកអូន';
+    await page.locator('#lyrics').fill(originalSingabilityLyrics);
+    await page.locator('#singabilityButton').click();
+    await page.waitForFunction(() => document.querySelector('#lyricsGuideOutput')?.textContent.includes('AI TEST RESPONSE: singability_check'));
+    assert.equal(assistantRequests.at(-1).action, 'singability_check', 'Khmer Singability Check must call the dedicated backend action.');
+    assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
+      'Singability analysis must never overwrite the original Lyrics.');
     await page.locator('#createBackButton').click();
     assert.equal(await page.locator('#chooseCreation').isVisible(), true,
       'The back control must return to the three creation choices.');
