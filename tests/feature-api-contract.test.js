@@ -248,7 +248,7 @@ for (const id of ['assistantChatMessages','assistantChatInput','assistantChatSen
 requireText('async function sendAssistantChatMessage()', 'Multi-turn AI Assistant chat sender');
 requireText('assistantConversationHistory.slice(-12)', 'Bound client-side conversation history');
 requireText('callSambathAI("companion_chat"', 'AI Assistant multi-turn backend action');
-requireText('language:detectCreateLanguage(message)', 'AI Assistant replies in the language used by the latest user message');
+requireText('language:getAssistantRequestedLanguage(message,story,lyrics)', 'AI Assistant uses the selected Create Studio language or detects the latest user message language');
 requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
 console.log('AI Assistant chat, structured draft, Song Description and Credit modal regression assertions passed.');
