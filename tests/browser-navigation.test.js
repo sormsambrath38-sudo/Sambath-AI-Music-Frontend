@@ -284,7 +284,18 @@ async function main() {
       };
     });
     console.log('MY_SONGS_CARD_DIAGNOSTIC', JSON.stringify(compactCardDiagnostic));
-    const compactCardMetrics = await compactSongCard.evaluate(el => ({
+    // Re-resolve the card after diagnostics because the async library refresh can
+    // replace the DOM node between the initial wait and the final measurement.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      if (!card || !document.getElementById('songs')?.classList.contains('active')) return false;
+      const cover = card.querySelector('.library-song-cover');
+      const date = card.querySelector('.library-song-date');
+      return Math.abs(card.getBoundingClientRect().height - 78) < 0.5 &&
+        cover && Math.abs(cover.getBoundingClientRect().width - 48) < 0.5 &&
+        date && getComputedStyle(date).display === 'none';
+    });
+    const compactCardMetrics = await page.locator('#songsList [data-job-card="test-song-001"]').evaluate(el => ({
       height: el.getBoundingClientRect().height,
       cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
       dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display
