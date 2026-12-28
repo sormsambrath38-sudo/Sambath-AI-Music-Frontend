@@ -283,6 +283,8 @@ async function main() {
     assert.equal(await page.locator('#songDescription').inputValue(), 'Original description must remain until Apply.',
       'Opening a Description Draft must not overwrite the original Song Description.');
     await page.locator('#songDescriptionDraftPreview').fill('Edited description approved by the user.');
+    // Applying over an existing description intentionally asks the user to confirm replacement.
+    page.once('dialog', dialog => dialog.accept());
     await page.locator('#applySongDescriptionDraftButton').click();
     assert.equal(await page.locator('#songDescription').inputValue(), 'Edited description approved by the user.',
       'Only the edited Description Draft may be applied to the original field.');
