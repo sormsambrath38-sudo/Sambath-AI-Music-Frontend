@@ -235,8 +235,11 @@ console.log('Full Player lyrics loading resilience assertions passed.');
 // Assistant and Create Studio regressions: keep Title, Lyrics and Description independent.
 requireText('function parseAssistantLyricsDraft(answer)', 'Structured AI title/lyrics draft parser');
 requireText('replace(/\\r\\n?/g,"\\n")', 'Normalize line endings before parsing AI lyrics');
-requireText('const titleMatch=clean.match(', 'Extract AI song title separately');
-requireText('const lyricsMatch=clean.match(', 'Extract AI lyrics separately');
+requireText('const titleIndex=cleaned.findIndex(', 'Extract AI song title separately');
+requireText('const lyricsIndex=cleaned.findIndex(', 'Extract AI lyrics separately');
+requireText('id="copyLyricsDraftButton"', 'Offer Copy Lyrics independently from Apply Draft');
+requireText('id="copySongDescriptionDraftButton"', 'Offer Copy Song Description independently from Apply Draft');
+requireText('getAssistantRequestedLanguage(message,story,lyrics)', 'Respect the selected Create Studio language in assistant chat');
 requireText('song_description:""', 'Generate a fresh Song Description without stale description input');
 requireText('document.addEventListener("DOMContentLoaded",initCreditShortageActions,{once:true})', 'Bind Credit Shortage actions only after modal DOM exists');
 requireText('function initCreditShortageActions()', 'Credit Shortage click handler initializer');
