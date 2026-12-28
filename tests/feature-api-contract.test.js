@@ -258,3 +258,18 @@ const parseAssistantLyricsDraft = vm.runInNewContext(parserSource + '\nparseAssi
 const parsedDraft = parseAssistantLyricsDraft('TITLE: New Khmer Title\n\nLYRICS:\n[Verse 1]\nNew lyric line\n\nWriter\'s Notes:\nDo not include this note.');
 assert.equal(parsedDraft.title, 'New Khmer Title', 'AI title must be extracted into its own field.');
 assert.equal(parsedDraft.lyrics, '[Verse 1]\nNew lyric line', 'AI lyrics must not contain the title or writer notes.');
+
+
+// AI Creative Companion: bounded multi-turn context, safe reference input and explicit draft apply.
+for (const id of ["assistantChatMessages", "assistantReferenceMaterial", "assistantChatInput", "assistantChatSend", "assistantUseAsLyrics", "assistantUseAsDescription", "assistantClearChat"]) requireId(id);
+requireText('async function sendAssistantChatMessage()', 'AI Companion send handler');
+requireText('callSambathAI("companion_chat"', 'Multi-turn assistant backend action');
+requireText('assistantConversationHistory.slice(-12)', 'Bounded client-side conversation history');
+requireText('reference_material:reference', 'Optional reference material sent for high-level analysis');
+requireText('function applyAssistantResponseAsLyrics()', 'Explicit Lyrics Draft review action');
+requireText('function applyAssistantResponseAsDescription()', 'Explicit Song Description Draft review action');
+requireText('function parseAssistantLyricsDraft(answer)', 'Separate title and lyrics parser');
+requireText('function clearAssistantChat()', 'Clear conversation action');
+requireText('function initCreditShortageActions()', 'Credit shortage actions initializer');
+requireText('if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCreditShortageActions,{once:true})', 'Credit shortage handlers initialize after DOM is ready');
+console.log('AI Companion and Credit Shortage contract tests passed.');
