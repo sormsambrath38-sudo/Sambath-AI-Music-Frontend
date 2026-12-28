@@ -230,7 +230,13 @@ async function main() {
     // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
     const assistantPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const assistantPageErrors = [];
+    const assistantLifecycle = [];
+    const assistantContext = assistantPage.context();
     assistantPage.on('pageerror', error => assistantPageErrors.push(error.message));
+    assistantPage.on('close', () => { assistantLifecycle.push('page:close'); console.error('ASSISTANT_LIFECYCLE page:close'); });
+    assistantPage.on('crash', () => { assistantLifecycle.push('page:crash'); console.error('ASSISTANT_LIFECYCLE page:crash'); });
+    assistantContext.on('close', () => { assistantLifecycle.push('context:close'); console.error('ASSISTANT_LIFECYCLE context:close'); });
+    browser.on('disconnected', () => { assistantLifecycle.push('browser:disconnected'); console.error('ASSISTANT_LIFECYCLE browser:disconnected'); });
     await assistantPage.route('https://**/*', route => {
       const url = route.request().url();
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
@@ -256,6 +262,7 @@ async function main() {
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
+    if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal(await assistantPage.locator('#assistantChatMessages').textContent().includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
