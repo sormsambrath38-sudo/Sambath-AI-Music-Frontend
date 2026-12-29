@@ -71,8 +71,9 @@ async function main() {
     },
     from: () => ({
       select: () => ({
-        eq: async () => ({ data: { role: 'user', credits: 0 }, error: null }),
-        maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        eq: () => ({
+          maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        })
       })
     })
   })
@@ -297,8 +298,9 @@ async function main() {
     },
     from: () => ({
       select: () => ({
-        eq: async () => ({ data: { role: 'user', credits: 0 }, error: null }),
-        maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        eq: () => ({
+          maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        })
       })
     })
   })
