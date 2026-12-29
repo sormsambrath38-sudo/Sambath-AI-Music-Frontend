@@ -8952,7 +8952,7 @@ function parseAssistantLyricsDraft(answer){
  const cleaned=lines.map(line=>line.replace(/^\s{0,3}#{1,6}\s*/,"").replace(/\*\*/g,"").replace(/^\s*[-*]\s*/,"").trimEnd());
  const titleIndex=cleaned.findIndex(line=>/^\s*(?:TITLE|ចំណងជើង)\s*[:：]/i.test(line));
  const lyricsIndex=cleaned.findIndex((line,index)=>index>(titleIndex<0?-1:titleIndex)&&/^\s*(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]/i.test(line));
- const notesIndex=cleaned.findIndex(line=>/^\s*(?:WRITER'?S NOTES|NOTES|កំណត់ចំណាំ)\s*:?\s*$/i.test(line));
+ const notesIndex=cleaned.findIndex(line=>/^\s*(?:WRITER'?S NOTES|NOTES|STORY NOTES|EXPLANATION|WHY THIS WORKS|VOCAL DIRECTION|SONG DESCRIPTION|PRODUCTION NOTES|ANALYSIS|COMMENTARY|RATIONALE|កំណត់ចំណាំ|ការពន្យល់)\s*:?\s*$/i.test(line));
  const title=titleIndex>=0?cleaned[titleIndex].replace(/^\s*(?:TITLE|ចំណងជើង)\s*[:：]\s*/i,"").replace(/^[\"“”']|[\"“”']$/g,"").trim():"";
  let lyrics="";
  if(lyricsIndex>=0){
