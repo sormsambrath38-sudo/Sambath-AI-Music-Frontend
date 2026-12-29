@@ -287,11 +287,8 @@ async function main() {
         assistantLog('cdp:' + eventName, event);
       });
     }
-    const assistantProcess = assistantBrowser.process();
-    assistantProcess?.on('exit', (code, signal) => assistantLog('assistant-process:exit', { code, signal }));
-    assistantProcess?.stderr?.on('data', chunk => {
-      assistantLog('assistant-process:stderr', { message: String(chunk).slice(0, 2000) });
-    });
+    // Playwright's Browser object does not expose the underlying child process.
+    // Browser disconnect and CDP target lifecycle events above provide supported diagnostics.
     await assistantPage.addInitScript(() => {
       const originalClose = window.close.bind(window);
       window.close = (...args) => {
