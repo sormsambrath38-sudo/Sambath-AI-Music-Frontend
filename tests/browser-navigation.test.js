@@ -262,6 +262,19 @@ async function main() {
     // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
     const assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const assistantPage = await assistantContext.newPage();
+    await assistantPage.addInitScript(() => {
+      const originalClose = window.close.bind(window);
+      window.close = (...args) => {
+        console.error('ASSISTANT_WINDOW_CLOSE_CALLED', new Error('window.close call site').stack);
+        return originalClose(...args);
+      };
+      window.addEventListener('pagehide', event => {
+        console.error('ASSISTANT_PAGEHIDE', JSON.stringify({ persisted: event.persisted, href: location.href }));
+      });
+      window.addEventListener('beforeunload', () => {
+        console.error('ASSISTANT_BEFOREUNLOAD', location.href);
+      });
+    });
     const assistantPageErrors = [];
     const assistantLifecycle = [];
     const assistantLog = (event, details = {}) => {
