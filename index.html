@@ -1280,6 +1280,11 @@ body.sambath-keyboard-open #appBottomNavigation,body.sambath-keyboard-open #mini
 body.sambath-keyboard-open main{padding-bottom:24px!important;}
 @media(max-width:720px){body.sambath-keyboard-open .nav{position:sticky!important;top:0!important;}}
 
+/* Unified creative chat mode and skill shortcuts */
+.assistant-mode-bar,.assistant-skill-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.assistant-mode-button.active{background:linear-gradient(135deg,#6d4ad4,#9b72ed)!important;color:#fff!important;border-color:transparent!important}
+.assistant-skill-chips button{border-radius:999px;white-space:normal}
+#assistantModeHelp{margin:4px 0 10px}
 /* Final candidate generation waiting screen */
 .result{margin-top:18px;padding:25px 20px;border-radius:22px;background:radial-gradient(circle at 50% 0%,rgba(214,184,121,.13),transparent 55%),linear-gradient(145deg,#1b1711,#0d0b09)}
 .result.show{text-align:center}
@@ -2625,6 +2630,19 @@ body{
   <section class="home-tool" id="homeCompanion" hidden>
     <h2>✨ SAMBATH AI Assistant</h2>
     <p class="note">Your creative music partner · អាចសន្ទនា សិក្សាពីគំនិតចម្រៀង សរសេរ Lyrics និងរៀបចំ Song Description ជាមួយអ្នក។</p>
+    <div class="assistant-mode-bar" role="group" aria-label="AI Assistant mode">
+      <span class="note">របៀបជំនួយ៖</span>
+      <button type="button" class="small assistant-mode-button active" data-assistant-mode="simple" aria-pressed="true">Simple Mode</button>
+      <button type="button" class="small assistant-mode-button" data-assistant-mode="professional" aria-pressed="false">Professional Mode</button>
+    </div>
+    <p id="assistantModeHelp" class="note" aria-live="polite">Simple Mode · សន្ទនាងាយៗ និងណែនាំជាជំហានៗ។</p>
+    <div class="assistant-skill-chips" role="group" aria-label="Creative skills">
+      <button type="button" class="small" data-assistant-skill="lyrics">✍️ Write Lyrics</button>
+      <button type="button" class="small" data-assistant-skill="blueprint">🎼 Song Blueprint</button>
+      <button type="button" class="small" data-assistant-skill="review">🩺 Review Lyrics</button>
+      <button type="button" class="small" data-assistant-skill="vocal">🎙️ Vocal Direction</button>
+      <button type="button" class="small" data-assistant-skill="description">🎧 Song Description</button>
+    </div>
     <div id="assistantChatMessages" class="assistant-chat-messages" role="log" aria-live="polite" aria-label="AI Assistant conversation">
       <div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀងរបស់អ្នក។ យើងអាចពិភាក្សា និងកែលម្អវាជាមួយគ្នា។</p></div>
     </div>
@@ -9157,6 +9175,30 @@ function openHomeTool(which){
 }
 let assistantConversationHistory=[];
 let assistantLastResponse="";
+let assistantMode="simple";
+const assistantSkillPrompts={
+ lyrics:"ជួយសរសេរ Lyrics ចម្រៀងខ្មែរដើមថ្មីមួយបទ។ សួរខ្ញុំអំពីរឿងរ៉ាវ អារម្មណ៍ និងគំនិតសំខាន់ៗដែលត្រូវដឹង មុនសរសេរ។",
+ blueprint:"ជួយរៀបចំ Song Blueprint ពីគំនិតរបស់ខ្ញុំ៖ Story, Emotion, Core Message, Hook Direction, Song Structure, Vocal Direction, Arrangement និង Tempo។",
+ review:"សូមពិនិត្យ Lyrics ខាងក្រោមដោយផ្តោតលើ Khmer naturalness, singability, structure, repetition និង emotional impact។ ផ្តល់ចំណុចកែប្រែជាក់លាក់។",
+ vocal:"ជួយរៀបចំ Vocal Direction តាម Section របស់បទ៖ tone, phrasing, breath, dynamics, articulation និង transitions។",
+ description:"ជួយសរសេរ Song Description លម្អិតសម្រាប់ AI music generation ដោយបញ្ជាក់ genre, mood, tempo, groove, instruments, vocal delivery, arrangement និង song dynamics។"
+};
+function setAssistantMode(mode){
+ assistantMode=mode==="professional"?"professional":"simple";
+ document.querySelectorAll("[data-assistant-mode]").forEach(button=>{
+  const active=button.dataset.assistantMode===assistantMode;
+  button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+ });
+ const help=document.getElementById("assistantModeHelp");
+ if(help)help.textContent=assistantMode==="professional"
+  ?"Professional Mode · ផ្តល់ការវិភាគបច្ចេកទេស លម្អិត និងណែនាំតាមផ្នែកចម្រៀង។"
+  :"Simple Mode · សន្ទនាងាយៗ និងណែនាំជាជំហានៗ។";
+}
+function useAssistantSkill(skill){
+ const prompt=assistantSkillPrompts[skill];if(!prompt)return;
+ const input=document.getElementById("assistantChatInput");if(!input)return;
+ input.value=prompt;input.focus();
+}
 function getAssistantRequestedLanguage(message,story="",lyrics=""){
  const picker=document.getElementById("lyricsLanguage");
  if(picker&&picker.value&&picker.value!=="Auto")return picker.value;
@@ -9218,7 +9260,8 @@ async function sendAssistantChatMessage(){
  const songDescription=document.getElementById("songDescription")?.value.trim()||"";
  const title=document.getElementById("title")?.value.trim()||"";
  try{
-  const answer=await callSambathAI("companion_chat",{message,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:getAssistantRequestedLanguage(message,story,lyrics),singing_language:getSingingLanguageName()});
+  const professionalGuidance=assistantMode==="professional"?"\\n\\n[Professional Mode: Give detailed, section-by-section songwriting and production guidance. Be concrete about Khmer phrasing and singability, structure, vocal technique, arrangement, dynamics and tempo. Ask a focused clarification when essential; do not invent user facts.]":"";
+  const answer=await callSambathAI("companion_chat",{message:message+professionalGuidance,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:getAssistantRequestedLanguage(message,story,lyrics),singing_language:getSingingLanguageName(),assistant_mode:assistantMode});
   assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:answer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
@@ -9263,6 +9306,8 @@ function clearAssistantChat(){
 document.addEventListener("DOMContentLoaded",()=>{
  const input=document.getElementById("assistantChatInput");
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
+ document.querySelectorAll("[data-assistant-mode]").forEach(button=>button.addEventListener("click",()=>setAssistantMode(button.dataset.assistantMode)));
+ document.querySelectorAll("[data-assistant-skill]").forEach(button=>button.addEventListener("click",()=>useAssistantSkill(button.dataset.assistantSkill)));
 });
 async function prepareCompanionStory(){
  const input=document.getElementById("companionStory");
