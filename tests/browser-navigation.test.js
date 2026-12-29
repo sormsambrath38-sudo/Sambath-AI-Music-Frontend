@@ -680,13 +680,10 @@ async function main() {
       'Full Player must stay closed when no song is selected.');
 
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
-    // Applying an Assistant draft intentionally opens and preserves the Create builder.
-    // Return to the chooser explicitly before testing the three creation paths.
-    assert.equal(await page.locator('#builder').isVisible(), true,
-      'Returning to Create must preserve the active builder and its draft.');
-    await page.locator('#createBackButton').click();
+    // This navigation scenario has not selected a creation path yet.
+    // Returning to Create must therefore show the chooser, not a stale builder.
     assert.equal(await page.locator('#chooseCreation').isVisible(), true,
-      'The Create back control must restore the creation choices.');
+      'Returning to Create without an active draft must show the creation choices.');
     assert.equal(await page.locator('#create .creation-card').count(), 3,
       'Create Studio must present exactly three creation paths.');
 
