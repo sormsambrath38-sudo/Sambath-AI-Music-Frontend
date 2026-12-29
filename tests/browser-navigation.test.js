@@ -272,11 +272,19 @@ async function main() {
     // Capture Chromium's browser-level target lifecycle, including target destruction reasons.
     const assistantCdp = await assistantBrowser.newBrowserCDPSession();
     await assistantCdp.send('Target.setDiscoverTargets', { discover: true });
-    for (const eventName of ['Target.targetCreated', 'Target.targetInfoChanged', 'Target.targetDestroyed', 'Target.targetCrashed']) {
+    for (const eventName of [
+      'Target.targetCreated', 'Target.targetInfoChanged', 'Target.targetDestroyed',
+      'Target.targetCrashed', 'Target.attachedToTarget', 'Target.detachedFromTarget'
+    ]) {
       assistantCdp.on(eventName, event => {
         assistantLog('cdp:' + eventName, event);
       });
     }
+    const assistantProcess = assistantBrowser.process();
+    assistantProcess?.on('exit', (code, signal) => assistantLog('assistant-process:exit', { code, signal }));
+    assistantProcess?.stderr?.on('data', chunk => {
+      assistantLog('assistant-process:stderr', { message: String(chunk).slice(0, 2000) });
+    });
     await assistantPage.addInitScript(() => {
       const originalClose = window.close.bind(window);
       window.close = (...args) => {
