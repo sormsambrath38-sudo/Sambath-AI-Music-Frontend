@@ -12,7 +12,7 @@ const assistantRequests = [];
 async function main() {
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-    const requestedPath = pathname === '/' ? 'index.html' : pathname.replace(/^\\/+/, '');
+    const requestedPath = pathname === '/' ? 'index.html' : pathname.startsWith('/') ? pathname.slice(1) : pathname;
     const filePath = path.resolve(root, requestedPath);
     if (filePath !== root && !filePath.startsWith(root + path.sep)) {
       res.writeHead(403);
