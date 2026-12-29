@@ -366,7 +366,7 @@ async function main() {
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
-    assert.equal(await assistantPage.locator('#assistantChatMessages').textContent().includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
+    assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await assistantPage.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
     await assistantPage.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
