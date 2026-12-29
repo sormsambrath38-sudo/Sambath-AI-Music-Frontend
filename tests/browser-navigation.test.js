@@ -258,6 +258,9 @@ async function main() {
         'The five-tab dock must not move or resize while the page is swiped.');
     }
 
+    assert.equal(await page.evaluate(() => getAssistantRequestedLanguage('Please write Khmer lyrics for a heartbreak song.', '', '')), 'Khmer',
+      'Explicit Khmer language requests must be detected even when the message itself is written in English.');
+
     // Isolate the Assistant browser flow from the long Community/navigation/player scenario.
     // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
     const assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
