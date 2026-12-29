@@ -415,8 +415,8 @@ async function main() {
               tempo_groove: 'Slow 68 BPM',
               draft_song_description: 'A melancholic Khmer ballad'
             })
-          : body.action === 'companion_chat'
-            ? (String(body.message || '').toLowerCase().includes('description')
+          : ['companion_chat', 'generate_lyrics'].includes(body.action)
+            ? (String(body.message || body.goal || '').toLowerCase().includes('description')
                 ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
