@@ -438,12 +438,16 @@ async function main() {
     assert.match(await assistantPage.locator('#assistantChatInput').inputValue(), /Lyrics/,
       'The Lyrics skill shortcut must prepare a useful prompt in the shared chat composer.');
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
-    assistantLog('before-first-send-click');
+    const assistantCountBeforeFirstSend = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').count();
+    assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
     await assistantPage.locator('#assistantChatSend').click();
     assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
-    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant').length >= 2);
+    await assistantPage.waitForFunction((previousCount) => {
+      const messages = [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')];
+      return messages.length > previousCount && messages.some(message => message.querySelector('h3')?.textContent === 'Story notes');
+    }, assistantCountBeforeFirstSend);
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
-    assert.equal(await assistantPage.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
@@ -533,6 +537,12 @@ async function main() {
     await assistantPage.locator('#lyricsIdea').fill('A son remembers his mother and promises to keep going.');
     await assistantPage.locator('#lyrics').fill('[Verse 1]\\nI walk through the old home.\\n[Chorus]\\nI will keep your light alive.');
     await assistantPage.locator('#songDescription').fill('Khmer acoustic ballad, warm male vocal, piano, 70 BPM.');
+    const originalCreateState = {
+      title: await assistantPage.locator('#title').inputValue(),
+      story: await assistantPage.locator('#lyricsIdea').inputValue(),
+      lyrics: await assistantPage.locator('#lyrics').inputValue(),
+      description: await assistantPage.locator('#songDescription').inputValue()
+    };
     await assistantPage.locator('#createAskAssistantButton').click();
     assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true,
       'Create Studio Ask AI must open the existing unified Assistant chat.');
@@ -541,6 +551,14 @@ async function main() {
     assert.match(contextualPrompt, /A son remembers his mother/);
     assert.match(contextualPrompt, /I will keep your light alive/);
     assert.match(contextualPrompt, /Khmer acoustic ballad/);
+    await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
+    assert.deepEqual({
+      title: await assistantPage.locator('#title').inputValue(),
+      story: await assistantPage.locator('#lyricsIdea').inputValue(),
+      lyrics: await assistantPage.locator('#lyrics').inputValue(),
+      description: await assistantPage.locator('#songDescription').inputValue()
+    }, originalCreateState, 'Opening Assistant from Create Studio must not modify the original title, story, lyrics or Song Description.');
+    await assistantPage.locator('#createAskAssistantButton').click();
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 3);
     const contextualRequest = assistantRequests[assistantRequests.length - 1];
@@ -548,6 +566,13 @@ async function main() {
     assert.match(contextualRequest.story, /A son remembers his mother/);
     assert.match(contextualRequest.lyrics, /I will keep your light alive/);
     assert.match(contextualRequest.song_description, /Khmer acoustic ballad/);
+    await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
+    assert.deepEqual({
+      title: await assistantPage.locator('#title').inputValue(),
+      story: await assistantPage.locator('#lyricsIdea').inputValue(),
+      lyrics: await assistantPage.locator('#lyrics').inputValue(),
+      description: await assistantPage.locator('#songDescription').inputValue()
+    }, originalCreateState, 'Receiving an Assistant response must leave the original Create Studio fields unchanged.');
 
     // Specialist chips must route the shared chat to their dedicated backend action.
     await assistantPage.locator('[data-assistant-skill="vocal"]').click();
