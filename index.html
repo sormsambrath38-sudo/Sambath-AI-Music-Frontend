@@ -2834,6 +2834,10 @@ body{
 <div class="section-title">  
   <h2 id="createHeading">🎼 បង្កើតចម្រៀង</h2>  
 </div>  
+<div class="actions" style="margin:10px 0 16px">
+  <button type="button" class="small" id="createAskAssistantButton" onclick="openAssistantFromCreate()">✨ Ask SAMBATH AI Assistant</button>
+</div>
+
 
 <div class="field">  
   <label id="createTitleLabel">ចំណងជើងបទចម្រៀង</label>  
@@ -9169,6 +9173,26 @@ function discardPendingDescriptionDraft(){
  if(out)out.textContent="បានរក្សា Song Description ដើមដដែល។ Draft ថ្មីត្រូវបានបោះបង់។";
 }
 
+function openAssistantFromCreate(){
+ const story=document.getElementById("lyricsIdea")?.value.trim()||"";
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"";
+ const description=document.getElementById("songDescription")?.value.trim()||"";
+ const title=document.getElementById("title")?.value.trim()||"";
+ const input=document.getElementById("assistantChatInput");
+ const parts=[];
+ if(title)parts.push("ចំណងជើងបទ៖ "+title);
+ if(story)parts.push("រឿងរ៉ាវ / គំនិត៖ "+story);
+ if(lyrics)parts.push("Lyrics បច្ចុប្បន្ន៖\n"+lyrics);
+ if(description)parts.push("Song Description បច្ចុប្បន្ន៖\n"+description);
+ const context=parts.length?"\n\nបរិបទបទចម្រៀងដែលខ្ញុំកំពុងធ្វើ៖\n"+parts.join("\n\n"):"";
+ document.querySelector('[data-view="home"]')?.click();
+ openHomeTool("companion");
+ if(input){
+  input.value="ជួយខ្ញុំពិនិត្យ និងណែនាំការកែលម្អបទចម្រៀងដែលខ្ញុំកំពុងធ្វើ។ សូមសួរខ្ញុំតែចំណុចចាំបាច់ ហើយកុំកែ Lyrics ឬ Song Description ដើមដោយស្វ័យប្រវត្តិ។"+context;
+  input.focus();
+ }
+ document.getElementById("homeCompanion")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function openHomeTool(which){
  ["companion","blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
  document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
