@@ -429,6 +429,14 @@ async function main() {
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
+    assert.equal(await assistantPage.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true', 'Simple Mode must be the default.');
+    await assistantPage.locator('[data-assistant-mode="professional"]').click();
+    assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true', 'Professional Mode must be selectable.');
+    assert.match(await assistantPage.locator('#assistantModeHelp').textContent(), /Professional Mode/);
+    await assistantPage.locator('[data-assistant-mode="simple"]').click();
+    await assistantPage.locator('[data-assistant-skill="lyrics"]').click();
+    assert.match(await assistantPage.locator('#assistantChatInput').inputValue(), /Lyrics/,
+      'The Lyrics skill shortcut must prepare a useful prompt in the shared chat composer.');
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     assistantLog('before-first-send-click');
     await assistantPage.locator('#assistantChatSend').click();
