@@ -276,24 +276,8 @@ async function main() {
       assistantLifecycle.push(record);
       console.error('ASSISTANT_DIAGNOSTIC ' + JSON.stringify(record));
     };
-    // Capture Chromium's browser-level target lifecycle, including target destruction reasons.
-    const assistantCdp = await assistantBrowser.newBrowserCDPSession();
-    await assistantCdp.send('Target.setDiscoverTargets', { discover: true });
-    for (const eventName of [
-      'Target.targetCreated', 'Target.targetInfoChanged', 'Target.targetDestroyed',
-      'Target.targetCrashed', 'Target.attachedToTarget', 'Target.detachedFromTarget'
-    ]) {
-      assistantCdp.on(eventName, event => {
-        assistantLog('cdp:' + eventName, event);
-      });
-    }
-    // Attach a page-scoped CDP session to capture renderer teardown details.
-    const assistantPageCdp = await assistantContext.newCDPSession(assistantPage);
-    for (const eventName of ['Inspector.detached', 'Runtime.executionContextDestroyed', 'Page.frameDetached', 'Page.lifecycleEvent']) {
-      assistantPageCdp.on(eventName, event => assistantLog('page-cdp:' + eventName, event));
-    }
-    await assistantPageCdp.send('Page.enable');
-    await assistantPageCdp.send('Runtime.enable');
+    // Avoid attaching external CDP sessions during the reproduction:
+    // Playwright Page and BrowserContext events are sufficient to identify closure.
     await assistantPage.addInitScript(() => {
       const originalClose = window.close.bind(window);
       window.close = (...args) => {
@@ -328,7 +312,10 @@ async function main() {
     assistantPage.on('framenavigated', frame => {
       if (frame === assistantPage.mainFrame()) assistantLog('main-frame-navigated', { frameUrl: frame.url() });
     });
-    assistantPage.on('close', () => assistantLog('page:close'));
+    assistantPage.on('close', () => assistantLog('page:close', {
+      remainingContextPages: assistantContext.pages().length,
+      browserConnected: assistantBrowser.isConnected()
+    }));
     assistantPage.on('crash', () => assistantLog('page:crash'));
     assistantContext.on('page', page => assistantLog('context:new-page', { newPageUrl: page.url() }));
     assistantContext.on('close', () => assistantLog('context:close'));
