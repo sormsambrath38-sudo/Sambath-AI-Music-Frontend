@@ -344,25 +344,25 @@ line-height: 1.4;
 
 /* ==========================================
 SAMBATH AI MUSIC - FULL PLAYER
-/* Premium My Songs cards */
-.library-song-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:13px;align-items:center;padding:13px;margin:0 0 12px;border:1px solid rgba(205,174,122,.22);border-radius:19px;background:linear-gradient(145deg,rgba(36,32,26,.96),rgba(18,16,13,.98));box-shadow:0 8px 24px rgba(0,0,0,.22)}
-.library-song-cover{width:92px;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 25% 20%,#9d7545,transparent 56%),linear-gradient(145deg,#3b2e20,#17130f);border:1px solid rgba(222,190,137,.28);color:#e4c58f;font-size:38px}
+/* Compact My Songs rows — match the Mini Player footprint */
+.library-song-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;box-sizing:border-box;height:78px;min-height:78px;max-height:78px;overflow:hidden;padding:8px 10px;margin:0 0 10px;border:1px solid rgba(205,174,122,.22);border-radius:15px;background:linear-gradient(145deg,rgba(36,32,26,.96),rgba(18,16,13,.98));box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.library-song-cover{width:48px;height:48px;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 25% 20%,#9d7545,transparent 56%),linear-gradient(145deg,#3b2e20,#17130f);border:1px solid rgba(222,190,137,.28);color:#e4c58f;font-size:22px}
 .library-song-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.library-song-content{min-width:0}
-.library-song-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.library-song-heading h3{margin:0;color:#f2e8d6;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.library-favorite-button,.library-more-button{flex:0 0 auto;border:0;background:transparent;color:#d6b982;font-size:24px;line-height:1;padding:4px 7px}
+.library-song-content{min-width:0;display:grid;grid-template-rows:auto auto auto;gap:2px;align-content:center}
+.library-song-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.library-song-heading h3{margin:0;color:#f2e8d6;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-favorite-button,.library-more-button{flex:0 0 auto;border:0;background:transparent;color:#d6b982;font-size:19px;line-height:1;padding:2px 5px}
 .library-favorite-button.active{color:#ef6680}
-.library-song-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;color:#b9ad9b;font-size:11px}
-.library-status-pill{border-radius:20px;padding:4px 8px;background:rgba(198,163,108,.12);color:#ddc18e}
+.library-song-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;overflow:hidden;margin:0;color:#b9ad9b;font-size:10px;line-height:1.2;white-space:nowrap}
+.library-status-pill{border-radius:20px;padding:2px 6px;background:rgba(198,163,108,.12);color:#ddc18e}
 .library-status-pill.completed{color:#b9d8b6;background:rgba(105,160,105,.12)}
 .library-status-pill.failed{color:#f0a0a0;background:rgba(190,75,75,.12)}
-.library-song-date{margin:6px 0 8px;color:#948979;font-size:10px}
-.library-song-actions{display:flex;align-items:center;gap:8px}
-.library-play-slot{display:inline-flex}
-.library-song-actions .library-play-button{border:0;border-radius:12px;padding:9px 13px;background:linear-gradient(145deg,#e3c994,#b38c53);color:#1b160f;font-weight:800;font-size:12px}
-.library-more-button{margin-left:auto;font-size:20px;letter-spacing:2px}
-@media(max-width:380px){.library-song-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}.library-song-cover{width:76px}.library-song-heading h3{font-size:13px}}
+.library-song-date{display:none!important}
+.library-song-actions{display:flex;align-items:center;gap:6px;min-height:20px}
+.library-play-slot{display:inline-flex;min-width:0}
+.library-song-actions .library-play-button{margin:0!important;min-width:0!important;border:0;border-radius:8px;padding:3px 8px;background:linear-gradient(145deg,#e3c994,#b38c53);color:#1b160f;font-weight:800;font-size:10px;line-height:1.4}
+.library-more-button{margin-left:auto;font-size:17px;letter-spacing:1px}
+@media(max-width:380px){.library-song-card{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:8px}.library-song-cover{width:48px;height:48px}.library-song-heading h3{font-size:12px}}
 
 DARK PREMIUM + CHAMPAGNE GOLD
 ========================================== */
