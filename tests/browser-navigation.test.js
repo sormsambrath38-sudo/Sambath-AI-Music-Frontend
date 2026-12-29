@@ -87,6 +87,7 @@ async function main() {
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
         assistantRequests.push(body);
+        // Blueprint returns JSON because prepareSongBlueprint parses structured fields.
         const answer = body.action === 'song_blueprint'
           ? JSON.stringify({
               story_summary: 'AI TEST RESPONSE: song_blueprint',
