@@ -240,7 +240,8 @@ async function main() {
     const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
     assert.equal(dockStyle, 'fixed', 'The mobile navigation dock must be fixed to the viewport.');
     const dockTransform = await dock.evaluate(el => getComputedStyle(el).transform);
-    assert.equal(dockTransform, 'none', 'The mobile dock must not use a moving transform.');
+    assert.ok(dockTransform === 'none' || dockTransform === 'matrix(1, 0, 0, 1, 0, 0)',
+      'The mobile dock must not use a non-identity moving transform.');
     const viewportHeight = page.viewportSize().height;
     const initialDockBottom = initialDockBox.y + initialDockBox.height;
     assert.ok(Math.abs(initialDockBottom - viewportHeight) <= 1,
