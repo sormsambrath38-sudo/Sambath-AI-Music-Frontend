@@ -32,16 +32,19 @@ import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.ComponentActivity;
 import androidx.core.view.WindowCompat;
+import androidx.webkit.WebViewAssetLoader;
+import android.webkit.WebResourceResponse;
 import androidx.core.content.FileProvider;
 import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
 
 public final class MainActivity extends ComponentActivity {
-    // Isolated test preview: serve the exact feature-branch snapshot from jsDelivr.
-    // This avoids changing the production GitHub Pages deployment while validating the new UI.
+    // Isolated preview: load the reviewed web snapshot bundled inside this test APK.
+    // WebViewAssetLoader serves it on a secure HTTPS origin without depending on a CDN.
     private static final String APP_URL =
-            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@51cd26ea9f7cfed544b910d721fafac72358e847/index.html";
-    private static final String APP_HOST = "cdn.jsdelivr.net";
+            "https://appassets.androidplatform.net/assets/www/index.html";
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private WebViewAssetLoader assetLoader;
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
     private WebView webView;
@@ -68,6 +71,9 @@ public final class MainActivity extends ComponentActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
         webView.setBackgroundColor(Color.rgb(9, 9, 8));
         setContentView(webView);
+        assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
         configureWebView();
         webView.addJavascriptInterface(new AndroidDownloadBridge(), "SambathNativeDownload");
         if (savedInstanceState == null) {
@@ -107,6 +113,16 @@ public final class MainActivity extends ComponentActivity {
         cookieManager.setAcceptThirdPartyCookies(webView, false);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
+                return assetLoader.shouldInterceptRequest(Uri.parse(url));
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return routeUrl(request.getUrl());
