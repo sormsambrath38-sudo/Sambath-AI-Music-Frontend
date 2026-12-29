@@ -50,7 +50,6 @@ async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
   const browser = await chromium.launch({ headless: true });
-  let assistantBrowser = null;
 
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -264,10 +263,9 @@ async function main() {
 
     // Isolate the Assistant browser flow from the long Community/navigation/player scenario.
     // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
-    // Use a separate Chromium process for the Assistant flow, not merely a second context.
-    // This prevents lifecycle events from the long navigation/player scenario from affecting chat assertions.
-    assistantBrowser = await chromium.launch({ headless: true });
-    const assistantContext = await assistantBrowser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    // Keep the Assistant flow in an isolated browser context while reusing the existing Chromium process.
+    // This avoids a second browser process and keeps the main navigation page independent.
+    const assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const assistantPage = await assistantContext.newPage();
     const assistantPageErrors = [];
     const assistantLifecycle = [];
@@ -314,12 +312,12 @@ async function main() {
     });
     assistantPage.on('close', () => assistantLog('page:close', {
       remainingContextPages: assistantContext.pages().length,
-      browserConnected: assistantBrowser.isConnected()
+      browserConnected: browser.isConnected()
     }));
     assistantPage.on('crash', () => assistantLog('page:crash'));
     assistantContext.on('page', page => assistantLog('context:new-page', { newPageUrl: page.url() }));
     assistantContext.on('close', () => assistantLog('context:close'));
-    assistantBrowser.on('disconnected', () => assistantLog('assistant-browser:disconnected'));
+    browser.on('disconnected', () => assistantLog('browser:disconnected'));
     await assistantPage.route('https://**/*', route => {
       const url = route.request().url();
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
@@ -654,7 +652,7 @@ async function main() {
     assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
     console.log('Browser tests passed: five-tab navigation, Community Post Studio owner/member actions, Mini/Full Player viewport fit, Favorite API persistence, Account/Admin language switching, AI tools, and all three Create Studio paths.');
   } finally {
-    if (assistantBrowser) await assistantBrowser.close();
+    await assistantContext?.close().catch(() => {});
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
