@@ -579,8 +579,12 @@ async function main() {
     await assistantPage.locator('.home-action-card').nth(0).click();
     await assistantPage.locator('[data-assistant-skill="vocal"]').click();
     await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');
+    const messagesBeforeVocalRequest = await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count();
     await assistantPage.locator('#assistantChatSend').click();
-    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 5);
+    await assistantPage.waitForFunction(previousCount =>
+      document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= previousCount + 2,
+      messagesBeforeVocalRequest
+    );
     const vocalRequest = assistantRequests[assistantRequests.length - 1];
     assert.equal(vocalRequest.action, 'vocal_direction', 'Vocal Direction must call its specialist backend action.');
     assert.match(vocalRequest.lyrics, /I will keep your light alive/, 'Specialist actions must receive the current Create lyrics.');
