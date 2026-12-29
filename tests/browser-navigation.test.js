@@ -11,19 +11,40 @@ const assistantRequests = [];
 
 async function main() {
   const server = http.createServer((req, res) => {
-    const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
-    if (pathname === '/' || pathname === '/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(html);
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const requestedPath = pathname === '/' ? 'index.html' : pathname.replace(/^\\/+/, '');
+    const filePath = path.resolve(root, requestedPath);
+    if (filePath !== root && !filePath.startsWith(root + path.sep)) {
+      res.writeHead(403);
+      res.end('Forbidden');
       return;
     }
-    if (pathname === '/favicon.ico') {
+    if (pathname === '/favicon.ico' && !fs.existsSync(filePath)) {
       res.writeHead(204);
       res.end();
       return;
     }
-    res.writeHead(404);
-    res.end('Not found');
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      res.writeHead(404);
+      res.end('Not found');
+      return;
+    }
+    const extension = path.extname(filePath).toLowerCase();
+    const contentTypes = {
+      '.html': 'text/html; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.webmanifest': 'application/manifest+json; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.webp': 'image/webp',
+      '.ico': 'image/x-icon'
+    };
+    res.writeHead(200, { 'content-type': contentTypes[extension] || 'application/octet-stream' });
+    fs.createReadStream(filePath).pipe(res);
   });
 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -43,14 +64,23 @@ async function main() {
           status: 200,
           contentType: 'application/javascript',
           body: `window.supabase = {
-            createClient: () => ({
-              auth: {
-                getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user' } } }, error: null }),
-                onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-              }
-            })
-          };`
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: () => ({
+      select: () => ({
+        eq: async () => ({ data: { role: 'user', credits: 0 }, error: null }),
+        maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+      })
+    })
+  })
+};`
         });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/membership/plans')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [] }) });
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
@@ -258,7 +288,23 @@ async function main() {
     await assistantPage.route('https://**/*', route => {
       const url = route.request().url();
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
-        return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user' } } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } }) };` });
+        return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = {
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: () => ({
+      select: () => ({
+        eq: async () => ({ data: { role: 'user', credits: 0 }, error: null }),
+        maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+      })
+    })
+  })
+};` });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/membership/plans')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [] }) });
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
