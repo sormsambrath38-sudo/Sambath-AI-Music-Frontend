@@ -269,6 +269,13 @@ async function main() {
     assistantBrowser = await chromium.launch({ headless: true });
     const assistantContext = await assistantBrowser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const assistantPage = await assistantContext.newPage();
+    const assistantPageErrors = [];
+    const assistantLifecycle = [];
+    const assistantLog = (event, details = {}) => {
+      const record = { event, at: new Date().toISOString(), url: assistantPage.url(), isClosed: assistantPage.isClosed(), ...details };
+      assistantLifecycle.push(record);
+      console.error('ASSISTANT_DIAGNOSTIC ' + JSON.stringify(record));
+    };
     // Capture Chromium's browser-level target lifecycle, including target destruction reasons.
     const assistantCdp = await assistantBrowser.newBrowserCDPSession();
     await assistantCdp.send('Target.setDiscoverTargets', { discover: true });
@@ -298,13 +305,6 @@ async function main() {
         console.error('ASSISTANT_BEFOREUNLOAD', location.href);
       });
     });
-    const assistantPageErrors = [];
-    const assistantLifecycle = [];
-    const assistantLog = (event, details = {}) => {
-      const record = { event, at: new Date().toISOString(), url: assistantPage.url(), isClosed: assistantPage.isClosed(), ...details };
-      assistantLifecycle.push(record);
-      console.error('ASSISTANT_DIAGNOSTIC ' + JSON.stringify(record));
-    };
     assistantPage.on('pageerror', error => {
       assistantPageErrors.push(error.message);
       assistantLog('pageerror', { message: error.message, stack: error.stack });
