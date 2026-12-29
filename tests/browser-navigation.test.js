@@ -279,6 +279,14 @@ async function main() {
     assistantPage.on('requestfailed', request => assistantLog('requestfailed', {
       requestUrl: request.url(), method: request.method(), failure: request.failure()?.errorText || null
     }));
+    assistantPage.on('request', request => {
+      if (request.url().includes('/api/v1/assistant')) assistantLog('assistant-request', { method: request.method(), postData: request.postData() || null });
+    });
+    assistantPage.on('response', response => {
+      if (response.url().includes('/api/v1/assistant')) assistantLog('assistant-response', { status: response.status(), url: response.url() });
+    });
+    assistantPage.on('dialog', dialog => assistantLog('dialog', { type: dialog.type(), message: dialog.message() }));
+    assistantPage.on('popup', popup => assistantLog('popup', { popupUrl: popup.url() }));
     assistantPage.on('framenavigated', frame => {
       if (frame === assistantPage.mainFrame()) assistantLog('main-frame-navigated', { frameUrl: frame.url() });
     });
@@ -327,7 +335,9 @@ async function main() {
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
+    assistantLog('before-first-send-click');
     await assistantPage.locator('#assistantChatSend').click();
+    assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
