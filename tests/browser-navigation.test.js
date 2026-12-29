@@ -402,11 +402,24 @@ async function main() {
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
         assistantRequests.push(body);
-        const answer = body.action === 'companion_chat'
-          ? (String(body.message || '').toLowerCase().includes('description')
-              ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
-              : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
-          : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+        const answer = body.action === 'song_blueprint'
+          ? JSON.stringify({
+              story_summary: 'AI TEST RESPONSE: song_blueprint',
+              story_emotion: 'Longing',
+              desired_music_feeling: 'Melancholic',
+              core_message: 'A story of memory',
+              song_structure: 'Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus',
+              original_hook_direction: 'A memorable original hook',
+              vocal_direction: 'Tender male solo vocal',
+              instruments_arrangement: 'Soft piano and warm strings',
+              tempo_groove: 'Slow 68 BPM',
+              draft_song_description: 'A melancholic Khmer ballad'
+            })
+          : body.action === 'companion_chat'
+            ? (String(body.message || '').toLowerCase().includes('description')
+                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
+            : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer }) });
       }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, wallets: [], legacy_credits: 0, posts: [], songs: [], jobs: [], comments: [] }) });
