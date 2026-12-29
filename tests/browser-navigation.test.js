@@ -10,6 +10,7 @@ const html = fs.readFileSync(htmlPath);
 const assistantRequests = [];
 
 async function main() {
+  let assistantContext = null;
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     const requestedPath = pathname === '/' ? 'index.html' : pathname.startsWith('/') ? pathname.slice(1) : pathname;
@@ -265,7 +266,7 @@ async function main() {
     // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
     // Keep the Assistant flow in an isolated browser context while reusing the existing Chromium process.
     // This avoids a second browser process and keeps the main navigation page independent.
-    const assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const assistantPage = await assistantContext.newPage();
     const assistantPageErrors = [];
     const assistantLifecycle = [];
