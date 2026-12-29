@@ -574,7 +574,9 @@ async function main() {
       description: await assistantPage.locator('#songDescription').inputValue()
     }, originalCreateState, 'Receiving an Assistant response must leave the original Create Studio fields unchanged.');
 
-    // Specialist chips must route the shared chat to their dedicated backend action.
+    // Return to the shared Assistant view before selecting a specialist chip.
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
     await assistantPage.locator('[data-assistant-skill="vocal"]').click();
     await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');
     await assistantPage.locator('#assistantChatSend').click();
