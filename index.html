@@ -9319,7 +9319,14 @@ async function sendAssistantChatMessage(){
    language:getAssistantRequestedLanguage(message,story,lyrics),
    singing_language:getSingingLanguageName()
   });
-  const displayAnswer=formatAssistantSkillResult(assistantSelectedSkill,answer);
+  const completedSkill=assistantSelectedSkill;
+  const displayAnswer=formatAssistantSkillResult(completedSkill,answer);
+  // Specialist chips act as one-shot tools; subsequent turns return to normal multi-turn chat.
+  assistantSelectedSkill="chat";
+  document.querySelectorAll("[data-assistant-skill]").forEach(button=>{
+   button.classList.remove("active");
+   button.setAttribute("aria-pressed","false");
+  });
   assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:displayAnswer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
