@@ -456,7 +456,7 @@ async function main() {
     await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
     assert.equal(await assistantPage.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
     await assistantPage.locator('#homeBlueprint button').first().click();
-    await assistantPage.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('AI TEST RESPONSE: song_blueprint'));
+    await assistantPage.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('Original Hook Direction: A memorable original hook'));
     await assistantPage.locator('.home-action-card').nth(2).click();
     await assistantPage.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
     assert.equal(await assistantPage.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
