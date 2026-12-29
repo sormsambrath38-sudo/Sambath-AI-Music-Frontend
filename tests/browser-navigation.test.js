@@ -451,16 +451,16 @@ async function main() {
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
     // Existing Home songwriting tools remain available alongside the new chat.
-    await page.locator('.home-action-card').nth(1).click();
-    await page.locator('#blueprintTheme').fill('A love that cannot return.');
-    assert.equal(await page.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
-    await page.locator('#homeBlueprint button').first().click();
-    await page.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('AI TEST RESPONSE: song_blueprint'));
-    await page.locator('.home-action-card').nth(2).click();
-    await page.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
-    assert.equal(await page.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
-    await page.locator('#homeDoctor button.primary').click();
-    await page.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
+    await assistantPage.locator('.home-action-card').nth(1).click();
+    await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
+    assert.equal(await assistantPage.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
+    await assistantPage.locator('#homeBlueprint button').first().click();
+    await assistantPage.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('AI TEST RESPONSE: song_blueprint'));
+    await assistantPage.locator('.home-action-card').nth(2).click();
+    await assistantPage.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
+    assert.equal(await assistantPage.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
+    await assistantPage.locator('#homeDoctor button.primary').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
 
 
     // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
