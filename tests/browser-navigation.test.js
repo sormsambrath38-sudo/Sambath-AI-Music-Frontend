@@ -232,11 +232,29 @@ async function main() {
     const assistantPage = await assistantContext.newPage();
     const assistantPageErrors = [];
     const assistantLifecycle = [];
-    assistantPage.on('pageerror', error => assistantPageErrors.push(error.message));
-    assistantPage.on('close', () => { assistantLifecycle.push('page:close'); console.error('ASSISTANT_LIFECYCLE page:close'); });
-    assistantPage.on('crash', () => { assistantLifecycle.push('page:crash'); console.error('ASSISTANT_LIFECYCLE page:crash'); });
-    assistantContext.on('close', () => { assistantLifecycle.push('context:close'); console.error('ASSISTANT_LIFECYCLE context:close'); });
-    browser.on('disconnected', () => { assistantLifecycle.push('browser:disconnected'); console.error('ASSISTANT_LIFECYCLE browser:disconnected'); });
+    const assistantLog = (event, details = {}) => {
+      const record = { event, at: new Date().toISOString(), url: assistantPage.url(), isClosed: assistantPage.isClosed(), ...details };
+      assistantLifecycle.push(record);
+      console.error('ASSISTANT_DIAGNOSTIC ' + JSON.stringify(record));
+    };
+    assistantPage.on('pageerror', error => {
+      assistantPageErrors.push(error.message);
+      assistantLog('pageerror', { message: error.message, stack: error.stack });
+    });
+    assistantPage.on('console', message => {
+      if (message.type() === 'error' || message.type() === 'warning') assistantLog('console:' + message.type(), { message: message.text() });
+    });
+    assistantPage.on('requestfailed', request => assistantLog('requestfailed', {
+      requestUrl: request.url(), method: request.method(), failure: request.failure()?.errorText || null
+    }));
+    assistantPage.on('framenavigated', frame => {
+      if (frame === assistantPage.mainFrame()) assistantLog('main-frame-navigated', { frameUrl: frame.url() });
+    });
+    assistantPage.on('close', () => assistantLog('page:close'));
+    assistantPage.on('crash', () => assistantLog('page:crash'));
+    assistantContext.on('page', page => assistantLog('context:new-page', { newPageUrl: page.url() }));
+    assistantContext.on('close', () => assistantLog('context:close'));
+    browser.on('disconnected', () => assistantLog('browser:disconnected'));
     await assistantPage.route('https://**/*', route => {
       const url = route.request().url();
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
