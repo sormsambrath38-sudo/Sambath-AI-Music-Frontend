@@ -549,6 +549,18 @@ async function main() {
     assert.match(contextualRequest.lyrics, /I will keep your light alive/);
     assert.match(contextualRequest.song_description, /Khmer acoustic ballad/);
 
+    // Specialist chips must route the shared chat to their dedicated backend action.
+    await assistantPage.locator('[data-assistant-skill="vocal"]').click();
+    await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 5);
+    const vocalRequest = assistantRequests[assistantRequests.length - 1];
+    assert.equal(vocalRequest.action, 'vocal_direction', 'Vocal Direction must call its specialist backend action.');
+    assert.match(vocalRequest.lyrics, /I will keep your light alive/, 'Specialist actions must receive the current Create lyrics.');
+    assert.match(vocalRequest.goal, /section-by-section vocal map/, 'Specialist actions must receive the user\'s explicit request.');
+    assert.equal(await assistantPage.locator('[data-assistant-skill="vocal"]').getAttribute('aria-pressed'), 'true',
+      'The active specialist chip must be announced to assistive technology.');
+
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
     // Existing Home songwriting tools remain available alongside the new chat.
