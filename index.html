@@ -9161,7 +9161,7 @@ function getAssistantRequestedLanguage(message,story="",lyrics=""){
  const picker=document.getElementById("lyricsLanguage");
  if(picker&&picker.value&&picker.value!=="Auto")return picker.value;
  const source=[message,story,lyrics].filter(Boolean).join("\n");
- if(/(?:write|make|create|generate|sing|lyrics?).{0,50}\\bkhmer\\b|\\bkhmer\\b.{0,50}(?:lyrics?|song|language)/i.test(String(message||"")))return "Khmer";
+ if(/(?:write|make|create|generate|sing|lyrics?).{0,50}\bkhmer\b|\bkhmer\b.{0,50}(?:lyrics?|song|language)/i.test(String(message||"")))return "Khmer";
  return detectCreateLanguage(source);
 }
 function appendAssistantInlineMarkdown(parent,text){
