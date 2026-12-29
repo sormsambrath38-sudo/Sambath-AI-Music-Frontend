@@ -287,8 +287,13 @@ async function main() {
         assistantLog('cdp:' + eventName, event);
       });
     }
-    // Playwright's Browser object does not expose the underlying child process.
-    // Browser disconnect and CDP target lifecycle events above provide supported diagnostics.
+    // Attach a page-scoped CDP session to capture renderer teardown details.
+    const assistantPageCdp = await assistantContext.newCDPSession(assistantPage);
+    for (const eventName of ['Inspector.detached', 'Runtime.executionContextDestroyed', 'Page.frameDetached', 'Page.lifecycleEvent']) {
+      assistantPageCdp.on(eventName, event => assistantLog('page-cdp:' + eventName, event));
+    }
+    await assistantPageCdp.send('Page.enable');
+    await assistantPageCdp.send('Runtime.enable');
     await assistantPage.addInitScript(() => {
       const originalClose = window.close.bind(window);
       window.close = (...args) => {
