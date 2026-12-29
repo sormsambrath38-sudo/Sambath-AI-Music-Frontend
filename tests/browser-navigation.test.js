@@ -268,6 +268,63 @@ async function main() {
     // Keep the Assistant flow in an isolated browser context while reusing the existing Chromium process.
     // This avoids a second browser process and keeps the main navigation page independent.
     assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    // Page-level routes above do not apply to this isolated BrowserContext.
+    // Install equivalent deterministic mocks here so Assistant tests never call live Supabase/Render.
+    await assistantContext.route('https://**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: `window.supabase = {
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        })
+      })
+    })
+  })
+};`
+        });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/membership/plans')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [] }) });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
+        const body = route.request().postDataJSON() || {};
+        assistantRequests.push(body);
+        const answer = body.action === 'song_blueprint'
+          ? JSON.stringify({
+              story_summary: 'AI TEST RESPONSE: song_blueprint',
+              story_emotion: 'Longing',
+              desired_music_feeling: 'Melancholic',
+              core_message: 'A story of memory',
+              song_structure: 'Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus',
+              original_hook_direction: 'A memorable original hook',
+              vocal_direction: 'Tender male solo vocal',
+              instruments_arrangement: 'Soft piano and warm strings',
+              tempo_groove: 'Slow 68 BPM',
+              draft_song_description: 'A melancholic Khmer ballad'
+            })
+          : body.action === 'companion_chat'
+            ? (String(body.message || '').toLowerCase().includes('description')
+                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                : 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.\\n\\n### Story notes\\n**Keep the emotion clear.**')
+            : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, answer })
+        });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [], posts: [], songs: [], jobs: [], comments: [] }) });
+    });
     const assistantPage = await assistantContext.newPage();
     const assistantPageErrors = [];
     const assistantLifecycle = [];
