@@ -269,6 +269,14 @@ async function main() {
     assistantBrowser = await chromium.launch({ headless: true });
     const assistantContext = await assistantBrowser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const assistantPage = await assistantContext.newPage();
+    // Capture Chromium's browser-level target lifecycle, including target destruction reasons.
+    const assistantCdp = await assistantBrowser.newBrowserCDPSession();
+    await assistantCdp.send('Target.setDiscoverTargets', { discover: true });
+    for (const eventName of ['Target.targetCreated', 'Target.targetInfoChanged', 'Target.targetDestroyed', 'Target.targetCrashed']) {
+      assistantCdp.on(eventName, event => {
+        assistantLog('cdp:' + eventName, event);
+      });
+    }
     await assistantPage.addInitScript(() => {
       const originalClose = window.close.bind(window);
       window.close = (...args) => {
