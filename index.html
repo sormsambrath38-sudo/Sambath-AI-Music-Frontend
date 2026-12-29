@@ -9201,6 +9201,9 @@ function openHomeTool(which){
 let assistantConversationHistory=[];
 let assistantLastResponse="";
 let assistantMode="simple";
+let assistantSelectedSkill="chat";
+const assistantSkillActions={lyrics:"generate_lyrics",blueprint:"song_blueprint",review:"review_lyrics",vocal:"vocal_direction",description:"generate_description"};
+const assistantSkillLabels={lyrics:"Write Lyrics",blueprint:"Song Blueprint",review:"Review Lyrics",vocal:"Vocal Direction",description:"Song Description"};
 const assistantSkillPrompts={
  lyrics:"ជួយសរសេរ Lyrics ចម្រៀងខ្មែរដើមថ្មីមួយបទ។ សួរខ្ញុំអំពីរឿងរ៉ាវ អារម្មណ៍ និងគំនិតសំខាន់ៗដែលត្រូវដឹង មុនសរសេរ។",
  blueprint:"ជួយរៀបចំ Song Blueprint ពីគំនិតរបស់ខ្ញុំ៖ Story, Emotion, Core Message, Hook Direction, Song Structure, Vocal Direction, Arrangement និង Tempo។",
@@ -9221,8 +9224,23 @@ function setAssistantMode(mode){
 }
 function useAssistantSkill(skill){
  const prompt=assistantSkillPrompts[skill];if(!prompt)return;
+ assistantSelectedSkill=skill;
+ document.querySelectorAll("[data-assistant-skill]").forEach(button=>{
+  const active=button.dataset.assistantSkill===skill;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
  const input=document.getElementById("assistantChatInput");if(!input)return;
  input.value=prompt;input.focus();
+}
+function formatAssistantSkillResult(skill,answer){
+ if(skill!=="blueprint")return answer;
+ try{
+  const clean=String(answer||"").replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");
+  const data=JSON.parse(clean);
+  const labels={story_summary:"Story Summary",story_emotion:"Story Emotion",desired_music_feeling:"Desired Music Feeling",core_message:"Core Message",song_structure:"Song Structure",original_hook_direction:"Original Hook Direction",vocal_direction:"Vocal Direction",instruments_arrangement:"Instruments & Arrangement",tempo_groove:"Tempo & Groove",draft_song_description:"Draft Song Description"};
+  return Object.entries(labels).map(([key,label])=>"## "+label+"\n"+(typeof data[key]==="string"?data[key]:"")).join("\n\n");
+ }catch(_){return answer;}
 }
 function getAssistantRequestedLanguage(message,story="",lyrics=""){
  const picker=document.getElementById("lyricsLanguage");
@@ -9286,11 +9304,26 @@ async function sendAssistantChatMessage(){
  const title=document.getElementById("title")?.value.trim()||"";
  try{
   const professionalGuidance=assistantMode==="professional"?"\\n\\n[Professional Mode: Give detailed, section-by-section songwriting and production guidance. Be concrete about Khmer phrasing and singability, structure, vocal technique, arrangement, dynamics and tempo. Ask a focused clarification when essential; do not invent user facts.]":"";
-  const answer=await callSambathAI("companion_chat",{message:message+professionalGuidance,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:getAssistantRequestedLanguage(message,story,lyrics),singing_language:getSingingLanguageName(),assistant_mode:assistantMode});
-  assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:answer});
+  const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
+  const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
+  const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
+  const answer=await callSambathAI(routedAction,{
+   message:routedAction==="companion_chat"?message+professionalGuidance:"",
+   conversation:routedAction==="companion_chat"?history:[],
+   reference_material:reference,
+   story:requestStory,
+   lyrics,
+   song_description:songDescription,
+   title,
+   goal:skillGoal||undefined,
+   language:getAssistantRequestedLanguage(message,story,lyrics),
+   singing_language:getSingingLanguageName()
+  });
+  const displayAnswer=formatAssistantSkillResult(assistantSelectedSkill,answer);
+  assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:displayAnswer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
-  appendAssistantChatMessage("assistant",answer);
+  appendAssistantChatMessage("assistant",displayAnswer);
   const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
   if(lyricsButton)lyricsButton.disabled=false;if(descriptionButton)descriptionButton.disabled=false;
  }catch(error){appendAssistantChatMessage("assistant",assistantFriendlyError(error));}
