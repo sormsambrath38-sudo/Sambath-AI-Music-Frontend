@@ -2637,12 +2637,11 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 #create #creationAssistPanel,
 #create #analyzeVocalFlowBtn,
 #create #vocalFlowPreview {display:none!important}
-/* Keep draft review surfaces available when AI Chat sends content into Create. */
+/* The old embedded assistants stay hidden; AI Chat is the only creative assistant entry point.
+   Draft review panels are moved beside their corresponding form fields at startup. */
 #create #lyricsAssistant,
 #create #songDescriptionBuilder {
-  display:block!important;
-  margin:10px 0 0!important;padding:0!important;border:0!important;
-  background:transparent!important;box-shadow:none!important;
+  display:none!important;
 }
 #create #lyricsAssistant > h3,
 #create #lyricsAssistant > p,
@@ -9549,7 +9548,23 @@ function clearAssistantChat(){
  return startNewAssistantConversation();
 }
 
+function detachCreateDraftReviewPanels(){
+ const lyrics=document.getElementById("lyrics");
+ if(lyrics){
+  const blueprint=document.getElementById("songBlueprintEditor");
+  const lyricsReview=document.getElementById("lyricsDraftReview");
+  if(blueprint)lyrics.insertAdjacentElement("afterend",blueprint);
+  if(lyricsReview)(blueprint||lyrics).insertAdjacentElement("afterend",lyricsReview);
+ }
+ const description=document.getElementById("songDescription");
+ const descriptionHint=document.getElementById("songDescriptionHint");
+ const descriptionReview=document.getElementById("songDescriptionDraftReview");
+ if(descriptionReview&&(descriptionHint||description)){
+  (descriptionHint||description).insertAdjacentElement("afterend",descriptionReview);
+ }
+}
 document.addEventListener("DOMContentLoaded",()=>{
+ detachCreateDraftReviewPanels();
  const input=document.getElementById("assistantChatInput");
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
  ensureAssistantConversation().catch(error=>console.warn("[SAMBATH AI] Chat history will initialize on first message:",error.message));
