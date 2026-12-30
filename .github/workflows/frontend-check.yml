@@ -8,6 +8,7 @@ on:
       - 'fix/**'
       - 'release/**'
       - 'test/**'
+      - 'feature/**'
   pull_request:
     branches:
       - main
@@ -15,6 +16,7 @@ on:
       - 'fix/**'
       - 'release/**'
       - 'test/**'
+      - 'feature/**'
 
 jobs:
   validate:
@@ -52,6 +54,8 @@ jobs:
         run: node tests/frontend-navigation-smoke.test.js
       - name: Contract-test feature controls and API wiring
         run: node tests/feature-api-contract.test.js
+      - name: Test persistent AI Assistant chat history
+        run: node tests/assistant-chat-history.test.js
       - name: Install Playwright browser test dependency
         run: |
           npm install --no-audit --no-fund
