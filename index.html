@@ -9698,7 +9698,6 @@ async function startNewAssistantConversation(){
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
  const message=input?.value.trim()||"";if(!message)return;
- const history=assistantConversationHistory.slice(-12);
  appendAssistantChatMessage("user",message);input.value="";
  if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
  const reference=document.getElementById("assistantReferenceMaterial")?.value.trim()||"";
@@ -9712,8 +9711,11 @@ async function sendAssistantChatMessage(){
   const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
   const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
   if(routedAction==="companion_chat")await ensureAssistantConversation();
+  // Load the restored conversation before building the provider context.
+  const history=routedAction==="companion_chat"?assistantConversationHistory.slice(-12):[];
   const assistantResult=await callSambathAI(routedAction,{
    return_metadata:routedAction==="companion_chat",
+   conversation_id:routedAction==="companion_chat"?assistantConversationId:undefined,
    message:routedAction==="companion_chat"?message+professionalGuidance:"",
    conversation:routedAction==="companion_chat"?history:[],
    reference_material:reference,
