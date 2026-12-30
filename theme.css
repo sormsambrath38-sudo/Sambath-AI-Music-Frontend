@@ -1632,3 +1632,225 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   color:#f0e9fb!important;
 }
 #status.generation-status:empty{display:none!important}
+
+
+/* Studio follow-up — make the unified AI Chat comfortable on narrow Android screens.
+   Preserve the existing chat handlers and message flow; presentation only. */
+#assistant.assistant-studio-view {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+#assistant .assistant-studio-heading > div { min-width: 0; }
+#assistant .assistant-studio-heading h2 {
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+#assistant .assistant-mode-bar,
+#assistant .assistant-skill-chips,
+#assistant .assistant-chat-actions {
+  min-width: 0;
+  align-items: center;
+}
+#assistant .assistant-skill-chips button,
+#assistant .assistant-mode-bar button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  white-space: normal;
+  line-height: 1.35;
+}
+#assistant #assistantChatMessages {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-behavior: smooth;
+}
+#assistant .assistant-chat-message {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+#assistant #assistantReferenceMaterial,
+#assistant #assistantChatInput {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  resize: vertical;
+  line-height: 1.65;
+}
+#assistant .assistant-chat-actions button {
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  #assistant .assistant-studio-heading {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #assistant .assistant-studio-heading > div { flex: 1 1 auto; }
+  #assistant .assistant-new-chat {
+    flex: 0 0 auto;
+    min-width: 82px;
+    min-height: 44px;
+    padding: 8px 10px !important;
+    font-size: 12px;
+  }
+  #assistant .assistant-mode-bar {
+    align-items: stretch;
+  }
+  #assistant .assistant-mode-bar > span {
+    flex: 1 0 100%;
+  }
+  #assistant .assistant-mode-button {
+    flex: 1 1 0;
+  }
+  #assistant .assistant-skill-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #assistant .assistant-skill-chips button {
+    min-height: 48px;
+    padding: 9px 10px !important;
+    font-size: 12px;
+    text-align: center;
+  }
+  #assistant #assistantChatMessages {
+    min-height: 260px;
+    max-height: min(52vh, 440px);
+    padding: 12px;
+    border-radius: 16px;
+  }
+  #assistant .assistant-chat-message { max-width: 96%; }
+  #assistant .assistant-chat-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #assistant .assistant-chat-actions button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  #assistant .assistant-skill-chips { grid-template-columns: 1fr; }
+  #assistant .assistant-chat-actions { grid-template-columns: 1fr; }
+}
+
+
+/* Approved dark studio preview — compact mobile-first visual alignment. */
+:root:not([data-theme="light"]) {
+  --bg:#100d19;
+  --panel:#191425;
+  --panel2:#211a30;
+  --text:#faf7ff;
+  --muted:#b9aecb;
+  --accent:#a77bf4;
+  --accent2:#7448bd;
+  --border:#382b4d;
+  --surface-soft:#211a30;
+  --surface-raised:#241b34;
+  --focus:#c5a5ff;
+}
+:root:not([data-theme="light"]) body {
+  background:radial-gradient(ellipse at 50% -15%,#38214c 0,transparent 45%),var(--bg);
+}
+:root:not([data-theme="light"]) .nav {
+  min-height:72px;
+  background:rgba(16,13,25,.94);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(18px);
+}
+:root:not([data-theme="light"]) .nav .logo {
+  display:flex;align-items:center;gap:11px;
+  font-weight:850;letter-spacing:.2px;
+}
+:root:not([data-theme="light"]) .nav .logo::before {
+  content:"♫";display:grid;place-items:center;flex:0 0 39px;height:39px;
+  border-radius:14px;background:linear-gradient(145deg,#c58bff,#713bb3);
+  color:#fff;font-size:22px;box-shadow:0 7px 24px #a77bf444;
+}
+:root:not([data-theme="light"]) .nav .logo::after {
+  content:"YOUR STORY · YOUR EMOTION · YOUR MUSIC";
+  display:block;max-width:210px;color:var(--muted);font-size:10px;
+  font-weight:650;letter-spacing:1.3px;line-height:1.25;
+}
+:root:not([data-theme="light"]) .nav .lang button,
+:root:not([data-theme="light"]) .sambath-theme-quick {
+  min-width:40px;min-height:40px;border:1px solid var(--border);
+  border-radius:50%;background:#211a30;color:var(--text);
+}
+:root:not([data-theme="light"]) main {padding:24px 22px 35px}
+:root:not([data-theme="light"]) .hero {
+  position:relative;overflow:hidden;border:1px solid #75509a66;border-radius:30px;
+  padding:28px;background:linear-gradient(125deg,#271737,#181323 62%,#241333);
+}
+:root:not([data-theme="light"]) .hero::after {
+  content:"♫";position:absolute;right:7%;top:5%;font-size:180px;
+  line-height:1;color:#c69cff12;transform:rotate(-13deg);pointer-events:none;
+}
+:root:not([data-theme="light"]) .hero h1 span {color:#c99bff}
+:root:not([data-theme="light"]) .hero p {color:#d2c5df}
+:root:not([data-theme="light"]) .primary {
+  background:linear-gradient(135deg,#c58aff,#8754ce);color:#fff;
+  box-shadow:0 9px 26px #9d68e533;
+}
+:root:not([data-theme="light"]) .home-action-card,
+:root:not([data-theme="light"]) .home-tool,
+:root:not([data-theme="light"]) .builder,
+:root:not([data-theme="light"]) .creation-card,
+:root:not([data-theme="light"]) .cf-compose,
+:root:not([data-theme="light"]) .cf-post,
+:root:not([data-theme="light"]) .cf-post-card {
+  background:linear-gradient(145deg,#211a30,#171321);
+  border-color:var(--border);border-radius:22px;
+}
+:root:not([data-theme="light"]) .home-action-card {min-height:145px}
+:root:not([data-theme="light"]) .home-action-card .icon {color:#d6b4ff}
+:root:not([data-theme="light"]) :is(input,textarea,select) {
+  background:#100d19;color:var(--text);border-color:#49385f;
+}
+:root:not([data-theme="light"]) :is(input,textarea,select)::placeholder {color:#91859f}
+:root:not([data-theme="light"]) #assistantChatMessages {
+  min-height:220px;max-height:52vh;overflow:auto;
+  background:linear-gradient(145deg,#211a30,#171321);
+  border:1px solid var(--border);border-radius:22px;padding:16px;
+}
+:root:not([data-theme="light"]) .assistant-chat-message {
+  border:1px solid #ffffff12;border-radius:20px;background:#211a30;
+}
+:root:not([data-theme="light"]) .assistant-chat-message.assistant {background:#211a30}
+:root:not([data-theme="light"]) .assistant-chat-actions button {min-height:46px}
+:root:not([data-theme="light"]) #appBottomNavigation.navlinks {
+  position:fixed;left:0;right:0;bottom:0;z-index:1200;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:4px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(25,20,37,.96);border:1px solid #ffffff12;
+  border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #0003;
+  backdrop-filter:blur(18px);
+}
+:root:not([data-theme="light"]) #appBottomNavigation.navlinks>button {
+  min-width:0;min-height:58px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;border:0;border-radius:17px;
+  background:transparent;color:#a99db9;padding:7px 3px;
+}
+:root:not([data-theme="light"]) #appBottomNavigation.navlinks>button.active {
+  color:#eadbff;background:#38244d;
+}
+:root:not([data-theme="light"]) #appBottomNavigation .nav-icon {font-size:20px;line-height:1.1}
+:root:not([data-theme="light"]) #appBottomNavigation .nav-label {font-size:11px;font-weight:650}
+@media (max-width:640px) {
+  :root:not([data-theme="light"]) main {padding:18px 14px 110px}
+  :root:not([data-theme="light"]) .hero {padding:23px 20px;min-height:220px}
+  :root:not([data-theme="light"]) .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  :root:not([data-theme="light"]) .home-action-card {padding:15px;min-height:142px}
+  :root:not([data-theme="light"]) .nav {padding-inline:14px}
+}
