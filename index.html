@@ -9338,6 +9338,11 @@ async function ensureAssistantConversation(){
 }
 async function startNewAssistantConversation(){
  const button=document.getElementById("assistantClearChat");
+ // Clear local composer context immediately; server archiving/creation may take time or fail.
+ const input=document.getElementById("assistantChatInput");if(input)input.value="";
+ const reference=document.getElementById("assistantReferenceMaterial");if(reference)reference.value="";
+ const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
+ if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
  if(button)button.disabled=true;
  try{
   if(assistantConversationId){
