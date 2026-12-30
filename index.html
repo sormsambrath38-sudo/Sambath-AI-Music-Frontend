@@ -3042,7 +3042,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 <small id="lyricsLanguageHint" class="note" style="display:block;margin-top:6px">Auto-detect estimates the language from your story and lyrics. You can always choose a language manually.</small></div>
 <div><label id="lyricsStructureLabel" for="lyricsStructure">រចនាសម្ព័ន្ធ</label><select id="lyricsStructure"><option value="standard">Verse 1 → Pre-Chorus → Chorus → Verse 2 → Chorus → Bridge → Final Chorus → Outro</option><option value="short">Verse 1 → Chorus → Verse 2 → Chorus → Outro</option><option value="story">Intro → Verse 1 → Verse 2 → Bridge → Final Chorus → Outro</option></select></div>
 </div>
-<div class="actions"><button type="button" class="small" id="lyricsGuideButton" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" id="lyricsDraftButton" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" id="lyricsInsertButton" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
+<div class="actions create-professional-only"><button type="button" class="small" id="lyricsGuideButton" onclick="buildLyricsGuide()">🧭 រៀបចំ Lyrics Guide</button><button type="button" class="small" id="lyricsDraftButton" onclick="generateLyricsWithAI()">✨ AI សរសេរ Lyrics Draft</button><button type="button" class="small" id="lyricsInsertButton" onclick="insertLyricsStructure()">＋ ដាក់ Structure ក្នុង Lyrics</button></div>
 <div id="lyricsGuideOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">បញ្ចូលរឿងរ៉ាវ រួចចុច រៀបចំ Lyrics Guide។</div>
 <div id="songBlueprintEditor" class="card" hidden style="margin-top:10px">
 <h4>🧭 Song Blueprint — Review & Edit</h4>
@@ -3071,7 +3071,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
     <button type="button" class="small" id="discardLyricsDraftButton">Keep Original Lyrics</button>
   </div>
 </div>
-<div class="actions" style="margin-top:8px">
+<div class="actions create-professional-only" style="margin-top:8px">
   <button type="button" class="small" id="reviewLyricsButton">🩺 Review My Lyrics</button>
   <button type="button" class="small" id="songDoctorButton" onclick="runCreateSongDoctor()">🩺 Song Doctor</button>
   <button type="button" class="small" id="songBlueprintButton" onclick="buildSongBlueprint()">🧭 Song Blueprint</button>
@@ -3082,7 +3082,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 <div id="hookImprovementOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px"></div>
 <div id="vocalDirectionOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:8px"></div>
 </div>
-  <button type="button" class="small" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
+  <button type="button" class="small create-professional-only" id="analyzeVocalFlowBtn" style="margin-top:10px">🎭 Analyze Vocal Flow</button>
   <div id="vocalFlowPreview" class="note" aria-live="polite" style="margin-top:8px">
     AI Emotion Match នឹងប្រើរចនាសម្ព័ន្ធ Lyrics ដើម្បីណែនាំការច្រៀងតាមផ្នែក។ សូមបញ្ចូល Lyrics រួចចុច Analyze។
   </div>
@@ -3096,7 +3096,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
     placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន..."  
   ></textarea>  
   <small class="note" id="songDescriptionHint">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
-<div class="card" id="songDescriptionBuilder" style="margin-top:10px">
+<div class="card create-professional-only" id="songDescriptionBuilder" style="margin-top:10px">
 <h3>🎼 Song Description Builder</h3>
 <p class="note">ជ្រើសអារម្មណ៍ និងសំឡេង ដើម្បីបង្កើតសេចក្តីពិពណ៌នាគំរូដែលអាចកែបាន។</p>
 <div class="row">
@@ -3174,7 +3174,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
   </div>  
 </div>
 
-<div class="field">
+<div class="field create-professional-only">
   <label id="vocalLanguageLabel" for="vocalLanguage">Singing Language / ភាសាច្រៀង</label>
   <select id="vocalLanguage">
     <option value="auto">Auto-detect from Lyrics</option>
@@ -3187,7 +3187,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
   <small id="vocalLanguageHint" style="display:block;margin-top:6px;color:var(--muted)">ជ្រើសភាសាដែលត្រូវច្រៀង។ Auto-detect ជួយកំណត់តាមអក្សរ Lyrics ប៉ុន្តែមិនធានាការបញ្ចេញសំឡេងត្រឹមត្រូវគ្រប់ភាសាទេ។</small>
 </div>
 
-<div class="field">
+<div class="field create-professional-only">
   <label id="songDurationLabel" for="songDuration">Song Duration</label>
   <select id="songDuration">
     <option value="0">AI Auto (based on lyrics)</option>
@@ -5701,10 +5701,18 @@ function setCreateStudioMode(mode){
     button.classList.toggle("active",active);
     button.setAttribute("aria-pressed",String(active));
   });
+  document.querySelectorAll("#builder .create-professional-only").forEach(section=>{
+    section.hidden=selected!=="professional";
+  });
   const help=document.getElementById("createModeHelp");
+  const english=getAppLanguage()!=="km";
   if(help)help.textContent=selected==="professional"
-    ?"Professional Mode · អ្នកអាចកំណត់លម្អិត និងពិនិត្យជម្រើសផលិតកម្មទាំងអស់។"
-    :"Simple Mode · បំពេញព័ត៌មានសំខាន់ៗ ដើម្បីចាប់ផ្ដើមបង្កើតបទចម្រៀង។";
+    ?(english
+      ?"Professional Mode · Show advanced songwriting, vocal, arrangement and production controls."
+      :"Professional Mode · បង្ហាញជម្រើសលម្អិតសម្រាប់ Lyrics, Vocal, Arrangement និងការផលិតបទចម្រៀង។")
+    :(english
+      ?"Simple Mode · Keep the essential song fields visible and easy to complete."
+      :"Simple Mode · បង្ហាញតែព័ត៌មានសំខាន់ៗ ដើម្បីបំពេញ និងបង្កើតបទចម្រៀងបានងាយស្រួល។");
 }
 function renderHomeRecentSongs(){
   const target=document.getElementById("homeRecentSongs");
@@ -12081,6 +12089,11 @@ main{
   color:#ffffff!important;
   background:#7650bb!important;
 }
+
+/* Create Studio: Simple Mode keeps the essential workflow focused. */
+#builder .create-professional-only[hidden]{display:none!important}
+#builder[data-studio-mode="simple"] .create-professional-only{display:none!important}
+#builder[data-studio-mode="professional"] .create-professional-only:not([hidden]){display:block}
 </style>
 </body>  
 </html>
