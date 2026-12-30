@@ -12161,6 +12161,42 @@ main{
 }
 </style>
 
+
+<style id="sambath-global-ai-shortcut-v1">
+#sambathGlobalAiShortcut{
+ position:fixed;right:14px;bottom:calc(91px + env(safe-area-inset-bottom));
+ z-index:1100;display:inline-flex;align-items:center;gap:8px;
+ min-height:44px;padding:10px 15px;border:1px solid #bd8cff66;
+ border-radius:999px;background:linear-gradient(135deg,#9b63d2,#6940a0);
+ color:#fff;font-weight:800;font-size:13px;
+ box-shadow:0 8px 24px #0008,0 0 0 3px #a77bf41a;
+}
+#sambathGlobalAiShortcut:focus-visible{outline:2px solid #e4d2ff;outline-offset:3px}
+@media(min-width:900px){#sambathGlobalAiShortcut{right:max(22px,calc((100vw - 1050px)/2 + 22px));bottom:28px}}
+</style>
+<button id="sambathGlobalAiShortcut" type="button" aria-label="Open SAMBATH AI Chat" title="Open SAMBATH AI Chat">
+ <span aria-hidden="true">✧</span><span>AI Chat</span>
+</button>
+<script id="sambath-global-ai-shortcut-script">
+(function(){
+ const shortcut=document.getElementById("sambathGlobalAiShortcut");
+ if(!shortcut)return;
+ shortcut.addEventListener("click",function(){
+  const assistantTab=document.querySelector('#appBottomNavigation [data-view="assistant"]');
+  if(assistantTab){assistantTab.click();return;}
+  const assistant=document.getElementById("assistant");
+  if(assistant && typeof showView==="function"){showView("assistant");return;}
+  console.warn("[SAMBATH AI] Assistant navigation is unavailable on this page.");
+ });
+ const assistant=document.getElementById("assistant");
+ if(assistant && typeof MutationObserver!=="undefined"){
+  const sync=()=>{shortcut.hidden=assistant.classList.contains("active");};
+  new MutationObserver(sync).observe(assistant,{attributes:true,attributeFilter:["class"]});
+  sync();
+ }
+})();
+</script>
+
 </body>  
 </html>
 
