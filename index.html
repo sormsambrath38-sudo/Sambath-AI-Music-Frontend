@@ -4332,7 +4332,10 @@ function applyAppLanguage(){
  };
  const labels=appLabels[language]||appLabels.en;
  const nav=document.querySelectorAll(".navlinks [data-view]");
- ["home","feed","create","library","account"].forEach((key,i)=>{const el=nav[i]?.querySelector(".nav-label");if(el)el.textContent=labels[key];});
+ const navigationLabels=language==="km"
+  ? {home:"ទំព័រដើម",assistant:"AI Chat",create:"បង្កើតចម្រៀង",songs:"ចម្រៀងរបស់ខ្ញុំ",community:"សហគមន៍"}
+  : {home:labels.home,assistant:"AI Chat",create:"Create Music",songs:"My Music",community:labels.feed};
+ nav.forEach(button=>{const label=button.querySelector(".nav-label"),value=navigationLabels[button.dataset.view];if(label&&value)label.textContent=value;});
  const search=document.getElementById("librarySearch");if(search)search.placeholder="🔎 "+labels.search;
  document.getElementById("refreshLibraryBtn")?.remove();
  const filter=document.getElementById("libraryStatusFilter");if(filter&&filter.options.length>=4)[labels.all,labels.completed,labels.processing,labels.failed].forEach((v,i)=>filter.options[i].textContent=v);
