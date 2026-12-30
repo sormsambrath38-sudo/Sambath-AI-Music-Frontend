@@ -204,6 +204,91 @@ async function main() {
     await page.waitForSelector('#sambathThemeQuick');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
       'The selected theme must persist after a page reload.');
+
+    // Verify the visible app language changes in both directions, not only that locale dictionaries exist.
+    await page.locator('#appLangEn').click();
+    await page.waitForFunction(() => document.documentElement.dataset.appLanguage === 'en');
+    const englishNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
+    assert.deepEqual(englishNavigation, ['Home', 'AI Chat', 'Create', 'My Music', 'Community'],
+      'Switching to English must translate all five primary navigation labels.');
+    assert.equal(await page.locator('#createHeading').textContent(), '🎼 Create Music',
+      'Create Studio heading must switch to English.');
+    assert.equal(await page.locator('#createTitleLabel').textContent(), 'Song title',
+      'Create Studio field labels must switch to English.');
+
+    await page.locator('#appLangKm').click();
+    await page.waitForFunction(() => document.documentElement.dataset.appLanguage === 'km');
+    const khmerNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
+    assert.deepEqual(khmerNavigation, ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'],
+      'Switching back to Khmer must restore all five primary navigation labels.');
+
+    // Calculate rendered text contrast against the composited flat background layers.
+    // Gradient artwork is intentionally excluded; these targets sit on token-based UI surfaces.
+    await page.locator('button[data-view="account"]').first().click();
+    await page.locator('#toggleAccountSettings').click();
+    await page.locator('#sambathThemeMode').selectOption('light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    const lightContrast = await page.evaluate(() => {
+      const parse = value => {
+        const match = String(value).match(/rgba?\(([^)]+)\)/);
+        if (!match) return null;
+        const parts = match[1].split(',').map(Number);
+        return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+      };
+      const composite = (front, back) => ({
+        r: front.r * front.a + back.r * (1-front.a),
+        g: front.g * front.a + back.g * (1-front.a),
+        b: front.b * front.a + back.b * (1-front.a),
+        a: 1
+      });
+      const luminance = color => {
+        const channel = value => {
+          const c = value / 255;
+          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126*channel(color.r) + 0.7152*channel(color.g) + 0.0722*channel(color.b);
+      };
+      const read = selector => {
+        const el = document.querySelector(selector);
+        if (!el) return null;
+        const style = getComputedStyle(el);
+        const foreground = parse(style.color);
+        if (!foreground) return null;
+        let background = { r:255, g:255, b:255, a:1 };
+        // Composite from the outermost ancestor toward the text element.
+        // Each descendant surface must be painted over its already-composited parent.
+        const ancestors = [];
+        for (let node=el; node; node=node.parentElement) ancestors.push(node);
+        for (const node of ancestors.reverse()) {
+          const layer = parse(getComputedStyle(node).backgroundColor);
+          if (layer && layer.a > 0) background = composite(layer, background);
+        }
+        const fg = luminance(foreground), bg = luminance(background);
+        const ratio = (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+        const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
+        return { ratio, required: large ? 3 : 4.5, color: style.color, background: style.backgroundColor };
+      };
+      return {
+        homeCardHeading: read('#home .home-action-card h3'),
+        homeCardDescription: read('#home .home-action-card p'),
+        assistantHeading: read('#assistant .assistant-studio-heading h2'),
+        assistantSubtitle: read('#assistant .assistant-subtitle'),
+        assistantHistoryStatus: read('#assistantHistoryStatus'),
+        createHeading: read('#createHeading'),
+        createTitleLabel: read('#createTitleLabel'),
+        songsHeading: read('#songs .section-title h2'),
+        librarySongMeta: read('#songsList .library-song-card .library-song-meta'),
+        communityHeading: read('#community .cf-head h2'),
+        communityCounts: read('#communityFeed .cf-post .cf-counts')
+      };
+    });
+    for (const [name, result] of Object.entries(lightContrast)) {
+      assert.ok(result, 'Missing light-mode contrast target: ' + name);
+      assert.ok(result.ratio >= result.required,
+        name + ' must meet WCAG AA contrast ' + result.required + ':1; got ' + result.ratio.toFixed(2) + ':1.');
+    }
+    await page.locator('#sambathThemeMode').selectOption('dark');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await page.locator('button[data-view="home"]').first().click();
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
@@ -275,7 +360,7 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'assistant', 'create', 'songs', 'community'];
-    const expectedTabLabels = ['Home', 'AI Chat', 'Create', 'My Music', 'Community'];
+    const expectedTabLabels = ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'];
     assert.deepEqual(await nav.locator('.nav-label').allTextContents(), expectedTabLabels,
       'Primary navigation must use the five approved Studio labels in the correct order.');
     assert.equal(await page.locator('.sambath-brand .brand-mark').count(), 1,
@@ -927,6 +1012,33 @@ async function main() {
     console.log('AUTO_LYRICS_DEBUG', JSON.stringify(autoLyricsDebug));
     assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
       'Second lyric line', 'Auto Lyrics must update the active line from audio timeupdate events.');
+    // Switching UI language while Full Player is open must refresh dynamic sync copy
+    // without changing the selected song, audio clock, or active lyric line.
+    const playbackBeforeLanguageSwitch = await page.evaluate(() => ({
+      time: miniAudio.currentTime,
+      activeLine: document.querySelector('#fullPlayerLyricsContent .lyric-line.active')?.textContent
+    }));
+    await page.evaluate(() => setAppLanguage('en'));
+    assert.match(await page.locator('#fullPlayerLanguage').textContent(), /AUTO SYNC/);
+    assert.match(await page.locator('#fullPlayerSyncHint').textContent(), /Saved synchronization loaded/);
+    assert.equal(await page.locator('#fullPlayerSyncStart').textContent(), '♫ Sync Lyrics');
+    await page.evaluate(() => {
+      setAssistantHistoryStatus('ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។ ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា។');
+      setAppLanguage('en');
+    });
+    assert.match(await page.locator('#assistantHistoryStatus').textContent(), /Conversation history saved to your account/);
+    assert.match(await page.locator('#assistantHistoryStatus').textContent(), /AI usage recorded/);
+    await page.evaluate(() => setAppLanguage('km'));
+    assert.match(await page.locator('#assistantHistoryStatus').textContent(), /ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី/);
+    await page.evaluate(() => setAppLanguage('km'));
+    assert.match(await page.locator('#fullPlayerLanguage').textContent(), /បាន Sync ដោយស្វ័យប្រវត្តិ/);
+    assert.match(await page.locator('#fullPlayerSyncHint').textContent(), /បានទាញយកការកំណត់ Sync/);
+    const playbackAfterLanguageSwitch = await page.evaluate(() => ({
+      time: miniAudio.currentTime,
+      activeLine: document.querySelector('#fullPlayerLyricsContent .lyric-line.active')?.textContent
+    }));
+    assert.deepEqual(playbackAfterLanguageSwitch, playbackBeforeLanguageSwitch,
+      'Changing UI language must not reset playback time or the active lyric line.');
     const fullPlayerMetrics = await page.locator('#fullPlayer').evaluate(el => ({
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
