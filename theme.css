@@ -2123,8 +2123,8 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
   background:#211a30!important;
 }
 .home-recent-song .library-song-cover {
-  width:52px!important;height:52px!important;min-width:52px!important;
-  border-radius:13px!important;
+  width:48px!important;height:48px!important;min-width:48px!important;
+  border-radius:10px!important;
 }
 .home-recent-info {display:grid!important;gap:5px!important;min-width:0!important}
 .home-recent-info strong {
@@ -2280,14 +2280,14 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
 #songsList .library-song-card {
   position:relative!important;
   display:grid!important;
-  grid-template-columns:52px minmax(0,1fr)!important;
+  grid-template-columns:48px minmax(0,1fr)!important;
   align-items:center!important;
-  gap:12px!important;
-  min-height:88px!important;
-  height:auto!important;
-  max-height:none!important;
+  gap:10px!important;
+  min-height:78px!important;
+  height:78px!important;
+  max-height:78px!important;
   margin:0!important;
-  padding:12px 14px!important;
+  padding:8px 10px!important;
   border:1px solid #ffffff12!important;
   border-radius:18px!important;
   background:#211a30!important;
@@ -2297,7 +2297,7 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
   width:52px!important;height:52px!important;min-width:52px!important;
   border-radius:13px!important;
 }
-#songsList .library-song-content {min-width:0!important;padding-right:58px!important}
+#songsList .library-song-content {min-width:0!important;padding-right:52px!important}
 #songsList .library-song-heading h3 {
   color:var(--text)!important;
   font-size:15px!important;
@@ -2313,7 +2313,7 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
 }
 #songsList .library-play-button {
   display:grid!important;place-items:center!important;
-  width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
   padding:0!important;margin:0!important;
   border:0!important;border-radius:50%!important;
   background:linear-gradient(145deg,#a77bf4,#7448bd)!important;
@@ -2360,7 +2360,7 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
   #assistant .assistant-skill-chips button {font-size:11px!important;padding:8px 6px!important}
   #create .builder {padding:14px!important}
   #songsList {padding:12px!important}
-  #songsList .library-song-card {min-height:82px!important;padding:10px!important}
+  #songsList .library-song-card {min-height:78px!important;height:78px!important;max-height:78px!important;padding:8px 10px!important}
   #songsList .library-song-cover {width:48px!important;height:48px!important;min-width:48px!important}
   #songsList .library-song-content {padding-right:52px!important}
   #songsList .library-play-button {width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
