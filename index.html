@@ -12099,6 +12099,115 @@ main{
 #builder[data-studio-mode="simple"] .create-professional-only{display:none!important}
 #builder[data-studio-mode="professional"] .create-professional-only:not([hidden]){display:block}
 </style>
+
+<style id="sambath-preview-violet-theme-v1">
+:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#100d19;--panel:#191425;--panel2:#211a30;
+  --text:#faf7ff;--muted:#b9aecb;--accent:#a77bf4;
+  --accent2:#7448bd;--border:#382b4d;
+}
+:root:not([data-theme="light"]) body{
+  background:radial-gradient(ellipse at 50% -15%,#38214c 0,transparent 45%),#100d19!important;
+  color:#faf7ff!important;
+}
+:root:not([data-theme="light"]) .nav,
+:root:not([data-theme="light"]) .navlinks{
+  background:rgba(23,19,33,.97)!important;
+  border-color:#5a427355!important;
+}
+:root:not([data-theme="light"]) .navlinks button.active,
+:root:not([data-theme="light"]) .lang button.active{
+  color:#e8d6ff!important;background:#38244d!important;
+}
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .builder,
+:root:not([data-theme="light"]) .panel,
+:root:not([data-theme="light"]) .result{
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  border-color:#382b4d!important;color:#faf7ff!important;
+}
+:root:not([data-theme="light"]) .primary,
+:root:not([data-theme="light"]) .generate,
+:root:not([data-theme="light"]) button.primary{
+  background:linear-gradient(135deg,#c58aff,#8754ce)!important;
+  color:#fff!important;border-color:transparent!important;
+  box-shadow:0 9px 26px #9d68e533!important;
+}
+:root:not([data-theme="light"]) input,
+:root:not([data-theme="light"]) textarea,
+:root:not([data-theme="light"]) select{
+  background:#100d19!important;color:#faf7ff!important;
+  border-color:#49375e!important;
+}
+:root:not([data-theme="light"]) .choice button.selected,
+:root:not([data-theme="light"]) .choice button.active{
+  background:#39264f!important;border-color:#bd8cff!important;color:#fff!important;
+}
+:root:not([data-theme="light"]) .hero{
+  background:linear-gradient(125deg,#271737,#181323 62%,#241333)!important;
+  border-color:#75509a66!important;
+}
+:root:not([data-theme="light"]) .hero h1 span,
+:root:not([data-theme="light"]) .logo span,
+:root:not([data-theme="light"]) .section-title h2{
+  color:#c99bff!important;
+}
+:root:not([data-theme="light"]) button:focus-visible,
+:root:not([data-theme="light"]) input:focus-visible,
+:root:not([data-theme="light"]) textarea:focus-visible,
+:root:not([data-theme="light"]) select:focus-visible{
+  outline:2px solid #c5a5ff!important;outline-offset:3px;
+}
+</style>
+
+
+<style id="sambath-global-ai-shortcut-v1">
+#sambathGlobalAiShortcut{
+ position:fixed;right:14px;bottom:calc(91px + env(safe-area-inset-bottom));
+ z-index:1100;display:inline-flex;align-items:center;gap:8px;
+ min-height:44px;padding:10px 15px;border:1px solid #bd8cff66;
+ border-radius:999px;background:linear-gradient(135deg,#9b63d2,#6940a0);
+ color:#fff;font-weight:800;font-size:13px;
+ box-shadow:0 8px 24px #0008,0 0 0 3px #a77bf41a;
+}
+#sambathGlobalAiShortcut:focus-visible{outline:2px solid #e4d2ff;outline-offset:3px}
+body.sambath-mini-player-visible #sambathGlobalAiShortcut{bottom:calc(176px + env(safe-area-inset-bottom))}
+body.sambath-keyboard-open #sambathGlobalAiShortcut{display:none!important}
+@media(min-width:900px){#sambathGlobalAiShortcut{right:max(22px,calc((100vw - 1050px)/2 + 22px));bottom:28px}body.sambath-mini-player-visible #sambathGlobalAiShortcut{bottom:120px}}
+</style>
+<button id="sambathGlobalAiShortcut" type="button" aria-label="Open SAMBATH AI Chat" title="Open SAMBATH AI Chat">
+ <span aria-hidden="true">✧</span><span>AI Chat</span>
+</button>
+<script id="sambath-global-ai-shortcut-script">
+(function(){
+ const shortcut=document.getElementById("sambathGlobalAiShortcut");
+ if(!shortcut)return;
+ shortcut.addEventListener("click",function(){
+  const assistantTab=document.querySelector('#appBottomNavigation [data-view="assistant"]');
+  if(assistantTab){assistantTab.click();return;}
+  const assistant=document.getElementById("assistant");
+  if(assistant && typeof showView==="function"){showView("assistant");return;}
+  console.warn("[SAMBATH AI] Assistant navigation is unavailable on this page.");
+ });
+ const assistant=document.getElementById("assistant");
+ if(assistant && typeof MutationObserver!=="undefined"){
+  const sync=()=>{shortcut.hidden=assistant.classList.contains("active");};
+  new MutationObserver(sync).observe(assistant,{attributes:true,attributeFilter:["class"]});
+  sync();
+ }
+ const miniPlayer=document.getElementById("miniPlayer");
+ if(miniPlayer && typeof MutationObserver!=="undefined"){
+  const syncPlayer=()=>{
+   const style=getComputedStyle(miniPlayer);
+   document.body.classList.toggle("sambath-mini-player-visible",!miniPlayer.hidden && style.display!=="none" && style.visibility!=="hidden");
+  };
+  new MutationObserver(syncPlayer).observe(miniPlayer,{attributes:true,attributeFilter:["class","style","hidden"]});
+  syncPlayer();
+ }
+})();
+</script>
+
 </body>  
 </html>
 
