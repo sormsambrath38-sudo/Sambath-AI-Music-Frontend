@@ -40,7 +40,7 @@ public final class MainActivity extends ComponentActivity {
     // Test-only preview snapshot pinned to this isolated integration branch.
     // Production GitHub Pages and the Play Store app are not changed by this test build.
     private static final String APP_URL =
-            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@17c03ce8f85c2bcda0be59d153e1f889ad4e3a14/index.html";
+            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@8be6b5f3852fd8ca2e863f3ea55a4ba260e55312/index.html";
     private static final String APP_HOST = "cdn.jsdelivr.net";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
