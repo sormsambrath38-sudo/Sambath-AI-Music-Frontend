@@ -1632,3 +1632,115 @@ input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:
   color:#f0e9fb!important;
 }
 #status.generation-status:empty{display:none!important}
+
+
+/* Studio follow-up — make the unified AI Chat comfortable on narrow Android screens.
+   Preserve the existing chat handlers and message flow; presentation only. */
+#assistant.assistant-studio-view {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+#assistant .assistant-studio-heading > div { min-width: 0; }
+#assistant .assistant-studio-heading h2 {
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+#assistant .assistant-mode-bar,
+#assistant .assistant-skill-chips,
+#assistant .assistant-chat-actions {
+  min-width: 0;
+  align-items: center;
+}
+#assistant .assistant-skill-chips button,
+#assistant .assistant-mode-bar button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  white-space: normal;
+  line-height: 1.35;
+}
+#assistant #assistantChatMessages {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-behavior: smooth;
+}
+#assistant .assistant-chat-message {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+#assistant #assistantReferenceMaterial,
+#assistant #assistantChatInput {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  resize: vertical;
+  line-height: 1.65;
+}
+#assistant .assistant-chat-actions button {
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  #assistant .assistant-studio-heading {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #assistant .assistant-studio-heading > div { flex: 1 1 auto; }
+  #assistant .assistant-new-chat {
+    flex: 0 0 auto;
+    min-width: 82px;
+    min-height: 44px;
+    padding: 8px 10px !important;
+    font-size: 12px;
+  }
+  #assistant .assistant-mode-bar {
+    align-items: stretch;
+  }
+  #assistant .assistant-mode-bar > span {
+    flex: 1 0 100%;
+  }
+  #assistant .assistant-mode-button {
+    flex: 1 1 0;
+  }
+  #assistant .assistant-skill-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #assistant .assistant-skill-chips button {
+    min-height: 48px;
+    padding: 9px 10px !important;
+    font-size: 12px;
+    text-align: center;
+  }
+  #assistant #assistantChatMessages {
+    min-height: 260px;
+    max-height: min(52vh, 440px);
+    padding: 12px;
+    border-radius: 16px;
+  }
+  #assistant .assistant-chat-message { max-width: 96%; }
+  #assistant .assistant-chat-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #assistant .assistant-chat-actions button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  #assistant .assistant-skill-chips { grid-template-columns: 1fr; }
+  #assistant .assistant-chat-actions { grid-template-columns: 1fr; }
+}
