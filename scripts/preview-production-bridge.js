@@ -1,116 +1,119 @@
 /**
- * Preview-first UI bridge for the production SAMBATH AI MUSIC runtime.
+ * Preview-first integration adapter.
  *
- * This file is intentionally an adapter only. It must be loaded after the
- * production runtime (Supabase, assistant handlers, navigation and player).
- * It does not implement fake AI, generation, credit or community behavior.
+ * Contract: load this only on a unified document that contains the complete
+ * production DOM/runtime and the Preview presentation shell. Production owns
+ * all state, API calls, history, credits, jobs and playback. Preview owns only
+ * presentation and navigation. Never create a second chat state.
  */
 (function previewProductionBridge(){
   "use strict";
 
   const required = [
-    "assistantChatMessages",
-    "assistantChatInput",
-    "assistantChatSend",
-    "assistantClearChat",
-    "lyrics",
-    "songDescription",
-    "title",
-    "style",
-    "vocal",
-    "mood",
-    "tempo"
+    "assistant", "assistantChatMessages", "assistantChatInput",
+    "assistantChatSend", "assistantClearChat", "assistantUseAsLyrics",
+    "assistantUseAsDescription", "create", "songs", "community",
+    "assistantView", "messages", "chatInput", "sendChat", "newChat",
+    "sendToCreate"
   ];
 
-  function byId(id){ return document.getElementById(id); }
-  function missing(ids){ return ids.filter(id => !byId(id)); }
+  const byId = id => document.getElementById(id);
+  const missing = ids => ids.filter(id => !byId(id));
 
-  function setStatus(message, kind){
-    const node = byId("previewIntegrationStatus");
-    if(!node) return;
-    node.textContent = message;
-    node.dataset.state = kind || "info";
-    node.hidden = false;
+  function status(message, state="info"){
+    const node=byId("previewIntegrationStatus");
+    if(!node)return;
+    node.textContent=message;
+    node.dataset.state=state;
+    node.hidden=false;
   }
 
-  function openProductionView(id){
-    const target = byId(id);
-    if(!target) return false;
-    const trigger = document.querySelector('[data-view="'+id+'"]');
-    if(trigger){ trigger.click(); return true; }
-    document.querySelectorAll(".view").forEach(view => {
-      view.classList.toggle("active", view === target);
-    });
-    window.scrollTo({top:0,behavior:"smooth"});
-    return true;
-  }
-
-  function bindClick(previewId, callback){
-    const node = byId(previewId);
-    if(!node) return false;
-    node.addEventListener("click", callback);
+  function moveNode(node, target, before=null){
+    if(!node || !target) return false;
+    target.insertBefore(node,before);
     return true;
   }
 
   function init(){
-    const absent = missing(required);
+    const absent=missing(required);
     if(absent.length){
-      setStatus("App integration is incomplete: "+absent.join(", "), "blocked");
-      console.error("[SAMBATH Preview Bridge] Missing production elements:", absent);
+      status("Unified app integration is blocked. Missing: "+absent.join(", "),"blocked");
+      console.error("[SAMBATH Preview Bridge] Missing required nodes:",absent);
       return;
     }
 
-    const send = byId("sendChat");
-    const input = byId("chatInput");
-    const messages = byId("messages");
-    if(!send || !input || !messages){
-      setStatus("AI Chat UI mapping is incomplete. No demo response will be shown.", "blocked");
-      return;
-    }
+    const previewMessages=byId("messages");
+    const previewInput=byId("chatInput");
+    const previewSend=byId("sendChat");
+    const previewNew=byId("newChat");
+    const previewUse=byId("sendToCreate");
+    const prodMessages=byId("assistantChatMessages");
+    const prodInput=byId("assistantChatInput");
+    const prodSend=byId("assistantChatSend");
+    const prodClear=byId("assistantClearChat");
 
-    // Use the production assistant composer and send handler as the single
-    // source of truth. The preview composer is only a visual entry point.
-    const productionInput = byId("assistantChatInput");
-    const productionSend = byId("assistantChatSend");
-    if(productionInput && productionSend){
-      const submit = () => {
-        const value = input.value.trim();
-        if(!value || productionSend.disabled) return;
-        productionInput.value = value;
-        input.value = "";
-        productionSend.click();
-      };
-      send.addEventListener("click", submit);
-      input.addEventListener("keydown", event => {
-        if(event.key === "Enter" && !event.shiftKey){
-          event.preventDefault();
-          submit();
-        }
-      });
-    }
+    // Move the canonical production message list into the visible Preview
+    // message viewport. No copied messages and no duplicate history state.
+    previewMessages.replaceChildren();
+    moveNode(prodMessages,previewMessages);
 
-    bindClick("newChat", () => byId("assistantClearChat")?.click());
-    bindClick("sendToCreate", () => {
-      const source = byId("assistantUseAsDescription");
-      if(source && !source.disabled) source.click();
-      else openProductionView("create");
+    // Replace the Preview-only composer with production's canonical controls.
+    // Existing inline production onclick handlers remain attached to their
+    // original elements after moving them.
+    const composer=previewInput.parentElement;
+    const productionComposer=document.createElement("div");
+    productionComposer.className="chat-compose preview-production-composer";
+    moveNode(prodInput,productionComposer);
+    moveNode(prodSend,productionComposer);
+    composer.replaceWith(productionComposer);
+
+    // Keep production Clear Chat as the only new-chat action.
+    previewNew.addEventListener("click",()=>prodClear.click());
+    previewUse.addEventListener("click",()=>{
+      const useLyrics=byId("assistantUseAsLyrics");
+      const useDescription=byId("assistantUseAsDescription");
+      if(useLyrics && !useLyrics.disabled) useLyrics.click();
+      else if(useDescription && !useDescription.disabled) useDescription.click();
+      else status("សូមឱ្យ AI បង្កើត Lyrics ឬ Song Description ជាមុនសិន។","info");
     });
 
-    // Preview view buttons navigate to production-owned sections; no duplicate
-    // feature state or demo data is created.
-    document.querySelectorAll("[data-preview-destination]").forEach(button => {
-      button.addEventListener("click", () => {
-        const id = button.dataset.previewDestination;
-        if(id) openProductionView(id);
+    // Production sections remain in the document because their scripts depend
+    // on their controls. The Preview nav switches the canonical app sections.
+    const destinations={
+      homeView:"home",
+      assistantView:"assistant",
+      createView:"create",
+      libraryView:"songs",
+      communityView:"community"
+    };
+    document.querySelectorAll("[data-view]").forEach(button=>{
+      const destination=destinations[button.dataset.view] || button.dataset.view;
+      if(!byId(destination))return;
+      button.addEventListener("click",()=>{
+        const trigger=document.querySelector('#appBottomNavigation [data-view="'+destination+'"]');
+        if(trigger && trigger!==button) trigger.click();
+      });
+    });
+    document.querySelectorAll("[data-open]").forEach(button=>{
+      const destination=destinations[button.dataset.open] || button.dataset.open;
+      button.addEventListener("click",()=>{
+        const trigger=document.querySelector('#appBottomNavigation [data-view="'+destination+'"]');
+        if(trigger)trigger.click();
       });
     });
 
-    setStatus("Preview UI is connected to production handlers. AI responses and generation depend on backend availability.", "ready");
+    // Never let Preview's fake Generate handler or demo response coexist with
+    // production handlers. A Preview generate button is deliberately disabled
+    // until the Create Studio controls are migrated to canonical production IDs.
+    const demoGenerate=byId("generate");
+    if(demoGenerate){
+      demoGenerate.disabled=true;
+      demoGenerate.title="Create Studio integration is not enabled yet.";
+    }
+
+    status("AI Assistant controls now use the production conversation and API handlers. Provider availability is separate.","ready");
   }
 
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", init, {once:true});
-  }else{
-    init();
-  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
 })();
