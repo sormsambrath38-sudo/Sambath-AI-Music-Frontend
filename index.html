@@ -9335,25 +9335,42 @@ async function assistantHistoryRequest(path,options={}){
  if(!response.ok||!data?.ok)throw new Error(data?.error||"មិនអាចទាញយកប្រវត្តិ AI Chat បានទេ។");
  return data;
 }
+let assistantHistoryUnavailable=false;
+function setAssistantHistoryStatus(message){
+ const status=document.getElementById("assistantHistoryStatus");
+ if(status)status.textContent=message;
+}
 async function ensureAssistantConversation(){
  if(assistantConversationId)return assistantConversationId;
+ if(assistantHistoryUnavailable)return null;
  if(assistantConversationInitPromise)return assistantConversationInitPromise;
  assistantConversationInitPromise=(async()=>{
-  const listed=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=1");
-  let conversation=listed.conversations?.[0]||null;
-  if(!conversation){
-   const created=await assistantHistoryRequest("/api/v1/assistant/conversations",{method:"POST",body:JSON.stringify({title:"New conversation"})});
-   conversation=created.conversation;
+  try{
+   const listed=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=1");
+   let conversation=listed.conversations?.[0]||null;
+   if(!conversation){
+    const created=await assistantHistoryRequest("/api/v1/assistant/conversations",{method:"POST",body:JSON.stringify({title:"New conversation"})});
+    conversation=created.conversation;
+   }
+   assistantConversationId=conversation.id;
+   const history=await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(assistantConversationId)+"/messages?limit=100");
+   assistantConversationHistory=(history.messages||[]).slice(-12).map(item=>({role:item.role,content:item.content}));
+   const container=document.getElementById("assistantChatMessages");
+   if(container&&assistantConversationHistory.length){
+    container.replaceChildren();
+    assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));
+   }
+   setAssistantHistoryStatus("ប្រវត្តិសន្ទនាត្រូវបានភ្ជាប់ទៅគណនីរបស់អ្នក។");
+   return assistantConversationId;
+  }catch(error){
+   // History storage is optional until its database migration is installed.
+   // Keep the assistant usable with in-session context; never claim it was saved.
+   assistantHistoryUnavailable=true;
+   assistantConversationId=null;
+   setAssistantHistoryStatus("កំពុងប្រើ Chat ក្នុង Session នេះប៉ុណ្ណោះ។ ប្រវត្តិមិនទាន់អាចរក្សាទុកក្នុងគណនីបានទេ។");
+   console.warn("[SAMBATH AI] Persistent history unavailable; continuing with session-only chat:",error.message);
+   return null;
   }
-  assistantConversationId=conversation.id;
-  const history=await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(assistantConversationId)+"/messages?limit=100");
-  assistantConversationHistory=(history.messages||[]).slice(-12).map(item=>({role:item.role,content:item.content}));
-  const container=document.getElementById("assistantChatMessages");
-  if(container&&assistantConversationHistory.length){
-   container.replaceChildren();
-   assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));
-  }
-  return assistantConversationId;
  })().finally(()=>{assistantConversationInitPromise=null;});
  return assistantConversationInitPromise;
 }
