@@ -706,7 +706,7 @@ async function main() {
     // not separate Home-only tools or duplicate assistant surfaces.
     await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
     await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
-    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint']) {
+    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint', 'singability']) {
       assert.equal(await assistantPage.locator('[data-assistant-skill="' + skill + '"]').count(), 1,
         'AI Chat must expose the ' + skill + ' capability inside the unified Assistant workspace.');
     }
@@ -905,10 +905,15 @@ async function main() {
     }
     const originalSingabilityLyrics = '[Verse 1]\\nភ្លៀងធ្លាក់លើបេះដូង\\n[Chorus]\\nខ្ញុំនៅតែនឹកអូន';
     await page.locator('#lyrics').fill(originalSingabilityLyrics);
-    await page.locator('#singabilityButton').click();
-    await page.waitForFunction(() => document.querySelector('#lyricsGuideOutput')?.textContent.includes('AI TEST RESPONSE: singability_check'));
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.locator('[data-assistant-skill="singability"]').click();
+    await page.locator('#assistantChatSend').click();
+    await page.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 3);
     assert.equal(assistantRequests.at(-1).action, 'singability_check',
-      'Khmer Singability Check must call the dedicated backend action.');
+      'Khmer Singability Check must run as a specialist action inside the unified AI Chat.');
+    assert.equal(assistantRequests.at(-1).lyrics, originalSingabilityLyrics,
+      'Singability analysis must receive the original Lyrics as context.');
+    await page.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
       'Singability analysis must never overwrite the original Lyrics.');
 
