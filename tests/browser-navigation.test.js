@@ -315,7 +315,7 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
     assert.equal(await page.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true',
       'AI Chat must open in the beginner-friendly Simple Mode.');
-    assert.equal(await page.locator('[data-assistant-skill]').count(), 5,
+    assert.equal(await page.locator('[data-assistant-skill]').count(), 6,
       'All creative AI skills must remain available inside the single AI Chat view.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
