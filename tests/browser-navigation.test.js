@@ -552,6 +552,8 @@ async function main() {
     await assistantPage.locator('[data-assistant-skill="lyrics"]').click();
     assert.match(await assistantPage.locator('#assistantChatInput').inputValue(), /Lyrics/,
       'The Lyrics skill shortcut must prepare a useful prompt in the shared chat composer.');
+    // Switch back to the central companion chat before testing persistent multi-turn history.
+    await assistantPage.locator('[data-assistant-skill="chat"]').click();
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     const assistantCountBeforeFirstSend = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').count();
     assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
