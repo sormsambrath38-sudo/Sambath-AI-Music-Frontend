@@ -3168,7 +3168,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 </div>
 <div class="library-toolbar" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0;">
   <input id="librarySearch" type="search" placeholder="🔎 ស្វែងរកចំណងជើងបទចម្រៀង..." aria-label="Search songs" oninput="applyLibraryFilters()">
-  <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()" aria-label="Refresh songs" title="Refresh songs">↻</button>
+  <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs(true)" aria-label="Refresh songs" title="Refresh songs">↻</button>
   <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="syncLibraryFilterChips();applyLibraryFilters()" style="grid-column:1/-1">
     <option value="all">គ្រប់ស្ថានភាព</option>
     <option value="favorites">♥ Favorites · ចម្រៀងចូលចិត្ត</option>
@@ -5692,7 +5692,11 @@ function applyLibraryFilters() {
 }
 
 let sambathLibraryLoadRequestId = 0;
-async function loadSongs() {
+let sambathLibraryLastRequestAt = 0;
+async function loadSongs(force = false) {
+  const now = Date.now();
+  if (!force && now - sambathLibraryLastRequestAt < 750) return;
+  sambathLibraryLastRequestAt = now;
   const loadRequestId = ++sambathLibraryLoadRequestId;  
   const status = document.getElementById("songsStatus");  
   const list = document.getElementById("songsList");  
