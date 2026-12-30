@@ -10603,7 +10603,7 @@ async function toggleCommunityComposer(forceOpen){
   }
 }
 
-function previewCommunityPost(){
+async function previewCommunityPost(){
   const input=document.getElementById("cfPostText"),body=input?.value.trim()||"";
   const visibility=document.getElementById("cfVisibility")?.value||"public";
   if(!body&&!selectedCommunityMediaFile){communityStatus(getAppLanguage()!=="km"?"Write something or attach a photo/video first.":"សូមសរសេរអត្ថបទ ឬភ្ជាប់រូបភាព/វីដេអូជាមុនសិន។",true);return;}
