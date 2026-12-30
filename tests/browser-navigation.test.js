@@ -234,7 +234,16 @@ async function main() {
     const nav = page.locator('#appBottomNavigation button[data-view]');
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
-    const destinations = ['home', 'community', 'create', 'songs', 'account'];
+    const destinations = ['home', 'assistant', 'create', 'songs', 'community'];
+    const expectedTabLabels = ['Home', 'AI Chat', 'Create Music', 'My Music', 'Community'];
+    assert.deepEqual(await nav.locator('.nav-label').allTextContents(), expectedTabLabels,
+      'Primary navigation must use the five approved Studio labels in the correct order.');
+    assert.equal(await page.locator('#appBottomNavigation button[data-view="account"]').count(), 0,
+      'Account must remain outside the five primary navigation tabs.');
+    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
+      'Account must remain accessible from the header profile control.');
+    assert.equal(await page.locator('#assistant').count(), 1,
+      'The unified AI Assistant must exist as one standalone top-level view.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -250,6 +259,11 @@ async function main() {
         Math.abs(currentDockBox.height - initialDockBox.height) <= 1,
         `Bottom navigation shifted after selecting ${destination}.`);
     }
+
+    // Account remains available from the header profile control, outside the five primary tabs.
+    await page.locator('.nav [data-view="account"]').click();
+    await page.waitForFunction(() => document.getElementById('account')?.classList.contains('active'));
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
 
     // The bottom dock must remain fixed and stationary while the document scrolls.
     const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
@@ -456,7 +470,7 @@ async function main() {
     // Exercise the multi-turn AI Assistant and verify title/lyrics are applied to separate fields.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
-    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
+    assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant panel must open from its Home card.');
     assert.equal(await assistantPage.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true', 'Simple Mode must be the default.');
     await assistantPage.locator('[data-assistant-mode="professional"]').click();
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true', 'Professional Mode must be selectable.');
@@ -507,7 +521,7 @@ async function main() {
     // Opening the Lyrics review can switch the active tool; restore the Assistant panel before the next chat turn.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
-    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
+    assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
 
     // Description drafts must remain separate until explicit Apply, and Clear Chat must reset context.
     // The Song Description field lives in Create Studio; the chat panel lives on Home.
@@ -516,7 +530,7 @@ async function main() {
     await assistantPage.locator('#songDescription').fill('Original description must remain until Apply.');
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
-    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen for the Description request.');
+    assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant must reopen for the Description request.');
     await assistantPage.locator('#assistantChatInput').fill('Please create a production-ready song description.');
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
@@ -538,7 +552,7 @@ async function main() {
     // Applying the draft navigates to Create Studio; reopen Home Assistant before chat assertions.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
-    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
+    assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
 
     await assistantPage.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
     await assistantPage.locator('#assistantChatInput').fill('A final message before clearing.');
@@ -550,6 +564,7 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantReferenceMaterial').inputValue(), '', 'Clear Chat must clear reference material.');
     assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), false, 'Clear Chat must disable the Lyrics Draft action.');
     assert.equal(await assistantPage.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length === 1, null, { timeout: 5000 });
     assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
     await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
     await assistantPage.locator('#assistantChatSend').click();
@@ -572,7 +587,7 @@ async function main() {
       description: await assistantPage.locator('#songDescription').inputValue()
     };
     await assistantPage.locator('#createAskAssistantButton').click();
-    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true,
+    assert.equal(await assistantPage.locator('#assistant').isVisible(), true,
       'Create Studio Ask AI must open the existing unified Assistant chat.');
     const contextualPrompt = await assistantPage.locator('#assistantChatInput').inputValue();
     assert.match(contextualPrompt, /Context Test Song/);
@@ -622,6 +637,9 @@ async function main() {
 
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
+    // Return to Home before testing its songwriting tools; the specialist action leaves AI Chat active.
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.waitForFunction(() => document.getElementById('home')?.classList.contains('active'), null, { timeout: 5000 });
     // Existing Home songwriting tools remain available alongside the new chat.
     await assistantPage.locator('.home-action-card').nth(1).click();
     await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
