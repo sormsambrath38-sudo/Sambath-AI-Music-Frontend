@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
@@ -229,3 +230,49 @@ requireText('timingResponse.json().catch(()=>({}))', 'Handle missing or non-JSON
 requireText('if(typeof details.song.lyrics==="string" && details.song.lyrics.trim())', 'Populate Full Player from saved song metadata without overwriting cached Lyrics with an empty value');
 requireText('Auto-scroll is using estimated line timing.', 'Keep original lyrics visible and provide estimated auto-scroll when synchronization is missing');
 console.log('Full Player lyrics loading resilience assertions passed.');
+
+ 
+// Assistant and Create Studio regressions: keep Title, Lyrics and Description independent.
+requireText('function parseAssistantLyricsDraft(answer)', 'Structured AI title/lyrics draft parser');
+requireText('replace(/\\r\\n?/g,"\\n")', 'Normalize line endings before parsing AI lyrics');
+requireText('const titleIndex=cleaned.findIndex(', 'Extract AI song title separately');
+requireText('const lyricsIndex=cleaned.findIndex(', 'Extract AI lyrics separately');
+requireText('id="copyLyricsDraftButton"', 'Offer Copy Lyrics independently from Apply Draft');
+requireText('id="copySongDescriptionDraftButton"', 'Offer Copy Song Description independently from Apply Draft');
+requireText('getAssistantRequestedLanguage(message,story,lyrics)', 'Respect the selected Create Studio language in assistant chat');
+requireText('song_description:""', 'Generate a fresh Song Description without stale description input');
+requireText('document.addEventListener("DOMContentLoaded",initCreditShortageActions,{once:true})', 'Bind Credit Shortage actions only after modal DOM exists');
+requireText('function initCreditShortageActions()', 'Credit Shortage click handler initializer');
+requireText('document.querySelector(\'[data-view="account"]\')', 'Credit actions navigate to the Account tab');
+for (const id of ['assistantChatMessages','assistantChatInput','assistantChatSend','assistantUseAsLyrics','assistantUseAsDescription','assistantReferenceMaterial']) requireId(id);
+requireText('async function sendAssistantChatMessage()', 'Multi-turn AI Assistant chat sender');
+requireText('assistantConversationHistory.slice(-12)', 'Bound client-side conversation history');
+requireText('callSambathAI("companion_chat"', 'AI Assistant multi-turn backend action');
+requireText('language:getAssistantRequestedLanguage(message,story,lyrics)', 'AI Assistant uses the selected Create Studio language or detects the latest user message language');
+requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
+requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
+console.log('AI Assistant chat, structured draft, Song Description and Credit modal regression assertions passed.');
+
+const parserStart = html.indexOf('function parseAssistantLyricsDraft(answer){');
+const parserEnd = html.indexOf('async function generateLyricsWithAI(){', parserStart);
+assert.ok(parserStart >= 0 && parserEnd > parserStart, 'Lyrics draft parser must be present as an isolated function.');
+const parserSource = html.slice(parserStart, parserEnd);
+const parseAssistantLyricsDraft = vm.runInNewContext(parserSource + '\nparseAssistantLyricsDraft');
+const parsedDraft = parseAssistantLyricsDraft('TITLE: New Khmer Title\n\nLYRICS:\n[Verse 1]\nNew lyric line\n\nWriter\'s Notes:\nDo not include this note.');
+assert.equal(parsedDraft.title, 'New Khmer Title', 'AI title must be extracted into its own field.');
+assert.equal(parsedDraft.lyrics, '[Verse 1]\nNew lyric line', 'AI lyrics must not contain the title or writer notes.');
+
+
+// AI Creative Companion: bounded multi-turn context, safe reference input and explicit draft apply.
+for (const id of ["assistantChatMessages", "assistantReferenceMaterial", "assistantChatInput", "assistantChatSend", "assistantUseAsLyrics", "assistantUseAsDescription", "assistantClearChat"]) requireId(id);
+requireText('async function sendAssistantChatMessage()', 'AI Companion send handler');
+requireText('callSambathAI("companion_chat"', 'Multi-turn assistant backend action');
+requireText('assistantConversationHistory.slice(-12)', 'Bounded client-side conversation history');
+requireText('reference_material:reference', 'Optional reference material sent for high-level analysis');
+requireText('function applyAssistantResponseAsLyrics()', 'Explicit Lyrics Draft review action');
+requireText('function applyAssistantResponseAsDescription()', 'Explicit Song Description Draft review action');
+requireText('function parseAssistantLyricsDraft(answer)', 'Separate title and lyrics parser');
+requireText('function clearAssistantChat()', 'Clear conversation action');
+requireText('function initCreditShortageActions()', 'Credit shortage actions initializer');
+requireText('if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCreditShortageActions,{once:true})', 'Credit shortage handlers initialize after DOM is ready');
+console.log('AI Companion and Credit Shortage contract tests passed.');

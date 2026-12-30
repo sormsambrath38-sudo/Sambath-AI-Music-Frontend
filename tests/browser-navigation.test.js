@@ -7,22 +7,45 @@ const { chromium } = require('playwright');
 const root = process.cwd();
 const htmlPath = path.join(root, 'index.html');
 const html = fs.readFileSync(htmlPath);
+const assistantRequests = [];
 
 async function main() {
+  let assistantContext = null;
   const server = http.createServer((req, res) => {
-    const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
-    if (pathname === '/' || pathname === '/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(html);
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const requestedPath = pathname === '/' ? 'index.html' : pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    const filePath = path.resolve(root, requestedPath);
+    if (filePath !== root && !filePath.startsWith(root + path.sep)) {
+      res.writeHead(403);
+      res.end('Forbidden');
       return;
     }
-    if (pathname === '/favicon.ico') {
+    if (pathname === '/favicon.ico' && !fs.existsSync(filePath)) {
       res.writeHead(204);
       res.end();
       return;
     }
-    res.writeHead(404);
-    res.end('Not found');
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      res.writeHead(404);
+      res.end('Not found');
+      return;
+    }
+    const extension = path.extname(filePath).toLowerCase();
+    const contentTypes = {
+      '.html': 'text/html; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.webmanifest': 'application/manifest+json; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.webp': 'image/webp',
+      '.ico': 'image/x-icon'
+    };
+    res.writeHead(200, { 'content-type': contentTypes[extension] || 'application/octet-stream' });
+    fs.createReadStream(filePath).pipe(res);
   });
 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -42,17 +65,29 @@ async function main() {
           status: 200,
           contentType: 'application/javascript',
           body: `window.supabase = {
-            createClient: () => ({
-              auth: {
-                getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user' } } }, error: null }),
-                onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-              }
-            })
-          };`
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        })
+      })
+    })
+  })
+};`
         });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/membership/plans')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [] }) });
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
+        assistantRequests.push(body);
+        // Blueprint returns JSON because prepareSongBlueprint parses structured fields.
         const answer = body.action === 'song_blueprint'
           ? JSON.stringify({
               story_summary: 'AI TEST RESPONSE: song_blueprint',
@@ -66,7 +101,11 @@ async function main() {
               tempo_groove: 'Slow 68 BPM',
               draft_song_description: 'A melancholic Khmer ballad'
             })
-          : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+          : body.action === 'companion_chat'
+            ? (String(body.message || '').toLowerCase().includes('description')
+                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
+            : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -204,7 +243,8 @@ async function main() {
     const dockStyle = await dock.evaluate(el => getComputedStyle(el).position);
     assert.equal(dockStyle, 'fixed', 'The mobile navigation dock must be fixed to the viewport.');
     const dockTransform = await dock.evaluate(el => getComputedStyle(el).transform);
-    assert.equal(dockTransform, 'none', 'The mobile dock must not use a moving transform.');
+    assert.ok(dockTransform === 'none' || dockTransform === 'matrix(1, 0, 0, 1, 0, 0)',
+      'The mobile dock must not use a non-identity moving transform.');
     const viewportHeight = page.viewportSize().height;
     const initialDockBottom = initialDockBox.y + initialDockBox.height;
     assert.ok(Math.abs(initialDockBottom - viewportHeight) <= 1,
@@ -220,27 +260,291 @@ async function main() {
         'The five-tab dock must not move or resize while the page is swiped.');
     }
 
-    // Exercise Home AI tools with a deterministic mocked assistant API.
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
-    await page.locator('.home-action-card').nth(0).click();
-    await page.locator('#companionStory').fill('A lonely night in the rain.');
-    assert.equal(await page.locator('#homeCompanion').isVisible(), true, 'AI Companion panel must open from its Home card.');
-    await page.locator('#homeCompanion button').first().click();
-    await page.waitForFunction(() => document.querySelector('#companionOutput')?.textContent.includes('AI TEST RESPONSE: companion'));
-    await page.locator('.home-action-card').nth(1).click();
-    await page.locator('#blueprintTheme').fill('A love that cannot return.');
-    assert.equal(await page.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
-    await page.locator('#homeBlueprint button').first().click();
-    await page.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('AI TEST RESPONSE: song_blueprint'));
-    await page.locator('.home-action-card').nth(2).click();
-    await page.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
-    assert.equal(await page.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
-    await page.locator('#homeDoctor button.primary').click();
-    await page.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
+    assert.equal(await page.evaluate(() => getAssistantRequestedLanguage('Please write Khmer lyrics for a heartbreak song.', '', '')), 'Khmer',
+      'Explicit Khmer language requests must be detected even when the message itself is written in English.');
+
+    // Isolate the Assistant browser flow from the long Community/navigation/player scenario.
+    // This keeps the chat test deterministic and prevents unrelated page lifecycle events.
+    // Keep the Assistant flow in an isolated browser context while reusing the existing Chromium process.
+    // This avoids a second browser process and keeps the main navigation page independent.
+    assistantContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    // Page-level routes above do not apply to this isolated BrowserContext.
+    // Install equivalent deterministic mocks here so Assistant tests never call live Supabase/Render.
+    await assistantContext.route('https://**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: `window.supabase = {
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        })
+      })
+    })
+  })
+};`
+        });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/membership/plans')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [] }) });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
+        const body = route.request().postDataJSON() || {};
+        assistantRequests.push(body);
+        const answer = body.action === 'song_blueprint'
+          ? JSON.stringify({
+              story_summary: 'AI TEST RESPONSE: song_blueprint',
+              story_emotion: 'Longing',
+              desired_music_feeling: 'Melancholic',
+              core_message: 'A story of memory',
+              song_structure: 'Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus',
+              original_hook_direction: 'A memorable original hook',
+              vocal_direction: 'Tender male solo vocal',
+              instruments_arrangement: 'Soft piano and warm strings',
+              tempo_groove: 'Slow 68 BPM',
+              draft_song_description: 'A melancholic Khmer ballad'
+            })
+          : body.action === 'companion_chat'
+            ? (String(body.message || '').toLowerCase().includes('description')
+                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                : 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.\\n\\n### Story notes\\n**Keep the emotion clear.**')
+            : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, answer })
+        });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [], posts: [], songs: [], jobs: [], comments: [] }) });
+    });
+    const assistantPage = await assistantContext.newPage();
+    const assistantPageErrors = [];
+    const assistantLifecycle = [];
+    const assistantLog = (event, details = {}) => {
+      const record = { event, at: new Date().toISOString(), url: assistantPage.url(), isClosed: assistantPage.isClosed(), ...details };
+      assistantLifecycle.push(record);
+      console.error('ASSISTANT_DIAGNOSTIC ' + JSON.stringify(record));
+    };
+    // Avoid attaching external CDP sessions during the reproduction:
+    // Playwright Page and BrowserContext events are sufficient to identify closure.
+    await assistantPage.addInitScript(() => {
+      const originalClose = window.close.bind(window);
+      window.close = (...args) => {
+        console.error('ASSISTANT_WINDOW_CLOSE_CALLED', new Error('window.close call site').stack);
+        return originalClose(...args);
+      };
+      window.addEventListener('pagehide', event => {
+        console.error('ASSISTANT_PAGEHIDE', JSON.stringify({ persisted: event.persisted, href: location.href }));
+      });
+      window.addEventListener('beforeunload', () => {
+        console.error('ASSISTANT_BEFOREUNLOAD', location.href);
+      });
+    });
+    assistantPage.on('pageerror', error => {
+      assistantPageErrors.push(error.message);
+      assistantLog('pageerror', { message: error.message, stack: error.stack });
+    });
+    assistantPage.on('console', message => {
+      if (message.type() === 'error' || message.type() === 'warning') assistantLog('console:' + message.type(), { message: message.text() });
+    });
+    assistantPage.on('requestfailed', request => assistantLog('requestfailed', {
+      requestUrl: request.url(), method: request.method(), failure: request.failure()?.errorText || null
+    }));
+    assistantPage.on('request', request => {
+      if (request.url().includes('/api/v1/assistant')) assistantLog('assistant-request', { method: request.method(), postData: request.postData() || null });
+    });
+    assistantPage.on('response', response => {
+      if (response.url().includes('/api/v1/assistant')) assistantLog('assistant-response', { status: response.status(), url: response.url() });
+    });
+    assistantPage.on('dialog', dialog => assistantLog('dialog', { type: dialog.type(), message: dialog.message() }));
+    assistantPage.on('popup', popup => assistantLog('popup', { popupUrl: popup.url() }));
+    assistantPage.on('framenavigated', frame => {
+      if (frame === assistantPage.mainFrame()) assistantLog('main-frame-navigated', { frameUrl: frame.url() });
+    });
+    assistantPage.on('close', () => assistantLog('page:close', {
+      remainingContextPages: assistantContext.pages().length,
+      browserConnected: browser.isConnected()
+    }));
+    assistantPage.on('crash', () => assistantLog('page:crash'));
+    assistantContext.on('page', page => assistantLog('context:new-page', { newPageUrl: page.url() }));
+    assistantContext.on('close', () => assistantLog('context:close'));
+    browser.on('disconnected', () => assistantLog('browser:disconnected'));
+    await assistantPage.route('https://**/*', route => {
+      const url = route.request().url();
+      if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
+        return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = {
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: { role: 'user', credits: 0 }, error: null })
+        })
+      })
+    })
+  })
+};` });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/membership/plans')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [] }) });
+      }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
+        const body = route.request().postDataJSON() || {};
+        assistantRequests.push(body);
+        const answer = body.action === 'song_blueprint'
+          ? JSON.stringify({
+              story_summary: 'AI TEST RESPONSE: song_blueprint',
+              story_emotion: 'Longing',
+              desired_music_feeling: 'Melancholic',
+              core_message: 'A story of memory',
+              song_structure: 'Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus',
+              original_hook_direction: 'A memorable original hook',
+              vocal_direction: 'Tender male solo vocal',
+              instruments_arrangement: 'Soft piano and warm strings',
+              tempo_groove: 'Slow 68 BPM',
+              draft_song_description: 'A melancholic Khmer ballad'
+            })
+          : body.action === 'companion_chat'
+            ? (String(body.message || '').toLowerCase().includes('description')
+                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
+            : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer }) });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, wallets: [], legacy_credits: 0, posts: [], songs: [], jobs: [], comments: [] }) });
+    });
+    await assistantPage.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
+    // Exercise the multi-turn AI Assistant and verify title/lyrics are applied to separate fields.
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant panel must open from its Home card.');
+    assert.equal(await assistantPage.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true', 'Simple Mode must be the default.');
+    await assistantPage.locator('[data-assistant-mode="professional"]').click();
+    assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true', 'Professional Mode must be selectable.');
+    assert.match(await assistantPage.locator('#assistantModeHelp').textContent(), /Professional Mode/);
+    await assistantPage.locator('[data-assistant-mode="simple"]').click();
+    await assistantPage.locator('[data-assistant-skill="lyrics"]').click();
+    assert.match(await assistantPage.locator('#assistantChatInput').inputValue(), /Lyrics/,
+      'The Lyrics skill shortcut must prepare a useful prompt in the shared chat composer.');
+    await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
+    assistantLog('before-first-send-click');
+    await assistantPage.locator('#assistantChatSend').click();
+    assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
+    await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('Chat Draft Title'));
+    if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
+    assert.equal(await assistantPage.locator('#assistantChatMessages h3').textContent(), 'Story notes', 'Assistant Markdown headings must render as semantic headings.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
+    assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
+    assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
+    await assistantPage.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
+    await assistantPage.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 5);
+    assert.equal(assistantRequests.length, 2, 'The second Assistant message must make a second backend request.');
+    assert.equal(assistantRequests[1].message, 'Keep the same heartbreak story, but make the chorus more memorable.',
+      'The latest user message must be sent separately from prior conversation history.');
+    assert.equal(assistantRequests[1].conversation.length, 2,
+      'The second request must include the prior user and assistant messages.');
+    assert.equal(assistantRequests[1].conversation[0].content, 'Please write an original Khmer heartbreak song.',
+      'The second request must preserve the first user message.');
+    assert.match(assistantRequests[1].conversation[1].content, /Chat Draft Title/,
+      'The second request must preserve the first Assistant response.');
+    assert.match(assistantRequests[1].reference_material, /slow, melancholic piano-ballad/,
+      'Optional reference material must be included in the second request.');
+    assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
+    await assistantPage.locator('#assistantUseAsLyrics').click();
+    assert.equal(await assistantPage.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
+    assert.equal(await assistantPage.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
+    assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
+    assert.equal(await assistantPage.locator('#lyrics').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Lyrics field.');
+    assert.equal(await assistantPage.locator('#title').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Title field.');
+    await assistantPage.locator('#discardLyricsDraftButton').click();
+    assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), false, 'Discarding a Lyrics Draft must close its review panel.');
+    assert.equal(await assistantPage.locator('#lyrics').inputValue(), '', 'Discarding a Lyrics Draft must preserve original Lyrics.');
+    // Opening the Lyrics review can switch the active tool; restore the Assistant panel before the next chat turn.
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after discarding a Lyrics Draft.');
+
+    // Description drafts must remain separate until explicit Apply, and Clear Chat must reset context.
+    // The Song Description field lives in Create Studio; the chat panel lives on Home.
+    await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
+    assert.equal(await assistantPage.locator('#builder').isVisible(), true, 'Create Studio must reopen before editing Song Description.');
+    await assistantPage.locator('#songDescription').fill('Original description must remain until Apply.');
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen for the Description request.');
+    await assistantPage.locator('#assistantChatInput').fill('Please create a production-ready song description.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
+    assert.equal(assistantRequests.length, 3, 'The Description request must make exactly one additional backend request.');
+    await assistantPage.locator('#assistantUseAsDescription').click();
+    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), true, 'Use as Song Description must open its review panel.');
+    assert.match(await assistantPage.locator('#songDescriptionDraftPreview').inputValue(), /slow Khmer heartbreak ballad/,
+      'The Assistant response must populate the editable Description preview.');
+    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Original description must remain until Apply.',
+      'Opening a Description Draft must not overwrite the original Song Description.');
+    await assistantPage.locator('#songDescriptionDraftPreview').fill('Edited description approved by the user.');
+    // Applying over an existing description intentionally asks the user to confirm replacement.
+    assistantPage.once('dialog', dialog => dialog.accept());
+    await assistantPage.locator('#applySongDescriptionDraftButton').click();
+    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Edited description approved by the user.',
+      'Only the edited Description Draft may be applied to the original field.');
+    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), false,
+      'Applying a Description Draft must close its review panel.');
+    // Applying the draft navigates to Create Studio; reopen Home Assistant before chat assertions.
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+    assert.equal(await assistantPage.locator('#homeCompanion').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
+
+    await assistantPage.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
+    await assistantPage.locator('#assistantChatInput').fill('A final message before clearing.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 9);
+    assert.equal(assistantRequests.length, 4, 'The pre-clear message must be sent.');
+    await assistantPage.locator('#assistantClearChat').click();
+    assert.equal(await assistantPage.locator('#assistantChatInput').inputValue(), '', 'Clear Chat must empty the message input.');
+    assert.equal(await assistantPage.locator('#assistantReferenceMaterial').inputValue(), '', 'Clear Chat must clear reference material.');
+    assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), false, 'Clear Chat must disable the Lyrics Draft action.');
+    assert.equal(await assistantPage.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
+    await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
+    await assistantPage.locator('#assistantChatSend').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('A new original lyric.'));
+    assert.deepEqual(assistantRequests[4].conversation, [], 'The first request after Clear Chat must not include previous conversation history.');
+    assert.equal(assistantRequests[4].reference_material, '', 'The first request after Clear Chat must not include previous reference material.');
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.locator('.home-action-card').nth(0).click();
+
+    assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
+
+    // Existing Home songwriting tools remain available alongside the new chat.
+    await assistantPage.locator('.home-action-card').nth(1).click();
+    await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
+    assert.equal(await assistantPage.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
+    await assistantPage.locator('#homeBlueprint button').first().click();
+    await assistantPage.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('Original Hook Direction: A memorable original hook'));
+    await assistantPage.locator('.home-action-card').nth(2).click();
+    await assistantPage.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
+    assert.equal(await assistantPage.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
+    await assistantPage.locator('#homeDoctor button.primary').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
 
 
     // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
     await page.locator('#appBottomNavigation button[data-view="songs"]').click();
+    await page.waitForFunction(() => document.getElementById('songs')?.classList.contains('active'), null, { timeout: 5000 });
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
@@ -384,12 +688,23 @@ async function main() {
       'Full Player must stay closed when no song is selected.');
 
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
+    // This navigation scenario has not selected a creation path yet.
+    // Returning to Create must therefore show the chooser, not a stale builder.
+    assert.equal(await page.locator('#chooseCreation').isVisible(), true,
+      'Returning to Create without an active draft must show the creation choices.');
     assert.equal(await page.locator('#create .creation-card').count(), 3,
       'Create Studio must present exactly three creation paths.');
 
     await page.locator('#create .creation-card').nth(0).click();
     assert.equal(await page.locator('#builder').isVisible(), true,
       'Choosing existing Lyrics must open the song builder.');
+    const originalSingabilityLyrics = '[Verse 1]\\nភ្លៀងធ្លាក់លើបេះដូង\\n[Chorus]\\nខ្ញុំនៅតែនឹកអូន';
+    await page.locator('#lyrics').fill(originalSingabilityLyrics);
+    await page.locator('#singabilityButton').click();
+    await page.waitForFunction(() => document.querySelector('#lyricsGuideOutput')?.textContent.includes('AI TEST RESPONSE: singability_check'));
+    assert.equal(assistantRequests.at(-1).action, 'singability_check', 'Khmer Singability Check must call the dedicated backend action.');
+    assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
+      'Singability analysis must never overwrite the original Lyrics.');
     await page.locator('#createBackButton').click();
     assert.equal(await page.locator('#chooseCreation').isVisible(), true,
       'The back control must return to the three creation choices.');
@@ -414,6 +729,7 @@ async function main() {
     assert.deepEqual(pageErrors, [], 'The app raised uncaught browser errors: ' + pageErrors.join(' | '));
     console.log('Browser tests passed: five-tab navigation, Community Post Studio owner/member actions, Mini/Full Player viewport fit, Favorite API persistence, Account/Admin language switching, AI tools, and all three Create Studio paths.');
   } finally {
+    await assistantContext?.close().catch(() => {});
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
