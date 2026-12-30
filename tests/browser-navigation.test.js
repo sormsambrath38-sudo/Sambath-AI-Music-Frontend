@@ -121,7 +121,7 @@ async function main() {
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ ok: true, answer })
+          body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true })
         });
       }
       if (url.includes('/api/v1/community/posts') && route.request().method() === 'GET') {
@@ -419,7 +419,7 @@ async function main() {
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ ok: true, answer })
+          body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true })
         });
       }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [], posts: [], songs: [], jobs: [], comments: [] }) });
@@ -461,7 +461,9 @@ async function main() {
       if (request.url().includes('/api/v1/assistant')) assistantLog('assistant-request', { method: request.method(), postData: request.postData() || null });
     });
     assistantPage.on('response', response => {
-      if (response.url().includes('/api/v1/assistant')) assistantLog('assistant-response', { status: response.status(), url: response.url() });
+      if (response.url().includes('/api/v1/assistant')) {
+        assistantLog('assistant-response', { status: response.status(), url: response.url() });
+      }
     });
     assistantPage.on('dialog', dialog => assistantLog('dialog', { type: dialog.type(), message: dialog.message() }));
     assistantPage.on('popup', popup => assistantLog('popup', { popupUrl: popup.url() }));
@@ -535,9 +537,30 @@ async function main() {
                 ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true }) });
       }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, wallets: [], legacy_credits: 0, posts: [], songs: [], jobs: [], comments: [] }) });
+    });
+    await assistantPage.addInitScript(() => {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        const url = String(args[0]?.url || args[0] || '');
+        const isAssistantApi = url.includes('/api/v1/assistant');
+        if (isAssistantApi) console.error('[ASSISTANT_FETCH_TRACE] start ' + url);
+        try {
+          const response = await originalFetch(...args);
+          if (isAssistantApi) {
+            console.error('[ASSISTANT_FETCH_TRACE] resolved ' + response.status);
+            response.clone().text().then(body => {
+              console.error('[ASSISTANT_FETCH_TRACE] clone-body ' + body.slice(0, 500));
+            }).catch(error => console.error('[ASSISTANT_FETCH_TRACE] clone-body-error ' + error.message));
+          }
+          return response;
+        } catch (error) {
+          if (isAssistantApi) console.error('[ASSISTANT_FETCH_TRACE] rejected ' + error.message);
+          throw error;
+        }
+      };
     });
     await assistantPage.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
     // Exercise the multi-turn AI Assistant and verify title/lyrics are applied to separate fields.
@@ -552,17 +575,44 @@ async function main() {
     await assistantPage.locator('[data-assistant-skill="lyrics"]').click();
     assert.match(await assistantPage.locator('#assistantChatInput').inputValue(), /Lyrics/,
       'The Lyrics skill shortcut must prepare a useful prompt in the shared chat composer.');
+    // The six visible chips are specialist skills; normal companion chat is the default state.
+    await assistantPage.evaluate(() => { assistantSelectedSkill = 'chat'; });
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     const assistantCountBeforeFirstSend = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').count();
     assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
     await assistantPage.locator('#assistantChatSend').click();
     assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
-    await assistantPage.waitForFunction((previousCount) => {
-      const messages = [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')];
-      return messages.length > previousCount && messages.some(message => message.querySelector('h3')?.textContent === 'Story notes');
-    }, assistantCountBeforeFirstSend);
+    // Wait for the request lifecycle to finish before asserting the rendered content.
+    // If the app appends an error message instead of the expected answer, fail with
+    // the actual visible response rather than timing out while waiting for a heading.
+    try {
+      await assistantPage.waitForFunction((previousCount) => {
+        const messages = [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')];
+        const send = document.getElementById('assistantChatSend');
+        return !!send && !send.disabled && messages.length > previousCount;
+      }, assistantCountBeforeFirstSend, { timeout: 10000 });
+    } catch (error) {
+      const state = await assistantPage.evaluate(() => ({
+        sendExists: !!document.getElementById('assistantChatSend'),
+        sendDisabled: document.getElementById('assistantChatSend')?.disabled ?? null,
+        sendBusy: document.getElementById('assistantChatSend')?.getAttribute('aria-busy') ?? null,
+        assistantMessages: [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')].map(node => node.innerText),
+        status: document.getElementById('assistantHistoryStatus')?.innerText ?? null,
+        selectedSkill: window.assistantSelectedSkill ?? null
+      }));
+      throw new Error('Assistant response lifecycle did not finish. UI state: ' + JSON.stringify(state) + '. Original wait error: ' + error.message);
+    }
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
+    const firstAssistantText = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').last().innerText();
+    assert.match(firstAssistantText, /Story notes/, 'The first Assistant response must contain the expected Story notes content. Actual visible response: ' + firstAssistantText);
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
+    await assistantPage.waitForFunction(() => {
+      const status = document.getElementById('assistantHistoryStatus')?.textContent || '';
+      return status.includes('Conversation history saved') || status.includes('ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុក');
+    });
+    const assistantStatusText = await assistantPage.locator('#assistantHistoryStatus').textContent();
+    assert.match(assistantStatusText, /AI usage recorded|ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា/,
+      'The chat must display verified usage-accounting status in the active UI language.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');

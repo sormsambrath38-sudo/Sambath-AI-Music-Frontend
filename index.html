@@ -2840,6 +2840,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
     <div id="assistantChatMessages" class="assistant-chat-messages" role="log" aria-live="polite" aria-label="AI Assistant conversation">
       <div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀងរបស់អ្នក។ យើងអាចពិភាក្សា និងកែលម្អវាជាមួយគ្នា។</p></div>
     </div>
+    <p id="assistantHistoryStatus" class="note" aria-live="polite" aria-atomic="true">ប្រវត្តិសន្ទនានឹងបង្ហាញនៅទីនេះ។</p>
     <label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label>
     <textarea id="assistantReferenceMaterial" rows="4" placeholder="Paste reference lyrics or describe a song. AI will study high-level craft and create original material, not copy it."></textarea>
     <label for="assistantChatInput">Your message / សាររបស់អ្នក</label>
@@ -9141,7 +9142,12 @@ async function callSambathAI(action, extra = {}) {
   const err=new Error(assistantUiText("មិនទាន់ទទួលបានលទ្ធផលទេ។ សូមសាកល្បងម្ដងទៀត។","No result was returned. Please try again."));
   err.status=response.status;throw err;
  }
- return data.answer.trim();
+ return extra.return_metadata===true?{
+  answer:data.answer.trim(),
+  history_saved:data.history_saved===true,
+  usage_pending:data.usage_pending===true,
+  usage_recorded:data.usage_recorded===true
+ }:data.answer.trim();
 }
 function assistantUiText(khmerText,englishText){
  const saved=localStorage.getItem("sambath_ai_music_ui_language");
@@ -9675,7 +9681,8 @@ async function sendAssistantChatMessage(){
   const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
   const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
   if(routedAction==="companion_chat")await ensureAssistantConversation();
-  const answer=await callSambathAI(routedAction,{
+  const assistantResult=await callSambathAI(routedAction,{
+   return_metadata:routedAction==="companion_chat",
    message:routedAction==="companion_chat"?message+professionalGuidance:"",
    conversation:routedAction==="companion_chat"?history:[],
    reference_material:reference,
@@ -9688,7 +9695,16 @@ async function sendAssistantChatMessage(){
    singing_language:getSingingLanguageName()
   });
   const completedSkill=assistantSelectedSkill;
+  const answer=routedAction==="companion_chat"?assistantResult.answer:assistantResult;
   const displayAnswer=formatAssistantSkillResult(completedSkill,answer);
+  if(routedAction==="companion_chat"){
+   const statusParts=[];
+   if(assistantResult.history_saved){statusParts.push(assistantUiText("ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។","Conversation history saved to your account."));}
+   else{statusParts.push(assistantUiText("ចម្លើយបានទទួល ប៉ុន្តែប្រវត្តិសន្ទនាមិនទាន់បានរក្សាទុកទេ។","Reply received, but conversation history was not saved."));}
+   if(assistantResult.usage_pending){statusParts.push(assistantUiText("ការកត់ត្រាការប្រើប្រាស់ AI កំពុងរង់ចាំការផ្ទៀងផ្ទាត់។","AI usage accounting is pending verification."));}
+   else if(assistantResult.usage_recorded){statusParts.push(assistantUiText("ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា។","AI usage recorded."));}
+   setAssistantHistoryStatus(statusParts.join(" "));
+  }
   // Specialist chips act as one-shot tools; subsequent turns return to normal multi-turn chat.
   assistantSelectedSkill="chat";
   document.querySelectorAll("[data-assistant-skill]").forEach(button=>{
