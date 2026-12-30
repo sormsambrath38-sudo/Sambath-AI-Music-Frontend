@@ -275,9 +275,26 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'assistant', 'create', 'songs', 'community'];
-    const expectedTabLabels = ['Home', 'AI Chat', 'Create Music', 'My Music', 'Community'];
+    const expectedTabLabels = ['Home', 'AI Chat', 'Create', 'My Music', 'Community'];
     assert.deepEqual(await nav.locator('.nav-label').allTextContents(), expectedTabLabels,
       'Primary navigation must use the five approved Studio labels in the correct order.');
+    assert.equal(await page.locator('.sambath-brand .brand-mark').count(), 1,
+      'The header must retain the official music-note brand mark.');
+    assert.equal(await page.locator('.sambath-brand .brand-copy strong').textContent(), 'SAMBATH AI MUSIC',
+      'The header must show the approved SAMBATH AI MUSIC brand name.');
+    assert.equal(await page.locator('.sambath-brand .brand-copy small').textContent(),
+      'YOUR STORY · YOUR EMOTION · YOUR MUSIC', 'The header tagline must remain under the brand name.');
+    assert.equal(await page.locator('#appLangKm').count(), 1, 'The Khmer language control must remain available.');
+    assert.equal(await page.locator('#appLangEn').count(), 1, 'The English language control must remain available.');
+    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
+      'The profile control must remain in the header.');
+    assert.equal(await page.locator('#homeRecentSongs').count(), 1,
+      'Home must include the real recent-songs section.');
+    assert.equal(await page.locator('[data-create-mode]').count(), 2,
+      'Create Music must expose Simple and Professional form modes.');
+    assert.equal(await page.locator('[data-library-filter]').count(), 4,
+      'My Music must expose the four preview-style song filters.');
+
     assert.equal(await page.locator('#appBottomNavigation button[data-view="account"]').count(), 0,
       'Account must remain outside the five primary navigation tabs.');
     assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
