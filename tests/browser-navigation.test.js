@@ -188,6 +188,22 @@ async function main() {
       'Ivory/Violet Day Mode must use a light surface palette.');
     await page.locator('#sambathThemeMode').selectOption('dark');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    assert.equal(await page.evaluate(() => localStorage.getItem('sambath-theme-mode')), 'dark',
+      'The selected theme mode must be saved locally.');
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#07060b',
+      'The Android browser chrome must follow the active dark theme.');
+    const mobileNavigation = await page.locator('#appBottomNavigation').evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, bottom: rect.bottom, width: rect.width, viewportWidth: innerWidth, viewportHeight: innerHeight };
+    });
+    assert.ok(mobileNavigation.width <= mobileNavigation.viewportWidth + 1,
+      'Bottom navigation must not overflow the mobile viewport horizontally.');
+    assert.ok(Math.abs(mobileNavigation.bottom - mobileNavigation.viewportHeight) <= 2,
+      'Bottom navigation must remain anchored to the mobile viewport bottom.');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#sambathThemeQuick');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
+      'The selected theme must persist after a page reload.');
     await page.locator('button[data-view="home"]').first().click();
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
