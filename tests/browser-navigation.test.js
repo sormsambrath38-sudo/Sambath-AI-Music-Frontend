@@ -222,28 +222,60 @@ async function main() {
     assert.deepEqual(khmerNavigation, ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'],
       'Switching back to Khmer must restore all five primary navigation labels.');
 
-    // Check actual rendered foreground/background contrast in key light-mode surfaces.
+    // Calculate rendered text contrast against the composited flat background layers.
+    // Gradient artwork is intentionally excluded; these targets sit on token-based UI surfaces.
     await page.locator('button[data-view="account"]').first().click();
     await page.locator('#toggleAccountSettings').click();
     await page.locator('#sambathThemeMode').selectOption('light');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     const lightContrast = await page.evaluate(() => {
+      const parse = value => {
+        const match = String(value).match(/rgba?\(([^)]+)\)/);
+        if (!match) return null;
+        const parts = match[1].split(',').map(Number);
+        return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+      };
+      const composite = (front, back) => ({
+        r: front.r * front.a + back.r * (1-front.a),
+        g: front.g * front.a + back.g * (1-front.a),
+        b: front.b * front.a + back.b * (1-front.a),
+        a: 1
+      });
+      const luminance = color => {
+        const channel = value => {
+          const c = value / 255;
+          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126*channel(color.r) + 0.7152*channel(color.g) + 0.0722*channel(color.b);
+      };
       const read = selector => {
         const el = document.querySelector(selector);
         if (!el) return null;
         const style = getComputedStyle(el);
-        return { color: style.color, background: style.backgroundColor };
+        const foreground = parse(style.color);
+        if (!foreground) return null;
+        let background = { r:255, g:255, b:255, a:1 };
+        for (let node=el; node; node=node.parentElement) {
+          const layer = parse(getComputedStyle(node).backgroundColor);
+          if (layer && layer.a > 0) background = composite(layer, background);
+        }
+        const fg = luminance(foreground), bg = luminance(background);
+        const ratio = (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+        const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
+        return { ratio, required: large ? 3 : 4.5, color: style.color, background: style.backgroundColor };
       };
       return {
-        createHeading: read('#createHeading'),
-        createLabel: read('#createTitleLabel'),
+        homeCardHeading: read('#home .home-action-card h3'),
         assistantHeading: read('#assistant .assistant-studio-heading h2'),
+        createHeading: read('#createHeading'),
+        songsHeading: read('#songs .section-title h2'),
         communityHeading: read('#community .cf-head h2')
       };
     });
-    for (const [name, colors] of Object.entries(lightContrast)) {
-      assert.ok(colors, 'Missing light-mode contrast target: ' + name);
-      assert.notEqual(colors.color, 'rgba(0, 0, 0, 0)', name + ' must have a defined foreground color.');
+    for (const [name, result] of Object.entries(lightContrast)) {
+      assert.ok(result, 'Missing light-mode contrast target: ' + name);
+      assert.ok(result.ratio >= result.required,
+        name + ' must meet WCAG AA contrast ' + result.required + ':1; got ' + result.ratio.toFixed(2) + ':1.');
     }
     await page.locator('#sambathThemeMode').selectOption('dark');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
