@@ -38,6 +38,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.ComponentActivity;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.content.FileProvider;
 import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
@@ -76,6 +77,7 @@ public final class MainActivity extends ComponentActivity {
         setContentView(webView);
         configureWebView();
         webView.addJavascriptInterface(new AndroidDownloadBridge(), "SambathNativeDownload");
+        webView.addJavascriptInterface(new AndroidThemeBridge(), "SambathNativeTheme");
         if (savedInstanceState == null) {
             webView.loadUrl(APP_URL);
         } else {
@@ -87,10 +89,32 @@ public final class MainActivity extends ComponentActivity {
         Window window = getWindow();
         // Keep WebView content below Android system bars on Android 15/16 edge-to-edge devices.
         WindowCompat.setDecorFitsSystemWindows(window, true);
-        window.setStatusBarColor(Color.rgb(9, 9, 8));
-        window.setNavigationBarColor(Color.rgb(9, 9, 8));
-        window.getDecorView().setSystemUiVisibility(0);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        applySystemBarTheme(false);
+    }
+
+    private void applySystemBarTheme(boolean lightTheme) {
+        Window window = getWindow();
+        window.setStatusBarColor(lightTheme
+                ? Color.rgb(247, 247, 249)
+                : Color.rgb(16, 13, 25));
+        // Keep the Android navigation area dark with light gesture/button icons.
+        window.setNavigationBarColor(Color.rgb(23, 21, 34));
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(lightTheme);
+            controller.setAppearanceLightNavigationBars(false);
+        }
+    }
+
+    /** Theme bridge called by theme.js after every Day/Night/Auto theme change. */
+    private final class AndroidThemeBridge {
+        @JavascriptInterface
+        public void setTheme(String theme) {
+            final boolean lightTheme = "light".equalsIgnoreCase(theme);
+            runOnUiThread(() -> applySystemBarTheme(lightTheme));
+        }
     }
 
     @SuppressWarnings("SetJavaScriptEnabled")
