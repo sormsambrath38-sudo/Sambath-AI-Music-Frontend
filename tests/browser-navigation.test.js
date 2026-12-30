@@ -235,6 +235,15 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'assistant', 'create', 'songs', 'community'];
+    const expectedTabLabels = ['Home', 'AI Chat', 'Create Music', 'My Music', 'Community'];
+    assert.deepEqual(await nav.locator('.nav-label').allTextContents(), expectedTabLabels,
+      'Primary navigation must use the five approved Studio labels in the correct order.');
+    assert.equal(await page.locator('#appBottomNavigation button[data-view="account"]').count(), 0,
+      'Account must remain outside the five primary navigation tabs.');
+    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
+      'Account must remain accessible from the header profile control.');
+    assert.equal(await page.locator('#assistant').count(), 1,
+      'The unified AI Assistant must exist as one standalone top-level view.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 0));
