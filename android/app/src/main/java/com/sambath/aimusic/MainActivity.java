@@ -69,10 +69,41 @@ public final class MainActivity extends ComponentActivity {
         configureWebView();
         webView.addJavascriptInterface(new AndroidDownloadBridge(), "SambathNativeDownload");
         if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL);
+            webView.loadUrl(isPaymentReturnUri(getIntent() == null ? null : getIntent().getData())
+                    ? APP_URL + "?payment_return=1" : APP_URL);
         } else {
             webView.restoreState(savedInstanceState);
+            if (isPaymentReturnUri(getIntent() == null ? null : getIntent().getData())) {
+                notifyPaymentReturnToWebView();
+            }
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        Uri data = intent == null ? null : intent.getData();
+        if (isPaymentReturnUri(data)) {
+            notifyPaymentReturnToWebView();
+        }
+    }
+
+    private boolean isPaymentReturnUri(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+        String host = uri.getHost() == null ? "" : uri.getHost();
+        String path = uri.getPath() == null ? "" : uri.getPath();
+        return "sambathaimusic".equalsIgnoreCase(scheme)
+                && "payment-return".equalsIgnoreCase(host)
+                && (path.isEmpty() || "/".equals(path))
+                && uri.getUserInfo() == null
+                && uri.getPort() == -1;
+    }
+
+    private void notifyPaymentReturnToWebView() {
+        if (webView == null) return;
+        webView.post(() -> webView.loadUrl(APP_URL + "?payment_return=1"));
     }
 
     private void configureSystemBars() {
@@ -287,6 +318,12 @@ public final class MainActivity extends ComponentActivity {
     private boolean routeUrl(Uri uri) {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         String host = uri.getHost() == null ? "" : uri.getHost();
+        if ("sambathaimusic".equalsIgnoreCase(scheme)) {
+            if (isPaymentReturnUri(uri)) {
+                notifyPaymentReturnToWebView();
+            }
+            return true;
+        }
         if ("https".equalsIgnoreCase(scheme) && APP_HOST.equalsIgnoreCase(host)) {
             return false;
         }

@@ -3187,6 +3187,14 @@ body{
       <div class="credit-box-heading"><span class="credit-coin">◈</span><div><strong id="accountCreditWalletTitle">Credit Wallet</strong><small>សមតុល្យ Credit របស់អ្នក</small></div><span class="credit-live-label">ACCOUNT</span></div>
       <div id="accountCreditBalance" class="credit-balance">— <span>Credits</span></div>
       <div id="accountCreditBreakdown" class="note" aria-live="polite">Wallet balances will load after sign-in.</div>
+      <section id="creditTopupSection" aria-labelledby="creditTopupTitle" style="margin-top:14px;padding:14px;border:1px solid rgba(212,175,115,.22);border-radius:14px;background:rgba(255,255,255,.025)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <strong id="creditTopupTitle">បញ្ចូល Generation Credits / Top up Credits</strong>
+          <button type="button" class="small" id="reloadCreditPackages">ផ្ទុក Package ឡើងវិញ</button>
+        </div>
+        <p class="note" id="creditTopupStatus" role="status" aria-live="polite">ABA PayWay Sandbox · USD · មិនទាន់មានការទូទាត់ពិតប្រាកដទេ។</p>
+        <div id="creditPackageList" style="display:grid;gap:10px"></div>
+      </section>
       <div id="accountLegacyCreditNote" class="note" aria-live="polite">Legacy Credits are shown separately and are not transferred automatically.</div>
       <div id="accountCreditStatus" class="note">សូម Login ដើម្បីមើល Credit Balance។</div>
       <button type="button" class="small" id="accountCreditHistoryButton" onclick="loadAccountCreditLedger()">មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ</button>
@@ -4662,6 +4670,140 @@ async function loadAccountCreditWallet(session) {
     if(status)status.textContent="មិនអាចភ្ជាប់ Credit Wallet បានទេ។ សូមព្យាយាមម្ដងទៀត។";
   }
 }
+
+
+// ABA PayWay Sandbox one-time Generation Credit top-ups.
+const ABA_PENDING_PAYMENT_KEY = "sambath.aba.pending-payment.v1";
+function setCreditTopupStatus(message, isError=false) {
+  const el=document.getElementById("creditTopupStatus");
+  if(el){el.textContent=message;el.style.color=isError?"#f0a4a4":"";}
+}
+async function getCurrentAccessToken() {
+  if(!supabaseClient) throw new Error("សូម Login ជាមុនសិន។");
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error) throw error;
+  if(!data?.session?.access_token) throw new Error("សូម Login ម្តងទៀត។");
+  return data.session.access_token;
+}
+async function loadCreditPackages() {
+  const list=document.getElementById("creditPackageList");
+  if(!list)return;
+  list.replaceChildren();
+  setCreditTopupStatus("កំពុងផ្ទុក Credit Packages...");
+  try{
+    const token=await getCurrentAccessToken();
+    const response=await fetch(BACKEND_URL+"/api/v1/credit-packages",{
+      headers:{Authorization:"Bearer "+token}
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"មិនអាចផ្ទុក Credit Packages បានទេ។");
+    const checkoutEnabled=result.checkout_enabled===true&&result.checkout_environment==="sandbox";
+    const packages=(Array.isArray(result.packages)?result.packages:[]).filter(item=>
+      item&&item.currency==="USD"&&Number.isSafeInteger(Number(item.credits))&&Number(item.credits)>0&&Number(item.amount)>0
+    );
+    if(!packages.length){
+      setCreditTopupStatus("មិនទាន់មាន Credit Package ជា USD ទេ។ សូមរង់ចាំ Owner កំណត់ Package ជាមុនសិន។");
+      return;
+    }
+    packages.forEach(item=>{
+      const card=document.createElement("div");
+      card.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid rgba(212,175,115,.2);border-radius:12px;background:rgba(255,255,255,.025)";
+      const info=document.createElement("div");
+      const name=document.createElement("strong");
+      name.textContent=String(item.display_name||item.code||"Credit Package");
+      const detail=document.createElement("div");
+      detail.className="note";
+      detail.textContent=Number(item.credits).toLocaleString()+" Generation Credits";
+      info.append(name,detail);
+      const buy=document.createElement("button");
+      buy.type="button";
+      buy.className="small";
+      buy.textContent=checkoutEnabled?"USD "+Number(item.amount).toFixed(2)+" · Buy":"Sandbox setup pending";
+      buy.disabled=!checkoutEnabled;
+      buy.title=checkoutEnabled?"Continue to ABA PayWay Sandbox":"ABA PayWay Sandbox configuration is incomplete.";
+      if(checkoutEnabled)buy.addEventListener("click",()=>startAbaCreditTopup(item.id,buy));
+      card.append(info,buy);
+      list.append(card);
+    });
+    setCreditTopupStatus(checkoutEnabled
+      ?"ជ្រើសរើស Package ដើម្បីបន្តទៅ ABA PayWay Sandbox។"
+      :"កញ្ចប់មានរួចហើយ ប៉ុន្តែការទូទាត់នៅបិទសិន។ Owner ត្រូវកំណត់ ABA PayWay Sandbox credentials, Callback URL និង Mobile Return Schemes ជាមុន។");
+  }catch(error){
+    setCreditTopupStatus(error.message||"មិនអាចផ្ទុក Credit Packages បានទេ។",true);
+  }
+}
+async function startAbaCreditTopup(packageId, button) {
+  if(!packageId||!button)return;
+  const original=button.textContent;
+  button.disabled=true;
+  button.textContent="កំពុងរៀបចំ...";
+  setCreditTopupStatus("កំពុងបង្កើតប្រតិបត្តិការ ABA PayWay Sandbox...");
+  try{
+    const token=await getCurrentAccessToken();
+    const response=await fetch(BACKEND_URL+"/api/v1/payments/aba/create",{
+      method:"POST",
+      headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify({package_id:packageId})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.ok!==true||!result.payment?.id||typeof result.checkout_html!=="string"){
+      throw new Error(result.error||"មិនអាចចាប់ផ្ដើម ABA PayWay Checkout បានទេ។");
+    }
+    localStorage.setItem(ABA_PENDING_PAYMENT_KEY,JSON.stringify({
+      payment_id:result.payment.id,
+      merchant_transaction_id:result.payment.merchant_transaction_id,
+      created_at:new Date().toISOString()
+    }));
+    document.open();
+    document.write(result.checkout_html);
+    document.close();
+  }catch(error){
+    setCreditTopupStatus(error.message||"មិនអាចចាប់ផ្ដើមការទូទាត់បានទេ។",true);
+    button.disabled=false;
+    button.textContent=original;
+  }
+}
+async function resumePendingAbaPayment() {
+  let pending=null;
+  try{pending=JSON.parse(localStorage.getItem(ABA_PENDING_PAYMENT_KEY)||"null");}catch{}
+  if(!pending?.payment_id)return;
+  setCreditTopupStatus("កំពុងផ្ទៀងផ្ទាត់ស្ថានភាព ABA PayWay។ សូមរង់ចាំ...");
+  try{
+    const token=await getCurrentAccessToken();
+    const response=await fetch(BACKEND_URL+"/api/v1/payments/aba/"+encodeURIComponent(pending.payment_id)+"/status",{
+      headers:{Authorization:"Bearer "+token}
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"មិនអាចផ្ទៀងផ្ទាត់ការទូទាត់បានទេ។");
+    if(result.payment?.status==="succeeded"){
+      localStorage.removeItem(ABA_PENDING_PAYMENT_KEY);
+      setCreditTopupStatus("បានបញ្ជាក់ការទូទាត់ដោយជោគជ័យ។ Generation Credits ត្រូវបានបញ្ចូលក្នុង Wallet ហើយ។");
+      const {data}=await supabaseClient.auth.getSession();
+      if(data?.session)await loadAccountCreditWallet(data.session);
+      await loadAccountCreditLedger();
+    }else if(result.payment?.status==="failed"){
+      localStorage.removeItem(ABA_PENDING_PAYMENT_KEY);
+      setCreditTopupStatus("ប្រតិបត្តិការនេះមិនបានជោគជ័យទេ។ មិនមាន Credit ត្រូវបានបញ្ចូលឡើយ។",true);
+    }else{
+      setCreditTopupStatus("ការទូទាត់នៅមិនទាន់បានបញ្ជាក់ទេ។ Credit មិនទាន់ត្រូវបានបញ្ចូលឡើយ។ សូមចុចផ្ទុកឡើងវិញពេលក្រោយ។");
+    }
+  }catch(error){
+    setCreditTopupStatus(error.message||"មិនអាចផ្ទៀងផ្ទាត់ស្ថានភាពទូទាត់បានទេ។",true);
+  }
+}
+document.getElementById("reloadCreditPackages")?.addEventListener("click",loadCreditPackages);
+(function initAbaPaymentReturn(){
+  const params=new URLSearchParams(window.location.search);
+  const returned=params.get("payment_return")==="1";
+  if(returned){
+    params.delete("payment_return");
+    const query=params.toString();
+    history.replaceState({},document.title,window.location.pathname+(query?"?"+query:"")+window.location.hash);
+    setTimeout(resumePendingAbaPayment,700);
+  }
+  window.addEventListener("sambath:payment-return",resumePendingAbaPayment);
+  if(document.getElementById("creditPackageList"))setTimeout(loadCreditPackages,900);
+})();
 
 
 async function loadAccountCreditLedger(){

@@ -548,11 +548,71 @@ async function main() {
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
-    const compactCardMetrics = await compactSongCard.evaluate(el => ({
-      height: el.getBoundingClientRect().height,
-      cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
-      dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display
-    }));
+    // The Songs view can replace/reflow its card immediately after the async list render.
+    // Wait for the actual compact layout to settle before measuring it; selector attachment alone is insufficient.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      if (!card || !document.getElementById('songs')?.classList.contains('active')) return false;
+      const cover = card.querySelector('.library-song-cover');
+      const date = card.querySelector('.library-song-date');
+      return Math.abs(card.getBoundingClientRect().height - 78) < 0.5 &&
+        cover && Math.abs(cover.getBoundingClientRect().width - 48) < 0.5 &&
+        date && getComputedStyle(date).display === 'none';
+    });
+    const compactCardDiagnostic = await page.evaluate(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      const list = document.getElementById('songsList');
+      const chain = [];
+      for (let node = card; node && chain.length < 6; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        chain.push({
+          tag: node.tagName,
+          id: node.id || null,
+          className: typeof node.className === 'string' ? node.className : '',
+          display: style.display,
+          visibility: style.visibility,
+          height: rect.height,
+          width: rect.width,
+          offsetHeight: node.offsetHeight,
+          hidden: node.hidden
+        });
+      }
+      return {
+        activeViews: [...document.querySelectorAll('.view.active')].map(node => node.id),
+        songsActive: document.getElementById('songs')?.classList.contains('active'),
+        cardExists: !!card,
+        listChildren: list?.children.length ?? -1,
+        cardCount: list?.querySelectorAll('[data-job-card]').length ?? -1,
+        chain
+      };
+    });
+    console.log('MY_SONGS_CARD_DIAGNOSTIC', JSON.stringify(compactCardDiagnostic));
+    // Re-resolve the card after diagnostics because the async library refresh can
+    // replace the DOM node between the initial wait and the final measurement.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      if (!card || !document.getElementById('songs')?.classList.contains('active')) return false;
+      const cover = card.querySelector('.library-song-cover');
+      const date = card.querySelector('.library-song-date');
+      return Math.abs(card.getBoundingClientRect().height - 78) < 0.5 &&
+        cover && Math.abs(cover.getBoundingClientRect().width - 48) < 0.5 &&
+        date && getComputedStyle(date).display === 'none';
+    });
+    // Read all measurements in one browser task. Playwright locator.evaluate()
+    // can resolve a node just before the asynchronous library refresh replaces it,
+    // yielding a detached element with a zero-sized rectangle.
+    const compactCardMetrics = await page.evaluate(() => {
+      const el = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      if (!el || !document.getElementById('songs')?.classList.contains('active')) return null;
+      const cover = el.querySelector('.library-song-cover');
+      const date = el.querySelector('.library-song-date');
+      return {
+        height: el.getBoundingClientRect().height,
+        cover: cover?.getBoundingClientRect().width ?? null,
+        dateDisplay: date ? getComputedStyle(date).display : null
+      };
+    });
     assert.equal(compactCardMetrics.height, 78, 'My Songs cards must use the fixed compact Mini Player row height.');
     assert.equal(compactCardMetrics.cover, 48, 'My Songs artwork must match the 48px Mini Player artwork.');
     assert.equal(compactCardMetrics.dateDisplay, 'none', 'Compact My Songs rows must not expand due to date metadata.');
