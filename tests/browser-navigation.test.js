@@ -460,15 +460,9 @@ async function main() {
     assistantPage.on('request', request => {
       if (request.url().includes('/api/v1/assistant')) assistantLog('assistant-request', { method: request.method(), postData: request.postData() || null });
     });
-    assistantPage.on('response', async response => {
+    assistantPage.on('response', response => {
       if (response.url().includes('/api/v1/assistant')) {
-        let responseBody = null;
-        try { responseBody = await response.text(); } catch (error) { responseBody = 'BODY_READ_ERROR: ' + error.message; }
-        assistantLog('assistant-response', {
-          status: response.status(),
-          url: response.url(),
-          responseBody: responseBody?.slice(0, 1200) || null
-        });
+        assistantLog('assistant-response', { status: response.status(), url: response.url() });
       }
     });
     assistantPage.on('dialog', dialog => assistantLog('dialog', { type: dialog.type(), message: dialog.message() }));
@@ -546,6 +540,27 @@ async function main() {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true }) });
       }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, wallets: [], legacy_credits: 0, posts: [], songs: [], jobs: [], comments: [] }) });
+    });
+    await assistantPage.addInitScript(() => {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        const url = String(args[0]?.url || args[0] || '');
+        const isAssistantApi = url.includes('/api/v1/assistant');
+        if (isAssistantApi) console.error('[ASSISTANT_FETCH_TRACE] start ' + url);
+        try {
+          const response = await originalFetch(...args);
+          if (isAssistantApi) {
+            console.error('[ASSISTANT_FETCH_TRACE] resolved ' + response.status);
+            response.clone().text().then(body => {
+              console.error('[ASSISTANT_FETCH_TRACE] clone-body ' + body.slice(0, 500));
+            }).catch(error => console.error('[ASSISTANT_FETCH_TRACE] clone-body-error ' + error.message));
+          }
+          return response;
+        } catch (error) {
+          if (isAssistantApi) console.error('[ASSISTANT_FETCH_TRACE] rejected ' + error.message);
+          throw error;
+        }
+      };
     });
     await assistantPage.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
     // Exercise the multi-turn AI Assistant and verify title/lyrics are applied to separate fields.
