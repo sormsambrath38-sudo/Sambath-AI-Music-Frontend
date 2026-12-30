@@ -2980,6 +2980,102 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
   #communityFeed .cf-post>.cf-media video{max-height:360px!important}
 }
 </style>
+
+<style id="sambath-ai-chat-simple-preview-parity-v1">
+/* AI Chat: compact Preview-inspired hierarchy while preserving the real assistant controls and handlers. */
+#assistant.assistant-studio-view{max-width:820px!important;margin:0 auto!important;padding:8px 0 26px!important}
+#assistant .assistant-studio-heading{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ align-items:center!important;gap:12px!important;margin:12px 0 12px!important;
+}
+#assistant .assistant-eyebrow{font-size:11px!important;letter-spacing:1.8px!important;color:#c99bff!important}
+#assistant .assistant-studio-heading h2{font-size:clamp(24px,5vw,32px)!important;line-height:1.2!important;margin:5px 0!important}
+#assistant .assistant-subtitle{font-size:15px!important;line-height:1.6!important;color:#c9bdd8!important}
+#assistant .assistant-new-chat{min-width:100px!important;min-height:54px!important;padding:10px 13px!important;border-radius:16px!important;background:#211a30!important;border:1px solid #49375e!important}
+#assistant>p.note:first-of-type{margin:8px 0 14px!important;font-size:13px!important;line-height:1.55!important}
+#assistant .assistant-mode-bar{
+ display:grid!important;grid-template-columns:auto 1fr 1fr!important;align-items:center!important;
+ gap:7px!important;margin:12px 0 7px!important;padding:9px!important;
+ border:1px solid #382b4d!important;border-radius:16px!important;background:#191425!important;
+}
+#assistant .assistant-mode-bar>.note{font-size:12px!important;margin:0!important}
+#assistant .assistant-mode-button{min-height:43px!important;padding:8px 10px!important;border-radius:12px!important;font-size:13px!important}
+#assistant .assistant-mode-button.active{background:#4b3266!important;border:1px solid #bd8cff!important;color:#fff!important}
+#assistant #assistantModeHelp{margin:7px 2px 11px!important;font-size:12px!important;color:#b9aecb!important}
+#assistant .assistant-skill-chips{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;margin:0 0 14px!important;padding:13px!important;
+ border:1px solid #382b4d!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#211a30,#171321)!important;
+}
+#assistant .assistant-skill-chips button{
+ min-height:48px!important;padding:10px 11px!important;
+ border:1px solid #59416f!important;border-radius:999px!important;
+ background:#2a2037!important;color:#e8def5!important;
+ font-size:13px!important;line-height:1.35!important;text-align:center!important;
+}
+#assistant .assistant-skill-chips button.active{background:#4b3266!important;border-color:#bd8cff!important;color:#fff!important}
+#assistant #assistantChatMessages{
+ min-height:260px!important;max-height:46vh!important;overflow:auto!important;
+ margin:0!important;padding:17px!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#211a30,#171321)!important;border:1px solid #382b4d!important;
+}
+#assistant .assistant-chat-message{max-width:100%!important;padding:14px 15px!important;border-radius:18px!important;background:#2a2037!important;border:1px solid #49375e!important;line-height:1.75!important}
+#assistant #assistantHistoryStatus{margin:8px 2px 12px!important;font-size:12px!important}
+#assistant label{display:block!important;margin:12px 0 6px!important;color:#e8def5!important;font-size:13px!important;font-weight:750!important}
+#assistant #assistantReferenceMaterial,#assistant #assistantChatInput{
+ width:100%!important;box-sizing:border-box!important;border:1px solid #49375e!important;
+ border-radius:15px!important;background:#100d19!important;color:#faf7ff!important;
+ padding:13px 14px!important;font-size:15px!important;line-height:1.6!important;
+}
+#assistant #assistantReferenceMaterial{min-height:76px!important}
+#assistant #assistantChatInput{min-height:100px!important}
+#assistant .assistant-chat-actions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;margin:12px 0!important;
+}
+#assistant .assistant-chat-actions button{
+ min-height:48px!important;margin:0!important;padding:10px!important;
+ border-radius:14px!important;font-size:13px!important;
+}
+#assistant .assistant-chat-actions #assistantChatSend{
+ background:linear-gradient(135deg,#c58aff,#8754ce)!important;color:#fff!important;
+}
+#assistant .assistant-chat-actions button:disabled{opacity:.45!important}
+#assistant>p.note:last-child{margin:10px 2px!important;font-size:12px!important;line-height:1.65!important;color:#b9aecb!important}
+:root[data-theme="light"] #assistant .assistant-mode-bar,
+:root[data-theme="light"] #assistant .assistant-skill-chips,
+:root[data-theme="light"] #assistant #assistantChatMessages{background:#fff!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistant .assistant-skill-chips button{background:#f3eff8!important;color:#49356c!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistant .assistant-skill-chips button.active{background:#7650bb!important;color:#fff!important;border-color:#7650bb!important}
+:root[data-theme="light"] #assistant .assistant-chat-message{background:#f1edf6!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistant label{color:#49356c!important}
+:root[data-theme="light"] #assistant #assistantReferenceMaterial,
+:root[data-theme="light"] #assistant #assistantChatInput{background:#fff!important;color:#29213b!important;border-color:#d8cfea!important}
+:root[data-theme="light"] #assistant .assistant-new-chat{background:#f3eff8!important;color:#49356c!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistant #assistantModeHelp,
+:root[data-theme="light"] #assistant>p.note:last-child{color:#625a70!important}
+@media(max-width:600px){
+ #assistant.assistant-studio-view{padding-top:5px!important}
+ #assistant .assistant-studio-heading{grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+ #assistant .assistant-studio-heading h2{font-size:24px!important}
+ #assistant .assistant-subtitle{font-size:14px!important}
+ #assistant .assistant-new-chat{min-width:88px!important;min-height:54px!important;font-size:13px!important}
+ #assistant .assistant-mode-bar{grid-template-columns:1fr 1fr!important}
+ #assistant .assistant-mode-bar>.note{grid-column:1/-1!important}
+ #assistant .assistant-skill-chips{padding:10px!important;gap:7px!important}
+ #assistant .assistant-skill-chips button{min-height:48px!important;font-size:12px!important}
+ #assistant #assistantChatMessages{min-height:245px!important;max-height:42vh!important}
+ #assistant .assistant-chat-actions{gap:7px!important}
+ #assistant .assistant-chat-actions button{font-size:12px!important}
+}
+@media(max-width:380px){
+ #assistant .assistant-skill-chips{grid-template-columns:1fr 1fr!important}
+ #assistant .assistant-skill-chips button{padding:8px 6px!important;font-size:11px!important}
+ #assistant .assistant-studio-heading h2{font-size:22px!important}
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
