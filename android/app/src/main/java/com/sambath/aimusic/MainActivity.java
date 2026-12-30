@@ -40,7 +40,7 @@ public final class MainActivity extends ComponentActivity {
     // Isolated test preview: serve the exact feature-branch snapshot from jsDelivr.
     // This avoids changing the production GitHub Pages deployment while validating the new UI.
     private static final String APP_URL =
-            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@51cd26ea9f7cfed544b910d721fafac72358e847/index.html";
+            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@eabe7ee7b91c7d29f5dc196a8de90138d64a2816/index.html";
     private static final String APP_HOST = "cdn.jsdelivr.net";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
