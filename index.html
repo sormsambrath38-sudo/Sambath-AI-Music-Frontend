@@ -4519,6 +4519,8 @@ function applyAppLanguage(){
  if(document.getElementById("songsList"))applyLibraryFilters();
  window.applyCommonAppLanguage?.(language);
  window.applyCreateStudioLanguage?.(language);
+ // Refresh mode guidance after language changes without changing the selected mode.
+ if(typeof setCreateStudioMode==="function")setCreateStudioMode(document.getElementById("builder")?.dataset.studioMode||"simple");
  window.applyAccountAdminLanguage?.(language);
 }
 
