@@ -12,7 +12,7 @@ on:
       - "manifest.webmanifest"
       - ".github/workflows/android-debug-apk.yml"
   push:
-    branches: [main, release/android-twa-package-2026-12-21, 'feature/**', 'integration/**']
+    branches: [main, release/android-twa-package-2026-12-21, 'feature/**', 'integration/**', 'fix/**']
     paths:
       - "android/**"
       - "icons/app-icon.svg"

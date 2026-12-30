@@ -190,7 +190,7 @@ async function main() {
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     assert.equal(await page.evaluate(() => localStorage.getItem('sambath-theme-mode')), 'dark',
       'The selected theme mode must be saved locally.');
-    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#07060b',
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#100d19',
       'The Android browser chrome must follow the active dark theme.');
     const mobileNavigation = await page.locator('#appBottomNavigation').evaluate(el => {
       const rect = el.getBoundingClientRect();
@@ -275,15 +275,48 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'assistant', 'create', 'songs', 'community'];
-    const expectedTabLabels = ['Home', 'AI Chat', 'Create Music', 'My Music', 'Community'];
+    const expectedTabLabels = ['Home', 'AI Chat', 'Create', 'My Music', 'Community'];
     assert.deepEqual(await nav.locator('.nav-label').allTextContents(), expectedTabLabels,
       'Primary navigation must use the five approved Studio labels in the correct order.');
+    assert.equal(await page.locator('.sambath-brand .brand-mark').count(), 1,
+      'The header must retain the official music-note brand mark.');
+    assert.equal(await page.locator('.sambath-brand .brand-copy strong').textContent(), 'SAMBATH AI MUSIC',
+      'The header must show the approved SAMBATH AI MUSIC brand name.');
+    assert.equal(await page.locator('.sambath-brand .brand-copy small').textContent(),
+      'YOUR STORY · YOUR EMOTION · YOUR MUSIC', 'The header tagline must remain under the brand name.');
+    assert.equal(await page.locator('#appLangKm').count(), 1, 'The Khmer language control must remain available.');
+    assert.equal(await page.locator('#appLangEn').count(), 1, 'The English language control must remain available.');
+    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
+      'The profile control must remain in the header.');
+    assert.equal(await page.locator('#homeRecentSongs').count(), 1,
+      'Home must include the real recent-songs section.');
+    assert.equal(await page.locator('[data-create-mode]').count(), 2,
+      'Create Music must expose Simple and Professional form modes.');
+    assert.equal(await page.locator('[data-library-filter]').count(), 4,
+      'My Music must expose the four preview-style song filters.');
+
     assert.equal(await page.locator('#appBottomNavigation button[data-view="account"]').count(), 0,
       'Account must remain outside the five primary navigation tabs.');
     assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
       'Account must remain accessible from the header profile control.');
     assert.equal(await page.locator('#assistant').count(), 1,
       'The unified AI Assistant must exist as one standalone top-level view.');
+
+    // Create Studio must be a direct music form; creative AI tools live only in AI Chat.
+    await page.locator('#appBottomNavigation button[data-view="create"]').click();
+    await page.waitForFunction(() => document.getElementById('create')?.classList.contains('active'));
+    assert.equal(await page.locator('#builder').isVisible(), true,
+      'Create Music must open directly to the music creation form.');
+    for (const selector of ['#chooseCreation', '#creationAssistPanel', '#lyricsAssistant', '#songDescriptionBuilder']) {
+      assert.equal(await page.locator(selector).isVisible(), false,
+        selector + ' must not create a second AI assistant entry point inside Create Music.');
+    }
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
+    assert.equal(await page.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true',
+      'AI Chat must open in the beginner-friendly Simple Mode.');
+    assert.equal(await page.locator('[data-assistant-skill]').count(), 6,
+      'All creative AI skills must remain available inside the single AI Chat view.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -614,48 +647,39 @@ async function main() {
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
 
-    // Create Studio contextual Ask AI must open the same chat and pass current song context.
+    // Create Studio offers one shortcut to the same AI Chat; no duplicate assistant panels are shown.
     await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
     await assistantPage.locator('#title').fill('Context Test Song');
-    await assistantPage.locator('#lyricsIdea').fill('A son remembers his mother and promises to keep going.');
     await assistantPage.locator('#lyrics').fill('[Verse 1]\\nI walk through the old home.\\n[Chorus]\\nI will keep your light alive.');
     await assistantPage.locator('#songDescription').fill('Khmer acoustic ballad, warm male vocal, piano, 70 BPM.');
+    assert.equal(await assistantPage.locator('#lyricsAssistant').isVisible(), false,
+      'The embedded Lyrics Assistant must remain hidden inside Create Studio.');
+    assert.equal(await assistantPage.locator('#songDescriptionBuilder').isVisible(), false,
+      'The embedded Song Description Builder must remain hidden inside Create Studio.');
     const originalCreateState = {
       title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
       lyrics: await assistantPage.locator('#lyrics').inputValue(),
       description: await assistantPage.locator('#songDescription').inputValue()
     };
     await assistantPage.locator('#createAskAssistantButton').click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true,
-      'Create Studio Ask AI must open the existing unified Assistant chat.');
+      'The Create Studio shortcut must open the existing unified AI Chat.');
     const contextualPrompt = await assistantPage.locator('#assistantChatInput').inputValue();
     assert.match(contextualPrompt, /Context Test Song/);
-    assert.match(contextualPrompt, /A son remembers his mother/);
     assert.match(contextualPrompt, /I will keep your light alive/);
     assert.match(contextualPrompt, /Khmer acoustic ballad/);
-    await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
-    assert.deepEqual({
-      title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
-      lyrics: await assistantPage.locator('#lyrics').inputValue(),
-      description: await assistantPage.locator('#songDescription').inputValue()
-    }, originalCreateState, 'Opening Assistant from Create Studio must not modify the original title, story, lyrics or Song Description.');
-    await assistantPage.locator('#createAskAssistantButton').click();
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 3);
     const contextualRequest = assistantRequests[assistantRequests.length - 1];
     assert.equal(contextualRequest.title, 'Context Test Song');
-    assert.match(contextualRequest.story, /A son remembers his mother/);
     assert.match(contextualRequest.lyrics, /I will keep your light alive/);
     assert.match(contextualRequest.song_description, /Khmer acoustic ballad/);
     await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.deepEqual({
       title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
       lyrics: await assistantPage.locator('#lyrics').inputValue(),
       description: await assistantPage.locator('#songDescription').inputValue()
-    }, originalCreateState, 'Receiving an Assistant response must leave the original Create Studio fields unchanged.');
+    }, originalCreateState, 'Opening AI Chat and receiving a response must not modify the original Create Studio fields.');
 
     // Return to the shared Assistant view before selecting a specialist chip.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
@@ -682,7 +706,7 @@ async function main() {
     // not separate Home-only tools or duplicate assistant surfaces.
     await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
     await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
-    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint']) {
+    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint', 'singability']) {
       assert.equal(await assistantPage.locator('[data-assistant-skill="' + skill + '"]').count(), 1,
         'AI Chat must expose the ' + skill + ' capability inside the unified Assistant workspace.');
     }
@@ -699,6 +723,15 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('songs')?.classList.contains('active'), null, { timeout: 5000 });
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
+    // The app view uses a short opacity/transform transition. Wait for its layout
+    // to settle before measuring the card, otherwise CI can sample the transition frame.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      const view = document.getElementById('songs');
+      return !!card && !!view &&
+        Math.abs(card.getBoundingClientRect().height - 78) < 1 &&
+        getComputedStyle(view).opacity === '1';
+    }, null, { timeout: 5000 });
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
     const compactCardMetrics = await compactSongCard.evaluate(el => {
       const rect = node => {
@@ -872,35 +905,26 @@ async function main() {
       'Full Player must stay closed when no song is selected.');
 
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
-    // This navigation scenario has not selected a creation path yet.
-    // Returning to Create must therefore show the chooser, not a stale builder.
-    assert.equal(await page.locator('#chooseCreation').isVisible(), true,
-      'Returning to Create without an active draft must show the creation choices.');
-    assert.equal(await page.locator('#create .creation-card').count(), 3,
-      'Create Studio must present exactly three creation paths.');
-
-    await page.locator('#create .creation-card').nth(0).click();
+    await page.waitForFunction(() => document.getElementById('create')?.classList.contains('active'));
     assert.equal(await page.locator('#builder').isVisible(), true,
-      'Choosing existing Lyrics must open the song builder.');
+      'Create Music must open directly to the generation form.');
+    for (const selector of ['#chooseCreation', '#creationAssistPanel', '#lyricsAssistant', '#songDescriptionBuilder']) {
+      assert.equal(await page.locator(selector).isVisible(), false,
+        selector + ' must stay hidden so creative AI tools remain in the single AI Chat view.');
+    }
     const originalSingabilityLyrics = '[Verse 1]\\nភ្លៀងធ្លាក់លើបេះដូង\\n[Chorus]\\nខ្ញុំនៅតែនឹកអូន';
     await page.locator('#lyrics').fill(originalSingabilityLyrics);
-    await page.locator('#singabilityButton').click();
-    await page.waitForFunction(() => document.querySelector('#lyricsGuideOutput')?.textContent.includes('AI TEST RESPONSE: singability_check'));
-    assert.equal(assistantRequests.at(-1).action, 'singability_check', 'Khmer Singability Check must call the dedicated backend action.');
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.locator('[data-assistant-skill="singability"]').click();
+    await page.locator('#assistantChatSend').click();
+    await page.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 3);
+    assert.equal(assistantRequests.at(-1).action, 'singability_check',
+      'Khmer Singability Check must run as a specialist action inside the unified AI Chat.');
+    assert.equal(assistantRequests.at(-1).lyrics, originalSingabilityLyrics,
+      'Singability analysis must receive the original Lyrics as context.');
+    await page.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
       'Singability analysis must never overwrite the original Lyrics.');
-    await page.locator('#createBackButton').click();
-    assert.equal(await page.locator('#chooseCreation').isVisible(), true,
-      'The back control must return to the three creation choices.');
-
-    await page.locator('#create .creation-card').nth(1).click();
-    assert.equal(await page.locator('#creationAssistPanel').isVisible(), true,
-      'Choosing AI-assisted Lyrics must open the Story Assistant.');
-
-    await page.locator('#create .creation-card').nth(2).click();
-    assert.match(await page.locator('#creationModeNotice').textContent(),
-      /Instrumental|provider|មិនទាន់|រង់ចាំ/i,
-      'Unsupported Instrumental generation must show an availability notice.');
 
     // Account/Admin interface translations must follow the selected UI language only.
     await page.evaluate(() => applyAccountAdminLanguage('km'));
