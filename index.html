@@ -2696,7 +2696,10 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 </style>
 </head>  
 <body>  <nav class="nav">  
-  <div class="logo">SAMBATH <span>AI MUSIC</span></div>
+  <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
+  <span class="brand-mark" aria-hidden="true">♫</span>
+  <span class="brand-copy"><strong>SAMBATH AI MUSIC</strong><small>YOUR STORY · YOUR EMOTION · YOUR MUSIC</small></span>
+</div>
 <div class="lang" role="group" aria-label="App language">
   <button type="button" id="appLangKm" onclick="setAppLanguage('km')"><span class="lang-code">KH</span> ខ្មែរ</button>
   <button type="button" id="appLangEn" onclick="setAppLanguage('en')">EN</button>
@@ -2714,32 +2717,28 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
   <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">♫</span><span class="nav-label">My Music</span></button>
   <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Community</span></button>
 </div>
-<main>  <section id="home" class="view active">    <div class="hero">  
-    <div class="badge">SAMBATH AI MUSIC</div>  <h1>  
-  Your Story.  
-  <span>Your Emotion.</span>  
-  <br>Your Music.  
-</h1>  
-
-<p>  
-  បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក  
-  ទៅជាចម្រៀងដែលមានអត្ថន័យ។  
-</p>  
-
-<button  
-  class="primary"  
-  type="button"  
-  data-view="create">  
-  🎵 Start Creating  
-</button>
-<button class="small" id="installAppButton" type="button" hidden style="margin:12px auto 0">📲 Install SAMBATH AI MUSIC</button>
-
+<main>  <section id="home" class="view active">
+  <div class="hero">
+    <div class="badge">YOUR KHMER AI MUSIC STUDIO</div>
+    <h1>Turn your story into <span>music.</span></h1>
+    <p>ប្រាប់ពីរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ SAMBATH AI នឹងជួយបម្លែងវាទៅជាបទចម្រៀងដែលមានអត្ថន័យ។</p>
+    <button class="primary" type="button" data-view="create">✦ ចាប់ផ្តើមបង្កើតបទចម្រៀង</button>
+    <button class="small" id="installAppButton" type="button" hidden style="margin:12px 0 0">📲 Install SAMBATH AI MUSIC</button>
   </div>
   <div class="cards studio-home-actions">
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=assistant]').click()"><div class="icon">✧</div><h3>AI Assistant</h3><p>សន្ទនា សរសេរ Lyrics និងរៀបចំទិសដៅចម្រៀងគ្រប់ផ្នែកនៅក្នុង AI Chat តែមួយ។</p><span class="note">Open AI Chat →</span></button>
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=create]').click()"><div class="icon">🎧</div><h3>Create Music</h3><p>បង្កើតបទចម្រៀងពី Lyrics និង Song Description របស់អ្នក។</p><span class="note">Open Create Studio →</span></button>
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=songs]').click()"><div class="icon">♫</div><h3>My Music</h3><p>ស្តាប់ និងគ្រប់គ្រងបទចម្រៀងរបស់អ្នក។</p><span class="note">Open My Music →</span></button>
   </div>
+  <section class="home-recent-section" aria-labelledby="homeRecentTitle">
+    <div class="home-recent-heading">
+      <div><h2 id="homeRecentTitle">ចម្រៀងថ្មីៗ</h2><p>ស្នាដៃចម្រៀងថ្មីៗរបស់អ្នក</p></div>
+      <button type="button" class="home-recent-all" data-view="songs">មើលទាំងអស់ <span aria-hidden="true">→</span></button>
+    </div>
+    <div id="homeRecentSongs" class="home-recent-list" aria-live="polite">
+      <div class="home-recent-empty">សូមចូល My Music ដើម្បីមើលបទចម្រៀងថ្មីៗរបស់អ្នក។</div>
+    </div>
+  </section>
 </section>
 
 <section class="view assistant-studio-view" id="assistant">
@@ -2921,8 +2920,13 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 </button>  
 
 <div class="section-title">  
-  <h2 id="createHeading">🎼 បង្កើតចម្រៀង</h2>  
-</div>  
+  <h2 id="createHeading">🎼 បង្កើតចម្រៀង</h2>
+</div>
+<div class="studio-mode-switch" role="group" aria-label="Create Studio mode">
+  <button type="button" class="active" data-create-mode="simple" aria-pressed="true" onclick="setCreateStudioMode('simple')">Simple Mode</button>
+  <button type="button" data-create-mode="professional" aria-pressed="false" onclick="setCreateStudioMode('professional')">Professional Mode</button>
+</div>
+<p id="createModeHelp" class="studio-mode-help" aria-live="polite">Simple Mode · បំពេញព័ត៌មានសំខាន់ៗ ដើម្បីចាប់ផ្ដើមបង្កើតបទចម្រៀង។</p>
 <div class="actions" style="margin:10px 0 16px">
   <button type="button" class="small" id="createAskAssistantButton" onclick="openAssistantFromCreate()">✨ Need help? Open AI Chat</button>
 </div>
@@ -3155,10 +3159,16 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
     <h2>🎼 ចម្រៀងរបស់ខ្ញុំ</h2>  
     <button class="small" data-view="create">＋ Create Song</button>  
   </div>  
+<div class="library-filter-chips" role="group" aria-label="Filter your songs">
+  <button type="button" class="active" data-library-filter="all" aria-pressed="true" onclick="setLibraryStatusFilter('all')">All Songs</button>
+  <button type="button" data-library-filter="favorites" aria-pressed="false" onclick="setLibraryStatusFilter('favorites')">Favorites</button>
+  <button type="button" data-library-filter="completed" aria-pressed="false" onclick="setLibraryStatusFilter('completed')">Completed</button>
+  <button type="button" data-library-filter="processing" aria-pressed="false" onclick="setLibraryStatusFilter('processing')">Processing</button>
+</div>
 <div class="library-toolbar" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0;">
   <input id="librarySearch" type="search" placeholder="🔎 ស្វែងរកចំណងជើងបទចម្រៀង..." aria-label="Search songs" oninput="applyLibraryFilters()">
   <button class="small" id="refreshLibraryBtn" type="button" onclick="loadSongs()" aria-label="Refresh songs" title="Refresh songs">↻</button>
-  <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="applyLibraryFilters()" style="grid-column:1/-1">
+  <select id="libraryStatusFilter" aria-label="Filter songs by status" onchange="syncLibraryFilterChips();applyLibraryFilters()" style="grid-column:1/-1">
     <option value="all">គ្រប់ស្ថានភាព</option>
     <option value="favorites">♥ Favorites · ចម្រៀងចូលចិត្ត</option>
     <option value="completed">Completed · រួចរាល់</option>
@@ -5584,6 +5594,76 @@ document.querySelectorAll("[data-account-target]").forEach((button) => {
   button.addEventListener("click", () => accountJumpTo(button.dataset.accountTarget));
 });
 
+function syncLibraryFilterChips(){
+  const active=document.getElementById("libraryStatusFilter")?.value||"all";
+  document.querySelectorAll("[data-library-filter]").forEach(button=>{
+    const selected=button.dataset.libraryFilter===active;
+    button.classList.toggle("active",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+}
+function setLibraryStatusFilter(value){
+  const select=document.getElementById("libraryStatusFilter");
+  if(!select)return;
+  select.value=value;
+  syncLibraryFilterChips();
+  applyLibraryFilters();
+}
+function setCreateStudioMode(mode){
+  const selected=mode==="professional"?"professional":"simple";
+  const builder=document.getElementById("builder");
+  if(builder)builder.dataset.studioMode=selected;
+  document.querySelectorAll("[data-create-mode]").forEach(button=>{
+    const active=button.dataset.createMode===selected;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  const help=document.getElementById("createModeHelp");
+  if(help)help.textContent=selected==="professional"
+    ?"Professional Mode · អ្នកអាចកំណត់លម្អិត និងពិនិត្យជម្រើសផលិតកម្មទាំងអស់។"
+    :"Simple Mode · បំពេញព័ត៌មានសំខាន់ៗ ដើម្បីចាប់ផ្ដើមបង្កើតបទចម្រៀង។";
+}
+function renderHomeRecentSongs(){
+  const target=document.getElementById("homeRecentSongs");
+  const source=document.getElementById("songsList");
+  if(!target||!source)return;
+  const cards=Array.from(source.querySelectorAll("[data-job-card]")).sort((a,b)=>
+    Number(b.dataset.libraryCreated||0)-Number(a.dataset.libraryCreated||0)
+  ).slice(0,2);
+  target.replaceChildren();
+  if(!cards.length){
+    const empty=document.createElement("div");
+    empty.className="home-recent-empty";
+    empty.textContent="មិនទាន់មានបទចម្រៀងទេ។ ចាប់ផ្ដើមបង្កើតបទដំបូងរបស់អ្នក!";
+    target.appendChild(empty);
+    return;
+  }
+  cards.forEach(sourceCard=>{
+    const item=document.createElement("article");
+    item.className="home-recent-song";
+    const cover=sourceCard.querySelector(".library-song-cover")?.cloneNode(true);
+    if(cover)item.appendChild(cover);
+    const info=document.createElement("div");
+    info.className="home-recent-info";
+    const title=document.createElement("strong");
+    title.textContent=sourceCard.querySelector(".library-song-heading h3")?.textContent?.trim()||"Untitled Song";
+    const meta=document.createElement("small");
+    meta.textContent=sourceCard.querySelector(".library-song-meta")?.textContent?.trim()||"SAMBATH AI MUSIC";
+    info.append(title,meta);
+    const play=document.createElement("button");
+    play.type="button";
+    play.className="home-recent-play";
+    play.textContent="▶";
+    play.setAttribute("aria-label","Play "+title.textContent);
+    play.addEventListener("click",()=>{
+      const taskId=sourceCard.dataset.jobCard;
+      const original=Array.from(document.querySelectorAll("#songsList [data-job-card]")).find(card=>card.dataset.jobCard===taskId);
+      original?.querySelector("[data-play-job]")?.click();
+    });
+    item.append(info,play);
+    target.appendChild(item);
+  });
+}
 function applyLibraryFilters() {
   const list = document.getElementById("songsList");
   if (!list) return;
@@ -5663,7 +5743,8 @@ async function loadSongs() {
           បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។  
         </div>  
       `;  
-      status.textContent = "មិនទាន់មានចម្រៀងក្នុងគណនីនេះទេ។";  
+      status.textContent = "មិនទាន់មានចម្រៀងក្នុងគណនីនេះទេ។"
+      renderHomeRecentSongs();;  
       return;  
     }  
   
@@ -5875,7 +5956,9 @@ async function loadSongs() {
   
     status.textContent =  
       `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
-    applyLibraryFilters();  
+    applyLibraryFilters();
+    syncLibraryFilterChips();
+    renderHomeRecentSongs();  
   
     jobs.forEach(job => {
       const card=Array.from(list.querySelectorAll("[data-job-card]")).find(item=>item.dataset.jobCard===String(job.task_id));
