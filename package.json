@@ -5,6 +5,7 @@
   "description": "Validation tooling for the SAMBATH AI MUSIC static frontend and Android release configuration",
   "scripts": {
     "test:android-config": "node scripts/validate-android-config.js",
+    "test:assistant-history": "node --test tests/assistant-chat-history.test.js",
     "test:frontend": "node tests/browser-navigation.test.js"
   },
   "devDependencies": {
