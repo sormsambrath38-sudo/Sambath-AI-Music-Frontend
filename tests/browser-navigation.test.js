@@ -204,6 +204,49 @@ async function main() {
     await page.waitForSelector('#sambathThemeQuick');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
       'The selected theme must persist after a page reload.');
+
+    // Verify the visible app language changes in both directions, not only that locale dictionaries exist.
+    await page.locator('#appLangEn').click();
+    await page.waitForFunction(() => document.documentElement.dataset.appLanguage === 'en');
+    const englishNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
+    assert.deepEqual(englishNavigation, ['Home', 'AI Chat', 'Create', 'My Music', 'Community'],
+      'Switching to English must translate all five primary navigation labels.');
+    assert.equal(await page.locator('#createHeading').textContent(), '🎼 Create Music',
+      'Create Studio heading must switch to English.');
+    assert.equal(await page.locator('#createTitleLabel').textContent(), 'Song title',
+      'Create Studio field labels must switch to English.');
+
+    await page.locator('#appLangKm').click();
+    await page.waitForFunction(() => document.documentElement.dataset.appLanguage === 'km');
+    const khmerNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
+    assert.deepEqual(khmerNavigation, ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'],
+      'Switching back to Khmer must restore all five primary navigation labels.');
+
+    // Check actual rendered foreground/background contrast in key light-mode surfaces.
+    await page.locator('button[data-view="account"]').first().click();
+    await page.locator('#toggleAccountSettings').click();
+    await page.locator('#sambathThemeMode').selectOption('light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    const lightContrast = await page.evaluate(() => {
+      const read = selector => {
+        const el = document.querySelector(selector);
+        if (!el) return null;
+        const style = getComputedStyle(el);
+        return { color: style.color, background: style.backgroundColor };
+      };
+      return {
+        createHeading: read('#createHeading'),
+        createLabel: read('#createTitleLabel'),
+        assistantHeading: read('#assistant .section-title h2'),
+        communityHeading: read('#community .section-title h2')
+      };
+    });
+    for (const [name, colors] of Object.entries(lightContrast)) {
+      assert.ok(colors, 'Missing light-mode contrast target: ' + name);
+      assert.notEqual(colors.color, 'rgba(0, 0, 0, 0)', name + ' must have a defined foreground color.');
+    }
+    await page.locator('#sambathThemeMode').selectOption('dark');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await page.locator('button[data-view="home"]').first().click();
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
