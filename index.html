@@ -12965,5 +12965,79 @@ main{max-width:1180px!important;padding-left:22px!important;padding-right:22px!i
 :root[data-theme="light"] #appBottomNavigation button.active{background:#eee7f8!important;color:#6240a6!important}
 </style>
 
+
+<style>
+/* Community parity: purple Preview card language, retaining real feed behavior. */
+#community .community-feed{margin:0 0 28px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#community .cf-head{align-items:center!important;gap:14px!important;margin:0 0 28px!important}
+#community .cf-kicker{color:#c99bff!important;font-size:10px!important;letter-spacing:1.8px!important}
+#community .cf-head h2{margin:6px 0!important;color:#faf7ff!important;font-size:clamp(25px,6vw,34px)!important}
+#community .cf-head p:not(.cf-kicker){color:#b9aecb!important;font-size:13px!important}
+#community .cf-create-post{min-height:48px!important;padding:0 15px!important;color:#fff!important;background:linear-gradient(135deg,#bd83f6,#8249c9)!important;border:1px solid #c99bff55!important;border-radius:16px!important;font-size:13px!important}
+#community .cf-toolbar{margin:0 0 13px!important}
+#community .cf-toolbar h3{color:#faf7ff!important;font-size:19px!important}
+#community .cf-tag{padding:7px 11px!important;color:#c99bff!important;background:#261b36!important;border:1px solid #725095!important;border-radius:99px!important;font-size:9px!important;letter-spacing:1.5px}
+#community #cfPreview{display:grid!important;gap:13px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+#community .cf-post{margin:0!important;padding:16px!important;color:#faf7ff!important;background:linear-gradient(145deg,#211a30,#171321)!important;border:1px solid #382b4d!important;border-radius:21px!important;box-shadow:0 10px 26px #0002!important}
+#community .cf-post-head{align-items:center!important;gap:11px!important}
+#community .cf-post .cf-avatar{width:46px!important;height:46px!important;flex:0 0 46px!important;font-size:15px!important}
+#community .cf-post .cf-who b{color:#faf7ff!important;font-size:13px!important}
+#community .cf-post .cf-who small{color:#a99bb8!important;font-size:10px!important}
+#community .cf-post .cf-menu{color:#c5b5d8!important;font-size:20px!important}
+#community .cf-post .cf-content{margin:17px 0!important;color:#f3edf9!important;font-size:15px!important;line-height:1.7!important}
+#community .cf-post .cf-media{border:1px solid #49375e!important;border-radius:15px!important}
+#community .cf-post .cf-counts{padding:12px 0!important;color:#a99bb8!important;border-bottom:1px solid #49375e!important;font-size:11px!important}
+#community .cf-post .cf-actions{display:flex!important;gap:8px!important;justify-content:space-between!important;margin-top:12px!important}
+#community .cf-post .cf-actions button{flex:1;min-height:42px!important;padding:8px 8px!important;color:#e9def5!important;background:#261d34!important;border:1px solid #59416f!important;border-radius:999px!important;font-size:12px!important}
+#community .cf-loading,#community .cf-empty,#community .cf-error{padding:24px 15px!important;color:#c4b7d2!important;background:linear-gradient(145deg,#211a30,#171321)!important;border:1px solid #49375e!important;border-radius:20px!important;font-size:12px!important;line-height:1.7!important}
+#community .cf-note{margin-top:16px!important;color:#a99bb8!important;font-size:11px!important}
+@media(max-width:560px){#community .cf-head{align-items:flex-start!important;gap:10px!important;margin-bottom:23px!important}#community .cf-create-post{min-height:44px!important;padding:0 11px!important;font-size:11px!important}#community .cf-post{padding:14px!important;border-radius:19px!important}#community .cf-post .cf-actions{gap:6px!important}#community .cf-post .cf-actions button{font-size:11px!important;padding:8px 5px!important}}
+</style>
+
+<style>
+/* Shared compact scale for all production views, close to approved Preview sizing. */
+body{font-size:14px!important;line-height:1.55!important}
+main{font-size:14px!important}
+main h1{font-size:clamp(25px,6vw,34px)!important;line-height:1.18!important}
+main h2{font-size:clamp(21px,5vw,27px)!important;line-height:1.25!important}
+main h3{font-size:17px!important;line-height:1.35!important}
+main p,main .note,main small{font-size:12.5px!important;line-height:1.65!important}
+main label{font-size:13px!important}
+main input,main select,main textarea{font-size:14px!important;line-height:1.55!important}
+main .actions{gap:8px!important}
+main .actions button{min-height:42px!important;padding:9px 12px!important}
+@media(max-width:760px){main{padding-left:14px!important;padding-right:14px!important}main h1{font-size:clamp(24px,7vw,31px)!important}main h2{font-size:clamp(20px,5.5vw,25px)!important}main h3{font-size:16px!important}main p,main .note,main small{font-size:12px!important}main input,main select,main textarea{font-size:13px!important}}
+#assistant.assistant-studio-view.active{display:flex!important;flex-direction:column!important;gap:11px!important;padding-top:16px!important;padding-bottom:22px!important}
+#assistant .assistant-studio-heading{order:1!important;align-items:center!important;gap:10px!important;margin:0!important}
+#assistant .assistant-eyebrow{margin:0 0 4px!important;color:#c99bff!important;font-size:10px!important;letter-spacing:1.7px!important}
+#assistant .assistant-studio-heading h2{margin:3px 0!important;font-size:clamp(21px,5.5vw,26px)!important}
+#assistant .assistant-subtitle{margin:5px 0 0!important;color:#b9aecb!important;font-size:12px!important}
+#assistant>.note:first-of-type{display:none!important}
+#assistant .assistant-mode-bar{order:2!important;display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:6px 8px!important;background:#191425!important;border:1px solid #382b4d!important;border-radius:13px!important}
+#assistant .assistant-mode-bar>.note{margin:0!important;font-size:10px!important}
+#assistant .assistant-mode-button{min-height:30px!important;padding:5px 8px!important;border-radius:9px!important;font-size:10px!important}
+#assistant #assistantModeHelp{order:3!important;margin:0 2px!important;font-size:10px!important}
+#assistant #assistantChatMessages{order:4!important;min-height:190px!important;max-height:36vh!important;margin:0!important;padding:13px!important;overflow-y:auto!important;background:linear-gradient(145deg,#211a30,#171321)!important;border:1px solid #382b4d!important;border-radius:19px!important}
+#assistant .assistant-chat-message{max-width:100%!important;margin:0!important;padding:13px!important;background:#2a2038!important;border:1px solid #59416f!important;border-radius:16px!important;color:#f7f0ff!important;font-size:13px!important;line-height:1.7!important}
+#assistant .assistant-chat-message strong{display:block!important;margin:0 0 7px!important;color:#fff!important;font-size:15px!important}
+#assistant .assistant-chat-message strong:before{content:"✧ ";color:#c99bff}
+#assistant .assistant-chat-message p{margin:0!important;color:#eee5f7!important;font-size:13px!important;line-height:1.75!important}
+#assistant #assistantHistoryStatus{order:5!important;margin:0 2px!important;font-size:10px!important}
+#assistant label[for="assistantChatInput"]{order:6!important;margin:2px 0 -5px!important;font-size:11px!important}
+#assistant #assistantChatInput{order:7!important;min-height:62px!important;max-height:135px!important;margin:0!important;padding:11px 13px!important;background:#100d19!important;color:#faf7ff!important;border:1px solid #59416f!important;border-radius:15px!important;font-size:13px!important}
+#assistant .assistant-chat-actions{order:8!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;margin:0!important}
+#assistant .assistant-chat-actions button{min-width:0!important;min-height:39px!important;padding:8px!important;border-radius:12px!important;font-size:11px!important;line-height:1.3!important}
+#assistant #assistantChatSend{background:linear-gradient(135deg,#bd83f6,#8249c9)!important;color:#fff!important}
+#assistant .assistant-skill-chips{order:9!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:2px 0 0!important;padding:11px!important;background:linear-gradient(145deg,#211a30,#171321)!important;border:1px solid #382b4d!important;border-radius:16px!important}
+#assistant .assistant-skill-chips button{min-width:0!important;min-height:36px!important;padding:7px!important;color:#e9def5!important;background:#2a2038!important;border:1px solid #59416f!important;border-radius:999px!important;font-size:10.5px!important;line-height:1.3!important}
+#assistant label[for="assistantReferenceMaterial"]{order:10!important;margin:2px 0 -5px!important;font-size:10px!important}
+#assistant #assistantReferenceMaterial{order:11!important;min-height:48px!important;max-height:95px!important;margin:0!important;padding:9px 11px!important;background:#100d19!important;color:#faf7ff!important;border:1px solid #49375e!important;border-radius:13px!important;font-size:11px!important}
+#assistant>.note:last-child{order:12!important;margin:0!important;color:#a99bb8!important;font-size:10px!important}
+@media(max-width:420px){#assistant .assistant-studio-heading{align-items:flex-start!important}#assistant .assistant-new-chat{padding:7px 9px!important;font-size:10px!important}#assistant .assistant-mode-bar{flex-wrap:wrap!important}#assistant .assistant-chat-actions button{font-size:10px!important;padding:7px 5px!important}#assistant .assistant-skill-chips button{font-size:9.5px!important;padding:6px 4px!important}}
+:root[data-theme="light"] #assistant .assistant-mode-bar,:root[data-theme="light"] #assistant #assistantChatMessages,:root[data-theme="light"] #assistant .assistant-skill-chips{background:#fff!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistant .assistant-chat-message,:root[data-theme="light"] #assistant .assistant-skill-chips button{background:#f2edf8!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistant .assistant-chat-message p,:root[data-theme="light"] #assistant .assistant-chat-message strong{color:#29213b!important}
+:root[data-theme="light"] #assistant #assistantChatInput,:root[data-theme="light"] #assistant #assistantReferenceMaterial{background:#fff!important;color:#29213b!important;border-color:#d8cfea!important}
+</style>
 </body>
 </html>
