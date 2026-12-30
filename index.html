@@ -3185,6 +3185,39 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
  #assistant .assistant-studio-heading h2{font-size:22px!important}
 }
 </style>
+<style id="sambath-preview-home-header-compact-v1">
+/* Match the approved Preview's compact brand and calm Home first fold. */
+body>.nav .logo.sambath-brand{display:flex!important;align-items:center!important;gap:11px!important;min-width:0!important}
+body>.nav .brand-mark{width:39px!important;height:39px!important;min-width:39px!important;flex:0 0 39px!important;border-radius:14px!important;font-size:22px!important;line-height:1!important}
+body>.nav .brand-copy{display:flex!important;flex-direction:column!important;min-width:0!important;gap:2px!important}
+body>.nav .brand-copy strong{font-size:14px!important;line-height:1.2!important;letter-spacing:.2px!important;white-space:nowrap!important}
+body>.nav .brand-copy small{font-size:10px!important;line-height:1.35!important;letter-spacing:1.1px!important;max-width:210px!important;white-space:normal!important}
+body>.nav .lang{gap:6px!important}
+body>.nav .lang button{min-width:40px!important;min-height:40px!important;padding:7px 10px!important;font-size:13px!important}
+#home .hero{min-height:230px!important;padding:28px!important;border-radius:26px!important}
+#home .hero h1{font-size:clamp(30px,7.6vw,44px)!important;line-height:1.12!important;margin:10px 0!important}
+#home .hero p{font-size:14px!important;line-height:1.7!important;max-width:560px!important}
+#home .hero .primary{min-height:48px!important;padding:12px 17px!important;font-size:14px!important}
+#home .cards.studio-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:16px!important}
+#home .studio-home-actions .home-action-card{min-height:132px!important;padding:14px!important;border-radius:20px!important}
+#home .studio-home-actions .home-action-card .icon{font-size:23px!important}
+#home .studio-home-actions .home-action-card h3{font-size:14px!important;margin:8px 0 5px!important}
+#home .studio-home-actions .home-action-card p{font-size:11px!important;line-height:1.55!important}
+#home .studio-home-actions .home-action-card .note{font-size:10px!important}
+#home .home-recent-heading h2{font-size:20px!important}
+@media(max-width:380px){
+ body>.nav .brand-copy strong{font-size:13px!important}
+ body>.nav .brand-copy small{font-size:9px!important;letter-spacing:.8px!important;max-width:160px!important}
+ body>.nav .lang{gap:3px!important}
+ body>.nav .lang button{padding:6px 7px!important}
+ #home .hero{padding:20px!important}
+ #home .hero h1{font-size:30px!important}
+ #home .cards.studio-home-actions{gap:8px!important}
+ #home .studio-home-actions .home-action-card{padding:12px!important}
+}
+:root[data-theme="light"] #home .studio-home-actions .home-action-card{background:#fff!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #home .studio-home-actions .home-action-card p{color:#625a70!important}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
