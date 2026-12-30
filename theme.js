@@ -25,6 +25,13 @@
       mode === "system" ? (media && media.matches ? "dark" : "light") : scheduledTheme();
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
+    // Keep Android's native status bar synchronized with Day/Night mode.
+    // This bridge exists only inside the trusted Android WebView; browsers ignore it.
+    try {
+      if (window.SambathNativeTheme && typeof window.SambathNativeTheme.setTheme === "function") {
+        window.SambathNativeTheme.setTheme(theme);
+      }
+    } catch (_) {}
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme === "light" ? "#f5f2ec" : "#100d19");
     updateQuickButton(theme, mode);
