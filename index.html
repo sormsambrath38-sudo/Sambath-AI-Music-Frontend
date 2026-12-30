@@ -2773,6 +2773,213 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
   }
 }
 </style>
+<style id="sambath-community-preview-parity-v1">
+/* Community layout parity: compact preview-like feed, with the real composer opened on demand. */
+#communityFeed{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:900px!important;
+  min-height:0!important;
+  margin:0 auto 28px!important;
+  padding:clamp(16px,3vw,26px)!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#communityFeed>.cf-head{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  margin:18px 0 20px!important;
+}
+#communityFeed .cf-head>div{min-width:0;flex:1}
+#communityFeed .cf-kicker{
+  margin:0 0 6px!important;
+  color:#c99bff!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:2px!important;
+}
+#communityFeed .cf-head h2{
+  margin:0!important;
+  color:#faf7ff!important;
+  font-size:clamp(25px,6vw,32px)!important;
+  line-height:1.2!important;
+  letter-spacing:-.5px!important;
+}
+#communityFeed .cf-head>div>p:not(.cf-kicker){
+  margin:8px 0 0!important;
+  color:#b9aecb!important;
+  font-size:14px!important;
+  line-height:1.6!important;
+}
+#communityFeed .cf-create-post{
+  flex:0 0 auto!important;
+  min-height:54px!important;
+  max-width:180px!important;
+  padding:12px 18px!important;
+  border:0!important;
+  border-radius:15px!important;
+  background:linear-gradient(135deg,#bd83f5,#8150c8)!important;
+  color:#fff!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  box-shadow:0 8px 22px rgba(129,80,200,.2)!important;
+}
+#communityFeed .cf-compose[hidden]{display:none!important}
+#communityFeed>.cf-compose{
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:0 0 24px!important;
+  padding:18px!important;
+  border:1px solid #382b4d!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  color:#faf7ff!important;
+}
+#communityFeed .cf-compose-identity{margin-bottom:16px!important}
+#communityFeed .cf-compose label{color:#faf7ff!important;font-size:14px!important}
+#communityFeed .cf-compose textarea{
+  min-height:100px!important;
+  max-height:220px!important;
+  padding:14px!important;
+  border:1px solid #49375e!important;
+  border-radius:14px!important;
+  background:#100d19!important;
+  color:#faf7ff!important;
+  font-size:15px!important;
+}
+#communityFeed .cf-compose-row{align-items:center!important;gap:12px!important}
+#communityFeed .cf-compose-row>div{width:auto!important;max-width:100%!important;justify-content:flex-start!important}
+#communityFeed .cf-compose-row>div:last-child{margin-left:auto!important}
+#communityFeed .cf-compose select{min-height:46px!important}
+#communityFeed .cf-toolbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  margin:24px 0 12px!important;
+}
+#communityFeed .cf-toolbar h3{margin:0!important;color:#faf7ff!important;font-size:19px!important}
+#communityFeed #cfPreview{
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  text-align:left!important;
+}
+#communityFeed #cfPreview>.cf-loading,
+#communityFeed #cfPreview>.cf-error,
+#communityFeed #cfPreview>.cf-empty{
+  min-height:0!important;
+  margin:0!important;
+  padding:24px 18px!important;
+  border:1px solid #382b4d!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  color:#b9aecb!important;
+  text-align:center!important;
+  font-size:14px!important;
+}
+#communityFeed #cfPreview>.cf-post{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0 0 16px!important;
+  padding:20px!important;
+  overflow:hidden!important;
+  border:1px solid #382b4d!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  color:#faf7ff!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.16)!important;
+}
+#communityFeed .cf-post-head,
+#communityFeed .cf-post>.cf-content,
+#communityFeed .cf-post>.cf-counts,
+#communityFeed .cf-post>.cf-actions,
+#communityFeed .cf-post>.cf-comments{
+  margin-left:0!important;margin-right:0!important;
+}
+#communityFeed .cf-post-head{padding-top:0!important;justify-content:flex-start!important}
+#communityFeed .cf-post>.cf-content{
+  margin:16px 0!important;
+  color:#e9e1f2!important;
+  font-size:15px!important;
+  line-height:1.75!important;
+  overflow-wrap:anywhere!important;
+}
+#communityFeed .cf-post>.cf-media{
+  width:100%!important;
+  margin:12px 0!important;
+  overflow:hidden!important;
+  border-radius:18px!important;
+  background:#171321!important;
+}
+#communityFeed .cf-post>.cf-media img,
+#communityFeed .cf-post>.cf-media video{
+  display:block!important;
+  width:100%!important;
+  max-height:420px!important;
+  border-radius:18px!important;
+  object-fit:contain!important;
+}
+#communityFeed .cf-post>.cf-actions{
+  display:flex!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  padding:8px 0 0!important;
+}
+#communityFeed .cf-post>.cf-actions button{
+  flex:0 1 auto!important;
+  min-width:88px!important;
+  min-height:42px!important;
+  padding:8px 14px!important;
+  border:1px solid #49375e!important;
+  border-radius:999px!important;
+  background:#211a30!important;
+  color:#e9e1f2!important;
+  font-size:14px!important;
+}
+#communityFeed .cf-note{margin:18px 0 0!important;color:#b9aecb!important;line-height:1.65!important}
+:root[data-theme="light"] #communityFeed .cf-head h2,
+:root[data-theme="light"] #communityFeed .cf-toolbar h3{color:#29213b!important}
+:root[data-theme="light"] #communityFeed .cf-head>div>p:not(.cf-kicker),
+:root[data-theme="light"] #communityFeed .cf-note{color:#625a70!important}
+:root[data-theme="light"] #communityFeed #cfPreview>.cf-post,
+:root[data-theme="light"] #communityFeed #cfPreview>.cf-loading,
+:root[data-theme="light"] #communityFeed #cfPreview>.cf-error,
+:root[data-theme="light"] #communityFeed #cfPreview>.cf-empty,
+:root[data-theme="light"] #communityFeed>.cf-compose{
+  background:#fff!important;color:#29213b!important;border-color:#ded7e8!important;
+}
+:root[data-theme="light"] #communityFeed .cf-post>.cf-content{color:#29213b!important}
+:root[data-theme="light"] #communityFeed .cf-post>.cf-actions button{background:#f0ecf5!important;color:#523183!important;border-color:#ded7e8!important}
+@media(max-width:520px){
+  #communityFeed{padding:14px 0 28px!important}
+  #communityFeed>.cf-head{margin:18px 14px 18px!important;gap:10px!important}
+  #communityFeed .cf-head h2{font-size:27px!important}
+  #communityFeed .cf-head>div>p:not(.cf-kicker){font-size:13px!important}
+  #communityFeed .cf-create-post{max-width:132px!important;min-height:54px!important;padding:10px 12px!important;font-size:14px!important;white-space:normal!important}
+  #communityFeed>.cf-compose{margin:0 14px 22px!important;width:calc(100% - 28px)!important;padding:15px!important}
+  #communityFeed>.cf-toolbar{margin:22px 14px 12px!important}
+  #communityFeed #cfPreview{margin:0 14px!important}
+  #communityFeed #cfPreview>.cf-post{padding:16px!important;border-radius:20px!important}
+  #communityFeed .cf-compose-row>div{width:100%!important}
+  #communityFeed .cf-compose-row>div:last-child{margin-left:0!important}
+  #communityFeed .cf-post>.cf-actions{flex-wrap:wrap!important;gap:7px!important}
+  #communityFeed .cf-post>.cf-actions button{min-width:0!important;flex:1 1 0!important;font-size:13px!important}
+  #communityFeed .cf-post>.cf-media img,
+  #communityFeed .cf-post>.cf-media video{max-height:360px!important}
+}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
@@ -2860,14 +3067,14 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 
   <div class="cf-head">
     <div>
-      <p class="cf-kicker">SAMBATH MUSIC COMMUNITY</p>
-      <h2>Community Feed</h2>
-      <p>ចែករំលែកតន្ត្រី និងអារម្មណ៍របស់អ្នក។</p>
+      <p class="cf-kicker">SAMBATH CREATOR NETWORK</p>
+      <h2>Community</h2>
+      <p>ចែករំលែកតន្ត្រី និងភ្ជាប់ទំនាក់ទំនងជាមួយអ្នកបង្កើត។</p>
     </div>
-    <span class="cf-tag">POST PREVIEW</span>
+    <button class="cf-create-post" id="cfToggleComposer" type="button" aria-controls="cfComposer" aria-expanded="false" onclick="toggleCommunityComposer()">＋ Create Post</button>
   </div>
 
-  <div class="cf-compose">
+  <div class="cf-compose" id="cfComposer" hidden>
   <div class="cf-compose-identity" aria-label="Your Community profile">
     <div class="cf-avatar" id="cfComposerAvatar" aria-hidden="true">♫</div>
     <div class="cf-who">
@@ -2875,7 +3082,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
       <small id="cfComposerHint">Your post preview will use this profile</small>
     </div>
   </div>
-  <label for="cfPostText">Create a Post</label>
+  <label for="cfPostText">What would you like to share with the community?</label>
 
     <textarea
       id="cfPostText"
@@ -10380,7 +10587,23 @@ async function shareCommunityPost(post){
     throw new Error("Share is not available on this device.");
   }catch(error){if(error?.name!=="AbortError")communityStatus(error.message||"Could not share this post.",true);}
 }
-async function previewCommunityPost(){
+async function toggleCommunityComposer(forceOpen){
+  const composer=document.getElementById("cfComposer");
+  const trigger=document.getElementById("cfToggleComposer");
+  if(!composer||!trigger)return;
+  const shouldOpen=typeof forceOpen==="boolean"?forceOpen:composer.hidden;
+  composer.hidden=!shouldOpen;
+  trigger.setAttribute("aria-expanded",String(shouldOpen));
+  trigger.textContent=shouldOpen
+    ? (getAppLanguage()!=="km"?"× Close":"× បិទ")
+    : (getAppLanguage()!=="km"?"＋ Create Post":"＋ បង្កើត Post");
+  if(shouldOpen){
+    composer.scrollIntoView({behavior:"smooth",block:"nearest"});
+    window.setTimeout(()=>document.getElementById("cfPostText")?.focus({preventScroll:true}),180);
+  }
+}
+
+function previewCommunityPost(){
   const input=document.getElementById("cfPostText"),body=input?.value.trim()||"";
   const visibility=document.getElementById("cfVisibility")?.value||"public";
   if(!body&&!selectedCommunityMediaFile){communityStatus(getAppLanguage()!=="km"?"Write something or attach a photo/video first.":"សូមសរសេរអត្ថបទ ឬភ្ជាប់រូបភាព/វីដេអូជាមុនសិន។",true);return;}
