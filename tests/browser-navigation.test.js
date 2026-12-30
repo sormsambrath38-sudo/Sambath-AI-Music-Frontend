@@ -559,11 +559,17 @@ async function main() {
     assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
     await assistantPage.locator('#assistantChatSend').click();
     assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
+    // Wait for the request lifecycle to finish before asserting the rendered content.
+    // If the app appends an error message instead of the expected answer, fail with
+    // the actual visible response rather than timing out while waiting for a heading.
     await assistantPage.waitForFunction((previousCount) => {
       const messages = [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')];
-      return messages.length > previousCount && messages.some(message => message.querySelector('h3')?.textContent === 'Story notes');
+      const send = document.getElementById('assistantChatSend');
+      return !!send && !send.disabled && messages.length > previousCount;
     }, assistantCountBeforeFirstSend);
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
+    const firstAssistantText = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').last().innerText();
+    assert.match(firstAssistantText, /Story notes/, 'The first Assistant response must contain the expected Story notes content. Actual visible response: ' + firstAssistantText);
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
     await assistantPage.waitForFunction(() => document.getElementById('assistantHistoryStatus')?.textContent.includes('Conversation history saved'));
     assert.match(await assistantPage.locator('#assistantHistoryStatus').textContent(), /AI usage recorded/, 'The chat must display verified usage-accounting status.');
