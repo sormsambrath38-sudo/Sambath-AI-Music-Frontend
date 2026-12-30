@@ -4429,7 +4429,7 @@ function applyAppLanguage(){
  const nav=document.querySelectorAll(".navlinks [data-view]");
  const navigationLabels=language==="km"
   ? {home:"ទំព័រដើម",assistant:"AI Chat",create:"បង្កើតចម្រៀង",songs:"ចម្រៀងរបស់ខ្ញុំ",community:"សហគមន៍"}
-  : {home:labels.home,assistant:"AI Chat",create:"Create Music",songs:"My Music",community:labels.feed};
+  : {home:labels.home,assistant:"AI Chat",create:"Create",songs:"My Music",community:labels.feed};
  nav.forEach(button=>{const label=button.querySelector(".nav-label"),value=navigationLabels[button.dataset.view];if(label&&value)label.textContent=value;});
  const search=document.getElementById("librarySearch");if(search)search.placeholder="🔎 "+labels.search;
  document.getElementById("refreshLibraryBtn")?.remove();
