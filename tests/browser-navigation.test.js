@@ -571,8 +571,13 @@ async function main() {
     const firstAssistantText = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').last().innerText();
     assert.match(firstAssistantText, /Story notes/, 'The first Assistant response must contain the expected Story notes content. Actual visible response: ' + firstAssistantText);
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
-    await assistantPage.waitForFunction(() => document.getElementById('assistantHistoryStatus')?.textContent.includes('Conversation history saved'));
-    assert.match(await assistantPage.locator('#assistantHistoryStatus').textContent(), /AI usage recorded/, 'The chat must display verified usage-accounting status.');
+    await assistantPage.waitForFunction(() => {
+      const status = document.getElementById('assistantHistoryStatus')?.textContent || '';
+      return status.includes('Conversation history saved') || status.includes('ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុក');
+    });
+    const assistantStatusText = await assistantPage.locator('#assistantHistoryStatus').textContent();
+    assert.match(assistantStatusText, /AI usage recorded|ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា/,
+      'The chat must display verified usage-accounting status in the active UI language.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
