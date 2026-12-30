@@ -5679,6 +5679,7 @@ function applyLibraryFilters() {
     const av=Number(a.dataset.libraryCreated||0), bv=Number(b.dataset.libraryCreated||0);
     return sortMode==="oldest" ? av-bv : bv-av;
   });
+  let nextPosition = list.firstElementChild;
   cards.forEach(card => {
     const titleMatch=(card.dataset.libraryTitle||"").includes(search);
     const raw=String(card.dataset.libraryStatus||"").toLowerCase();
@@ -5686,7 +5687,11 @@ function applyLibraryFilters() {
     const statusMatch=statusFilter==="all"||statusFilter==="favorites"||normalized===statusFilter;
     const favoriteMatch=statusFilter!=="favorites"||card.dataset.libraryFavorite==="true";
     card.hidden=!titleMatch||!statusMatch||!favoriteMatch;
-    list.appendChild(card);
+    // Do not detach a card that is already in the correct position.
+    // Repeated filters/status refreshes must not interrupt Playwright/WebView
+    // interactions or cause a visible card to blink.
+    if (card !== nextPosition) list.insertBefore(card,nextPosition);
+    nextPosition = card.nextElementSibling;
   });
   updateLibraryCount(cards.filter(card=>!card.hidden).length,cards.length);
 }
