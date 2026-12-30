@@ -564,6 +564,7 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantReferenceMaterial').inputValue(), '', 'Clear Chat must clear reference material.');
     assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), false, 'Clear Chat must disable the Lyrics Draft action.');
     assert.equal(await assistantPage.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
+    await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length === 1, null, { timeout: 5000 });
     assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
     await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
     await assistantPage.locator('#assistantChatSend').click();
