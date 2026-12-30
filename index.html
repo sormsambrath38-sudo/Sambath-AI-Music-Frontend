@@ -12368,5 +12368,141 @@ body.sambath-keyboard-open #sambathGlobalAiShortcut{display:none!important}
 :root[data-theme="light"] #miniPlayerArtist {color:#625a70!important}
 </style>
 
+<style id="sambath-preview-layout-parity-v1">
+/* Layout parity with the approved Studio Redesign Preview.
+   Reuses the production app's existing views and controls; no mock data or replacement handlers. */
+main{max-width:1180px!important;padding-left:22px!important;padding-right:22px!important}
+.hero{
+  text-align:left!important;position:relative;overflow:hidden;
+  min-height:230px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  padding:30px!important;border:1px solid #75509a66!important;border-radius:30px!important;
+  background:linear-gradient(125deg,#271737,#181323 62%,#241333)!important;
+}
+.hero:after{content:"♫";position:absolute;right:7%;top:4%;font-size:clamp(110px,18vw,180px);line-height:1;color:#c69cff12;transform:rotate(-13deg);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .badge{background:#2a1b3b!important;border-color:#75509a!important;color:#d8baff!important}
+.hero h1{max-width:680px;line-height:1.12!important;margin:10px 0!important}
+.hero h1 span{color:#c99bff!important}
+.hero p{max-width:600px;margin:0!important;color:#d2c5df!important;text-align:left!important}
+.hero .primary{margin-top:19px!important}
+.cards.studio-home-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.studio-home-actions .home-action-card{
+  min-height:145px!important;padding:17px!important;text-align:left!important;
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  border:1px solid #382b4d!important;border-radius:22px!important;
+  color:#faf7ff!important;transition:border-color .2s,transform .2s;
+}
+.studio-home-actions .home-action-card:hover{transform:translateY(-2px);border-color:#9c72d0!important}
+.studio-home-actions .home-action-card .icon{font-size:25px;color:#c99bff}
+.studio-home-actions .home-action-card h3{margin:10px 0 5px}
+.studio-home-actions .home-action-card p{font-size:12px;line-height:1.55;color:#b9aecb!important}
+.home-recent-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.home-recent-heading h2{font-size:21px;margin:0;color:#faf7ff}
+.home-recent-heading p{margin:4px 0 0;color:#b9aecb;font-size:13px}
+.home-recent-all{border:1px solid #382b4d;background:transparent;color:#b9aecb;border-radius:14px;padding:10px 13px}
+.assistant-studio-heading{align-items:center!important;gap:14px}
+.assistant-studio-heading h2{font-size:clamp(21px,3vw,28px)!important;margin:5px 0!important}
+.assistant-subtitle{color:#b9aecb!important;line-height:1.6}
+#assistantChatMessages{
+  min-height:340px!important;max-height:min(54vh,530px)!important;
+  padding:17px!important;border-radius:22px!important;
+  background:linear-gradient(145deg,#211a30,#171321)!important;border:1px solid #382b4d!important;
+}
+.assistant-chat-message{border-radius:17px!important;line-height:1.65!important}
+#assistantReferenceMaterial,#assistantChatInput{
+  background:#100d19!important;border:1px solid #49375e!important;color:#faf7ff!important;border-radius:12px!important;
+}
+.assistant-mode-bar,.assistant-skill-chips{gap:8px!important}
+.assistant-mode-button.active{background:#4b3266!important;color:#fff!important;border-color:#bd8cff!important}
+.assistant-skill-chips button{background:#261d34!important;color:#e4d4f8!important;border-color:#59416f!important}
+#builder,.builder{
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  border:1px solid #382b4d!important;border-radius:22px!important;padding:20px!important;
+}
+.studio-mode-switch{background:#100d19!important;border:1px solid #382b4d!important;border-radius:15px!important}
+.studio-mode-switch button.active{background:#4b3266!important;color:#fff!important;border-color:#bd8cff!important}
+#builder input,#builder textarea,#builder select,
+#create input,#create textarea,#create select{
+  background:#100d19!important;color:#faf7ff!important;border-color:#49375e!important;
+}
+#builder label,#create label{color:#e6dcf1!important}
+#builder input::placeholder,#builder textarea::placeholder,
+#create input::placeholder,#create textarea::placeholder{color:#b9aecb!important;opacity:.85!important}
+#songs .section-title h2{color:#faf7ff!important}
+.library-filter-chips button{background:#211a30!important;color:#b9aecb!important;border-color:#382b4d!important}
+.library-filter-chips button.active{background:#3a2850!important;color:#fff!important;border-color:#8e66b7!important}
+#songs .library-toolbar .small{background:#211a30!important;color:#e8def5!important;border-color:#382b4d!important}
+#songs .library-toolbar select{background:#100d19!important;color:#faf7ff!important;border-color:#49375e!important}
+.library-song-card,.library-song-card.is-playing{
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  color:#faf7ff!important;border-color:#49375e!important;
+}
+.library-song-heading h3{color:#faf7ff!important}
+.library-song-meta{color:#b9aecb!important}
+.cf-head h2,.cf-toolbar h3{color:#faf7ff!important}
+.cf-head>div>p:not(.cf-kicker){color:#b9aecb!important}
+.cf-compose,.cf-post,.cf-post-card,.cf-empty,.cf-creator-profile{
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  color:#faf7ff!important;border-color:#382b4d!important;
+}
+.cf-compose textarea,.cf-compose select{background:#100d19!important;color:#faf7ff!important;border-color:#49375e!important}
+.cf-primary{background:linear-gradient(135deg,#c58aff,#8754ce)!important;color:#fff!important;border:0!important}
+#appBottomNavigation.navlinks{background:rgba(23,19,33,.97)!important;border-color:#5a427355!important}
+#appBottomNavigation button.active{background:#38244d!important;color:#e8d6ff!important}
+#appBottomNavigation button[data-view="create"]{background:linear-gradient(145deg,#a86de8,#7040ac)!important;color:#fff!important;border-radius:14px!important}
+@media(max-width:760px){
+ main{padding-left:14px!important;padding-right:14px!important}
+ .hero{padding:22px!important;min-height:215px!important;border-radius:24px!important}
+ .hero h1{font-size:clamp(30px,8vw,42px)!important}
+ .cards.studio-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .studio-home-actions .home-action-card{min-height:135px!important;padding:14px!important}
+ .assistant-studio-heading{align-items:flex-start!important}
+ #assistantChatMessages{min-height:290px!important;max-height:48vh!important}
+}
+@media(max-width:420px){
+ .cards.studio-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .studio-home-actions .home-action-card h3{font-size:14px!important}
+ .studio-home-actions .home-action-card p{font-size:11px!important}
+ .hero h1{font-size:31px!important}
+ .hero p{font-size:12px!important}
+}
+:root[data-theme="light"] .hero{background:linear-gradient(125deg,#f0e8fa,#fff 62%,#eee5f8)!important;border-color:#d8c9eb!important}
+:root[data-theme="light"] .hero:after{color:#8058c812}
+:root[data-theme="light"] .hero h1 span{color:#8058c8!important}
+:root[data-theme="light"] .hero p{color:#625a70!important}
+:root[data-theme="light"] .studio-home-actions .home-action-card,
+:root[data-theme="light"] #builder,:root[data-theme="light"] .builder{
+  background:#fff!important;color:#29213b!important;border-color:#ded7e8!important;
+}
+:root[data-theme="light"] .studio-home-actions .home-action-card p,
+:root[data-theme="light"] .home-recent-heading p{color:#625a70!important}
+:root[data-theme="light"] .home-recent-heading h2,
+:root[data-theme="light"] #songs .section-title h2,
+:root[data-theme="light"] .cf-head h2,
+:root[data-theme="light"] .cf-toolbar h3{color:#29213b!important}
+:root[data-theme="light"] #assistantChatMessages{background:#fff!important;border-color:#ded7e8!important}
+:root[data-theme="light"] .assistant-chat-message{background:#f0ecf5!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #assistantReferenceMaterial,
+:root[data-theme="light"] #assistantChatInput,
+:root[data-theme="light"] #builder input,:root[data-theme="light"] #builder textarea,:root[data-theme="light"] #builder select,
+:root[data-theme="light"] #create input,:root[data-theme="light"] #create textarea,:root[data-theme="light"] #create select{
+ background:#fff!important;color:#29213b!important;border-color:#d8cfea!important;
+}
+:root[data-theme="light"] #builder label,:root[data-theme="light"] #create label{color:#49356c!important}
+:root[data-theme="light"] .studio-mode-switch{background:#f0ecf5!important;border-color:#ded7e8!important}
+:root[data-theme="light"] .library-filter-chips button,
+:root[data-theme="light"] #songs .library-toolbar .small{background:#f0ecf5!important;color:#49356c!important;border-color:#ded7e8!important}
+:root[data-theme="light"] .library-filter-chips button.active{background:#7650bb!important;color:#fff!important}
+:root[data-theme="light"] #songs .library-toolbar select{background:#fff!important;color:#29213b!important;border-color:#d8cfea!important}
+:root[data-theme="light"] .library-song-card,:root[data-theme="light"] .library-song-card.is-playing{background:#fff!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] .library-song-heading h3{color:#29213b!important}
+:root[data-theme="light"] .library-song-meta{color:#625a70!important}
+:root[data-theme="light"] .cf-compose,:root[data-theme="light"] .cf-post,:root[data-theme="light"] .cf-post-card,
+:root[data-theme="light"] .cf-empty,:root[data-theme="light"] .cf-creator-profile{background:#fff!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] .cf-compose textarea,:root[data-theme="light"] .cf-compose select{background:#fff!important;color:#29213b!important;border-color:#d8cfea!important}
+:root[data-theme="light"] #appBottomNavigation.navlinks{background:rgba(255,255,255,.97)!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #appBottomNavigation button.active{background:#eee7f8!important;color:#6240a6!important}
+</style>
+
 </body>
 </html>
