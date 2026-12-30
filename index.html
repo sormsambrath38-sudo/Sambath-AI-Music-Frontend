@@ -5292,6 +5292,7 @@ async function loadMiniPlayerFavoriteStatus(job) {
     }  
   
     const result = await response.json();  
+    if (loadRequestId !== sambathLibraryLoadRequestId) return;
   
     const isFavorite = (result.favorites || []).some(  
       item => String(item.task_id) === String(job.task_id)  
@@ -5689,7 +5690,9 @@ function applyLibraryFilters() {
   updateLibraryCount(cards.filter(card=>!card.hidden).length,cards.length);
 }
 
-async function loadSongs() {  
+let sambathLibraryLoadRequestId = 0;
+async function loadSongs() {
+  const loadRequestId = ++sambathLibraryLoadRequestId;  
   const status = document.getElementById("songsStatus");  
   const list = document.getElementById("songsList");  
   
@@ -5704,6 +5707,7 @@ async function loadSongs() {
   
     const { data: { session }, error: sessionError } =  
       await supabaseClient.auth.getSession();  
+    if (loadRequestId !== sambathLibraryLoadRequestId) return;
   
     if (sessionError) throw sessionError;  
   
@@ -5888,6 +5892,7 @@ async function loadSongs() {
       }
       if(button.dataset.openFullPlayerAfterLoad==="true"){delete button.dataset.openFullPlayerAfterLoad;openFullPlayer();}
     } catch (error) {
+    if (loadRequestId !== sambathLibraryLoadRequestId) return;
       if (playbackRequestId === sambathPlaybackRequestId) {
         console.error("[SAMBATH PLAYER] Could not load audio:", error);
         button.title = getAppLanguage() !== "km"
