@@ -284,6 +284,22 @@ async function main() {
       'Account must remain accessible from the header profile control.');
     assert.equal(await page.locator('#assistant').count(), 1,
       'The unified AI Assistant must exist as one standalone top-level view.');
+
+    // Create Studio must be a direct music form; creative AI tools live only in AI Chat.
+    await page.locator('#appBottomNavigation button[data-view="create"]').click();
+    await page.waitForFunction(() => document.getElementById('create')?.classList.contains('active'));
+    assert.equal(await page.locator('#builder').isVisible(), true,
+      'Create Music must open directly to the music creation form.');
+    for (const selector of ['#chooseCreation', '#creationAssistPanel', '#lyricsAssistant', '#songDescriptionBuilder']) {
+      assert.equal(await page.locator(selector).isVisible(), false,
+        selector + ' must not create a second AI assistant entry point inside Create Music.');
+    }
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
+    assert.equal(await page.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true',
+      'AI Chat must open in the beginner-friendly Simple Mode.');
+    assert.equal(await page.locator('[data-assistant-skill]').count(), 5,
+      'All creative AI skills must remain available inside the single AI Chat view.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 0));
