@@ -11429,6 +11429,112 @@ main{
   <button type="button" id="creditShortageClose">Close · បិទ</button>
  </section>
 </div>
+
+<style id="sambath-studio-light-theme-compat-v1">
+/* Keep the approved Ivory/Violet Day Mode intact after the Studio dark styling layer. */
+:root[data-theme="light"]{
+  color-scheme:light!important;
+  --bg:#f7f5f1;--panel:#fff;--panel2:#f0ebf6;--text:#29213b;--muted:#625a70;
+  --accent:#8058c8;--accent2:#6240a6;--border:#ded7e8;--surface-soft:#f0ecf5;
+  --surface-raised:#fff;--focus:#7046bd;
+}
+:root[data-theme="light"],:root[data-theme="light"] body,
+:root[data-theme="light"] html, :root[data-theme="light"] main{
+  background-color:var(--bg)!important;color:var(--text)!important;
+}
+:root[data-theme="light"] body{
+  background:radial-gradient(ellipse at 50% -15%,#eee5fa 0,transparent 48%),var(--bg)!important;
+}
+:root[data-theme="light"] .nav,
+:root[data-theme="light"] .navlinks{
+  background:rgba(255,255,255,.96)!important;border-color:var(--border)!important;
+  color:var(--text)!important;box-shadow:0 5px 22px rgba(45,30,70,.10)!important;
+}
+:root[data-theme="light"] .nav .logo,
+:root[data-theme="light"] .nav .logo span{color:var(--text)!important;-webkit-text-fill-color:currentColor!important}
+:root[data-theme="light"] .nav .logo span{color:var(--accent2)!important;-webkit-text-fill-color:var(--accent2)!important}
+:root[data-theme="light"] .navlinks button,
+:root[data-theme="light"] .nav .lang button{color:var(--muted)!important}
+:root[data-theme="light"] .navlinks button.active,
+:root[data-theme="light"] .nav .lang button.active{color:var(--accent2)!important;background:#eee7f8!important;border-color:#d8cbea!important}
+:root[data-theme="light"] .hero{
+  background:radial-gradient(ellipse at 88% 8%,rgba(167,123,244,.16),transparent 42%),linear-gradient(125deg,#fff,#f0eafa 65%,#f8f4fc)!important;
+  border-color:#d8cbea!important;
+}
+:root[data-theme="light"] .hero h1{color:#29213b!important;text-shadow:none!important}
+:root[data-theme="light"] .hero h1 span{color:#7046bd!important}
+:root[data-theme="light"] .hero p{color:#625a70!important}
+:root[data-theme="light"] .hero .badge{color:#6240a6!important;background:#eee7f8!important;border-color:#d8cbea!important}
+:root[data-theme="light"] .hero:after{color:rgba(112,70,189,.08)!important}
+:root[data-theme="light"] .studio-home-actions .card,
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .builder,
+:root[data-theme="light"] .result,
+:root[data-theme="light"] .creation-card,
+:root[data-theme="light"] .account-quick-menu,
+:root[data-theme="light"] .account-settings-menu,
+:root[data-theme="light"] .account .card,
+:root[data-theme="light"] #communityFeed,
+:root[data-theme="light"] .cf-compose,
+:root[data-theme="light"] .cf-empty{
+  background:#fff!important;color:#29213b!important;border-color:#ded7e8!important;
+  box-shadow:0 8px 24px rgba(45,30,70,.06)!important;
+}
+:root[data-theme="light"] .studio-home-actions .card h3,
+:root[data-theme="light"] .card h3,
+:root[data-theme="light"] .section-title h2,
+:root[data-theme="light"] .assistant-studio-heading h2,
+:root[data-theme="light"] .cf-head h2,
+:root[data-theme="light"] .cf-toolbar h3,
+:root[data-theme="light"] .creation-intro h2{color:#29213b!important}
+:root[data-theme="light"] .studio-home-actions .card p,
+:root[data-theme="light"] .card p,
+:root[data-theme="light"] .note,
+:root[data-theme="light"] .assistant-subtitle,
+:root[data-theme="light"] .cf-head p,
+:root[data-theme="light"] .creation-intro p{color:#625a70!important}
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select{
+  background:#fff!important;color:#29213b!important;border-color:#d8cfea!important;
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder{color:#766d82!important;opacity:1!important}
+:root[data-theme="light"] label{color:#352b47!important}
+:root[data-theme="light"] .assistant-chat-messages,
+:root[data-theme="light"] #assistantChatMessages{
+  background:#fff!important;border-color:#ded7e8!important;color:#29213b!important;
+}
+:root[data-theme="light"] .assistant-chat-message{
+  background:#f0ecf5!important;border-color:#ded7e8!important;color:#29213b!important;
+}
+:root[data-theme="light"] .assistant-skill-chips button,
+:root[data-theme="light"] .assistant-mode-button,
+:root[data-theme="light"] .assistant-new-chat,
+:root[data-theme="light"] .small,
+:root[data-theme="light"] .choice button{
+  background:#f0ecf5!important;border-color:#ded7e8!important;color:#49356c!important;
+}
+:root[data-theme="light"] .assistant-skill-chips button:focus-visible,
+:root[data-theme="light"] .assistant-mode-button:focus-visible{outline-color:#7046bd!important}
+:root[data-theme="light"] #songsList .card,
+:root[data-theme="light"] #songsList .library-song-card{
+  background:#fff!important;color:#29213b!important;border-color:#ded7e8!important;
+}
+:root[data-theme="light"] #miniPlayer{
+  background:linear-gradient(145deg,#fff,#f0ebf6)!important;color:#29213b!important;border-color:#cbb9e5!important;
+}
+:root[data-theme="light"] #miniPlayer #miniPlayerTitle{color:#29213b!important}
+:root[data-theme="light"] #miniPlayer #miniPlayerArtist{color:#625a70!important}
+:root[data-theme="light"] #fullPlayer{
+  background:radial-gradient(circle at 50% 12%,rgba(128,88,200,.12),transparent 40%),linear-gradient(160deg,#fff,#f4f0f8 80%)!important;
+  color:#29213b!important;
+}
+:root[data-theme="light"] .song-menu,
+:root[data-theme="light"] .playing-queue{background:#fff!important;color:#29213b!important;border-color:#ded7e8!important}
+:root[data-theme="light"] #fullPlayerLyricsContent .lyric-line{color:#51445f!important}
+:root[data-theme="light"] #fullPlayerLyricsContent .lyric-line.active{color:#6240a6!important;background:#eee7f8!important}
+</style>
 </body>  
 </html>
 
