@@ -266,10 +266,16 @@ async function main() {
       };
       return {
         homeCardHeading: read('#home .home-action-card h3'),
+        homeCardDescription: read('#home .home-action-card p'),
         assistantHeading: read('#assistant .assistant-studio-heading h2'),
+        assistantSubtitle: read('#assistant .assistant-subtitle'),
+        assistantHistoryStatus: read('#assistantHistoryStatus'),
         createHeading: read('#createHeading'),
+        createTitleLabel: read('#createTitleLabel'),
         songsHeading: read('#songs .section-title h2'),
-        communityHeading: read('#community .cf-head h2')
+        librarySongMeta: read('#songsList .library-song-card .library-song-meta'),
+        communityHeading: read('#community .cf-head h2'),
+        communityCounts: read('#communityFeed .cf-post .cf-counts')
       };
     });
     for (const [name, result] of Object.entries(lightContrast)) {
