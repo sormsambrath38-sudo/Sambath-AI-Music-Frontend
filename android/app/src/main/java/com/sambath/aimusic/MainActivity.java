@@ -37,9 +37,11 @@ import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
 
 public final class MainActivity extends ComponentActivity {
+    // Isolated test preview: serve the exact feature-branch snapshot from jsDelivr.
+    // This avoids changing the production GitHub Pages deployment while validating the new UI.
     private static final String APP_URL =
-            "https://sormsambrath38-sudo.github.io/Sambath-AI-Music-Frontend/";
-    private static final String APP_HOST = "sormsambrath38-sudo.github.io";
+            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@51cd26ea9f7cfed544b910d721fafac72358e847/index.html";
+    private static final String APP_HOST = "cdn.jsdelivr.net";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
     private WebView webView;

@@ -344,6 +344,9 @@ line-height: 1.4;
 
 /* ==========================================
 SAMBATH AI MUSIC - FULL PLAYER
+DARK PREMIUM + CHAMPAGNE GOLD
+========================================== */
+
 /* Compact My Songs rows — match the Mini Player footprint */
 .library-song-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;box-sizing:border-box;height:78px;min-height:78px;max-height:78px;overflow:hidden;padding:8px 10px;margin:0 0 10px;border:1px solid rgba(205,174,122,.22);border-radius:15px;background:linear-gradient(145deg,rgba(36,32,26,.96),rgba(18,16,13,.98));box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .library-song-cover{width:48px;height:48px;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 25% 20%,#9d7545,transparent 56%),linear-gradient(145deg,#3b2e20,#17130f);border:1px solid rgba(222,190,137,.28);color:#e4c58f;font-size:22px}
@@ -364,8 +367,6 @@ SAMBATH AI MUSIC - FULL PLAYER
 .library-more-button{margin-left:auto;font-size:17px;letter-spacing:1px}
 @media(max-width:380px){.library-song-card{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:8px}.library-song-cover{width:48px;height:48px}.library-song-heading h3{font-size:12px}}
 
-DARK PREMIUM + CHAMPAGNE GOLD
-========================================== */
 
 #fullPlayer {
 display: none;
@@ -2834,6 +2835,10 @@ body{
 <div class="section-title">  
   <h2 id="createHeading">🎼 បង្កើតចម្រៀង</h2>  
 </div>  
+<div class="actions" style="margin:10px 0 16px">
+  <button type="button" class="small" id="createAskAssistantButton" onclick="openAssistantFromCreate()">✨ Ask SAMBATH AI Assistant</button>
+</div>
+
 
 <div class="field">  
   <label id="createTitleLabel">ចំណងជើងបទចម្រៀង</label>  
@@ -9169,6 +9174,26 @@ function discardPendingDescriptionDraft(){
  if(out)out.textContent="បានរក្សា Song Description ដើមដដែល។ Draft ថ្មីត្រូវបានបោះបង់។";
 }
 
+function openAssistantFromCreate(){
+ const story=document.getElementById("lyricsIdea")?.value.trim()||"";
+ const lyrics=document.getElementById("lyrics")?.value.trim()||"";
+ const description=document.getElementById("songDescription")?.value.trim()||"";
+ const title=document.getElementById("title")?.value.trim()||"";
+ const input=document.getElementById("assistantChatInput");
+ const parts=[];
+ if(title)parts.push("ចំណងជើងបទ៖ "+title);
+ if(story)parts.push("រឿងរ៉ាវ / គំនិត៖ "+story);
+ if(lyrics)parts.push("Lyrics បច្ចុប្បន្ន៖\n"+lyrics);
+ if(description)parts.push("Song Description បច្ចុប្បន្ន៖\n"+description);
+ const context=parts.length?"\n\nបរិបទបទចម្រៀងដែលខ្ញុំកំពុងធ្វើ៖\n"+parts.join("\n\n"):"";
+ document.querySelector('[data-view="home"]')?.click();
+ openHomeTool("companion");
+ if(input){
+  input.value="ជួយខ្ញុំពិនិត្យ និងណែនាំការកែលម្អបទចម្រៀងដែលខ្ញុំកំពុងធ្វើ។ សូមសួរខ្ញុំតែចំណុចចាំបាច់ ហើយកុំកែ Lyrics ឬ Song Description ដើមដោយស្វ័យប្រវត្តិ។"+context;
+  input.focus();
+ }
+ document.getElementById("homeCompanion")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function openHomeTool(which){
  ["companion","blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
  document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
@@ -9176,6 +9201,9 @@ function openHomeTool(which){
 let assistantConversationHistory=[];
 let assistantLastResponse="";
 let assistantMode="simple";
+let assistantSelectedSkill="chat";
+const assistantSkillActions={lyrics:"generate_lyrics",blueprint:"song_blueprint",review:"review_lyrics",vocal:"vocal_direction",description:"generate_description"};
+const assistantSkillLabels={lyrics:"Write Lyrics",blueprint:"Song Blueprint",review:"Review Lyrics",vocal:"Vocal Direction",description:"Song Description"};
 const assistantSkillPrompts={
  lyrics:"ជួយសរសេរ Lyrics ចម្រៀងខ្មែរដើមថ្មីមួយបទ។ សួរខ្ញុំអំពីរឿងរ៉ាវ អារម្មណ៍ និងគំនិតសំខាន់ៗដែលត្រូវដឹង មុនសរសេរ។",
  blueprint:"ជួយរៀបចំ Song Blueprint ពីគំនិតរបស់ខ្ញុំ៖ Story, Emotion, Core Message, Hook Direction, Song Structure, Vocal Direction, Arrangement និង Tempo។",
@@ -9196,8 +9224,23 @@ function setAssistantMode(mode){
 }
 function useAssistantSkill(skill){
  const prompt=assistantSkillPrompts[skill];if(!prompt)return;
+ assistantSelectedSkill=skill;
+ document.querySelectorAll("[data-assistant-skill]").forEach(button=>{
+  const active=button.dataset.assistantSkill===skill;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
  const input=document.getElementById("assistantChatInput");if(!input)return;
  input.value=prompt;input.focus();
+}
+function formatAssistantSkillResult(skill,answer){
+ if(skill!=="blueprint")return answer;
+ try{
+  const clean=String(answer||"").replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");
+  const data=JSON.parse(clean);
+  const labels={story_summary:"Story Summary",story_emotion:"Story Emotion",desired_music_feeling:"Desired Music Feeling",core_message:"Core Message",song_structure:"Song Structure",original_hook_direction:"Original Hook Direction",vocal_direction:"Vocal Direction",instruments_arrangement:"Instruments & Arrangement",tempo_groove:"Tempo & Groove",draft_song_description:"Draft Song Description"};
+  return Object.entries(labels).map(([key,label])=>"## "+label+"\n"+(typeof data[key]==="string"?data[key]:"")).join("\n\n");
+ }catch(_){return answer;}
 }
 function getAssistantRequestedLanguage(message,story="",lyrics=""){
  const picker=document.getElementById("lyricsLanguage");
@@ -9261,11 +9304,33 @@ async function sendAssistantChatMessage(){
  const title=document.getElementById("title")?.value.trim()||"";
  try{
   const professionalGuidance=assistantMode==="professional"?"\\n\\n[Professional Mode: Give detailed, section-by-section songwriting and production guidance. Be concrete about Khmer phrasing and singability, structure, vocal technique, arrangement, dynamics and tempo. Ask a focused clarification when essential; do not invent user facts.]":"";
-  const answer=await callSambathAI("companion_chat",{message:message+professionalGuidance,conversation:history,reference_material:reference,story,lyrics,song_description:songDescription,title,language:getAssistantRequestedLanguage(message,story,lyrics),singing_language:getSingingLanguageName(),assistant_mode:assistantMode});
-  assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:answer});
+  const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
+  const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
+  const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
+  const answer=await callSambathAI(routedAction,{
+   message:routedAction==="companion_chat"?message+professionalGuidance:"",
+   conversation:routedAction==="companion_chat"?history:[],
+   reference_material:reference,
+   story:requestStory,
+   lyrics,
+   song_description:songDescription,
+   title,
+   goal:skillGoal||undefined,
+   language:getAssistantRequestedLanguage(message,story,lyrics),
+   singing_language:getSingingLanguageName()
+  });
+  const completedSkill=assistantSelectedSkill;
+  const displayAnswer=formatAssistantSkillResult(completedSkill,answer);
+  // Specialist chips act as one-shot tools; subsequent turns return to normal multi-turn chat.
+  assistantSelectedSkill="chat";
+  document.querySelectorAll("[data-assistant-skill]").forEach(button=>{
+   button.classList.remove("active");
+   button.setAttribute("aria-pressed","false");
+  });
+  assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:displayAnswer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
-  appendAssistantChatMessage("assistant",answer);
+  appendAssistantChatMessage("assistant",displayAnswer);
   const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
   if(lyricsButton)lyricsButton.disabled=false;if(descriptionButton)descriptionButton.disabled=false;
  }catch(error){appendAssistantChatMessage("assistant",assistantFriendlyError(error));}

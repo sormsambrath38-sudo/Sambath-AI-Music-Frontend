@@ -247,7 +247,7 @@ requireText('document.querySelector(\'[data-view="account"]\')', 'Credit actions
 for (const id of ['assistantChatMessages','assistantChatInput','assistantChatSend','assistantUseAsLyrics','assistantUseAsDescription','assistantReferenceMaterial']) requireId(id);
 requireText('async function sendAssistantChatMessage()', 'Multi-turn AI Assistant chat sender');
 requireText('assistantConversationHistory.slice(-12)', 'Bound client-side conversation history');
-requireText('callSambathAI("companion_chat"', 'AI Assistant multi-turn backend action');
+requireText('const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";', 'Unified Assistant routes selected specialist skills while retaining companion chat as the default');
 requireText('language:getAssistantRequestedLanguage(message,story,lyrics)', 'AI Assistant uses the selected Create Studio language or detects the latest user message language');
 requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
@@ -266,7 +266,7 @@ assert.equal(parsedDraft.lyrics, '[Verse 1]\nNew lyric line', 'AI lyrics must no
 // AI Creative Companion: bounded multi-turn context, safe reference input and explicit draft apply.
 for (const id of ["assistantChatMessages", "assistantReferenceMaterial", "assistantChatInput", "assistantChatSend", "assistantUseAsLyrics", "assistantUseAsDescription", "assistantClearChat"]) requireId(id);
 requireText('async function sendAssistantChatMessage()', 'AI Companion send handler');
-requireText('callSambathAI("companion_chat"', 'Multi-turn assistant backend action');
+requireText('const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";', 'Unified Assistant routes specialist actions and keeps companion chat as the default');
 requireText('assistantConversationHistory.slice(-12)', 'Bounded client-side conversation history');
 requireText('reference_material:reference', 'Optional reference material sent for high-level analysis');
 requireText('function applyAssistantResponseAsLyrics()', 'Explicit Lyrics Draft review action');
