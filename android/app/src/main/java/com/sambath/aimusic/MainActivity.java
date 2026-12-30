@@ -118,6 +118,7 @@ public final class MainActivity extends ComponentActivity {
                 // Some CDN responses label an .html document as text/plain. Android WebView
                 // then displays the source code instead of rendering the SAMBATH app UI.
                 // Fetch only the pinned top-level document and explicitly declare it as HTML.
+                // This is intentionally limited to the app document; API and media requests remain untouched.
                 if (request.isForMainFrame() && APP_URL.equals(request.getUrl().toString())) {
                     HttpURLConnection connection = null;
                     try {
