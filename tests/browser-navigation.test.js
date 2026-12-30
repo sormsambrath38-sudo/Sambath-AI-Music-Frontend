@@ -613,12 +613,44 @@ async function main() {
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
-    const compactCardMetrics = await compactSongCard.evaluate(el => ({
-      height: el.getBoundingClientRect().height,
-      cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
-      dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display
-    }));
-    assert.equal(compactCardMetrics.height, 78, 'My Songs cards must use the fixed compact Mini Player row height.');
+    const compactCardMetrics = await compactSongCard.evaluate(el => {
+      const rect = node => {
+        if (!node) return null;
+        const box = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return {
+          width: box.width, height: box.height, top: box.top, bottom: box.bottom,
+          display: style.display, visibility: style.visibility, opacity: style.opacity,
+          position: style.position, hidden: Boolean(node.hidden),
+          clientHeight: node.clientHeight, scrollHeight: node.scrollHeight
+        };
+      };
+      return {
+        height: el.getBoundingClientRect().height,
+        cover: el.querySelector('.library-song-cover')?.getBoundingClientRect().width,
+        dateDisplay: getComputedStyle(el.querySelector('.library-song-date')).display,
+        card: rect(el),
+        list: rect(el.parentElement),
+        songsView: rect(document.getElementById('songs')),
+        main: rect(document.querySelector('main')),
+        activeViews: [...document.querySelectorAll('.view.active')].map(node => node.id),
+        search: document.getElementById('librarySearch')?.value ?? null,
+        statusFilter: document.getElementById('libraryStatusFilter')?.value ?? null,
+        sort: document.getElementById('librarySort')?.value ?? null,
+        cardStatus: el.dataset.libraryStatus ?? null,
+        cardFavorite: el.dataset.libraryFavorite ?? null,
+        computedGrid: getComputedStyle(el).gridTemplateColumns,
+        cardCssRules: [...document.styleSheets].flatMap(sheet => {
+          try { return [...sheet.cssRules]; } catch { return []; }
+        }).filter(rule => rule.cssText?.includes('#songsList .library-song-card'))
+          .map(rule => rule.cssText).slice(-8)
+      };
+    });
+    if (compactCardMetrics.height !== 78) {
+      console.error('MY_SONGS_CARD_LAYOUT_DIAGNOSTIC', JSON.stringify(compactCardMetrics));
+    }
+    assert.equal(compactCardMetrics.height, 78,
+      'My Songs cards must use the fixed compact Mini Player row height. Layout diagnostic: ' + JSON.stringify(compactCardMetrics));
     assert.equal(compactCardMetrics.cover, 48, 'My Songs artwork must match the 48px Mini Player artwork.');
     assert.equal(compactCardMetrics.dateDisplay, 'none', 'Compact My Songs rows must not expand due to date metadata.');
     await page.locator('#songsList [data-play-job="test-song-001"]').click();
