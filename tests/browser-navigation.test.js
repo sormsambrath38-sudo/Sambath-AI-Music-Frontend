@@ -255,7 +255,11 @@ async function main() {
         const foreground = parse(style.color);
         if (!foreground) return null;
         let background = { r:255, g:255, b:255, a:1 };
-        for (let node=el; node; node=node.parentElement) {
+        // Composite from the outermost ancestor toward the text element.
+        // Each descendant surface must be painted over its already-composited parent.
+        const ancestors = [];
+        for (let node=el; node; node=node.parentElement) ancestors.push(node);
+        for (const node of ancestors.reverse()) {
           const layer = parse(getComputedStyle(node).backgroundColor);
           if (layer && layer.a > 0) background = composite(layer, background);
         }
