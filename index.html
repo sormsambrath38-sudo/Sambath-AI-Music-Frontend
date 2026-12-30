@@ -12172,7 +12172,9 @@ main{
  box-shadow:0 8px 24px #0008,0 0 0 3px #a77bf41a;
 }
 #sambathGlobalAiShortcut:focus-visible{outline:2px solid #e4d2ff;outline-offset:3px}
-@media(min-width:900px){#sambathGlobalAiShortcut{right:max(22px,calc((100vw - 1050px)/2 + 22px));bottom:28px}}
+body.sambath-mini-player-visible #sambathGlobalAiShortcut{bottom:calc(176px + env(safe-area-inset-bottom))}
+body.sambath-keyboard-open #sambathGlobalAiShortcut{display:none!important}
+@media(min-width:900px){#sambathGlobalAiShortcut{right:max(22px,calc((100vw - 1050px)/2 + 22px));bottom:28px}body.sambath-mini-player-visible #sambathGlobalAiShortcut{bottom:120px}}
 </style>
 <button id="sambathGlobalAiShortcut" type="button" aria-label="Open SAMBATH AI Chat" title="Open SAMBATH AI Chat">
  <span aria-hidden="true">✧</span><span>AI Chat</span>
@@ -12193,6 +12195,15 @@ main{
   const sync=()=>{shortcut.hidden=assistant.classList.contains("active");};
   new MutationObserver(sync).observe(assistant,{attributes:true,attributeFilter:["class"]});
   sync();
+ }
+ const miniPlayer=document.getElementById("miniPlayer");
+ if(miniPlayer && typeof MutationObserver!=="undefined"){
+  const syncPlayer=()=>{
+   const style=getComputedStyle(miniPlayer);
+   document.body.classList.toggle("sambath-mini-player-visible",!miniPlayer.hidden && style.display!=="none" && style.visibility!=="hidden");
+  };
+  new MutationObserver(syncPlayer).observe(miniPlayer,{attributes:true,attributeFilter:["class","style","hidden"]});
+  syncPlayer();
  }
 })();
 </script>
