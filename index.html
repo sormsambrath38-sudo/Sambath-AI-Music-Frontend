@@ -2723,6 +2723,56 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 :root[data-theme="light"] #miniPlayerTitle,:root[data-theme="light"] .library-song-card h3{color:#29213b!important}
 :root[data-theme="light"] #miniPlayerArtist,:root[data-theme="light"] .library-song-card .library-song-meta{color:#625a70!important}
 </style>
+<style id="sambath-mobile-preview-hero-layout-fix-v1">
+/* The approved Preview hero is a horizontal flex row on desktop.
+   Stack every item on phones so the title, description and CTA never collide. */
+@media (max-width: 760px) {
+  #home .hero {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 13px !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+  #home .hero > * {
+    position: relative;
+    z-index: 1;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  #home .hero .badge {
+    align-self: flex-start !important;
+    width: auto !important;
+  }
+  #home .hero h1 {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 2px 0 !important;
+    font-size: clamp(34px, 9vw, 48px) !important;
+    line-height: 1.08 !important;
+    overflow-wrap: anywhere;
+  }
+  #home .hero p {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+  }
+  #home .hero .primary {
+    align-self: flex-start !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 4px 0 0 !important;
+    white-space: normal !important;
+  }
+  #home .hero #installAppButton {
+    align-self: flex-start !important;
+  }
+}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
@@ -9149,6 +9199,7 @@ function assistantFriendlyError(error){
  }
  if(code==="AI_ASSISTANT_PROVIDER_RATE_LIMIT")return assistantUiText("សេវា AI កំពុងជាប់កម្រិត Token/Rate Limit។ សូមរង់ចាំបន្តិច រួចសាកល្បងម្ដងទៀត។","The AI provider is rate-limiting token requests. Please wait briefly and retry.");
  if(code==="AI_ASSISTANT_BUDGET_LIMIT_REACHED")return assistantUiText("ថវិកាសាកល្បង AI Assistant បានដល់កម្រិតកំណត់ហើយ។ សូមទាក់ទង Owner មុនបន្តប្រើ។","The AI Assistant pilot budget limit has been reached. Please contact the owner before continuing.");
+ if(code==="AI_ASSISTANT_PROVIDER_RATE_LIMIT")return assistantUiText("សេវា AI កំពុងដល់កម្រិតប្រើប្រាស់ Token បណ្ដោះអាសន្ន។ សូមរង់ចាំបន្តិច មុនផ្ញើម្ដងទៀត។ កុំចុចផ្ញើសារដដែលៗ។","The AI provider has temporarily reached its token rate limit. Please wait before trying again; avoid repeatedly resending the same message.");
  if(code==="AI_ASSISTANT_RATE_LIMIT"||status===429)return assistantUiText("សូមរង់ចាំបន្តិច មុនផ្ញើសារថ្មី។","Please wait a moment before sending another message.");
  if(code==="ASSISTANT_HISTORY_UNAVAILABLE"||code==="AI_ASSISTANT_ACCOUNTING_UNAVAILABLE")return assistantUiText("ប្រព័ន្ធរក្សាទុកប្រវត្តិសន្ទនា ឬការគ្រប់គ្រងការប្រើប្រាស់ AI មិនទាន់អាចប្រើបាន។ សូមសាកល្បងពេលក្រោយ។","Assistant history or usage accounting is temporarily unavailable. Please try again later.");
  if(status===503)return assistantUiText("សេវា AI មិនទាន់រួចរាល់ទេ។ សូមសាកល្បងពេលក្រោយ។","The AI service is temporarily unavailable. Please try again later.");
