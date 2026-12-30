@@ -182,7 +182,11 @@ async function main() {
       communityCurrentUserId = 'test-user';
       return loadCommunityFeed();
     });
-    await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]');
+    // Authentication/bootstrap callbacks can finish after the first navigation click.
+    // Re-select Community after the mocked feed request completes, then assert the post is visible.
+    await page.locator('#appBottomNavigation button[data-view="community"]').click();
+    await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
+    await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]', { state: 'visible', timeout: 10000 });
     await page.waitForSelector('.cf-post[data-post-id="other-post-002"]');
 
     const ownerPost = page.locator('.cf-post[data-post-id="owner-post-001"]');
