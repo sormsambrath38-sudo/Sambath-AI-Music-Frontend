@@ -10254,8 +10254,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   document.documentElement.lang=lang;
   document.getElementById("appLangKm")?.classList.toggle("active",lang==="km");
   document.getElementById("appLangEn")?.classList.toggle("active",lang==="en");
-  const nav=document.querySelectorAll(".navlinks [data-view]");
-  [d.navHome,d.navFeed,d.navCreate,d.navLibrary,d.navAccount].forEach((v,i)=>{const n=nav[i]?.querySelector(".nav-label");if(n)n.textContent=v;});
+  // Primary five-tab labels are owned by the global language foundation.
+  // Do not overwrite them with the legacy Create Studio five-item navigation map.
   text("#createBackButton",d.back);text("#createHeading",d.createTitle);
   text("#createTitleLabel",d.songTitle);text("#createLyricsLabel",d.lyrics);
   text("#lyricsAssistant h3",d.assistant);text("#lyricsAssistant > .note",d.assistantHelp);
