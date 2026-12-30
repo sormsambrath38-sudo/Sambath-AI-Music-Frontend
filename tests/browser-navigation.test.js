@@ -723,6 +723,15 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('songs')?.classList.contains('active'), null, { timeout: 5000 });
     await page.waitForSelector('#songsList [data-job-card="test-song-001"]');
     await page.waitForSelector('#songsList [data-play-job="test-song-001"]');
+    // The app view uses a short opacity/transform transition. Wait for its layout
+    // to settle before measuring the card, otherwise CI can sample the transition frame.
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
+      const view = document.getElementById('songs');
+      return !!card && !!view &&
+        Math.abs(card.getBoundingClientRect().height - 78) < 1 &&
+        getComputedStyle(view).opacity === '1';
+    }, null, { timeout: 5000 });
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
     const compactCardMetrics = await compactSongCard.evaluate(el => {
       const rect = node => {
