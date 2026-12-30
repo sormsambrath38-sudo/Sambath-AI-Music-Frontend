@@ -570,11 +570,23 @@ async function main() {
     // Wait for the request lifecycle to finish before asserting the rendered content.
     // If the app appends an error message instead of the expected answer, fail with
     // the actual visible response rather than timing out while waiting for a heading.
-    await assistantPage.waitForFunction((previousCount) => {
-      const messages = [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')];
-      const send = document.getElementById('assistantChatSend');
-      return !!send && !send.disabled && messages.length > previousCount;
-    }, assistantCountBeforeFirstSend);
+    try {
+      await assistantPage.waitForFunction((previousCount) => {
+        const messages = [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')];
+        const send = document.getElementById('assistantChatSend');
+        return !!send && !send.disabled && messages.length > previousCount;
+      }, assistantCountBeforeFirstSend, { timeout: 10000 });
+    } catch (error) {
+      const state = await assistantPage.evaluate(() => ({
+        sendExists: !!document.getElementById('assistantChatSend'),
+        sendDisabled: document.getElementById('assistantChatSend')?.disabled ?? null,
+        sendBusy: document.getElementById('assistantChatSend')?.getAttribute('aria-busy') ?? null,
+        assistantMessages: [...document.querySelectorAll('#assistantChatMessages .assistant-chat-message.assistant')].map(node => node.innerText),
+        status: document.getElementById('assistantHistoryStatus')?.innerText ?? null,
+        selectedSkill: window.assistantSelectedSkill ?? null
+      }));
+      throw new Error('Assistant response lifecycle did not finish. UI state: ' + JSON.stringify(state) + '. Original wait error: ' + error.message);
+    }
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     const firstAssistantText = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').last().innerText();
     assert.match(firstAssistantText, /Story notes/, 'The first Assistant response must contain the expected Story notes content. Actual visible response: ' + firstAssistantText);
