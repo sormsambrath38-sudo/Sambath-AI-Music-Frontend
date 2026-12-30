@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d19">
+<title>SAMBATH AI MUSIC — Studio Redesign Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#100d19;--panel:#191425;--panel2:#211a30;--line:#382b4d;--text:#faf7ff;--muted:#b9aecb;--violet:#a77bf4;--violet2:#7448bd;--plum:#301d47;--good:#8ed9b3;--radius:22px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#38214c 0,transparent 45%),var(--bg);color:var(--text);font-family:Inter,system-ui,"Noto Sans Khmer",Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #c5a5ff;outline-offset:3px}
+.app{max-width:1180px;margin:auto;min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.topbar{height:72px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#100d19eF;border-bottom:1px solid #ffffff12;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.2px}.brand-mark{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#c58bff,#713bb3);font-size:22px;box-shadow:0 7px 24px #a77bf444}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:1.3px;margin-top:1px}
+.top-actions{display:flex;gap:8px}.icon-btn{height:40px;width:40px;border-radius:50%;border:1px solid var(--line);background:#211a30;color:var(--text);font-size:17px}
+main{padding:24px 22px 35px}.view{display:none;animation:fade .18s ease}.view.active{display:block}@keyframes fade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+.eyebrow{color:#c8a8ff;font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.hero{position:relative;overflow:hidden;border:1px solid #75509a66;border-radius:30px;padding:28px;background:linear-gradient(125deg,#271737,#181323 62%,#241333);min-height:230px;display:flex;align-items:center}.hero:after{content:"♫";position:absolute;right:7%;top:5%;font-size:180px;line-height:1;color:#c69cff12;transform:rotate(-13deg)}.hero-copy{position:relative;z-index:1;max-width:610px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.12;margin:10px 0}.hero h1 span{color:#c99bff}.hero p{color:#d2c5df;line-height:1.7;margin:0;max-width:560px}.primary,.secondary,.quiet{border:0;border-radius:14px;padding:12px 17px;font-weight:750}.primary{background:linear-gradient(135deg,#c58aff,#8754ce);color:white;box-shadow:0 9px 26px #9d68e533}.secondary{background:#2a2038;color:#eadfff;border:1px solid #61477a}.quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}.hero .primary{margin-top:19px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 0 13px}.section-head h2{font-size:21px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.tile,.panel{background:linear-gradient(145deg,#211a30,#171321);border:1px solid var(--line);border-radius:var(--radius)}.tile{padding:17px;text-align:left;color:var(--text);min-height:145px;transition:.2s}.tile:hover{transform:translateY(-2px);border-color:#9c72d0}.tile .emoji{font-size:25px}.tile strong{display:block;margin:10px 0 5px}.tile p{font-size:12px;color:var(--muted);line-height:1.55;margin:0}.panel{padding:19px}.song-list{display:grid;gap:9px}.song{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #ffffff12;background:#ffffff06;border-radius:16px}.art{width:49px;height:49px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#7a4b8e,#28203b);font-size:22px;flex:0 0 auto}.song-info{min-width:0;flex:1}.song-info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.song-info small{color:var(--muted);font-size:11px}.play{width:39px;height:39px;border:0;border-radius:50%;background:#7448bd;color:white;font-size:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px;align-items:start}.chat-panel{padding:0;overflow:hidden}.chat-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}.bot{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#38244d;color:#d6b4ff;font-size:20px}.chat-head strong{display:block}.chat-head small{color:var(--good);font-size:11px}.chat-messages{height:min(54vh,530px);min-height:340px;overflow:auto;padding:17px;display:flex;flex-direction:column;gap:12px}.bubble{max-width:88%;padding:12px 14px;border-radius:17px;line-height:1.65;font-size:13px;white-space:pre-wrap}.bubble.ai{align-self:flex-start;background:#2a2138;border:1px solid #49365e}.bubble.user{align-self:flex-end;background:linear-gradient(135deg,#6b4096,#8a52b9)}.chat-compose{display:flex;align-items:end;gap:8px;padding:12px;border-top:1px solid var(--line);background:#171321}.chat-compose textarea{resize:none;min-height:45px;max-height:120px;flex:1;background:#241d31;border:1px solid #49375f;border-radius:15px;color:white;padding:12px}.send{height:44px;width:46px;border:0;border-radius:14px;background:#a16be0;color:white;font-size:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.chip{border:1px solid #59416f;background:#261d34;color:#e4d4f8;border-radius:999px;padding:8px 12px;font-size:11px}.side-card{padding:15px;margin-bottom:12px}.side-card h3{margin:0 0 9px;font-size:14px}.side-card p{color:var(--muted);font-size:12px;line-height:1.6}.mode-row{display:flex;gap:5px;padding:4px;border-radius:13px;background:#100d19;margin:15px 0}.mode-row button{flex:1;border:0;border-radius:10px;background:transparent;color:var(--muted);padding:10px;font-size:12px;font-weight:750}.mode-row button.active{background:#4b3266;color:white}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;color:#e6dcf1;font-size:12px;font-weight:700;margin:0 0 7px}.field input,.field textarea,.field select{width:100%;background:#100d19;border:1px solid #49375e;border-radius:12px;color:white;padding:12px}.field textarea{min-height:125px;resize:vertical;line-height:1.6}.field small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.model-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.model{padding:11px;border:1px solid #49375e;border-radius:13px;background:#171321;color:#e9ddf6;text-align:center;font-size:11px}.model.active{border-color:#bd8cff;background:#39264f;box-shadow:0 0 0 1px #bd8cff55}.advanced[hidden]{display:none}.generate{width:100%;margin-top:17px;padding:15px}.preview-note{border:1px solid #765b37;background:#332817;color:#f1d8a7;padding:11px 13px;border-radius:12px;font-size:11px;line-height:1.55;margin-top:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.filter{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px}.filter.active{background:#3a2850;color:white;border-color:#8e66b7}.community-card{padding:16px;margin-bottom:12px}.creator{display:flex;align-items:center;gap:10px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5dbb,#33203f)}.creator small{display:block;color:var(--muted);font-size:10px}.community-card p{color:#d8cde3;line-height:1.65;font-size:13px}.community-art{height:135px;border-radius:15px;background:radial-gradient(circle at 70% 30%,#a77bf455,transparent 35%),linear-gradient(135deg,#3a264e,#171321);display:grid;place-items:center;font-size:50px}
+.bottom-nav{position:fixed;z-index:30;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#171321f2;border:1px solid #5a427355;border-bottom:0;border-radius:21px 21px 0 0;backdrop-filter:blur(18px);box-shadow:0 -10px 35px #0006}.nav-item{border:0;border-radius:13px;background:transparent;color:#9f94af;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px}.nav-item span:first-child{font-size:19px;line-height:1.1}.nav-item.active{background:#38244d;color:#d5b0ff}.nav-item.create-tab{background:linear-gradient(145deg,#a86de8,#7040ac);color:white;border-radius:15px}
+@media(min-width:850px){.bottom-nav{bottom:18px;border:1px solid #5a427355;border-radius:20px}.app{padding-bottom:110px}}
+@media(max-width:700px){main{padding:17px 14px 26px}.topbar{height:64px;padding:0 14px}.hero{padding:22px;min-height:215px}.grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.chat-messages{height:48vh;min-height:290px}.layout aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side-card{margin:0}.section-head h2{font-size:19px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr;gap:9px}.tile{padding:13px;min-height:135px}.tile strong{font-size:12px}.tile p{font-size:11px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.model-row{grid-template-columns:1fr}.hero h1{font-size:31px}.hero p{font-size:12px}.brand{font-size:13px}.nav-item{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">♫</div><div>SAMBATH AI MUSIC<small>YOUR STORY · YOUR EMOTION · YOUR MUSIC</small></div></div>
+ <div class="top-actions"><button class="icon-btn" aria-label="Language">文</button><button class="icon-btn" aria-label="Profile">☺</button></div>
+</header>
+<main>
+<section class="view active" id="homeView">
+ <div class="hero"><div class="hero-copy"><div class="eyebrow">Your Khmer AI Music Studio</div><h1>Turn your story into <span>music.</span></h1><p>ប្រាប់រឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ SAMBATH AI នឹងជួយបម្លែងវាទៅជាបទចម្រៀងដែលមានអត្ថន័យ។</p><button class="primary" data-open="createView">✦ ចាប់ផ្ដើមបង្កើតបទចម្រៀង</button></div></div>
+ <div class="section-head"><div><h2>ចាប់ផ្ដើមពីកន្លែងណាក៏បាន</h2><p>ឧបករណ៍ចាំបាច់ទាំងអស់ នៅកន្លែងងាយរក។</p></div></div>
+ <div class="grid">
+  <button class="tile" data-open="assistantView"><span class="emoji">✧</span><strong>AI Assistant</strong><p>ជជែក សរសេរ Lyrics និងរៀបចំគំនិតចម្រៀង។</p></button>
+  <button class="tile" data-open="createView"><span class="emoji">🎧</span><strong>Create Music</strong><p>បង្កើតបទចម្រៀងតាមរបៀបសាមញ្ញ ឬកម្រិតខ្ពស់។</p></button>
+  <button class="tile" data-open="libraryView"><span class="emoji">♫</span><strong>My Music</strong><p>ស្តាប់ និងគ្រប់គ្រងបទចម្រៀងរបស់អ្នក។</p></button>
+ </div>
+ <div class="section-head"><div><h2>បទចម្រៀងថ្មីៗ</h2><p>គំរូបង្ហាញសម្រាប់ UI Preview។</p></div><button class="quiet" data-open="libraryView">មើលទាំងអស់ →</button></div>
+ <div class="panel song-list"><div class="song"><div class="art">🌧️</div><div class="song-info"><strong>ភ្លៀងនៅតែចាំ</strong><small>Khmer Ballad · 3:58</small></div><button class="play">▶</button></div><div class="song"><div class="art">🌙</div><div class="song-info"><strong>យប់នេះផឹកភ្លេចអូន</strong><small>Sad Pop · 4:12</small></div><button class="play">▶</button></div></div>
+</section>
+<section class="view" id="assistantView">
+ <div class="section-head"><div><div class="eyebrow">Your creative partner</div><h2>SAMBATH AI Assistant</h2><p>និយាយពីគំនិតមួយ—AI ជួយរៀបចំជំហានបន្ទាប់។</p></div><button class="quiet" id="newChat">＋ New chat</button></div>
+ <div class="layout">
+  <div class="panel chat-panel"><div class="chat-head"><div class="bot">✧</div><div><strong>SAMBATH AI</strong><small>Songwriting Partner · Preview</small></div></div>
+   <div class="chat-messages" id="messages"><div class="bubble ai">សួស្តី! 👋 ខ្ញុំអាចជួយបងបង្កើតបទចម្រៀងពីរឿងរ៉ាវពិត អារម្មណ៍ និងគំនិតរបស់បង។ តើថ្ងៃនេះបងចង់និយាយពីអ្វី?</div></div>
+   <div class="chat-compose"><textarea id="chatInput" rows="1" placeholder="ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀង..."></textarea><button class="send" id="sendChat" aria-label="Send">➤</button></div>
+  </div>
+  <aside><div class="panel side-card"><h3>ចាប់ផ្ដើមដោយមុខងារណាមួយ</h3><div class="chips"><button class="chip" data-prompt="ជួយខ្ញុំសរសេរ Lyrics ចម្រៀងខ្មែរ">✍️ Write Lyrics</button><button class="chip" data-prompt="ជួយកែលម្អ Lyrics របស់ខ្ញុំ">✦ Improve Lyrics</button><button class="chip" data-prompt="ជួយរៀបចំ Song Description">🎼 Song Description</button><button class="chip" data-prompt="ជួយរៀបចំ Vocal Direction">🎙️ Vocal Direction</button><button class="chip" data-prompt="ជួយពិនិត្យគុណភាពបទចម្រៀង">🩺 Song Doctor</button></div></div>
+   <div class="panel side-card"><h3>របៀបធ្វើការ</h3><p>1. ប្រាប់រឿងរ៉ាវ<br>2. ពិភាក្សាជាមួយ AI<br>3. ពិនិត្យ Lyrics និង Description<br>4. បញ្ជូនទៅ Create Music</p><button class="secondary" style="width:100%" id="sendToCreate">បញ្ជូនទៅ Create Music →</button></div></aside>
+ </div>
+</section>
+<section class="view" id="createView">
+ <div class="section-head"><div><div class="eyebrow">SAMBATH Creation Studio</div><h2>Create your song</h2><p>ជំហានសាមញ្ញ សម្រាប់បង្កើតបទចម្រៀងដែលអ្នកចង់បាន។</p></div></div>
+ <div class="panel">
+  <div class="mode-row"><button class="active" data-mode="simple">Simple Mode</button><button data-mode="pro">Professional Mode</button></div>
+  <div class="form-grid">
+   <div class="field full"><label for="songTitle">Song Title / ចំណងជើង</label><input id="songTitle" placeholder="ដាក់ចំណងជើងបទចម្រៀង"></div>
+   <div class="field full"><label for="lyrics">Lyrics / អត្ថបទចម្រៀង</label><textarea id="lyrics" placeholder="បញ្ចូល Lyrics របស់អ្នក ឬយកពី AI Assistant..."></textarea><small>អាចកែសម្រួលបានគ្រប់ពេល។</small></div>
+   <div class="field full"><label for="description">Song Description / ទិសដៅតន្ត្រី</label><textarea id="description" style="min-height:80px" placeholder="ឧ. Sad Khmer Ballad, tender male vocal, soft piano and guitar..."></textarea></div>
+   <div class="field"><label for="vocal">Vocal</label><select id="vocal"><option>Male · Khmer</option><option>Female · Khmer</option><option>Duet · Khmer</option><option>Instrumental</option></select></div>
+   <div class="field"><label for="mood">Mood / អារម្មណ៍</label><select id="mood"><option>Sad / Melancholic</option><option>Romantic</option><option>Hopeful</option><option>Happy</option><option>Dark / Cinematic</option></select></div>
+   <div class="field"><label for="genre">Music Style</label><select id="genre"><option>Khmer Emotional Ballad</option><option>Khmer Pop</option><option>Acoustic</option><option>R&B</option><option>Rock Ballad</option></select></div>
+   <div class="field"><label for="tempo">Tempo</label><select id="tempo"><option>Slow · 60–70 BPM</option><option>Mid · 71–95 BPM</option><option>Upbeat · 96–120 BPM</option><option>AI choose for me</option></select></div>
+   <div class="field full"><label>AI Music Model</label><div class="model-row"><button class="model active" data-model="HeartMuLa">HeartMuLa</button><button class="model" data-model="Suno">Suno</button><button class="model" data-model="ACE-Step">ACE-Step</button></div><small>ជម្រើសក្នុងគំរូរចនា—សិទ្ធិប្រើប្រាស់អាស្រ័យលើការកំណត់ Provider ពិត។</small></div>
+   <div class="advanced field"><label for="key">Music Key</label><select id="key"><option>AI choose</option><option>A minor</option><option>C major</option><option>D minor</option><option>G major</option></select></div>
+   <div class="advanced field"><label for="instruments">Instruments</label><input id="instruments" value="Soft piano, acoustic guitar, warm bass, strings"></div>
+   <div class="advanced field full"><label for="structure">Song Structure & Production</label><textarea id="structure" style="min-height:75px">Intro · Verse 1 · Chorus · Verse 2 · Bridge · Final Chorus · Outro</textarea></div>
+  </div>
+  <button class="primary generate" id="generate">✦ Generate Music</button>
+  <div class="preview-note">នេះជាគំរូ UI សម្រាប់ពិនិត្យរចនាសម្ព័ន្ធប៉ុណ្ណោះ។ មិនទាន់ភ្ជាប់ការបង្កើត MP3 ពិត ឬកាត់ Credit ទេ។</div>
+ </div>
+</section>
+<section class="view" id="libraryView">
+ <div class="section-head"><div><div class="eyebrow">Your creations</div><h2>My Music</h2><p>បទចម្រៀងរបស់អ្នក នៅកន្លែងតែមួយ។</p></div><button class="primary" data-open="createView">＋ Create</button></div>
+ <div class="filters"><button class="filter active">All Songs</button><button class="filter">Favorites</button><button class="filter">Completed</button><button class="filter">Processing</button></div>
+ <div class="panel song-list"><div class="song"><div class="art">🌧️</div><div class="song-info"><strong>ភ្លៀងនៅតែចាំ</strong><small>Completed · Khmer Ballad</small></div><button class="play">▶</button></div><div class="song"><div class="art">🥀</div><div class="song-info"><strong>ផឹកប៉ុនណាក៏នៅតែចាំអូន</strong><small>Completed · Sad Pop</small></div><button class="play">▶</button></div><div class="song"><div class="art">🌌</div><div class="song-info"><strong>ស្រវឹងជាមួយទឹកភ្នែក</strong><small>Completed · Emotional Ballad</small></div><button class="play">▶</button></div></div>
+</section>
+<section class="view" id="communityView">
+ <div class="section-head"><div><div class="eyebrow">SAMBATH Creator Network</div><h2>Community</h2><p>ចែករំលែកតន្ត្រី និងភ្ជាប់ទំនាក់ទំនងជាមួយអ្នកបង្កើត។</p></div><button class="primary">＋ Create Post</button></div>
+ <div class="panel community-card"><div class="creator"><div class="avatar">♫</div><div><strong>SAMBATH Creator</strong><small>Original Khmer Music · Just now</small></div></div><p>បទចម្រៀងថ្មីរបស់ខ្ញុំ—ចែករំលែកអារម្មណ៍មួយដែលខ្ញុំចង់ឱ្យអ្នកទាំងអស់គ្នាស្តាប់។</p><div class="community-art">🎵</div><div class="chips"><button class="chip">♡ Like</button><button class="chip">▢ Comment</button><button class="chip">↗ Share</button></div></div>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+ <button class="nav-item active" data-view="homeView"><span>⌂</span>Home</button>
+ <button class="nav-item" data-view="assistantView"><span>✧</span>AI Chat</button>
+ <button class="nav-item create-tab" data-view="createView"><span>＋</span>Create</button>
+ <button class="nav-item" data-view="libraryView"><span>♫</span>My Music</button>
+ <button class="nav-item" data-view="communityView"><span>◎</span>Community</button>
+</nav>
+</div>
+<script>
+const views=[...document.querySelectorAll(".view")],nav=[...document.querySelectorAll(".nav-item")];
+function openView(id){views.forEach(v=>v.classList.toggle("active",v.id===id));nav.forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
+document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".advanced").forEach(x=>x.hidden=b.dataset.mode!=="pro");}));
+document.querySelectorAll(".advanced").forEach(x=>x.hidden=true);
+document.querySelectorAll("[data-model]").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll("[data-model]").forEach(x=>x.classList.toggle("active",x===b))));
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("chatInput").value=b.dataset.prompt;document.getElementById("chatInput").focus();}));
+function sendChat(){const input=document.getElementById("chatInput"),value=input.value.trim();if(!value)return;const messages=document.getElementById("messages");const user=document.createElement("div");user.className="bubble user";user.textContent=value;messages.append(user);const ai=document.createElement("div");ai.className="bubble ai";ai.textContent="អរគុណដែលបានចែករំលែកគំនិតនេះ។ នៅក្នុង App ពិត ខ្ញុំនឹងជួយបងបន្តរៀបចំ Lyrics, Song Description និង Vocal Direction តាមរឿងរ៉ាវនេះ។ នេះជាការបង្ហាញ UI ប៉ុណ្ណោះ មិនទាន់ភ្ជាប់ AI Backend ទេ។";messages.append(ai);input.value="";messages.scrollTop=messages.scrollHeight;}
+document.getElementById("sendChat").addEventListener("click",sendChat);
+document.getElementById("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}});
+document.getElementById("sendToCreate").addEventListener("click",()=>{const text=[...document.querySelectorAll("#messages .bubble")].map(x=>x.textContent).join("\n");document.getElementById("description").value=text.slice(-900);openView("createView");});
+document.getElementById("newChat").addEventListener("click",()=>{document.getElementById("messages").innerHTML='<div class="bubble ai">សួស្តី! តោះចាប់ផ្ដើមគំនិតចម្រៀងថ្មី។</div>';});
+document.getElementById("generate").addEventListener("click",()=>alert("UI Preview only — music generation and credit charging are not connected."));
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b))));
+</script>
+</body>
+</html>
