@@ -647,48 +647,39 @@ async function main() {
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
 
-    // Create Studio contextual Ask AI must open the same chat and pass current song context.
+    // Create Studio offers one shortcut to the same AI Chat; no duplicate assistant panels are shown.
     await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
     await assistantPage.locator('#title').fill('Context Test Song');
-    await assistantPage.locator('#lyricsIdea').fill('A son remembers his mother and promises to keep going.');
     await assistantPage.locator('#lyrics').fill('[Verse 1]\\nI walk through the old home.\\n[Chorus]\\nI will keep your light alive.');
     await assistantPage.locator('#songDescription').fill('Khmer acoustic ballad, warm male vocal, piano, 70 BPM.');
+    assert.equal(await assistantPage.locator('#lyricsAssistant').isVisible(), false,
+      'The embedded Lyrics Assistant must remain hidden inside Create Studio.');
+    assert.equal(await assistantPage.locator('#songDescriptionBuilder').isVisible(), false,
+      'The embedded Song Description Builder must remain hidden inside Create Studio.');
     const originalCreateState = {
       title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
       lyrics: await assistantPage.locator('#lyrics').inputValue(),
       description: await assistantPage.locator('#songDescription').inputValue()
     };
     await assistantPage.locator('#createAskAssistantButton').click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true,
-      'Create Studio Ask AI must open the existing unified Assistant chat.');
+      'The Create Studio shortcut must open the existing unified AI Chat.');
     const contextualPrompt = await assistantPage.locator('#assistantChatInput').inputValue();
     assert.match(contextualPrompt, /Context Test Song/);
-    assert.match(contextualPrompt, /A son remembers his mother/);
     assert.match(contextualPrompt, /I will keep your light alive/);
     assert.match(contextualPrompt, /Khmer acoustic ballad/);
-    await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
-    assert.deepEqual({
-      title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
-      lyrics: await assistantPage.locator('#lyrics').inputValue(),
-      description: await assistantPage.locator('#songDescription').inputValue()
-    }, originalCreateState, 'Opening Assistant from Create Studio must not modify the original title, story, lyrics or Song Description.');
-    await assistantPage.locator('#createAskAssistantButton').click();
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 3);
     const contextualRequest = assistantRequests[assistantRequests.length - 1];
     assert.equal(contextualRequest.title, 'Context Test Song');
-    assert.match(contextualRequest.story, /A son remembers his mother/);
     assert.match(contextualRequest.lyrics, /I will keep your light alive/);
     assert.match(contextualRequest.song_description, /Khmer acoustic ballad/);
     await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.deepEqual({
       title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
       lyrics: await assistantPage.locator('#lyrics').inputValue(),
       description: await assistantPage.locator('#songDescription').inputValue()
-    }, originalCreateState, 'Receiving an Assistant response must leave the original Create Studio fields unchanged.');
+    }, originalCreateState, 'Opening AI Chat and receiving a response must not modify the original Create Studio fields.');
 
     // Return to the shared Assistant view before selecting a specialist chip.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
