@@ -2754,6 +2754,7 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
       <button type="button" class="small" data-assistant-skill="lyrics">✍️ Write Lyrics</button>
       <button type="button" class="small" data-assistant-skill="blueprint">🎼 Song Blueprint</button>
       <button type="button" class="small" data-assistant-skill="review">🩺 Song Doctor · Review Lyrics</button>
+      <button type="button" class="small" data-assistant-skill="singability">🎼 Khmer Singability Check</button>
       <button type="button" class="small" data-assistant-skill="vocal">🎙️ Vocal Direction</button>
       <button type="button" class="small" data-assistant-skill="description">🎧 Song Description</button>
     </div>
@@ -9385,12 +9386,13 @@ let assistantConversationInitPromise=null;
 let assistantLastResponse="";
 let assistantMode="simple";
 let assistantSelectedSkill="chat";
-const assistantSkillActions={lyrics:"generate_lyrics",blueprint:"song_blueprint",review:"review_lyrics",vocal:"vocal_direction",description:"generate_description"};
-const assistantSkillLabels={lyrics:"Write Lyrics",blueprint:"Song Blueprint",review:"Review Lyrics",vocal:"Vocal Direction",description:"Song Description"};
+const assistantSkillActions={lyrics:"generate_lyrics",blueprint:"song_blueprint",review:"review_lyrics",singability:"singability_check",vocal:"vocal_direction",description:"generate_description"};
+const assistantSkillLabels={lyrics:"Write Lyrics",blueprint:"Song Blueprint",review:"Review Lyrics",singability:"Khmer Singability Check",vocal:"Vocal Direction",description:"Song Description"};
 const assistantSkillPrompts={
  lyrics:"ជួយសរសេរ Lyrics ចម្រៀងខ្មែរដើមថ្មីមួយបទ។ សួរខ្ញុំអំពីរឿងរ៉ាវ អារម្មណ៍ និងគំនិតសំខាន់ៗដែលត្រូវដឹង មុនសរសេរ។",
  blueprint:"ជួយរៀបចំ Song Blueprint ពីគំនិតរបស់ខ្ញុំ៖ Story, Emotion, Core Message, Hook Direction, Song Structure, Vocal Direction, Arrangement និង Tempo។",
  review:"សូមពិនិត្យ Lyrics ខាងក្រោមដោយផ្តោតលើ Khmer naturalness, singability, structure, repetition និង emotional impact។ ផ្តល់ចំណុចកែប្រែជាក់លាក់។",
+ singability:"សូមពិនិត្យ Khmer Singability របស់ Lyrics ដែលខ្ញុំបានបញ្ចូល៖ ភាពធម្មជាតិនៃពាក្យ ចំនួនព្យាង្គ លំហូរឃ្លា ចង្វាក់ កន្លែងដកដង្ហើម និងពាក្យដែលពិបាកច្រៀង។ សូមផ្តល់ការណែនាំប៉ុណ្ណោះ ហើយកុំកែអត្ថបទដើមដោយស្វ័យប្រវត្តិ។",
  vocal:"ជួយរៀបចំ Vocal Direction តាម Section របស់បទ៖ tone, phrasing, breath, dynamics, articulation និង transitions។",
  description:"ជួយសរសេរ Song Description លម្អិតសម្រាប់ AI music generation ដោយបញ្ជាក់ genre, mood, tempo, groove, instruments, vocal delivery, arrangement និង song dynamics។"
 };
