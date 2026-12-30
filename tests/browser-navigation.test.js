@@ -96,7 +96,7 @@ async function main() {
             : { ok: true, archived: true };
         return route.fulfill({ status: method === 'POST' ? 201 : 200, contentType: 'application/json', body: JSON.stringify(responseBody) });
       }
-      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant') && !url.includes('/api/v1/assistant/conversations')) {
         const body = route.request().postDataJSON() || {};
         assistantRequests.push(body);
         // Blueprint returns JSON because prepareSongBlueprint parses structured fields.
