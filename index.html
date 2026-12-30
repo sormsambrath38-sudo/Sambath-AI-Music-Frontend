@@ -9375,6 +9375,16 @@ async function ensureAssistantConversation(){
  return assistantConversationInitPromise;
 }
 async function startNewAssistantConversation(){
+ if(assistantHistoryUnavailable){
+  assistantConversationId=null;assistantConversationHistory=[];assistantLastResponse="";
+  const input=document.getElementById("assistantChatInput");if(input)input.value="";
+  const reference=document.getElementById("assistantReferenceMaterial");if(reference)reference.value="";
+  const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
+  if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
+  const container=document.getElementById("assistantChatMessages");
+  if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមការសន្ទនាថ្មី។</p></div>';
+  return;
+ }
  const button=document.getElementById("assistantClearChat");
  // Clear local composer context immediately; server archiving/creation may take time or fail.
  const input=document.getElementById("assistantChatInput");if(input)input.value="";
