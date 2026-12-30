@@ -4,10 +4,15 @@ const root = process.cwd();
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
 const manifest = readJson("manifest.webmanifest");
 const twa = readJson("android/twa-config.json");
+const gradle = fs.readFileSync(path.join(root, "android/app/build.gradle"), "utf8");
+const gradleVersionName = gradle.match(/versionName\s+[\'"]([^\'"]+)[\'"]/)?.[1];
+const gradleVersionCode = Number(gradle.match(/versionCode\s+(\d+)/)?.[1]);
 const expectedPackage = "com.sambath.aimusic";
 const errors = [];
 
 if (twa.packageId !== expectedPackage) errors.push("TWA packageId must match the owner-approved package ID.");
+if (!gradleVersionName || twa.versionName !== gradleVersionName) errors.push(`TWA versionName (${twa.versionName}) must match Gradle (${gradleVersionName || "missing"}).`);
+if (!Number.isInteger(gradleVersionCode) || twa.versionCode !== gradleVersionCode) errors.push(`TWA versionCode (${twa.versionCode}) must match Gradle (${Number.isInteger(gradleVersionCode) ? gradleVersionCode : "missing"}).`);
 if (manifest.name !== "SAMBATH AI MUSIC") errors.push("Web manifest name must remain SAMBATH AI MUSIC.");
 if (manifest.display !== "standalone") errors.push("PWA display must be standalone.");
 if (!manifest.icons?.some((icon) => icon.sizes === "512x512")) errors.push("A 512x512 app icon is required.");
