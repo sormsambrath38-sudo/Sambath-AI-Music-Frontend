@@ -9651,6 +9651,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  const input=document.getElementById("assistantChatInput");
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
  ensureAssistantConversation().catch(error=>console.warn("[SAMBATH AI] Chat history will initialize on first message:",error.message));
+ setCreateStudioMode("simple");
+ loadSongs().catch(error=>console.warn("[SAMBATH MUSIC] Home recent songs are not ready:",error.message));
  document.querySelectorAll("[data-assistant-mode]").forEach(button=>button.addEventListener("click",()=>setAssistantMode(button.dataset.assistantMode)));
  document.querySelectorAll("[data-assistant-skill]").forEach(button=>button.addEventListener("click",()=>useAssistantSkill(button.dataset.assistantSkill)));
 });
