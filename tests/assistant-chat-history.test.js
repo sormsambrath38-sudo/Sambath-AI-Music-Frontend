@@ -21,3 +21,8 @@ test("starting a new assistant chat archives the previous conversation",()=>{
  assert.ok(html.includes("async function startNewAssistantConversation()"));
  assert.ok(html.includes("function clearAssistantChat(){\n return startNewAssistantConversation();"));
 });
+
+test("assistant UI explains account-backed history and keeps generation credits separate",()=>{
+ assert.ok(html.includes("Conversation history is saved to your account"));
+ assert.ok(html.includes("music generation uses separate SAMBATH Credits"));
+});
