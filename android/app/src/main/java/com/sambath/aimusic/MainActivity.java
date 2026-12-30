@@ -38,11 +38,12 @@ import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
 
 public final class MainActivity extends ComponentActivity {
-    // Test-only preview snapshot pinned to this isolated integration branch.
-    // Production GitHub Pages and the Play Store app are not changed by this test build.
+    // Load the verified Render-hosted app shell. jsDelivr served the HTML file
+    // as plain text in Android WebView, exposing source markup instead of rendering it.
+    // This is the isolated live-preview site, not the production Play Store domain.
     private static final String APP_URL =
-            "https://cdn.jsdelivr.net/gh/sormsambrath38-sudo/Sambath-AI-Music-Frontend@032b0ffd6c4be79392b149a9aa80777df090c189/index.html";
-    private static final String APP_HOST = "cdn.jsdelivr.net";
+            "https://sambath-ai-music-studio-live-preview.onrender.com/";
+    private static final String APP_HOST = "sambath-ai-music-studio-live-preview.onrender.com";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
     private WebView webView;
