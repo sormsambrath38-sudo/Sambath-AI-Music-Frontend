@@ -642,7 +642,7 @@ async function main() {
     // not separate Home-only tools or duplicate assistant surfaces.
     await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
     await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
-    for (const skill of ['lyrics', 'improve', 'description', 'vocal', 'doctor', 'blueprint']) {
+    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint']) {
       assert.equal(await assistantPage.locator('[data-assistant-skill="' + skill + '"]').count(), 1,
         'AI Chat must expose the ' + skill + ' capability inside the unified Assistant workspace.');
     }
