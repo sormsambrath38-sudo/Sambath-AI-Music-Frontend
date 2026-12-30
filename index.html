@@ -5293,6 +5293,7 @@ async function loadMiniPlayerFavoriteStatus(job) {
   
     const result = await response.json();  
     if (loadRequestId !== sambathLibraryLoadRequestId) return;
+    if (loadRequestId !== sambathLibraryLoadRequestId) return;
   
     const isFavorite = (result.favorites || []).some(  
       item => String(item.task_id) === String(job.task_id)  
@@ -5892,7 +5893,6 @@ async function loadSongs() {
       }
       if(button.dataset.openFullPlayerAfterLoad==="true"){delete button.dataset.openFullPlayerAfterLoad;openFullPlayer();}
     } catch (error) {
-    if (loadRequestId !== sambathLibraryLoadRequestId) return;
       if (playbackRequestId === sambathPlaybackRequestId) {
         console.error("[SAMBATH PLAYER] Could not load audio:", error);
         button.title = getAppLanguage() !== "km"
@@ -5914,11 +5914,13 @@ async function loadSongs() {
       if (favoritesResponse.ok) {
         const favoritesResult = await favoritesResponse.json();
         favoriteTaskIds = new Set((favoritesResult.favorites || []).map(item => String(item.task_id)));
+        if (loadRequestId !== sambathLibraryLoadRequestId) return;
       }
     } catch (favoriteError) {
       console.warn("[SAMBATH LIBRARY] Favorites unavailable:", favoriteError);
     }
 
+    if (loadRequestId !== sambathLibraryLoadRequestId) return;
     list.innerHTML = jobs.map(job => {
       const taskId=safe(job.task_id), title=safe(job.title||"Untitled Song"), songStatus=safe(job.status||"unknown");
       const isFavorite=favoriteTaskIds.has(String(job.task_id));
@@ -6094,7 +6096,8 @@ async function loadSongs() {
       }  
     }));  
   
-  } catch (error) {  
+  } catch (error) {
+    if (loadRequestId !== sambathLibraryLoadRequestId) return;
     status.textContent =  
       "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;  
   }  
