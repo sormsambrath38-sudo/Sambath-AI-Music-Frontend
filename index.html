@@ -2589,6 +2589,7 @@ body{
 <div class="lang" role="group" aria-label="App language">
   <button type="button" id="appLangKm" onclick="setAppLanguage('km')"><span class="lang-code">KH</span> ខ្មែរ</button>
   <button type="button" id="appLangEn" onclick="setAppLanguage('en')">EN</button>
+  <button type="button" class="small" data-view="account" aria-label="Account and profile">👤</button>
 </div>  
 </nav>
 <div id="appUpdateNotice" role="status" aria-live="polite" hidden style="position:sticky;top:68px;z-index:1400;background:#211b12;border-bottom:1px solid #b58a4c;padding:11px 14px;text-align:center;color:#f5e8c9">
@@ -2596,11 +2597,11 @@ body{
   <button id="applyAppUpdate" type="button" class="small" style="margin-left:8px;background:#d6b879;color:#17130d;border:0">Update ឥឡូវនេះ</button>
 </div>
 <div class="navlinks" id="appBottomNavigation" role="navigation" aria-label="Main navigation">
-  <button class="active" type="button" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
-  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Feed</span></button>
-  <button type="button" data-view="create"><span class="nav-icon" aria-hidden="true">🎵</span><span class="nav-label">Create</span></button>
-  <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">Library</span></button>
-  <button type="button" data-view="account"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-label">Account</span></button>
+  <button class="active" type="button" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Home</span></button>
+  <button type="button" data-view="assistant"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label">AI Chat</span></button>
+  <button type="button" data-view="create"><span class="nav-icon" aria-hidden="true">＋</span><span class="nav-label">Create Music</span></button>
+  <button type="button" data-view="songs"><span class="nav-icon" aria-hidden="true">♫</span><span class="nav-label">My Music</span></button>
+  <button type="button" data-view="community"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Community</span></button>
 </div>
 <main>  <section id="home" class="view active">    <div class="hero">  
     <div class="badge">SAMBATH AI MUSIC</div>  <h1>  
@@ -2628,7 +2629,35 @@ body{
     <button type="button" class="card home-action-card" onclick="openHomeTool('blueprint')"><div class="icon">🎼</div><h3>Song Blueprint</h3><p>រៀបចំគំនិត និងទិសដៅចម្រៀងមុនពេលបង្កើត។</p><span class="note">Build Blueprint →</span></button>
     <button type="button" class="card home-action-card" onclick="openHomeTool('doctor')"><div class="icon">🩺</div><h3>Song Doctor</h3><p>ពិនិត្យ Lyrics និង Song Description ជាមួយការណែនាំ។</p><span class="note">Review Lyrics →</span></button>
   </div>
-  <section class="home-tool" id="homeCompanion" hidden>
+  
+  <section class="home-tool" id="homeBlueprint" hidden>
+    <h2>🎼 Song Blueprint</h2><p class="note">បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីឱ្យ AI រៀបចំ Blueprint សម្រាប់បទចម្រៀង។</p>
+    <label for="blueprintTheme">ប្រធានបទ</label><input id="blueprintTheme" placeholder="ឧ. ស្នេហាចាស់ និងការចងចាំ">
+    <div class="row"><div><label for="blueprintMood">អារម្មណ៍</label><select id="blueprintMood"><option>Sad / Heartbroken</option><option>Romantic</option><option>Hopeful</option><option>Joyful</option><option>Nostalgic</option></select></div><div><label for="blueprintGenre">Music Style</label><select id="blueprintGenre"><option>Khmer Emotional Pop</option><option>Acoustic Ballad</option><option>Rainy Bar / Blues</option><option>Pop Rock</option><option>Cinematic</option></select></div></div>
+    <button class="small" type="button" onclick="prepareSongBlueprint()">Create Blueprint</button><div id="blueprintOutput" class="note" aria-live="polite"></div>
+    <button class="small" type="button" onclick="sendBlueprintToCreate()">Use Blueprint in Create →</button>
+  </section>
+  <section class="home-tool" id="homeDoctor" hidden>
+    <h2>🩺 Sambath Song Doctor</h2>
+    <p class="note">Song Doctor ជាឧបករណ៍ពិនិត្យគុណភាព Lyrics និង Song Description មុនពេល Generate។ វាពិនិត្យរចនាសម្ព័ន្ធ ភាពច្បាស់ ការប្រើពាក្យ ការធ្វើម្តងទៀត និងភាពស៊ីគ្នារវាងគំនិតនិង Music Direction។ លទ្ធផលគឺការវិភាគជំនួយ មិនមែនការវិនិច្ឆ័យពីអ្នកជំនាញ ឬការវិភាគសំឡេង MP3 ទេ។</p>
+    <div class="actions">
+      <button class="small" type="button" onclick="copyCreateToDoctor()">↙ យក Lyrics ពី Create</button>
+      <button class="small" type="button" onclick="document.querySelector('[data-view=\'create\']')?.click()">ទៅ Create Song →</button>
+    </div>
+    <label for="doctorLyrics">1. Lyrics ដែលចង់ពិនិត្យ</label>
+    <textarea id="doctorLyrics" rows="8" placeholder="Paste Lyrics ពេញលេញ រួមទាំង [Verse], [Chorus], [Bridge]..."></textarea>
+    <label for="doctorDescription">2. Song Description / Music Direction</label>
+    <textarea id="doctorDescription" rows="3" placeholder="Mood, Music Style, Vocal, instruments, tempo និងអារម្មណ៍ដែលចង់បាន..."></textarea>
+    <label for="doctorGoal">3. គោលដៅសំខាន់របស់បទ</label>
+    <select id="doctorGoal"><option value="story">Storytelling និងអត្ថន័យ</option><option value="hook">Chorus / Hook ងាយចងចាំ</option><option value="emotion">អារម្មណ៍ និងការប៉ះពាល់ចិត្ត</option><option value="balanced">តុល្យភាពគ្រប់ផ្នែក</option></select>
+    <button class="primary" type="button" onclick="runSongDoctor()">🔎 ពិនិត្យគុណភាព Lyrics</button>
+    <div id="doctorOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:14px"></div>
+    <p class="note">អ្វីដែលវាមិនអាចវិនិច្ឆ័យបាន៖ melody, vocal pronunciation ពិត, tuning, mixing/mastering និងសំឡេង MP3។ ផ្នែកទាំងនេះត្រូវការឯកសារសំឡេង និងប្រព័ន្ធ Audio Analysis ដាច់ដោយឡែក។</p>
+  </section>  
+
+
+</section>
+  <section class="view home-tool" id="assistant">
     <h2>✨ SAMBATH AI Assistant</h2>
     <p class="note">Your creative music partner · អាចសន្ទនា សិក្សាពីគំនិតចម្រៀង សរសេរ Lyrics និងរៀបចំ Song Description ជាមួយអ្នក។</p>
     <div class="assistant-mode-bar" role="group" aria-label="AI Assistant mode">
@@ -2659,33 +2688,7 @@ body{
     </div>
     <p class="note">Conversation history is saved to your account and can be resumed after signing in again. AI writing usage is subject to the configured assistant budget; music generation uses separate SAMBATH Credits.</p>
   </section>
-  <section class="home-tool" id="homeBlueprint" hidden>
-    <h2>🎼 Song Blueprint</h2><p class="note">បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីឱ្យ AI រៀបចំ Blueprint សម្រាប់បទចម្រៀង។</p>
-    <label for="blueprintTheme">ប្រធានបទ</label><input id="blueprintTheme" placeholder="ឧ. ស្នេហាចាស់ និងការចងចាំ">
-    <div class="row"><div><label for="blueprintMood">អារម្មណ៍</label><select id="blueprintMood"><option>Sad / Heartbroken</option><option>Romantic</option><option>Hopeful</option><option>Joyful</option><option>Nostalgic</option></select></div><div><label for="blueprintGenre">Music Style</label><select id="blueprintGenre"><option>Khmer Emotional Pop</option><option>Acoustic Ballad</option><option>Rainy Bar / Blues</option><option>Pop Rock</option><option>Cinematic</option></select></div></div>
-    <button class="small" type="button" onclick="prepareSongBlueprint()">Create Blueprint</button><div id="blueprintOutput" class="note" aria-live="polite"></div>
-    <button class="small" type="button" onclick="sendBlueprintToCreate()">Use Blueprint in Create →</button>
-  </section>
-  <section class="home-tool" id="homeDoctor" hidden>
-    <h2>🩺 Sambath Song Doctor</h2>
-    <p class="note">Song Doctor ជាឧបករណ៍ពិនិត្យគុណភាព Lyrics និង Song Description មុនពេល Generate។ វាពិនិត្យរចនាសម្ព័ន្ធ ភាពច្បាស់ ការប្រើពាក្យ ការធ្វើម្តងទៀត និងភាពស៊ីគ្នារវាងគំនិតនិង Music Direction។ លទ្ធផលគឺការវិភាគជំនួយ មិនមែនការវិនិច្ឆ័យពីអ្នកជំនាញ ឬការវិភាគសំឡេង MP3 ទេ។</p>
-    <div class="actions">
-      <button class="small" type="button" onclick="copyCreateToDoctor()">↙ យក Lyrics ពី Create</button>
-      <button class="small" type="button" onclick="document.querySelector('[data-view=\'create\']')?.click()">ទៅ Create Song →</button>
-    </div>
-    <label for="doctorLyrics">1. Lyrics ដែលចង់ពិនិត្យ</label>
-    <textarea id="doctorLyrics" rows="8" placeholder="Paste Lyrics ពេញលេញ រួមទាំង [Verse], [Chorus], [Bridge]..."></textarea>
-    <label for="doctorDescription">2. Song Description / Music Direction</label>
-    <textarea id="doctorDescription" rows="3" placeholder="Mood, Music Style, Vocal, instruments, tempo និងអារម្មណ៍ដែលចង់បាន..."></textarea>
-    <label for="doctorGoal">3. គោលដៅសំខាន់របស់បទ</label>
-    <select id="doctorGoal"><option value="story">Storytelling និងអត្ថន័យ</option><option value="hook">Chorus / Hook ងាយចងចាំ</option><option value="emotion">អារម្មណ៍ និងការប៉ះពាល់ចិត្ត</option><option value="balanced">តុល្យភាពគ្រប់ផ្នែក</option></select>
-    <button class="primary" type="button" onclick="runSongDoctor()">🔎 ពិនិត្យគុណភាព Lyrics</button>
-    <div id="doctorOutput" class="note" aria-live="polite" style="white-space:pre-wrap;margin-top:14px"></div>
-    <p class="note">អ្វីដែលវាមិនអាចវិនិច្ឆ័យបាន៖ melody, vocal pronunciation ពិត, tuning, mixing/mastering និងសំឡេង MP3។ ផ្នែកទាំងនេះត្រូវការឯកសារសំឡេង និងប្រព័ន្ធ Audio Analysis ដាច់ដោយឡែក។</p>
-  </section>  
 
-
-</section>
   <section id="community" class="view">
     <!-- ===== COMMUNITY FEED — HOME ===== -->
 <section class="community-feed" id="communityFeed">
@@ -9193,10 +9196,15 @@ function openAssistantFromCreate(){
   input.value="ជួយខ្ញុំពិនិត្យ និងណែនាំការកែលម្អបទចម្រៀងដែលខ្ញុំកំពុងធ្វើ។ សូមសួរខ្ញុំតែចំណុចចាំបាច់ ហើយកុំកែ Lyrics ឬ Song Description ដើមដោយស្វ័យប្រវត្តិ។"+context;
   input.focus();
  }
- document.getElementById("homeCompanion")?.scrollIntoView({behavior:"smooth",block:"start"});
+ document.getElementById("assistant")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openHomeTool(which){
- ["companion","blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
+ if(which==="companion"){
+  document.querySelector('#appBottomNavigation [data-view="assistant"]')?.click();
+  document.getElementById("assistant")?.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ ["blueprint","doctor"].forEach(k=>{const el=document.getElementById("home"+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==which;});
  document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 let assistantConversationHistory=[];
