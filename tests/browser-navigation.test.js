@@ -121,7 +121,7 @@ async function main() {
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ ok: true, answer })
+          body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true })
         });
       }
       if (url.includes('/api/v1/community/posts') && route.request().method() === 'GET') {
@@ -419,7 +419,7 @@ async function main() {
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ ok: true, answer })
+          body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true })
         });
       }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, plans: [], posts: [], songs: [], jobs: [], comments: [] }) });
@@ -535,7 +535,7 @@ async function main() {
                 ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, answer, history_saved: true, usage_recorded: true }) });
       }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, wallets: [], legacy_credits: 0, posts: [], songs: [], jobs: [], comments: [] }) });
     });
@@ -563,6 +563,8 @@ async function main() {
     }, assistantCountBeforeFirstSend);
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
+    await assistantPage.waitForFunction(() => document.getElementById('assistantHistoryStatus')?.textContent.includes('Conversation history saved'));
+    assert.match(await assistantPage.locator('#assistantHistoryStatus').textContent(), /AI usage recorded/, 'The chat must display verified usage-accounting status.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
