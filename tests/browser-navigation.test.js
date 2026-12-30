@@ -888,35 +888,21 @@ async function main() {
       'Full Player must stay closed when no song is selected.');
 
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
-    // This navigation scenario has not selected a creation path yet.
-    // Returning to Create must therefore show the chooser, not a stale builder.
-    assert.equal(await page.locator('#chooseCreation').isVisible(), true,
-      'Returning to Create without an active draft must show the creation choices.');
-    assert.equal(await page.locator('#create .creation-card').count(), 3,
-      'Create Studio must present exactly three creation paths.');
-
-    await page.locator('#create .creation-card').nth(0).click();
+    await page.waitForFunction(() => document.getElementById('create')?.classList.contains('active'));
     assert.equal(await page.locator('#builder').isVisible(), true,
-      'Choosing existing Lyrics must open the song builder.');
+      'Create Music must open directly to the generation form.');
+    for (const selector of ['#chooseCreation', '#creationAssistPanel', '#lyricsAssistant', '#songDescriptionBuilder']) {
+      assert.equal(await page.locator(selector).isVisible(), false,
+        selector + ' must stay hidden so creative AI tools remain in the single AI Chat view.');
+    }
     const originalSingabilityLyrics = '[Verse 1]\\nភ្លៀងធ្លាក់លើបេះដូង\\n[Chorus]\\nខ្ញុំនៅតែនឹកអូន';
     await page.locator('#lyrics').fill(originalSingabilityLyrics);
     await page.locator('#singabilityButton').click();
     await page.waitForFunction(() => document.querySelector('#lyricsGuideOutput')?.textContent.includes('AI TEST RESPONSE: singability_check'));
-    assert.equal(assistantRequests.at(-1).action, 'singability_check', 'Khmer Singability Check must call the dedicated backend action.');
+    assert.equal(assistantRequests.at(-1).action, 'singability_check',
+      'Khmer Singability Check must call the dedicated backend action.');
     assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
       'Singability analysis must never overwrite the original Lyrics.');
-    await page.locator('#createBackButton').click();
-    assert.equal(await page.locator('#chooseCreation').isVisible(), true,
-      'The back control must return to the three creation choices.');
-
-    await page.locator('#create .creation-card').nth(1).click();
-    assert.equal(await page.locator('#creationAssistPanel').isVisible(), true,
-      'Choosing AI-assisted Lyrics must open the Story Assistant.');
-
-    await page.locator('#create .creation-card').nth(2).click();
-    assert.match(await page.locator('#creationModeNotice').textContent(),
-      /Instrumental|provider|មិនទាន់|រង់ចាំ/i,
-      'Unsupported Instrumental generation must show an availability notice.');
 
     // Account/Admin interface translations must follow the selected UI language only.
     await page.evaluate(() => applyAccountAdminLanguage('km'));
