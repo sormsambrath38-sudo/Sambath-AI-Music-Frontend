@@ -9417,15 +9417,8 @@ function applyAssistantResponseAsDescription(){
 }
 function clearAssistantChat(){
  return startNewAssistantConversation();
- /* Legacy local clear UI retained below for backward-compatible markup. */
- assistantConversationHistory=[];assistantLastResponse="";
- const container=document.getElementById("assistantChatMessages");
- if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមគំនិតចម្រៀងថ្មីរបស់អ្នក។</p></div>';
- const input=document.getElementById("assistantChatInput");if(input)input.value="";
- const reference=document.getElementById("assistantReferenceMaterial");if(reference)reference.value="";
- const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
- if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
 }
+
 document.addEventListener("DOMContentLoaded",()=>{
  const input=document.getElementById("assistantChatInput");
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
