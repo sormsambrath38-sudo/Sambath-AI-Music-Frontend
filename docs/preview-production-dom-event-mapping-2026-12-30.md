@@ -54,3 +54,34 @@ Build the Preview shell against the production DOM and route IDs while preservin
 - applying assistant output to Lyrics/Description review without overwriting existing user content.
 
 Only after this slice passes should Create Studio and Library be migrated.
+
+## Follow-up inspection — 2026-12-30
+
+### Assistant markup verification
+The production Assistant section is a complete feature surface, not just a composer. It includes:
+- Simple / Professional mode controls (`data-assistant-mode`).
+- Specialist skill routing (`data-assistant-skill`) for Lyrics, Blueprint, Review, Singability, Vocal Direction and Song Description.
+- Reference material input (`assistantReferenceMaterial`).
+- Persistent conversation status (`assistantHistoryStatus`).
+- Production message renderer (`assistantChatMessages`) and canonical composer (`assistantChatInput`).
+- Draft review actions (`assistantUseAsLyrics`, `assistantUseAsDescription`) that preserve user content until the user applies a draft.
+
+### Bridge correction required before activation
+The existing bridge is not safe to activate against the standalone Preview markup:
+1. Preview uses `lyrics`, while production also uses `lyrics`; the same is true of some other field names. `getElementById()` cannot safely distinguish two copies.
+2. Preview's `messages` and production's `assistantChatMessages` are different containers. Forwarding the send click alone would leave the visible Preview chat without production-rendered responses or restored history.
+3. Preview's `sendToCreate` currently copies concatenated chat text into Description. Production instead uses explicit editable Lyrics/Description draft review actions.
+4. Preview has its own fake New Chat and fake Generate handlers. Those handlers must be removed, not layered with production listeners.
+5. Preview Create fields use different values and IDs from production controls. Map values explicitly; do not copy select labels blindly into API enums.
+
+### Revised safe integration sequence
+1. Keep the complete production DOM/runtime present as the feature/data layer; retain only one canonical instance of every production ID.
+2. Rename Preview-only controls to unique `preview*` IDs and make Preview presentation elements wrappers/slots around production-owned controls, rather than duplicate data fields.
+3. Move the production assistant message container and composer into the Preview chat panel (or style those exact nodes as Preview components). Do not mirror messages into a second independent chat state.
+4. Keep the production assistant mode, skill chips, reference input, history status and draft-review actions reachable in the Preview layout.
+5. Remove Preview's demo send, fake New Chat, fake Generate and sample-only library data before enabling the unified entry page.
+6. Add Playwright tests with mocked authenticated assistant/history endpoints. Do not call the real AI provider during UI tests; verify 429 handling separately through a mocked response.
+7. Only after Assistant tests pass, migrate Create Studio and then Library/player and Community.
+
+### Verification status
+This is a source-level audit update only. The bridge is still not loaded by either app entry point, and no Preview-to-Production browser integration has been claimed or deployed.
