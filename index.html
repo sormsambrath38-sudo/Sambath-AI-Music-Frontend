@@ -11746,6 +11746,185 @@ main{
 :root[data-theme="light"] #fullPlayerLyricsContent .lyric-line{color:#51445f!important}
 :root[data-theme="light"] #fullPlayerLyricsContent .lyric-line.active{color:#6240a6!important;background:#eee7f8!important}
 </style>
+
+<style id="sambath-final-day-mode-readability-v1">
+/* FINAL DAY MODE READABILITY FIX — keep all app areas on the selected light palette.
+   These overrides intentionally come last so older dark-surface component rules cannot win. */
+:root[data-theme="light"] #assistant #assistantChatMessages,
+:root[data-theme="light"] #assistant .assistant-chat-messages,
+:root[data-theme="light"] #assistant .assistant-skill-chips,
+:root[data-theme="light"] #create .builder,
+:root[data-theme="light"] #communityFeed .cf-compose,
+:root[data-theme="light"] #communityFeed .cf-post,
+:root[data-theme="light"] #communityFeed .cf-post-card,
+:root[data-theme="light"] #communityCreatorProfile,
+:root[data-theme="light"] #communityFeed .cf-empty,
+:root[data-theme="light"] .cf-creator-profile {
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#29213b!important;
+  border-color:#ded7e8!important;
+  box-shadow:0 6px 20px rgba(41,33,59,.07)!important;
+}
+:root[data-theme="light"] #assistant #assistantChatMessages,
+:root[data-theme="light"] #assistant .assistant-chat-messages {
+  min-height:260px!important;
+}
+:root[data-theme="light"] #assistant .assistant-chat-message {
+  background:#f0ecf5!important;
+  background-image:none!important;
+  color:#29213b!important;
+  border:1px solid #ded7e8!important;
+}
+:root[data-theme="light"] #assistant .assistant-chat-message :is(strong,p,span,small) {
+  color:#29213b!important;
+}
+:root[data-theme="light"] #assistant .assistant-chat-message.assistant {
+  background:#f0ecf5!important;
+  color:#29213b!important;
+}
+:root[data-theme="light"] #assistant .assistant-chat-message.user {
+  background:#e9e1f5!important;
+  color:#29213b!important;
+}
+:root[data-theme="light"] #assistant .assistant-skill-chips button,
+:root[data-theme="light"] #assistant .studio-mode-switch,
+:root[data-theme="light"] #assistant .studio-mode-switch button {
+  color:#49356c!important;
+  border-color:#ded7e8!important;
+}
+:root[data-theme="light"] #assistant .studio-mode-switch {
+  background:#f0ecf5!important;
+}
+:root[data-theme="light"] #assistant .studio-mode-switch button.active {
+  color:#ffffff!important;
+  background:#7650bb!important;
+}
+:root[data-theme="light"] #assistant .studio-mode-help,
+:root[data-theme="light"] #assistant .note {
+  color:#625a70!important;
+}
+
+/* Create Music: the Professional Mode form must not retain its Night Mode card. */
+:root[data-theme="light"] #create .builder,
+:root[data-theme="light"] #create .builder :is(.field,.row,.note,.section-title) {
+  color:#29213b!important;
+}
+:root[data-theme="light"] #create .builder :is(h2,h3,h4,label,strong,.field-label) {
+  color:#29213b!important;
+}
+:root[data-theme="light"] #create .builder .note,
+:root[data-theme="light"] #create .builder small,
+:root[data-theme="light"] #create .builder .field-help {
+  color:#625a70!important;
+}
+:root[data-theme="light"] #create .builder :is(input,textarea,select) {
+  background:#ffffff!important;
+  color:#29213b!important;
+  border-color:#d8cfea!important;
+}
+:root[data-theme="light"] #create .builder :is(input,textarea)::placeholder {
+  color:#766d82!important;
+  opacity:1!important;
+}
+:root[data-theme="light"] #create .builder .choice button,
+:root[data-theme="light"] #create .builder .small {
+  background:#f0ecf5!important;
+  color:#49356c!important;
+  border-color:#ded7e8!important;
+}
+:root[data-theme="light"] #create .builder .choice button.selected {
+  background:#7650bb!important;
+  color:#ffffff!important;
+  border-color:#7650bb!important;
+}
+:root[data-theme="light"] #create .builder #rightsPolicy,
+:root[data-theme="light"] #create .builder .rights-policy,
+:root[data-theme="light"] #create .builder .copyright-notice {
+  background:#f7f4fb!important;
+  color:#29213b!important;
+  border-color:#d8cfea!important;
+}
+:root[data-theme="light"] #create .builder #rightsPolicy :is(h3,p,label,strong,span) {
+  color:#29213b!important;
+}
+
+/* Community: author identity, post text, metadata and interactions stay readable. */
+:root[data-theme="light"] #communityFeed .cf-compose-identity,
+:root[data-theme="light"] #communityFeed .cf-who,
+:root[data-theme="light"] #communityFeed .cf-post-head,
+:root[data-theme="light"] #communityFeed .cf-post .cf-content,
+:root[data-theme="light"] #communityFeed .cf-post .cf-song,
+:root[data-theme="light"] #communityFeed .cf-post .cf-counts,
+:root[data-theme="light"] #communityFeed .cf-post .cf-actions,
+:root[data-theme="light"] #communityFeed .cf-post .cf-comments,
+:root[data-theme="light"] #communityCreatorProfile {
+  color:#29213b!important;
+}
+:root[data-theme="light"] #communityFeed .cf-who b,
+:root[data-theme="light"] #communityFeed .cf-compose-identity b,
+:root[data-theme="light"] #communityFeed .cf-creator-name,
+:root[data-theme="light"] .cf-creator-profile .cf-creator-name,
+:root[data-theme="light"] .cf-creator-profile h3 {
+  color:#29213b!important;
+}
+:root[data-theme="light"] #communityFeed .cf-who small,
+:root[data-theme="light"] #communityFeed .cf-creator-code,
+:root[data-theme="light"] #communityFeed .cf-counts,
+:root[data-theme="light"] #communityFeed .cf-note,
+:root[data-theme="light"] #communityFeed #cfStatus,
+:root[data-theme="light"] .cf-creator-profile .cf-creator-code,
+:root[data-theme="light"] .cf-creator-profile .cf-creator-bio,
+:root[data-theme="light"] .cf-creator-profile .cf-creator-empty {
+  color:#625a70!important;
+}
+:root[data-theme="light"] #communityFeed .cf-post .cf-content {
+  color:#29213b!important;
+  line-height:1.7!important;
+  overflow-wrap:anywhere!important;
+}
+:root[data-theme="light"] #communityFeed .cf-post .cf-actions button,
+:root[data-theme="light"] #communityFeed .cf-post .cf-menu,
+:root[data-theme="light"] #communityFeed .cf-file,
+:root[data-theme="light"] #communityFeed .cf-comment-actions button,
+:root[data-theme="light"] .cf-creator-profile button {
+  background:#f0ecf5!important;
+  color:#523183!important;
+  border-color:#ded7e8!important;
+}
+:root[data-theme="light"] #communityFeed .cf-post .cf-actions button.active {
+  background:#e9e1f5!important;
+  color:#5e3c9f!important;
+}
+:root[data-theme="light"] #communityFeed .cf-compose textarea,
+:root[data-theme="light"] #communityFeed .cf-compose select,
+:root[data-theme="light"] #communityFeed .cf-comments textarea {
+  background:#ffffff!important;
+  color:#29213b!important;
+  border-color:#d8cfea!important;
+}
+:root[data-theme="light"] #communityFeed .cf-compose textarea::placeholder,
+:root[data-theme="light"] #communityFeed .cf-comments textarea::placeholder {
+  color:#766d82!important;
+  opacity:1!important;
+}
+:root[data-theme="light"] #communityFeed .cf-post .cf-comment,
+:root[data-theme="light"] #communityFeed .cf-post .cf-comment-body,
+:root[data-theme="light"] #communityFeed .cf-post .cf-comment-name {
+  color:#29213b!important;
+}
+:root[data-theme="light"] #communityFeed .cf-error,
+:root[data-theme="light"] #communityFeed .cf-loading,
+:root[data-theme="light"] #communityCreatorProfile .cf-error {
+  color:#8f2435!important;
+  background:#fff4f4!important;
+  border:1px solid #efc8ce!important;
+}
+:root[data-theme="light"] #communityFeed .cf-retry {
+  color:#ffffff!important;
+  background:#7650bb!important;
+}
+</style>
 </body>  
 </html>
 
