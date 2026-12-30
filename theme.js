@@ -18,7 +18,7 @@
     const isDay = start < night ? current >= start && current < night : current >= start || current < night;
     return start === night ? "dark" : (isDay ? "light" : "dark");
   }
-  function currentMode() { return read(MODE_KEY, "schedule"); }
+  function currentMode() { return read(MODE_KEY, "dark"); }
   function applyTheme() {
     const mode = currentMode();
     const theme = mode === "light" || mode === "dark" ? mode :

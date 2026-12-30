@@ -175,6 +175,37 @@ async function main() {
 
     await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: 'domcontentloaded' });
 
+    // The approved Premium Dark theme is the first-run default, and Ivory/Violet Day Mode remains selectable.
+    await page.waitForSelector('#sambathThemeQuick');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
+      'Fresh installs must start in Premium Dark Mode.');
+    await page.locator('button[data-view="account"]').first().click();
+    await page.locator('#toggleAccountSettings').click();
+    await page.waitForSelector('#sambathThemeMode');
+    await page.locator('#sambathThemeMode').selectOption('light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    assert.equal(await page.locator('html').evaluate(node => getComputedStyle(node).getPropertyValue('--panel').trim()), '#fff',
+      'Ivory/Violet Day Mode must use a light surface palette.');
+    await page.locator('#sambathThemeMode').selectOption('dark');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    assert.equal(await page.evaluate(() => localStorage.getItem('sambath-theme-mode')), 'dark',
+      'The selected theme mode must be saved locally.');
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#07060b',
+      'The Android browser chrome must follow the active dark theme.');
+    const mobileNavigation = await page.locator('#appBottomNavigation').evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, bottom: rect.bottom, width: rect.width, viewportWidth: innerWidth, viewportHeight: innerHeight };
+    });
+    assert.ok(mobileNavigation.width <= mobileNavigation.viewportWidth + 1,
+      'Bottom navigation must not overflow the mobile viewport horizontally.');
+    assert.ok(Math.abs(mobileNavigation.bottom - mobileNavigation.viewportHeight) <= 2,
+      'Bottom navigation must remain anchored to the mobile viewport bottom.');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#sambathThemeQuick');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
+      'The selected theme must persist after a page reload.');
+    await page.locator('button[data-view="home"]').first().click();
+
     // Exercise the role-aware Community Post Studio with mocked community APIs.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
     await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
@@ -182,7 +213,16 @@ async function main() {
       communityCurrentUserId = 'test-user';
       return loadCommunityFeed();
     });
-    await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]');
+    // Authentication/bootstrap callbacks can finish after the first navigation click.
+    // Re-select Community after the mocked feed request completes, then assert the post is visible.
+    await page.locator('#appBottomNavigation button[data-view="community"]').click();
+    await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
+    // Guard the top-level view hierarchy so inactive Home cannot hide sibling views.
+    for (const viewId of ['assistant', 'community', 'create', 'songs', 'account']) {
+      assert.equal(await page.locator('#' + viewId).evaluate((node) => node.parentElement === document.querySelector('main')),
+        true, viewId + ' must remain a top-level sibling view under main.');
+    }
+    await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]', { state: 'visible', timeout: 10000 });
     await page.waitForSelector('.cf-post[data-post-id="other-post-002"]');
 
     const ownerPost = page.locator('.cf-post[data-post-id="owner-post-001"]');
@@ -637,20 +677,21 @@ async function main() {
 
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
-    // Return to Home before testing its songwriting tools; the specialist action leaves AI Chat active.
-    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
-    await assistantPage.waitForFunction(() => document.getElementById('home')?.classList.contains('active'), null, { timeout: 5000 });
-    // Existing Home songwriting tools remain available alongside the new chat.
-    await assistantPage.locator('.home-action-card').nth(1).click();
-    await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
-    assert.equal(await assistantPage.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
-    await assistantPage.locator('#homeBlueprint button').first().click();
-    await assistantPage.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('Original Hook Direction: A memorable original hook'));
-    await assistantPage.locator('.home-action-card').nth(2).click();
-    await assistantPage.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
-    assert.equal(await assistantPage.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
-    await assistantPage.locator('#homeDoctor button.primary').click();
-    await assistantPage.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
+    // All creative capabilities must live inside the single AI Chat workspace.
+    // Home only links to the unified chat; Blueprint and Song Doctor are Assistant skills,
+    // not separate Home-only tools or duplicate assistant surfaces.
+    await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
+    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint']) {
+      assert.equal(await assistantPage.locator('[data-assistant-skill="' + skill + '"]').count(), 1,
+        'AI Chat must expose the ' + skill + ' capability inside the unified Assistant workspace.');
+    }
+    assert.equal(await assistantPage.locator('#assistant').count(), 1,
+      'All Assistant capabilities must share one AI Chat view.');
+    assert.equal(await assistantPage.locator('#homeBlueprint').count(), 0,
+      'Song Blueprint must not remain as a separate Home-only tool.');
+    assert.equal(await assistantPage.locator('#homeDoctor').count(), 0,
+      'Song Doctor must not remain as a separate Home-only tool.');
 
 
     // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
