@@ -190,7 +190,7 @@ async function main() {
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     assert.equal(await page.evaluate(() => localStorage.getItem('sambath-theme-mode')), 'dark',
       'The selected theme mode must be saved locally.');
-    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#07060b',
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#100d19',
       'The Android browser chrome must follow the active dark theme.');
     const mobileNavigation = await page.locator('#appBottomNavigation').evaluate(el => {
       const rect = el.getBoundingClientRect();
