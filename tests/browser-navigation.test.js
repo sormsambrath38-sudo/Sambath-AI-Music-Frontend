@@ -1012,6 +1012,14 @@ async function main() {
     assert.match(await page.locator('#fullPlayerLanguage').textContent(), /AUTO SYNC/);
     assert.match(await page.locator('#fullPlayerSyncHint').textContent(), /Saved synchronization loaded/);
     assert.equal(await page.locator('#fullPlayerSyncStart').textContent(), '♫ Sync Lyrics');
+    await page.evaluate(() => {
+      setAssistantHistoryStatus('ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។ ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា។');
+      setAppLanguage('en');
+    });
+    assert.match(await page.locator('#assistantHistoryStatus').textContent(), /Conversation history saved to your account/);
+    assert.match(await page.locator('#assistantHistoryStatus').textContent(), /AI usage recorded/);
+    await page.evaluate(() => setAppLanguage('km'));
+    assert.match(await page.locator('#assistantHistoryStatus').textContent(), /ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី/);
     await page.evaluate(() => setAppLanguage('km'));
     assert.match(await page.locator('#fullPlayerLanguage').textContent(), /បាន Sync ដោយស្វ័យប្រវត្តិ/);
     assert.match(await page.locator('#fullPlayerSyncHint').textContent(), /បានទាញយកការកំណត់ Sync/);
