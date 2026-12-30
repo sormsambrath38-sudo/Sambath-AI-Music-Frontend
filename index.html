@@ -9591,9 +9591,30 @@ async function assistantHistoryRequest(path,options={}){
 }
 let assistantHistoryUnavailable=false;
 function setAssistantHistoryStatus(message){
- const status=document.getElementById("assistantHistoryStatus");
- if(status)status.textContent=message;
-}
+  const status=document.getElementById("assistantHistoryStatus");
+  if(!status)return;
+  status.dataset.assistantStatusMessage=String(message??"");
+  status.textContent=message;
+ }
+ window.refreshAssistantHistoryLanguage=function(language=getAppLanguage()){
+  const status=document.getElementById("assistantHistoryStatus");
+  if(!status)return;
+  const source=status.dataset.assistantStatusMessage;
+  if(!source)return;
+  const pairs=[
+   ["ប្រវត្តិសន្ទនាត្រូវបានភ្ជាប់ទៅគណនីរបស់អ្នក។","Conversation history is connected to your account."],
+   ["កំពុងប្រើ Chat ក្នុង Session នេះប៉ុណ្ណោះ។ ប្រវត្តិមិនទាន់អាចរក្សាទុកក្នុងគណនីបានទេ។","Using this chat in this session only. Conversation history cannot yet be saved to your account."],
+   ["ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។","Conversation history saved to your account."],
+   ["ចម្លើយបានទទួល ប៉ុន្តែប្រវត្តិសន្ទនាមិនទាន់បានរក្សាទុកទេ។","Reply received, but conversation history was not saved."],
+   ["ការកត់ត្រាការប្រើប្រាស់ AI កំពុងរង់ចាំការផ្ទៀងផ្ទាត់។","AI usage accounting is pending verification."],
+   ["ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា។","AI usage recorded."]
+  ];
+  let message=source;
+  for(const [km,en] of pairs){
+   message=message.split(language==="km"?en:km).join(language==="km"?km:en);
+  }
+  status.textContent=message;
+ };
 async function ensureAssistantConversation(){
  if(assistantConversationId)return assistantConversationId;
  if(assistantHistoryUnavailable)return null;
@@ -10832,7 +10853,8 @@ apply = function(lang) {
 };
 window.applyCommonAppLanguage=function(lang){
   apply(lang);
-  window.renderSambathMembershipPlans?.(lang);
+    window.refreshAssistantHistoryLanguage?.(lang);
+window.renderSambathMembershipPlans?.(lang);
   window.refreshFullPlayerLanguage?.(lang);
   const status=document.getElementById("accountLanguageStatus");
   if(status){
