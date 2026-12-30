@@ -89,7 +89,7 @@ async function main() {
       // and the mock returns an Assistant answer instead of a conversation object.
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant/conversations')) {
         const method = route.request().method();
-        const isMessages = /\\/messages(?:\\?|$)/.test(url);
+        const isMessages = /\/messages(?:\?|$)/.test(url);
         const responseBody = method === 'GET'
           ? (isMessages
               ? { ok: true, conversation: { id: 'test-conversation-id', title: 'Test conversation' }, messages: [], has_more: false }
