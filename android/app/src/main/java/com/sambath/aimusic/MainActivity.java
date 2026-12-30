@@ -11,6 +11,11 @@ import android.provider.MediaStore;
 import android.content.ContentValues;
 import android.util.Base64;
 import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.io.File;
 import java.io.FileOutputStream;
 import android.media.MediaScannerConnection;
@@ -22,6 +27,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.URLUtil;
 import android.webkit.WebView;
@@ -107,6 +113,53 @@ public final class MainActivity extends ComponentActivity {
         cookieManager.setAcceptThirdPartyCookies(webView, false);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                // Some CDN responses label an .html document as text/plain. Android WebView
+                // then displays the source code instead of rendering the SAMBATH app UI.
+                // Fetch only the pinned top-level document and explicitly declare it as HTML.
+                // This is intentionally limited to the app document; API and media requests remain untouched.
+                if (request.isForMainFrame() && APP_URL.equals(request.getUrl().toString())) {
+                    HttpURLConnection connection = null;
+                    try {
+                        connection = (HttpURLConnection) new URL(APP_URL).openConnection();
+                        connection.setInstanceFollowRedirects(true);
+                        connection.setConnectTimeout(15000);
+                        connection.setReadTimeout(30000);
+                        connection.setUseCaches(false);
+                        connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+                        connection.setRequestProperty("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8");
+                        int status = connection.getResponseCode();
+                        if (status < 200 || status >= 300) {
+                            throw new IllegalStateException("Frontend server returned HTTP " + status);
+                        }
+                        try (InputStream input = connection.getInputStream();
+                             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                            byte[] buffer = new byte[8192];
+                            int count;
+                            int total = 0;
+                            while ((count = input.read(buffer)) != -1) {
+                                total += count;
+                                if (total > 5 * 1024 * 1024) {
+                                    throw new IllegalStateException("Frontend HTML is larger than expected");
+                                }
+                                output.write(buffer, 0, count);
+                            }
+                            return new WebResourceResponse("text/html", "UTF-8",
+                                    new ByteArrayInputStream(output.toByteArray()));
+                        }
+                    } catch (Exception error) {
+                        String message = "<!doctype html><html lang='km'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>SAMBATH AI MUSIC</title><body style='margin:0;padding:28px;background:#100d19;color:#fff;font:16px sans-serif;text-align:center'><h2>មិនអាចភ្ជាប់ SAMBATH AI MUSIC បានទេ</h2><p>សូមពិនិត្យ Internet រួចចុចសាកល្បងម្ដងទៀត។</p><button onclick='location.reload()' style='padding:12px 20px;border:0;border-radius:10px;background:#8b5cf6;color:white'>សាកល្បងម្ដងទៀត</button></body></html>";
+                        byte[] bytes = message.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        return new WebResourceResponse("text/html", "UTF-8",
+                                new ByteArrayInputStream(bytes));
+                    } finally {
+                        if (connection != null) connection.disconnect();
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return routeUrl(request.getUrl());
