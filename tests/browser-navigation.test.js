@@ -460,8 +460,16 @@ async function main() {
     assistantPage.on('request', request => {
       if (request.url().includes('/api/v1/assistant')) assistantLog('assistant-request', { method: request.method(), postData: request.postData() || null });
     });
-    assistantPage.on('response', response => {
-      if (response.url().includes('/api/v1/assistant')) assistantLog('assistant-response', { status: response.status(), url: response.url() });
+    assistantPage.on('response', async response => {
+      if (response.url().includes('/api/v1/assistant')) {
+        let responseBody = null;
+        try { responseBody = await response.text(); } catch (error) { responseBody = 'BODY_READ_ERROR: ' + error.message; }
+        assistantLog('assistant-response', {
+          status: response.status(),
+          url: response.url(),
+          responseBody: responseBody?.slice(0, 1200) || null
+        });
+      }
     });
     assistantPage.on('dialog', dialog => assistantLog('dialog', { type: dialog.type(), message: dialog.message() }));
     assistantPage.on('popup', popup => assistantLog('popup', { popupUrl: popup.url() }));
