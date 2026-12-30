@@ -96,6 +96,18 @@ async function main() {
             : { ok: true, archived: true };
         return route.fulfill({ status: method === 'POST' ? 201 : 200, contentType: 'application/json', body: JSON.stringify(responseBody) });
       }
+      if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant/conversations')) {
+        const method = route.request().method();
+        const isMessages = /\\/messages(?:\\?|$)/.test(url);
+        const responseBody = method === 'GET'
+          ? (isMessages
+              ? { ok: true, conversation: { id: 'test-conversation-id', title: 'Test conversation' }, messages: [], has_more: false }
+              : { ok: true, conversations: [{ id: 'test-conversation-id', title: 'Test conversation' }] })
+          : method === 'POST'
+            ? { ok: true, conversation: { id: 'test-conversation-id', title: 'New conversation' } }
+            : { ok: true, archived: true };
+        return route.fulfill({ status: method === 'POST' ? 201 : 200, contentType: 'application/json', body: JSON.stringify(responseBody) });
+      }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant')) {
         const body = route.request().postDataJSON() || {};
         assistantRequests.push(body);
