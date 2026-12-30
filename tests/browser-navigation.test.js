@@ -186,6 +186,15 @@ async function main() {
     // Re-select Community after the mocked feed request completes, then assert the post is visible.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
     await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
+    const communityVisibility = await page.locator('.cf-post[data-post-id="owner-post-001"]').evaluate((node) => {
+      const chain = [];
+      for (let el = node; el && chain.length < 8; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        chain.push({ tag: el.tagName, id: el.id, className: String(el.className || ''), display: style.display, visibility: style.visibility, opacity: style.opacity, rect: (() => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })() });
+      }
+      return chain;
+    });
+    console.log('Community post visibility diagnostic:', JSON.stringify(communityVisibility));
     await page.waitForSelector('.cf-post[data-post-id="owner-post-001"]', { state: 'visible', timeout: 10000 });
     await page.waitForSelector('.cf-post[data-post-id="other-post-002"]');
 
