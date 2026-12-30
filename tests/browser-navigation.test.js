@@ -237,8 +237,8 @@ async function main() {
       return {
         createHeading: read('#createHeading'),
         createLabel: read('#createTitleLabel'),
-        assistantHeading: read('#assistant .section-title h2'),
-        communityHeading: read('#community .section-title h2')
+        assistantHeading: read('#assistant .assistant-studio-heading h2'),
+        communityHeading: read('#community .cf-head h2')
       };
     });
     for (const [name, colors] of Object.entries(lightContrast)) {
