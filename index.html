@@ -2980,6 +2980,116 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
   #communityFeed .cf-post>.cf-media video{max-height:360px!important}
 }
 </style>
+
+<style id="sambath-my-music-preview-parity-v1">
+/* Match the approved Preview's compact, balanced My Music row.
+   Keep the real song title, favorite, play, and overflow actions wired. */
+#songsList .library-song-card{
+  display:grid!important;
+  grid-template-columns:48px minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:12px!important;
+  min-height:78px!important;
+  height:auto!important;
+  max-height:none!important;
+  padding:10px 12px!important;
+  margin:0 0 10px!important;
+  overflow:visible!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,#211a30,#171321)!important;
+  border:1px solid #382b4d!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.16)!important;
+}
+#songsList .library-song-cover{
+  width:48px!important;height:48px!important;min-width:48px!important;
+  border-radius:13px!important;font-size:23px!important;
+}
+#songsList .library-song-content{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 78px!important;
+  grid-template-rows:auto auto!important;
+  align-items:center!important;
+  gap:5px 8px!important;
+  min-width:0!important;width:100%!important;
+}
+#songsList .library-song-heading{
+  grid-column:1!important;grid-row:1!important;
+  display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:5px!important;
+  min-width:0!important;
+}
+#songsList .library-song-heading h3{
+  flex:1 1 auto!important;min-width:0!important;
+  font-size:14px!important;line-height:1.4!important;
+  color:#faf7ff!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#songsList .library-favorite-button{
+  flex:0 0 28px!important;width:28px!important;height:30px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;font-size:19px!important;
+}
+#songsList .library-song-meta{
+  grid-column:1!important;grid-row:2!important;
+  display:flex!important;align-items:center!important;gap:6px!important;
+  min-width:0!important;margin:0!important;
+  font-size:11px!important;line-height:1.35!important;
+  white-space:nowrap!important;overflow:hidden!important;
+}
+#songsList .library-song-meta [data-audio-status]{
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#songsList .library-song-date{display:none!important}
+#songsList .library-song-actions{
+  grid-column:2!important;grid-row:1 / span 2!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:7px!important;min-width:0!important;margin:0!important;
+}
+#songsList .library-song-actions .library-play-slot{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:40px!important;min-width:40px!important;height:40px!important;
+}
+#songsList .library-song-actions .library-play-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:40px!important;min-width:40px!important;max-width:40px!important;
+  height:40px!important;min-height:40px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#a66be8,#7040b5)!important;
+  color:#fff!important;font-size:0!important;text-indent:-999px!important;overflow:hidden!important;
+}
+#songsList .library-song-actions .library-play-button::after{
+  content:"▶";position:absolute;inset:0;display:grid;place-items:center;
+  color:#fff!important;font-size:15px!important;text-indent:0!important;
+}
+#songsList .library-song-actions .library-play-button[aria-pressed="true"]::after{content:"Ⅱ"}
+#songsList .library-more-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:27px!important;min-width:27px!important;height:38px!important;
+  margin:0!important;padding:0!important;font-size:17px!important;
+}
+#songsList .library-song-card.is-playing{
+  border-color:#a77bf4!important;
+  background:linear-gradient(145deg,#2b1d3b,#191425)!important;
+}
+#songsList .library-song-card.is-playing:before{display:none!important}
+:root[data-theme="light"] #songsList .library-song-card{
+  background:#fff!important;color:#29213b!important;border-color:#ded7e8!important;
+}
+:root[data-theme="light"] #songsList .library-song-heading h3{color:#29213b!important}
+:root[data-theme="light"] #songsList .library-song-meta{color:#625a70!important}
+@media(max-width:380px){
+  #songsList .library-song-card{grid-template-columns:46px minmax(0,1fr)!important;gap:9px!important;padding:9px 10px!important}
+  #songsList .library-song-cover{width:46px!important;height:46px!important;min-width:46px!important}
+  #songsList .library-song-content{grid-template-columns:minmax(0,1fr) 70px!important;gap:4px 5px!important}
+  #songsList .library-song-heading h3{font-size:12px!important}
+  #songsList .library-song-meta{font-size:10px!important}
+  #songsList .library-song-actions{gap:4px!important}
+  #songsList .library-song-actions .library-play-slot,
+  #songsList .library-song-actions .library-play-button{width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important}
+  #songsList .library-more-button{width:25px!important;min-width:25px!important}
+}
+</style>
+
 </head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
