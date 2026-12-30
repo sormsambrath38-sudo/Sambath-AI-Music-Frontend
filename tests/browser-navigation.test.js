@@ -637,20 +637,21 @@ async function main() {
 
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
-    // Return to Home before testing its songwriting tools; the specialist action leaves AI Chat active.
-    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
-    await assistantPage.waitForFunction(() => document.getElementById('home')?.classList.contains('active'), null, { timeout: 5000 });
-    // Existing Home songwriting tools remain available alongside the new chat.
-    await assistantPage.locator('.home-action-card').nth(1).click();
-    await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
-    assert.equal(await assistantPage.locator('#homeBlueprint').isVisible(), true, 'Song Blueprint panel must open from its Home card.');
-    await assistantPage.locator('#homeBlueprint button').first().click();
-    await assistantPage.waitForFunction(() => document.querySelector('#blueprintOutput')?.textContent.includes('Original Hook Direction: A memorable original hook'));
-    await assistantPage.locator('.home-action-card').nth(2).click();
-    await assistantPage.locator('#doctorLyrics').fill('[Verse 1]\\nA story begins.\\n[Chorus]\\nI remember you.');
-    assert.equal(await assistantPage.locator('#homeDoctor').isVisible(), true, 'Song Doctor panel must open from its Home card.');
-    await assistantPage.locator('#homeDoctor button.primary').click();
-    await assistantPage.waitForFunction(() => document.querySelector('#doctorOutput')?.textContent.includes('AI SEMANTIC REVIEW'));
+    // All creative capabilities must live inside the single AI Chat workspace.
+    // Home only links to the unified chat; Blueprint and Song Doctor are Assistant skills,
+    // not separate Home-only tools or duplicate assistant surfaces.
+    await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
+    for (const skill of ['lyrics', 'improve', 'description', 'vocal', 'doctor', 'blueprint']) {
+      assert.equal(await assistantPage.locator('[data-assistant-skill="' + skill + '"]').count(), 1,
+        'AI Chat must expose the ' + skill + ' capability inside the unified Assistant workspace.');
+    }
+    assert.equal(await assistantPage.locator('#assistant').count(), 1,
+      'All Assistant capabilities must share one AI Chat view.');
+    assert.equal(await assistantPage.locator('#homeBlueprint').count(), 0,
+      'Song Blueprint must not remain as a separate Home-only tool.');
+    assert.equal(await assistantPage.locator('#homeDoctor').count(), 0,
+      'Song Doctor must not remain as a separate Home-only tool.');
 
 
     // Exercise My Songs -> authenticated MP3 -> Mini Player -> Full Player.
