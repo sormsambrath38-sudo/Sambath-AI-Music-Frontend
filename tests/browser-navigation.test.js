@@ -637,6 +637,9 @@ async function main() {
 
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
+    // Return to Home before testing its songwriting tools; the specialist action leaves AI Chat active.
+    await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
+    await assistantPage.waitForFunction(() => document.getElementById('home')?.classList.contains('active'), null, { timeout: 5000 });
     // Existing Home songwriting tools remain available alongside the new chat.
     await assistantPage.locator('.home-action-card').nth(1).click();
     await assistantPage.locator('#blueprintTheme').fill('A love that cannot return.');
