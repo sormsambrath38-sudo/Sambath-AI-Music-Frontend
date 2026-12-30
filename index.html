@@ -10833,6 +10833,7 @@ apply = function(lang) {
 window.applyCommonAppLanguage=function(lang){
   apply(lang);
   window.renderSambathMembershipPlans?.(lang);
+  window.refreshFullPlayerLanguage?.(lang);
   const status=document.getElementById("accountLanguageStatus");
   if(status){
     const translated=["km","en"].includes(lang);
@@ -10943,9 +10944,10 @@ function updateFullPlayerSyncStatus(message) {
  const cancel=document.getElementById("fullPlayerSyncCancel");
  const ready=fullPlayerLyricTimings.length>0 && !fullPlayerSyncMode;
  if(label){
+  const english=getAppLanguage()!=="km";
   label.textContent=fullPlayerSyncMode
-   ? "SYNCING "+Math.min(fullPlayerSyncCursor+1,fullPlayerLyricLines.length)+" / "+fullPlayerLyricLines.length
-   : ready ? "AUTO SYNC" : "SYNC NEEDED";
+   ? (english?"SYNCING ":"កំពុង Sync ")+Math.min(fullPlayerSyncCursor+1,fullPlayerLyricLines.length)+" / "+fullPlayerLyricLines.length
+   : ready ? (english?"AUTO SYNC":"បាន Sync ដោយស្វ័យប្រវត្តិ") : (english?"SYNC NEEDED":"មិនទាន់ Sync");
   label.classList.toggle("sync-ready",ready);
   label.classList.toggle("sync-needed",!ready);
  }
@@ -10958,6 +10960,43 @@ function updateFullPlayerSyncStatus(message) {
  if(finish)finish.disabled=!fullPlayerSyncMode || fullPlayerSyncCursor<fullPlayerLyricLines.length;
 }
 
+window.refreshFullPlayerLanguage=function(language=getAppLanguage()){
+ const english=language!=="km";
+ const labels={
+  start:english?"♫ Sync Lyrics":"♫ Sync Lyrics",
+  mark:english?"Mark Next Line":"សម្គាល់បន្ទាត់បន្ទាប់",
+  finish:english?"Save Sync":"រក្សាទុក Sync",
+  cancel:english?"Cancel":"បោះបង់"
+ };
+ const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ setText("fullPlayerSyncStart",labels.start);
+ setText("fullPlayerSyncMark",labels.mark);
+ setText("fullPlayerSyncFinish",labels.finish);
+ setText("fullPlayerSyncCancel",labels.cancel);
+ let message="";
+ if(fullPlayerSyncMode){
+  message=english
+   ?"Syncing: listen and tap Mark Next Line when each sung line begins."
+   :"កំពុង Sync៖ ស្តាប់ ហើយចុចសម្គាល់បន្ទាត់បន្ទាប់ នៅពេលចាប់ផ្ដើមបន្ទាត់ថ្មី។";
+ }else if(!fullPlayerLyricLines.length){
+  message=english
+   ?"No saved lyrics are available yet. Add lyrics in Song Menu → Edit Lyrics."
+   :"មិនទាន់មាន Lyrics រក្សាទុកទេ។ សូមបន្ថែមក្នុង Song Menu → Edit Lyrics។";
+ }else if(fullPlayerLyricTimingEstimated){
+  message=english
+   ?"Auto-scroll is using estimated line timing. Use Sync Lyrics to fine-tune it."
+   :"Lyrics កំពុងរត់តាមពេលវេលាប៉ាន់ស្មាន។ ប្រើ Sync Lyrics ដើម្បីកែឱ្យត្រឹមត្រូវ។";
+ }else if(fullPlayerLyricTimings.length){
+  message=english
+   ?"Saved synchronization loaded. Lyrics follow the song as it plays."
+   :"បានទាញយកការកំណត់ Sync រួចរាល់។ Lyrics នឹងរត់តាមសំឡេង។";
+ }else{
+  message=english
+   ?"Sync lyrics once: play the song and tap Mark Next Line as each sung line begins."
+   :"Sync Lyrics ម្ដង៖ ចាក់បទចម្រៀង ហើយចុចសម្គាល់បន្ទាត់បន្ទាប់ នៅពេលចាប់ផ្ដើមបន្ទាត់ថ្មី។";
+ }
+ updateFullPlayerSyncStatus(message);
+};
 function renderFullPlayerLyrics(rawLyrics){
  const container=document.getElementById("fullPlayerLyricsContent");
  if(!container)return;
