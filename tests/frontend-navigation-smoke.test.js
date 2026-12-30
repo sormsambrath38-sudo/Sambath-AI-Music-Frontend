@@ -8,12 +8,17 @@ assert.ok(nav, 'Main bottom navigation container is missing.');
 assert.equal((html.match(/id=[\"']appBottomNavigation[\"']/g)||[]).length, 1, 'Expected exactly one bottom navigation container.');
 
 const targets = [...nav[0].matchAll(/data-view=["']([^"']+)["']/g)].map(m => m[1]);
-assert.equal(targets.length, 5, 'Expected exactly five main navigation destinations: Home, Community, Create, My Songs, Account.');
+assert.equal(targets.length, 5, 'Expected exactly five main navigation destinations: Home, AI Chat, Create Music, My Music, Community.');
 assert.equal(new Set(targets).size, targets.length, 'Main navigation contains duplicate destinations.');
 for (const target of targets) assert.ok(ids.has(target), 'Navigation target missing: #' + target);
 
-const required = ['home', 'community', 'create', 'songs', 'account'];
+const required = ['home', 'assistant', 'create', 'songs', 'community'];
 for (const target of required) assert.ok(targets.includes(target), 'Required navigation destination missing: ' + target);
+
+const profileControl = html.match(/<button[^>]*data-view=["']account["'][^>]*>/);
+assert.ok(profileControl, 'Account must remain accessible from the header profile control.');
+assert.ok(!targets.includes('account'), 'Account must stay outside the five primary navigation tabs.');
+assert.ok(ids.has('assistant'), 'The AI Assistant must be a standalone top-level view.');
 
 const fullPlayer = html.match(/<div id="fullPlayer"[^>]*>/);
 assert.ok(fullPlayer, 'Full Player container is missing.');
