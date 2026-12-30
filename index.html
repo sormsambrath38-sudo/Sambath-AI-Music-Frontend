@@ -2635,10 +2635,30 @@ input:focus,textarea:focus,select:focus{border-color:#bd8cff!important;box-shado
 /* One obvious AI entry point: keep every creative assistant inside AI Chat. */
 #create #chooseCreation,
 #create #creationAssistPanel,
-#create #lyricsAssistant,
-#create #songDescriptionBuilder,
 #create #analyzeVocalFlowBtn,
 #create #vocalFlowPreview {display:none!important}
+/* Keep draft review surfaces available when AI Chat sends content into Create. */
+#create #lyricsAssistant,
+#create #songDescriptionBuilder {
+  margin:10px 0 0!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#create #lyricsAssistant > h3,
+#create #lyricsAssistant > p,
+#create #lyricsAssistant > label,
+#create #lyricsAssistant > #lyricsIdea,
+#create #lyricsAssistant > .row,
+#create #lyricsAssistant > .actions,
+#create #lyricsAssistant > #hookImprovementOutput,
+#create #lyricsAssistant > #vocalDirectionOutput,
+#create #lyricsAssistant > #vocalFlowPreview,
+#create #songDescriptionBuilder > h3,
+#create #songDescriptionBuilder > p,
+#create #songDescriptionBuilder > .row,
+#create #songDescriptionBuilder > #buildDescriptionButton {display:none!important}
+#create #lyricsDraftReview,
+#create #songBlueprintEditor,
+#create #songDescriptionDraftReview {margin-top:10px!important}
 #create #builder {display:block!important}
 #create #createAskAssistantButton {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
