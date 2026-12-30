@@ -2657,7 +2657,7 @@ body{
       <button class="small" type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>🎼 Use as Song Description</button>
       <button class="small" type="button" id="assistantClearChat" onclick="clearAssistantChat()">Clear Chat</button>
     </div>
-    <p class="note">Conversation stays in this active app session. AI writing usage is subject to the configured assistant budget; music generation uses separate SAMBATH Credits.</p>
+    <p class="note">Conversation history is saved to your account and can be resumed after signing in again. AI writing usage is subject to the configured assistant budget; music generation uses separate SAMBATH Credits.</p>
   </section>
   <section class="home-tool" id="homeBlueprint" hidden>
     <h2>🎼 Song Blueprint</h2><p class="note">បញ្ចូលប្រធានបទ អារម្មណ៍ និង Music Style ដើម្បីឱ្យ AI រៀបចំ Blueprint សម្រាប់បទចម្រៀង។</p>
@@ -8848,6 +8848,7 @@ async function callSambathAI(action, extra = {}) {
    title:extra.title ?? document.getElementById("title")?.value ?? "",
    message:extra.message ?? "",
    conversation:Array.isArray(extra.conversation)?extra.conversation:[],
+   conversation_id:extra.conversation_id ?? (action==="companion_chat"?assistantConversationId:null),
    reference_material:extra.reference_material ?? ""
   })
  });
@@ -9199,6 +9200,8 @@ function openHomeTool(which){
  document.getElementById("home"+which[0].toUpperCase()+which.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 let assistantConversationHistory=[];
+let assistantConversationId=null;
+let assistantConversationInitPromise=null;
 let assistantLastResponse="";
 let assistantMode="simple";
 let assistantSelectedSkill="chat";
@@ -9291,6 +9294,58 @@ function appendAssistantChatMessage(role,content){
  if(role==="assistant")renderAssistantMarkdown(body,content);else body.textContent=String(content||"");
  bubble.append(label,body);container.appendChild(bubble);container.scrollTop=container.scrollHeight;
 }
+async function assistantHistoryRequest(path,options={}){
+ if(!supabaseClient)throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Chat History។");
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error||!session)throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Chat History។");
+ const response=await fetch(BACKEND_URL+path,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,...(options.headers||{})}});
+ const data=await response.json().catch(()=>null);
+ if(!response.ok||!data?.ok)throw new Error(data?.error||"មិនអាចទាញយកប្រវត្តិ AI Chat បានទេ។");
+ return data;
+}
+async function ensureAssistantConversation(){
+ if(assistantConversationId)return assistantConversationId;
+ if(assistantConversationInitPromise)return assistantConversationInitPromise;
+ assistantConversationInitPromise=(async()=>{
+  const listed=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=1");
+  let conversation=listed.conversations?.[0]||null;
+  if(!conversation){
+   const created=await assistantHistoryRequest("/api/v1/assistant/conversations",{method:"POST",body:JSON.stringify({title:"New conversation"})});
+   conversation=created.conversation;
+  }
+  assistantConversationId=conversation.id;
+  const history=await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(assistantConversationId)+"/messages?limit=100");
+  assistantConversationHistory=(history.messages||[]).slice(-12).map(item=>({role:item.role,content:item.content}));
+  const container=document.getElementById("assistantChatMessages");
+  if(container&&assistantConversationHistory.length){
+   container.replaceChildren();
+   assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));
+  }
+  return assistantConversationId;
+ })().finally(()=>{assistantConversationInitPromise=null;});
+ return assistantConversationInitPromise;
+}
+async function startNewAssistantConversation(){
+ const button=document.getElementById("assistantClearChat");
+ if(button)button.disabled=true;
+ try{
+  if(assistantConversationId){
+   try{await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(assistantConversationId),{method:"DELETE"});}catch(error){console.warn("[SAMBATH AI] Could not archive prior conversation:",error.message);}
+  }
+  assistantConversationId=null;
+  assistantConversationHistory=[];assistantLastResponse="";
+  const created=await assistantHistoryRequest("/api/v1/assistant/conversations",{method:"POST",body:JSON.stringify({title:"New conversation"})});
+  assistantConversationId=created.conversation.id;
+  const container=document.getElementById("assistantChatMessages");
+  if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមការសន្ទនាថ្មី។</p></div>';
+  const input=document.getElementById("assistantChatInput");if(input)input.value="";
+  const reference=document.getElementById("assistantReferenceMaterial");if(reference)reference.value="";
+  const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
+  if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
+ }catch(error){
+  appendAssistantChatMessage("assistant",assistantFriendlyError(error));
+ }finally{if(button)button.disabled=false;}
+}
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
  const message=input?.value.trim()||"";if(!message)return;
@@ -9307,6 +9362,7 @@ async function sendAssistantChatMessage(){
   const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
   const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
   const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
+  if(routedAction==="companion_chat")await ensureAssistantConversation();
   const answer=await callSambathAI(routedAction,{
    message:routedAction==="companion_chat"?message+professionalGuidance:"",
    conversation:routedAction==="companion_chat"?history:[],
@@ -9360,6 +9416,8 @@ function applyAssistantResponseAsDescription(){
  panel?.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function clearAssistantChat(){
+ return startNewAssistantConversation();
+ /* Legacy local clear UI retained below for backward-compatible markup. */
  assistantConversationHistory=[];assistantLastResponse="";
  const container=document.getElementById("assistantChatMessages");
  if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមគំនិតចម្រៀងថ្មីរបស់អ្នក។</p></div>';
@@ -9371,6 +9429,7 @@ function clearAssistantChat(){
 document.addEventListener("DOMContentLoaded",()=>{
  const input=document.getElementById("assistantChatInput");
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
+ ensureAssistantConversation().catch(error=>console.warn("[SAMBATH AI] Chat history will initialize on first message:",error.message));
  document.querySelectorAll("[data-assistant-mode]").forEach(button=>button.addEventListener("click",()=>setAssistantMode(button.dataset.assistantMode)));
  document.querySelectorAll("[data-assistant-skill]").forEach(button=>button.addEventListener("click",()=>useAssistantSkill(button.dataset.assistantSkill)));
 });
