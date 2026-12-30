@@ -179,7 +179,8 @@ async function main() {
     await page.waitForSelector('#sambathThemeQuick');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
       'Fresh installs must start in Premium Dark Mode.');
-    await page.locator('#appBottomNavigation button[data-view="account"]').click();
+    await page.locator('button[data-view="account"]').first().click();
+    await page.locator('#toggleAccountSettings').click();
     await page.waitForSelector('#sambathThemeMode');
     await page.locator('#sambathThemeMode').selectOption('light');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
@@ -187,7 +188,7 @@ async function main() {
       'Ivory/Violet Day Mode must use a light surface palette.');
     await page.locator('#sambathThemeMode').selectOption('dark');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
-    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.locator('button[data-view="home"]').first().click();
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
