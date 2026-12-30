@@ -61,3 +61,27 @@ The production app includes Android keyboard/visual-viewport coordination and pl
 ## Safety boundary
 
 This audit does not authorize production database changes, Render configuration or secret changes, live AI generation, paid provider usage, GPU spending, merging to main, or deployment.
+
+
+## Follow-up runtime audit — 2026-12-30
+
+### Confirmed language behavior and gaps
+
+- The global controller sets `document.documentElement.lang` and `data-app-language`, then updates the five primary navigation labels and delegates to the common, Create Studio, and Account/Admin translation functions.
+- The Create Studio translation function currently has a two-language branch: Khmer when the active language is `km`, and English copy for every other locale. This is consistent with the app's existing English fallback notice for incomplete locale packs; do not describe the other locales as fully translated.
+- The common UI translation wrapper updates a substantial set of Account, Assistant companion, Song Metadata, Remaster, and Full Player labels. Several independent handlers and asynchronous status functions still assign literal Khmer/English strings directly. A language switch after those messages have rendered may leave an old-language status visible until that operation runs again.
+- Full Player lyric rendering and synchronization status are updated by asynchronous audio / API events. Their content is not fully re-rendered by the global language controller. This is a concrete dynamic-language coverage gap to address with a narrow, state-aware solution rather than a broad rewrite.
+
+### Confirmed theme audit limitation
+
+- Current theme styles use shared variables, but later component-specific rules and inline styles can override them.
+- The new browser check currently confirms that selected text elements exist and have non-transparent foreground colors. It does not calculate foreground/background contrast ratios and therefore does not prove WCAG AA compliance.
+- A valid contrast test must resolve the effective background through ancestor layers (including transparency), calculate relative luminance, and check normal text at 4.5:1 and large text at 3:1. Do not infer a passing contrast score from a non-transparent color alone.
+
+### Safe next implementation slice
+
+1. Add a small, testable language-refresh contract for dynamic Full Player status and lyric placeholders, preserving the current song, timing, playback position, and synchronization state.
+2. Add browser tests that switch Khmer/English after an async status has been rendered and verify that the visible status changes without restarting playback or issuing a live API request.
+3. Upgrade the light-theme test to calculate actual contrast ratios for representative text/background pairs in Home, Assistant, Create, My Music, and Community. Resolve transparent backgrounds before scoring.
+4. Keep all tests mocked. No changes to generation, credit accounting, Supabase, Render, or provider usage are part of this slice.
+
