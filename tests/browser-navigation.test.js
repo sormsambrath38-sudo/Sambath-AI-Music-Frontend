@@ -318,7 +318,7 @@ async function main() {
     assert.equal(await nav.count(), 5, 'The mobile app must show five primary navigation tabs.');
 
     const destinations = ['home', 'assistant', 'create', 'songs', 'community'];
-    const expectedTabLabels = ['Home', 'AI Chat', 'Create', 'My Music', 'Community'];
+    const expectedTabLabels = ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'];
     assert.deepEqual(await nav.locator('.nav-label').allTextContents(), expectedTabLabels,
       'Primary navigation must use the five approved Studio labels in the correct order.');
     assert.equal(await page.locator('.sambath-brand .brand-mark').count(), 1,
