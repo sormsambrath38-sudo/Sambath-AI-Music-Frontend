@@ -27,6 +27,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.URLUtil;
 import android.webkit.WebView;
@@ -147,7 +148,7 @@ public final class MainActivity extends ComponentActivity {
                                     new ByteArrayInputStream(output.toByteArray()));
                         }
                     } catch (Exception error) {
-                        String message = "<!doctype html><html lang=\\\"km\\\"><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>SAMBATH AI MUSIC</title><body style=\\\"margin:0;padding:28px;background:#100d19;color:#fff;font:16px sans-serif;text-align:center\\\"><h2>មិនអាចភ្ជាប់ SAMBATH AI MUSIC បានទេ</h2><p>សូមពិនិត្យ Internet រួចចុចសាកល្បងម្ដងទៀត។</p><button onclick=\\\"location.reload()\\\" style=\\\"padding:12px 20px;border:0;border-radius:10px;background:#8b5cf6;color:white\\\">សាកល្បងម្ដងទៀត</button></body></html>";
+                        String message = "<!doctype html><html lang='km'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>SAMBATH AI MUSIC</title><body style='margin:0;padding:28px;background:#100d19;color:#fff;font:16px sans-serif;text-align:center'><h2>មិនអាចភ្ជាប់ SAMBATH AI MUSIC បានទេ</h2><p>សូមពិនិត្យ Internet រួចចុចសាកល្បងម្ដងទៀត។</p><button onclick='location.reload()' style='padding:12px 20px;border:0;border-radius:10px;background:#8b5cf6;color:white'>សាកល្បងម្ដងទៀត</button></body></html>";
                         byte[] bytes = message.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                         return new WebResourceResponse("text/html", "UTF-8",
                                 new ByteArrayInputStream(bytes));
