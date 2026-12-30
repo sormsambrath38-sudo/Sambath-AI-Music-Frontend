@@ -970,6 +970,25 @@ async function main() {
     console.log('AUTO_LYRICS_DEBUG', JSON.stringify(autoLyricsDebug));
     assert.equal(await page.locator('#fullPlayerLyricsContent .lyric-line.active').textContent(),
       'Second lyric line', 'Auto Lyrics must update the active line from audio timeupdate events.');
+    // Switching UI language while Full Player is open must refresh dynamic sync copy
+    // without changing the selected song, audio clock, or active lyric line.
+    const playbackBeforeLanguageSwitch = await page.evaluate(() => ({
+      time: miniAudio.currentTime,
+      activeLine: document.querySelector('#fullPlayerLyricsContent .lyric-line.active')?.textContent
+    }));
+    await page.evaluate(() => setAppLanguage('en'));
+    assert.match(await page.locator('#fullPlayerLanguage').textContent(), /AUTO SYNC/);
+    assert.match(await page.locator('#fullPlayerSyncHint').textContent(), /Saved synchronization loaded/);
+    assert.equal(await page.locator('#fullPlayerSyncStart').textContent(), '♫ Sync Lyrics');
+    await page.evaluate(() => setAppLanguage('km'));
+    assert.match(await page.locator('#fullPlayerLanguage').textContent(), /បាន Sync ដោយស្វ័យប្រវត្តិ/);
+    assert.match(await page.locator('#fullPlayerSyncHint').textContent(), /បានទាញយកការកំណត់ Sync/);
+    const playbackAfterLanguageSwitch = await page.evaluate(() => ({
+      time: miniAudio.currentTime,
+      activeLine: document.querySelector('#fullPlayerLyricsContent .lyric-line.active')?.textContent
+    }));
+    assert.deepEqual(playbackAfterLanguageSwitch, playbackBeforeLanguageSwitch,
+      'Changing UI language must not reset playback time or the active lyric line.');
     const fullPlayerMetrics = await page.locator('#fullPlayer').evaluate(el => ({
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
