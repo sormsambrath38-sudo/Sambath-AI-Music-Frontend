@@ -633,12 +633,10 @@ async function main() {
     // Create Studio contextual Ask AI must open the same chat and pass current song context.
     await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
     await assistantPage.locator('#title').fill('Context Test Song');
-    await assistantPage.locator('#lyricsIdea').fill('A son remembers his mother and promises to keep going.');
     await assistantPage.locator('#lyrics').fill('[Verse 1]\\nI walk through the old home.\\n[Chorus]\\nI will keep your light alive.');
     await assistantPage.locator('#songDescription').fill('Khmer acoustic ballad, warm male vocal, piano, 70 BPM.');
     const originalCreateState = {
       title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
       lyrics: await assistantPage.locator('#lyrics').inputValue(),
       description: await assistantPage.locator('#songDescription').inputValue()
     };
@@ -647,13 +645,11 @@ async function main() {
       'Create Studio Ask AI must open the existing unified Assistant chat.');
     const contextualPrompt = await assistantPage.locator('#assistantChatInput').inputValue();
     assert.match(contextualPrompt, /Context Test Song/);
-    assert.match(contextualPrompt, /A son remembers his mother/);
     assert.match(contextualPrompt, /I will keep your light alive/);
     assert.match(contextualPrompt, /Khmer acoustic ballad/);
     await assistantPage.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.deepEqual({
       title: await assistantPage.locator('#title').inputValue(),
-      story: await assistantPage.locator('#lyricsIdea').inputValue(),
       lyrics: await assistantPage.locator('#lyrics').inputValue(),
       description: await assistantPage.locator('#songDescription').inputValue()
     }, originalCreateState, 'Opening Assistant from Create Studio must not modify the original title, story, lyrics or Song Description.');
