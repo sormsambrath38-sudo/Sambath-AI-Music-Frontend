@@ -32,6 +32,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.ComponentActivity;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.content.FileProvider;
 import androidx.activity.OnBackPressedCallback;
 import android.widget.Toast;
@@ -84,6 +85,10 @@ public final class MainActivity extends ComponentActivity {
         window.setStatusBarColor(Color.rgb(9, 9, 8));
         window.setNavigationBarColor(Color.rgb(9, 9, 8));
         window.getDecorView().setSystemUiVisibility(0);
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+        insetsController.setAppearanceLightNavigationBars(false);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
     }
 
