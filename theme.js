@@ -26,7 +26,7 @@
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#f7f7f9" : "#07060b");
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f5f2ec" : "#100d19");
     updateQuickButton(theme, mode);
   }
   function updateQuickButton(theme, mode) {
