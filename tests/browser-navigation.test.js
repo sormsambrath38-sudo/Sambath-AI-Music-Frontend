@@ -179,8 +179,9 @@ async function main() {
     await page.waitForSelector('#sambathThemeQuick');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
       'Fresh installs must start in Premium Dark Mode.');
-    await page.locator('button[data-view="account"]').first().click();
-    await page.locator('#toggleAccountSettings').click();
+    await page.locator('#sambathProfileMenuToggle').click();
+    await page.locator('#sambathProfileMenu [data-profile-action="settings"]').click();
+    await page.waitForSelector('#toggleAccountSettings');
     await page.waitForSelector('#sambathThemeMode');
     await page.locator('#sambathThemeMode').selectOption('light');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
@@ -433,7 +434,8 @@ async function main() {
     }
 
     // Account remains available from the header profile control, outside the five primary tabs.
-    await page.locator('.nav [data-view="account"]').click();
+    await page.locator('#sambathProfileMenuToggle').click();
+    await page.locator('#sambathProfileMenu [data-profile-action="profile"]').click();
     await page.waitForFunction(() => document.getElementById('account')?.classList.contains('active'));
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
 
