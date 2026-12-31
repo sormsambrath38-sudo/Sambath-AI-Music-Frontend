@@ -745,7 +745,8 @@ async function main() {
       messageText: el.closest('.assistant-chat-message')?.innerText || '',
       actionsParent: el.parentElement?.className || '', pointerEvents: getComputedStyle(el).pointerEvents, rect: (()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})(), hitTarget: (()=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML?.slice(0,260)||null})()
     }));
-    await applyLyricsButtons.last().click({ force: true });
+    await applyLyricsButtons.last().scrollIntoViewIfNeeded();
+    await applyLyricsButtons.last().click();
     const applyLyricsState = await assistantPage.evaluate(() => ({
       title: document.getElementById('lyricsDraftTitlePreview')?.value ?? null,
       lyrics: document.getElementById('lyricsDraftPreview')?.value ?? null,
