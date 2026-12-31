@@ -5915,9 +5915,24 @@ initSambathProfileMenu();
 if (supabaseClient) {  
     
   supabaseClient.auth.onAuthStateChange((_event, session) => {
+    // A guest can open AI Chat before signing in. Reconnect persistent history
+    // when the authenticated identity changes instead of keeping the guest
+    // session's "history unavailable" fallback for the rest of the app session.
+    const nextAssistantUserId = session?.user?.id || null;
+    if (nextAssistantUserId !== assistantHistoryUserId) {
+      assistantHistoryUserId = nextAssistantUserId;
+      assistantConversationId = null;
+      assistantConversationHistory = [];
+      assistantLastResponse = "";
+      assistantHistoryUnavailable = false;
+      assistantConversationInitPromise = null;
+    }
     // Defer Supabase calls until the auth callback has completed.
     setTimeout(async () => {
       await refreshAuthState();
+      if (session && !assistantConversationId) {
+        ensureAssistantConversation().catch(error => console.warn("[SAMBATH AI] Chat history reconnect failed:", error.message));
+      }
       if (session) { await loadSongs(); await loadAccountMembership(session); }
       else {
         renderMembershipSignedOut();
@@ -10422,6 +10437,7 @@ async function assistantHistoryRequest(path,options={}){
  return data;
 }
 let assistantHistoryUnavailable=false;
+let assistantHistoryUserId=null;
 function setAssistantHistoryStatus(message){
   const status=document.getElementById("assistantHistoryStatus");
   if(!status)return;
