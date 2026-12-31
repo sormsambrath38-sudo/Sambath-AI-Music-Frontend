@@ -293,6 +293,16 @@ async function main() {
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await page.locator('button[data-view="home"]').first().click();
 
+    // Match the approved Preview: switching tabs must start the destination
+    // screen at its top, rather than inheriting the previous screen's scroll.
+    await page.evaluate(() => window.scrollTo(0, 520));
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
+    assert.equal(await page.evaluate(() => Math.round(window.scrollY)), 0,
+      'Each primary tab must open at the top, matching the App Preview navigation.');
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.waitForFunction(() => document.getElementById('home')?.classList.contains('active'));
+
     // Exercise the role-aware Community Post Studio with mocked community APIs.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
     await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
