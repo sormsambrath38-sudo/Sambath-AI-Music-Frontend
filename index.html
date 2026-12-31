@@ -13582,5 +13582,60 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+
+<style id="sambath-regression-priority-repair-v1">
+/* Keep the existing bottom navigation as the single persistent AI Chat entry point.
+   The floating shortcut was covering content in Create, My Music and Community. */
+#sambathGlobalAiShortcut{display:none!important}
+
+/* Restore a compact, photo-first account control in the header. */
+.sambath-profile-trigger{
+  width:46px!important;height:46px!important;min-width:46px!important;
+  padding:3px!important;gap:0!important;border-radius:50%!important;
+  overflow:hidden!important;display:grid!important;place-items:center!important;
+}
+.sambath-profile-trigger img,
+.sambath-profile-trigger>span:first-of-type{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  flex:0 0 38px!important;border-radius:50%!important;object-fit:cover!important;
+}
+.sambath-profile-trigger .sambath-profile-chevron{display:none!important}
+
+/* Profile actions are simple aligned rows, not oversized icon bubbles. */
+#sambathProfileMenu>button{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;min-height:46px!important;padding:10px 12px!important;
+  border:0!important;border-radius:10px!important;background:transparent!important;
+  box-shadow:none!important;text-align:left!important;
+}
+#sambathProfileMenu>button>span:first-child{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:22px!important;height:22px!important;min-width:22px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;line-height:1!important;
+}
+#sambathProfileMenu>button>span:last-child{display:block!important;flex:1 1 auto!important;min-width:0!important}
+
+/* Keep status and audio readiness visually separate at narrow widths. */
+#songsList .library-song-meta{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  column-gap:8px!important;row-gap:4px!important;overflow:visible!important;
+  white-space:normal!important;line-height:1.35!important;
+}
+#songsList .library-song-meta .library-status-pill{flex:0 0 auto!important}
+#songsList .library-song-meta [data-audio-status]{
+  display:inline-flex!important;align-items:center!important;flex:0 1 auto!important;
+  min-width:0!important;white-space:normal!important;
+}
+@media(max-width:600px){
+  .sambath-profile-trigger{width:44px!important;height:44px!important;min-width:44px!important}
+  .sambath-profile-trigger img,
+  .sambath-profile-trigger>span:first-of-type{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
+  #sambathProfileMenu{right:0!important;width:min(320px,calc(100vw - 24px))!important}
+  #songsList .library-song-meta{font-size:10px!important}
+}
+</style>
+
 </body>
 </html>
