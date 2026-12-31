@@ -293,6 +293,15 @@ async function main() {
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await page.locator('button[data-view="home"]').first().click();
 
+    // Verify Preview-style navigation starts each destination screen at the top.
+    await page.evaluate(() => window.scrollTo(0, 520));
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
+    assert.equal(await page.evaluate(() => Math.round(window.scrollY)), 0,
+      'Each primary tab must open at the top, matching the App Preview navigation.');
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.waitForFunction(() => document.getElementById('home')?.classList.contains('active'));
+
     // Exercise the role-aware Community Post Studio with mocked community APIs.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
     await page.waitForFunction(() => document.getElementById('community')?.classList.contains('active'));
