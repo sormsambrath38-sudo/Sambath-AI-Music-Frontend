@@ -9823,6 +9823,9 @@ window.applyAssistantChatLanguage=function(language=getAppLanguage()){
  set("assistantMessageLabel",km?"សាររបស់អ្នក":"Your message");set("assistantChatSend",km?"➤ ផ្ញើសារ":"➤ Send");set("assistantUseAsTitle",km?"ប្រើជាចំណងជើង":"Use as Song Title");set("assistantUseAsLyrics",km?"ប្រើជា Lyrics":"Use as Lyrics");set("assistantUseAsDescription",km?"ប្រើជា Song Description":"Use as Song Description");set("assistantClearChat",km?"សន្ទនាថ្មី":"New Chat");
  ph("assistantChatInput",km?"ឧ. ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬអារម្មណ៍ដែលអ្នកចង់ដាក់ក្នុងបទចម្រៀង...":"Tell me the story or feeling behind your song...");
  document.querySelectorAll(".assistant-chat-author").forEach(el=>{const row=el.closest("[data-chat-role]");if(row)el.textContent=row.dataset.chatRole==="user"?(km?"អ្នក":"You"):"SAMBATH AI";});
+ // Keep the selected response detail and history status in sync with the active UI language.
+ if(typeof setAssistantMode==="function")setAssistantMode(assistantMode);
+ window.refreshAssistantHistoryLanguage?.(language);
 };
 function assistantUiText(khmerText,englishText){
  const saved=localStorage.getItem("sambath_ai_music_ui_language");
