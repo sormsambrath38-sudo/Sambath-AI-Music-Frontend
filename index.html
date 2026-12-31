@@ -10025,10 +10025,8 @@ function assistantFriendlyError(error){
  if(code==="AI_ASSISTANT_NOT_CONFIGURED"||code==="AI_ASSISTANT_CONFIG_INVALID"){
   return assistantUiText("AI Assistant មិនទាន់ភ្ជាប់ AI Model Provider ត្រឹមត្រូវទេ។ ត្រូវពិនិត្យការកំណត់ Provider នៅ Backend។","AI Assistant is not connected to a valid AI model provider. The backend provider configuration needs to be checked.");
  }
- if(code==="AI_ASSISTANT_PROVIDER_RATE_LIMIT")return assistantUiText("សេវា AI កំពុងជាប់កម្រិត Token/Rate Limit។ សូមរង់ចាំបន្តិច រួចសាកល្បងម្ដងទៀត។","The AI provider is rate-limiting token requests. Please wait briefly and retry.");
+ if(code==="AI_ASSISTANT_PROVIDER_RATE_LIMIT"||code==="AI_ASSISTANT_RATE_LIMITED"||code==="AI_ASSISTANT_RATE_LIMIT"||status===429)return assistantUiText("សេវា AI កំពុងដល់កម្រិតប្រើប្រាស់ Token បណ្ដោះអាសន្ន។ សូមរង់ចាំបន្តិច មុនផ្ញើម្ដងទៀត។ កុំចុចផ្ញើសារដដែលៗ។","The AI provider has temporarily reached its token rate limit. Please wait before trying again; avoid repeatedly resending the same message.");
  if(code==="AI_ASSISTANT_BUDGET_LIMIT_REACHED")return assistantUiText("ថវិកាសាកល្បង AI Assistant បានដល់កម្រិតកំណត់ហើយ។ សូមទាក់ទង Owner មុនបន្តប្រើ។","The AI Assistant pilot budget limit has been reached. Please contact the owner before continuing.");
- if(code==="AI_ASSISTANT_PROVIDER_RATE_LIMIT")return assistantUiText("សេវា AI កំពុងដល់កម្រិតប្រើប្រាស់ Token បណ្ដោះអាសន្ន។ សូមរង់ចាំបន្តិច មុនផ្ញើម្ដងទៀត។ កុំចុចផ្ញើសារដដែលៗ។","The AI provider has temporarily reached its token rate limit. Please wait before trying again; avoid repeatedly resending the same message.");
- if(code==="AI_ASSISTANT_RATE_LIMIT"||status===429)return assistantUiText("សូមរង់ចាំបន្តិច មុនផ្ញើសារថ្មី។","Please wait a moment before sending another message.");
  if(code==="ASSISTANT_HISTORY_UNAVAILABLE"||code==="AI_ASSISTANT_ACCOUNTING_UNAVAILABLE")return assistantUiText("ប្រព័ន្ធរក្សាទុកប្រវត្តិសន្ទនា ឬការគ្រប់គ្រងការប្រើប្រាស់ AI មិនទាន់អាចប្រើបាន។ សូមសាកល្បងពេលក្រោយ។","Assistant history or usage accounting is temporarily unavailable. Please try again later.");
  if(status===503)return assistantUiText("សេវា AI មិនទាន់រួចរាល់ទេ។ សូមសាកល្បងពេលក្រោយ។","The AI service is temporarily unavailable. Please try again later.");
  return assistantUiText("មិនអាចបញ្ចប់សំណើនេះបានទេ។ សូមសាកល្បងម្តងទៀត។","We couldn't complete this request. Please try again.");
