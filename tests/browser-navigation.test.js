@@ -820,6 +820,8 @@ async function main() {
     // Vocal guidance is requested through the same continuous companion conversation.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
+    await assistantPage.locator('[data-assistant-mode="professional"]').click();
+    assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true');
     await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');
     const messagesBeforeVocalRequest = await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count();
     await assistantPage.locator('#assistantChatSend').click();
@@ -829,6 +831,7 @@ async function main() {
     );
     const vocalRequest = assistantRequests[assistantRequests.length - 1];
     assert.equal(vocalRequest.action, 'companion_chat', 'Vocal guidance must use the shared companion chat endpoint.');
+    assert.equal(vocalRequest.response_detail, 'professional', 'Professional Mode must be sent as an explicit response-detail setting.');
     assert.match(vocalRequest.message, /section-by-section vocal map/);
     assert.match(vocalRequest.lyrics, /I will keep your light alive/, 'The shared chat must receive current Create lyrics as context.');
 
