@@ -3371,13 +3371,14 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
     <div class="badge">YOUR KHMER AI MUSIC STUDIO</div>
     <h1>Turn your story into <span>music.</span></h1>
     <p>ប្រាប់ពីរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ SAMBATH AI នឹងជួយបម្លែងវាទៅជាបទចម្រៀងដែលមានអត្ថន័យ។</p>
-    <button class="primary" type="button" data-view="create">✦ ចាប់ផ្តើមបង្កើតបទចម្រៀង</button>
+    <button class="primary" type="button" data-view="assistant">✦ ចាប់ផ្ដើមជជែកជាមួយ AI</button>
     <button class="small" id="installAppButton" type="button" hidden style="margin:12px 0 0">📲 Install SAMBATH AI MUSIC</button>
   </div>
   <div class="cards studio-home-actions">
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=assistant]').click()"><div class="icon">✧</div><h3>AI Assistant</h3><p>សន្ទនា សរសេរ Lyrics និងរៀបចំទិសដៅចម្រៀងគ្រប់ផ្នែកនៅក្នុង AI Chat តែមួយ។</p><span class="note">Open AI Chat →</span></button>
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=create]').click()"><div class="icon">🎧</div><h3>Create Music</h3><p>បង្កើតបទចម្រៀងពី Lyrics និង Song Description របស់អ្នក។</p><span class="note">Open Create Studio →</span></button>
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=songs]').click()"><div class="icon">♫</div><h3>My Music</h3><p>ស្តាប់ និងគ្រប់គ្រងបទចម្រៀងរបស់អ្នក។</p><span class="note">Open My Music →</span></button>
+    <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=community]').click()"><div class="icon">◎</div><h3>Community</h3><p>ចែករំលែកស្នាដៃ និងស្វែងយល់ពី Creator ផ្សេងៗ។</p><span class="note">Explore Community →</span></button>
   </div>
   <section class="home-recent-section" aria-labelledby="homeRecentTitle">
     <div class="home-recent-heading">
@@ -9817,7 +9818,7 @@ async function callSambathAI(action, extra = {}) {
  }:data.answer.trim();
 }
 window.applyAssistantChatLanguage=function(language=getAppLanguage()){
- const km=language==="km",set=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.textContent=km?kh:en;},ph=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.placeholder=km?kh:en;};
+ const km=language==="km",set=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.textContent=km?kh:en;},ph=(id,kh,en)=>{const el=document.getElementById(id);if(!el)return;const value=km?kh:en;if(typeof value==="string"&&value.trim()&&!/^(undefined|null)$/i.test(value.trim()))el.placeholder=value;};
  set("assistantSubtitle","ដៃគូជួយនិពន្ធចម្រៀង ចាប់ពីគំនិតដំបូង រហូតដល់ Lyrics ពេញលេញ។","Your songwriting partner, from first idea to finished lyrics.");
  set("assistantMessageLabel",km?"សាររបស់អ្នក":"Your message");set("assistantChatSend",km?"➤ ផ្ញើសារ":"➤ Send");set("assistantUseAsTitle",km?"ប្រើជាចំណងជើង":"Use as Song Title");set("assistantUseAsLyrics",km?"ប្រើជា Lyrics":"Use as Lyrics");set("assistantUseAsDescription",km?"ប្រើជា Song Description":"Use as Song Description");set("assistantClearChat",km?"សន្ទនាថ្មី":"New Chat");
  ph("assistantChatInput",km?"ឧ. ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬអារម្មណ៍ដែលអ្នកចង់ដាក់ក្នុងបទចម្រៀង...":"Tell me the story or feeling behind your song...");
@@ -13130,7 +13131,7 @@ main{max-width:1180px!important;padding-left:22px!important;padding-right:22px!i
 .hero h1 span{color:#c99bff!important}
 .hero p{max-width:600px;margin:0!important;color:#d2c5df!important;text-align:left!important}
 .hero .primary{margin-top:19px!important}
-.cards.studio-home-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.cards.studio-home-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important}
 .studio-home-actions .home-action-card{
   min-height:145px!important;padding:17px!important;text-align:left!important;
   background:linear-gradient(145deg,#211a30,#171321)!important;
