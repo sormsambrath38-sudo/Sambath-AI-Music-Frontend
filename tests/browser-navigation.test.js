@@ -838,9 +838,9 @@ async function main() {
     // Vocal guidance is requested through the same continuous companion conversation.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
-    const assistantChatOptions = assistantPage.locator('.assistant-chat-options');
-    if (!(await assistantChatOptions.evaluate(details => details.open))) {
-      await assistantChatOptions.locator(':scope > summary').click();
+    const assistantChatOptionsAfterCreate = assistantPage.locator('.assistant-chat-options');
+    if (!(await assistantChatOptionsAfterCreate.evaluate(details => details.open))) {
+      await assistantChatOptionsAfterCreate.locator(':scope > summary').click();
     }
     await assistantPage.locator('[data-assistant-mode="professional"]').click();
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true');
