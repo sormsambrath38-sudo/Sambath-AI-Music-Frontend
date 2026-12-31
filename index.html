@@ -4526,6 +4526,28 @@ if (window.supabase && SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISH
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });  
 }  
+
+// Use the latest Supabase access token for protected backend requests.
+// If the backend rejects a token once, refresh the session and retry exactly once.
+async function fetchWithSambathSession(url, options={}) {
+  if (!supabaseClient) throw new Error("Please sign in again.");
+  const current = await supabaseClient.auth.getSession();
+  if (current.error) throw current.error;
+  let session = current.data?.session || null;
+  if (!session?.access_token) throw new Error("Login session expired. Please sign in again.");
+  const send = token => fetch(url, {
+    ...options,
+    headers: { ...(options.headers || {}), Authorization: "Bearer " + token }
+  });
+  let response = await send(session.access_token);
+  if (response.status !== 401) return response;
+  const refreshed = await supabaseClient.auth.refreshSession();
+  if (refreshed.error || !refreshed.data?.session?.access_token) {
+    throw refreshed.error || new Error("Your login session expired. Please sign in again.");
+  }
+  session = refreshed.data.session;
+  return send(session.access_token);
+}
   
 // Existing navigation.  
 document.querySelectorAll('[data-view]').forEach(btn=>{  
@@ -5557,9 +5579,7 @@ async function loadAccountCreditWallet(session) {
   if(status)status.textContent="កំពុងផ្ទុក Credit Wallet...";
   if(breakdown)breakdown.textContent="";
   try{
-    const response=await fetch(BACKEND_URL+"/api/v1/account/credits",{
-      headers:{Authorization:"Bearer "+session.access_token}
-    });
+    const response=await fetchWithSambathSession(BACKEND_URL+"/api/v1/account/credits");
     let data={};try{data=await response.json();}catch{}
     if(!response.ok||data.ok!==true){
       if(balance)balance.textContent="— Credits";
@@ -9891,9 +9911,9 @@ async function callSambathAI(action, extra = {}) {
  if (!supabaseClient) throw new Error("Supabase login is not ready. Please sign in again.");
  const {data:{session},error} = await supabaseClient.auth.getSession();
  if (error || !session) throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Assistant។");
- const response = await fetch(BACKEND_URL + "/api/v1/assistant", {
+ const response = await fetchWithSambathSession(BACKEND_URL + "/api/v1/assistant", {
   method:"POST",
-  headers:{"Content-Type":"application/json","Authorization":"Bearer " + session.access_token},
+  headers:{"Content-Type":"application/json"},
   body:JSON.stringify({
    action,
    story:extra.story ?? document.getElementById("lyricsIdea")?.value ?? "",
@@ -10431,7 +10451,7 @@ async function assistantHistoryRequest(path,options={}){
  if(!supabaseClient)throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Chat History។");
  const {data:{session},error}=await supabaseClient.auth.getSession();
  if(error||!session)throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Chat History។");
- const response=await fetch(BACKEND_URL+path,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,...(options.headers||{})}});
+ const response=await fetchWithSambathSession(BACKEND_URL+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
  const data=await response.json().catch(()=>null);
  if(!response.ok||!data?.ok)throw new Error(data?.error||"មិនអាចទាញយកប្រវត្តិ AI Chat បានទេ។");
  return data;
@@ -10804,9 +10824,9 @@ async function communityRequest(path, options={}){
   if(!supabaseClient) throw new Error("សូម Login ជាមុនសិន / Please sign in first.");
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(!session?.access_token) throw new Error("Login session expired. Please sign in again.");
-  const response=await fetch(BACKEND_URL+path,{
+  const response=await fetchWithSambathSession(BACKEND_URL+path,{
     ...options,
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,...(options.headers||{})}
+    headers:{"Content-Type":"application/json",...(options.headers||{})}
   });
   let data={};try{data=await response.json();}catch{}
   if(!response.ok||data.ok!==true){
@@ -11217,8 +11237,8 @@ communityMediaInput?.addEventListener("change",()=>{
 async function uploadCommunityPostMedia(postId,file){
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(!session?.access_token)throw new Error("Login session expired. Please sign in again.");
-  const response=await fetch(BACKEND_URL+"/api/v1/community/posts/"+encodeURIComponent(postId)+"/media",{
-    method:"PUT",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":file.type},body:file
+  const response=await fetchWithSambathSession(BACKEND_URL+"/api/v1/community/posts/"+encodeURIComponent(postId)+"/media",{
+    method:"PUT",headers:{"Content-Type":file.type},body:file
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok!==true)throw new Error(data.error||"Could not upload this attachment.");
