@@ -6136,6 +6136,7 @@ function updateMiniPlayerFavoriteButton(isFavorite) {
 async function loadMiniPlayerFavoriteStatus(job) {
   if (!job || !job.task_id) return;
   const requestId = ++miniPlayerFavoriteStatusRequest;
+  const libraryRequestId = sambathLibraryLoadRequestId;
   const taskId = String(job.task_id);
   
   try {  
@@ -6161,8 +6162,7 @@ async function loadMiniPlayerFavoriteStatus(job) {
     }  
   
     const result = await response.json();  
-    if (loadRequestId !== sambathLibraryLoadRequestId) return;
-    if (loadRequestId !== sambathLibraryLoadRequestId) return;
+    if (libraryRequestId !== sambathLibraryLoadRequestId) return;
   
     const isFavorite = (result.favorites || []).some(  
       item => String(item.task_id) === String(job.task_id)  
@@ -6620,14 +6620,9 @@ async function loadSongs(force = false) {
       return;
     }  
   
-    const response = await fetch(  
-      `${BACKEND_URL}/api/v1/music/jobs`,  
-      {  
-        method: "GET",  
-        headers: {  
-          "Authorization": `Bearer ${session.access_token}`  
-        }  
-      }  
+    const response = await fetchWithSambathSession(
+      `${BACKEND_URL}/api/v1/music/jobs`,
+      { method: "GET" }
     );  
   
     const result = await response.json();  
@@ -7016,7 +7011,7 @@ async function playLibraryTrackAt(index, rememberCurrent = true) {
     const path=await resolveSelectedSongAudioUrl(target,session);
     if(playbackRequestId!==sambathPlaybackRequestId)return false;
     target.audio_url=path;
-    const response=await fetch(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href,{headers:{Authorization:`Bearer ${session.access_token}`}});
+    const response=await fetchWithSambathSession(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href);
     if(!response.ok)throw new Error("មិនអាចទាញយក Audio របស់បទនេះបានទេ (HTTP "+response.status+")។");
     const blob=await response.blob();
     if(playbackRequestId!==sambathPlaybackRequestId)return false;
@@ -8205,7 +8200,7 @@ if(fullPlayerPreviousButton){
    try{
     const {data:{session},error}=await supabaseClient.auth.getSession();if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
     const path=await resolveSelectedSongAudioUrl(previousSong,session);
-    const response=await fetch(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href,{headers:{Authorization:`Bearer ${session.access_token}`}});
+    const response=await fetchWithSambathSession(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href);
     if(!response.ok)throw new Error("មិនអាចទាញយកបទមុនបានទេ។");
     const blob=await response.blob();if(miniAudioObjectUrl)URL.revokeObjectURL(miniAudioObjectUrl);
     miniAudioObjectUrl=URL.createObjectURL(blob);miniAudio.src=miniAudioObjectUrl;showMiniPlayer(previousSong);await miniAudio.play();
@@ -8673,7 +8668,7 @@ if (songMenuCloseButton) {
 async function resolveSelectedSongAudioUrl(song, session) {
   if (!song?.task_id || !session?.access_token) throw new Error("សូម Login និងជ្រើសបទចម្រៀងជាមុនសិន។");
   if (song.audio_url) return song.audio_url;
-  const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}`,{headers:{Authorization:`Bearer ${session.access_token}`}});
+  const response=await fetchWithSambathSession(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(song.task_id)}`);
   const result=await response.json();
   if(!response.ok || !result.ok || !result.audio_url)throw new Error(result.error||"បទនេះមិនទាន់មាន MP3 រួចរាល់ទេ។");
   song.audio_url=result.audio_url;
@@ -9633,7 +9628,7 @@ document.getElementById("songMetadataEditorCancel")
   const {data:{session},error}=await supabaseClient.auth.getSession();
   if(error)throw error;if(!session)throw new Error("សូម Login ម្ដងទៀត។");
   const path=await resolveSelectedSongAudioUrl(song,session);
-  const response=await fetch(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href,{headers:{Authorization:`Bearer ${session.access_token}`}});
+  const response=await fetchWithSambathSession(new URL(path,BACKEND_URL.endsWith("/")?BACKEND_URL:BACKEND_URL+"/").href);
   if(!response.ok)throw new Error("មិនអាចទាញយក Audio បានទេ (HTTP "+response.status+")។");
   const blob=await response.blob();
   if(!blob.size||blob.type.includes("text/html"))throw new Error("Server មិនបានផ្ញើឯកសារ Audio ត្រឹមត្រូវទេ។");
