@@ -736,7 +736,7 @@ async function main() {
     assert.match(assistantRequests[1].reference_material, /slow, melancholic piano-ballad/,
       'Optional reference material must be included in the second request.');
     assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
-    await assistantPage.locator('#assistantUseAsLyrics').click();
+    await assistantPage.getByRole('button', { name: 'Apply Lyrics', exact: true }).click();
     assert.equal(await assistantPage.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
     assert.equal(await assistantPage.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
     assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
