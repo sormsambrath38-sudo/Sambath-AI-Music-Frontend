@@ -516,7 +516,7 @@ async function main() {
             })
           : body.action === 'companion_chat'
             ? (String(body.message || '').toLowerCase().includes('description')
-                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                ? 'SONG DESCRIPTION: A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.\\n\\n### Story notes\\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
