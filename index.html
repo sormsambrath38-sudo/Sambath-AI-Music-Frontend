@@ -3238,6 +3238,10 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .assistant-chat-author{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:var(--accent)}
 .assistant-chat-message.user .assistant-chat-author{color:#f1eaff}
 </style>
+<style id="sambath-ai-chat-retry-v1">
+#assistant .assistant-chat-retry{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:10px;padding:8px 13px;border:1px solid var(--accent,#8b5bd3);border-radius:12px;background:rgba(139,91,211,.12);color:inherit;font:inherit;font-weight:750;cursor:pointer}
+#assistant .assistant-chat-retry:focus-visible{outline:3px solid var(--accent,#8b5bd3);outline-offset:3px}
+</style>
 <style id="sambath-ai-chat-mobile-composer-v1">
 /* Consolidated final AI Chat layout layer: stable conversation viewport and separated composer. */
 #assistant.assistant-studio-view{width:100%;max-width:860px;margin:0 auto;min-width:0}
@@ -10476,6 +10480,7 @@ function setAssistantHistoryStatus(message){
   const pairs=[
    ["ប្រវត្តិសន្ទនាត្រូវបានភ្ជាប់ទៅគណនីរបស់អ្នក។","Conversation history is connected to your account."],
    ["កំពុងប្រើ Chat ក្នុង Session នេះប៉ុណ្ណោះ។ ប្រវត្តិមិនទាន់អាចរក្សាទុកក្នុងគណនីបានទេ។","Using this chat in this session only. Conversation history cannot yet be saved to your account."],
+   ["ប្រវត្តិសន្ទនាមិនទាន់អាចភ្ជាប់បានទេ។ ប្រព័ន្ធនឹងសាកល្បងភ្ជាប់ម្ដងទៀតដោយស្វ័យប្រវត្តិ។","Conversation history is temporarily unavailable. The app will automatically try to reconnect on your next message."],
    ["ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។","Conversation history saved to your account."],
    ["ចម្លើយបានទទួល ប៉ុន្តែប្រវត្តិសន្ទនាមិនទាន់បានរក្សាទុកទេ។","Reply received, but conversation history was not saved."],
    ["ការកត់ត្រាការប្រើប្រាស់ AI កំពុងរង់ចាំការផ្ទៀងផ្ទាត់។","AI usage accounting is pending verification."],
@@ -10510,12 +10515,11 @@ async function ensureAssistantConversation(){
    setAssistantHistoryStatus("ប្រវត្តិសន្ទនាត្រូវបានភ្ជាប់ទៅគណនីរបស់អ្នក។");
    return assistantConversationId;
   }catch(error){
-   // History storage is optional until its database migration is installed.
-   // Keep the assistant usable with in-session context; never claim it was saved.
-   assistantHistoryUnavailable=true;
+   // Treat history failures as recoverable. A transient API/auth/network failure
+   // must not permanently disable persistence for the rest of this signed-in session.
+   assistantHistoryUnavailable=false;
    assistantConversationId=null;
-   setAssistantHistoryStatus("កំពុងប្រើ Chat ក្នុង Session នេះប៉ុណ្ណោះ។ ប្រវត្តិមិនទាន់អាចរក្សាទុកក្នុងគណនីបានទេ។");
-   console.warn("[SAMBATH AI] Persistent history unavailable; continuing with session-only chat:",error.message);
+   setAssistantHistoryStatus("ប្រវត្តិសន្ទនាមិនទាន់អាចភ្ជាប់បានទេ។ ប្រព័ន្ធនឹងសាកល្បងភ្ជាប់ម្ដងទៀតដោយស្វ័យប្រវត្តិ។");
    return null;
   }
  })().finally(()=>{assistantConversationInitPromise=null;});
@@ -10557,10 +10561,31 @@ async function startNewAssistantConversation(){
   appendAssistantChatMessage("assistant",assistantFriendlyError(error));
  }finally{if(button)button.disabled=false;}
 }
+function appendAssistantChatError(message, retryMessage, failedUserBubble){
+ appendAssistantChatMessage("assistant",message);
+ const container=document.getElementById("assistantChatMessages");
+ const errorBubble=container?.lastElementChild;
+ const content=errorBubble?.querySelector(".assistant-chat-content");
+ if(!content)return;
+ const retry=document.createElement("button");
+ retry.type="button";
+ retry.className="assistant-chat-retry";
+ retry.textContent=assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
+ retry.setAttribute("aria-label",retry.textContent);
+ retry.addEventListener("click",()=>{
+  errorBubble.remove();
+  failedUserBubble?.remove();
+  const input=document.getElementById("assistantChatInput");
+  if(input){input.value=String(retryMessage||"");input.focus();}
+ });
+ content.appendChild(retry);
+}
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
  const message=input?.value.trim()||"";if(!message)return;
- appendAssistantChatMessage("user",message);input.value="";
+ appendAssistantChatMessage("user",message);
+ const failedUserBubble=document.getElementById("assistantChatMessages")?.lastElementChild||null;
+ input.value="";
  if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
  const reference=document.getElementById("assistantReferenceMaterial")?.value.trim()||"";
  const story=document.getElementById("lyricsIdea")?.value.trim()||"";
@@ -10601,7 +10626,7 @@ async function sendAssistantChatMessage(){
   if(titleButton)titleButton.disabled=!parsedDraft.title;
   if(lyricsButton)lyricsButton.disabled=!parsedDraft.lyrics;
   if(descriptionButton)descriptionButton.disabled=!answer.trim();
- }catch(error){appendAssistantChatMessage("assistant",assistantFriendlyError(error));}
+ }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble);}
  finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
 }
 function applyAssistantResponseAsTitle(){
