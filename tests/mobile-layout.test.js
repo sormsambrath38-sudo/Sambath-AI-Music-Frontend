@@ -64,3 +64,11 @@ test("AI Chat user messages display the signed-in user's saved profile photo",()
  assert.match(html,/sambathAssistantUserAvatarUrl=av;updateAssistantChatUserAvatars\(\)/);
  assert.match(html,/\.assistant-chat-avatar img\{display:block;width:100%;height:100%;object-fit:cover/);
 });
+
+test("AI Chat offers a safe retry after a failed request and can reconnect chat history",()=>{
+ assert.match(html,/function appendAssistantChatError\(message, retryMessage, failedUserBubble\)/);
+ assert.match(html,/retry\.addEventListener\("click",\(\)=>\{[\s\S]*?failedUserBubble\?\.remove\(\)[\s\S]*?input\.value=String\(retryMessage\|\|""\)/);
+ assert.match(html,/catch\(error\)\{appendAssistantChatError\(assistantFriendlyError\(error\),message,failedUserBubble\);\}/);
+ assert.match(html,/assistantHistoryUnavailable=false;[\s\S]*?ប្រព័ន្ធនឹងសាកល្បងភ្ជាប់ម្ដងទៀតដោយស្វ័យប្រវត្តិ/);
+ assert.match(html,/\.assistant-chat-retry\{[\s\S]*?min-height:40px/);
+});
