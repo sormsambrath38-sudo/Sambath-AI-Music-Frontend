@@ -10436,18 +10436,40 @@ function applyAssistantResponseAsTitle(){
  if(field){field.value=title;field.dispatchEvent(new Event("input",{bubbles:true}));field.focus();}
 }
 function applyAssistantResponseAsLyrics(response){
- const source=String(response??assistantLastResponse??"");
- if(!source.trim())return;
+ const source=String(response??assistantLastResponse??"").trim();
+ if(!source)return false;
  const draft=parseAssistantLyricsDraft(source);
- if(!draft.lyrics)return;
- pendingLyricsDraft=draft;
- document.querySelector('[data-view="create"]')?.click();
- selectCreation("lyrics");
- const titlePreview=document.getElementById("lyricsDraftTitlePreview"),lyricsPreview=document.getElementById("lyricsDraftPreview"),panel=document.getElementById("lyricsDraftReview");
- if(titlePreview)titlePreview.value=draft.title;
- if(lyricsPreview)lyricsPreview.value=draft.lyrics;
- if(panel)panel.hidden=false;
- panel?.scrollIntoView({behavior:"smooth",block:"center"});
+ if(!draft.lyrics)return false;
+ const createView=document.getElementById("create");
+ const builder=document.getElementById("builder");
+ const chooser=document.getElementById("chooseCreation");
+ const hero=document.querySelector("#create .hero");
+ const cards=document.querySelector("#create > .cards");
+ const titlePreview=document.getElementById("lyricsDraftTitlePreview");
+ const lyricsPreview=document.getElementById("lyricsDraftPreview");
+ const panel=document.getElementById("lyricsDraftReview");
+ if(!createView||!builder||!titlePreview||!lyricsPreview||!panel)return false;
+ pendingLyricsDraft={title:draft.title,lyrics:draft.lyrics};
+ document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===createView));
+ document.querySelectorAll(".navlinks button").forEach(button=>{
+  const active=button.dataset.view==="create";
+  button.classList.toggle("active",active);
+  if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ });
+ if(chooser)chooser.style.display="none";
+ if(hero)hero.style.display="none";
+ if(cards)cards.style.display="none";
+ builder.style.display="block";
+ const assistPanel=document.getElementById("creationAssistPanel");
+ if(assistPanel)assistPanel.hidden=true;
+ const status=document.getElementById("status");
+ if(status)status.textContent="AI Lyrics Draft រួចរាល់។ សូមពិនិត្យ Title និង Lyrics មុន Apply។";
+ titlePreview.value=draft.title;
+ lyricsPreview.value=draft.lyrics;
+ panel.hidden=false;
+ if(typeof updateCreateStatus==="function")updateCreateStatus().catch(error=>console.warn("[SAMBATH AI] Create status refresh failed:",error));
+ panel.scrollIntoView({behavior:"smooth",block:"center"});
+ return true;
 }
 function applyAssistantResponseAsDescription(){
  if(!assistantLastResponse)return;
