@@ -24,3 +24,9 @@ for (const locale of locales) {
 }
 
 console.log("Global language foundation checks passed for "+locales.length+" locale choices.");
+
+assert(html.includes("window.applyAssistantChatLanguage=function"), "AI Chat must re-apply translated labels when the UI language changes");
+assert(html.includes('id="assistantSubtitle"'), "AI Chat subtitle must have a localized target");
+assert(html.includes('id="assistantMessageLabel"'), "AI Chat message label must have a localized target");
+assert(html.includes('id="sambath-chat-clarity-v2"'), "AI Chat clarity and Light Mode button contrast styles must be present");
+assert(html.includes('id="sambath-chat-avatar-v1"'), "AI Chat must distinguish assistant and user message avatars");
