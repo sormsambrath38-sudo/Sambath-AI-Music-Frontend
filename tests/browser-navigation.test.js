@@ -371,8 +371,18 @@ async function main() {
       'YOUR STORY · YOUR EMOTION · YOUR MUSIC', 'The header tagline must remain under the brand name.');
     assert.equal(await page.locator('#appLangKm').count(), 1, 'The Khmer language control must remain available.');
     assert.equal(await page.locator('#appLangEn').count(), 1, 'The English language control must remain available.');
-    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
-      'The profile control must remain in the header.');
+    assert.equal(await page.locator('#sambathProfileMenuToggle').count(), 1,
+      'The Supabase-backed profile control must remain in the header.');
+    await page.locator('#sambathProfileMenuToggle').click();
+    assert.equal(await page.locator('#sambathProfileMenu').isVisible(), true,
+      'The header profile menu must open when its avatar is tapped.');
+    for (const label of ['My Profile', 'Chat History', 'My Credits', 'Account Settings']) {
+      assert.equal(await page.locator('#sambathProfileMenu').getByRole('menuitem', { name: new RegExp(label) }).count(), 1,
+        'The profile menu must include ' + label + '.');
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#sambathProfileMenu').isVisible(), false,
+      'Escape must close the profile menu.');
     assert.equal(await page.locator('#homeRecentSongs').count(), 1,
       'Home must include the real recent-songs section.');
     assert.equal(await page.locator('[data-create-mode]').count(), 2,
@@ -382,7 +392,7 @@ async function main() {
 
     assert.equal(await page.locator('#appBottomNavigation button[data-view="account"]').count(), 0,
       'Account must remain outside the five primary navigation tabs.');
-    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
+    assert.equal(await page.locator('#sambathProfileMenuToggle').count(), 1,
       'Account must remain accessible from the header profile control.');
     assert.equal(await page.locator('#assistant').count(), 1,
       'The unified AI Assistant must exist as one standalone top-level view.');
