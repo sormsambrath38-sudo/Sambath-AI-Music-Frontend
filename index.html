@@ -3218,7 +3218,17 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 :root[data-theme="light"] #home .studio-home-actions .home-action-card{background:#fff!important;color:#29213b!important;border-color:#ded7e8!important}
 :root[data-theme="light"] #home .studio-home-actions .home-action-card p{color:#625a70!important}
 </style>
-</head>  
+<style id="sambath-chat-clarity-v2">
+#create #createAskAssistantButton{background:#eee7fa!important;border:1px solid #c9b8e6!important;color:#4b2c78!important;-webkit-text-fill-color:#4b2c78!important;font-weight:750!important}
+:root[data-theme="dark"] #create #createAskAssistantButton{background:#30213f!important;border-color:#7958a5!important;color:#f2e8ff!important;-webkit-text-fill-color:#f2e8ff!important}
+.assistant-studio-view{width:100%;max-width:900px!important;margin:0 auto!important;padding:clamp(12px,2.5vw,24px)!important;border:1px solid var(--border)!important;border-radius:24px!important;background:var(--panel)!important}
+.assistant-chat-messages{gap:18px!important;min-height:clamp(280px,48vh,520px)!important;max-height:62vh!important;padding:clamp(12px,3vw,20px)!important;border-radius:20px!important;background:var(--surface-card)!important}
+.assistant-chat-message{max-width:94%!important;padding:12px 15px!important;line-height:1.8!important;overflow-wrap:anywhere}
+.assistant-chat-message.assistant{border-radius:4px 17px 17px 17px!important}.assistant-chat-message.user{border-radius:17px 4px 17px 17px!important}
+.assistant-chat-body{font-size:15px;line-height:1.8}.assistant-chat-actions{gap:8px!important}.assistant-chat-actions button{min-height:44px!important}
+#create #createAskAssistantButton{min-height:44px!important}
+@media(max-width:520px){.assistant-studio-view{padding:12px!important;border-radius:18px!important}.assistant-chat-messages{min-height:300px!important;max-height:58vh!important}.assistant-chat-message{max-width:100%!important}.assistant-chat-actions button{flex:1 1 100%}}
+</style></head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
   <span class="brand-mark" aria-hidden="true">♫</span>
@@ -3266,7 +3276,7 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 </section>
 
 <section class="view assistant-studio-view" id="assistant">
-    <div class="assistant-studio-heading"><div><p class="assistant-eyebrow">YOUR CREATIVE PARTNER</p><h2>✨ SAMBATH AI Assistant</h2><p class="assistant-subtitle">AI Chat តែមួយ សម្រាប់គ្រប់ដំណាក់កាលនៃការបង្កើតបទចម្រៀង។</p></div><button type="button" class="small assistant-new-chat" onclick="document.getElementById('assistantClearChat').click()">＋ New chat</button></div>
+    <div class="assistant-studio-heading"><div><p class="assistant-eyebrow">YOUR CREATIVE PARTNER</p><h2>✨ SAMBATH AI</h2><p class="assistant-subtitle" id="assistantSubtitle">Your songwriting partner, from first idea to finished lyrics.</p></div><button type="button" class="small assistant-new-chat" onclick="document.getElementById('assistantClearChat').click()">＋ New chat</button></div>
     <p class="note">Your creative music partner · អាចសន្ទនា សិក្សាពីគំនិតចម្រៀង សរសេរ Lyrics និងរៀបចំ Song Description ជាមួយអ្នក។</p>
     <div class="assistant-mode-bar" role="group" aria-label="AI Assistant response detail">
       <span class="note" id="assistantModeLabel">Response detail:</span>
@@ -3282,10 +3292,10 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
       <label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label>
       <textarea id="assistantReferenceMaterial" rows="3" placeholder="Paste reference lyrics or describe a song. AI will study high-level craft and create original material, not copy it."></textarea>
     </details>
-    <label for="assistantChatInput">Your message / សាររបស់អ្នក</label>
-    <textarea id="assistantChatInput" rows="3" placeholder="ឧ. ជួយខ្ញុំបង្កើតបទចម្រៀងសោកសៅមួយបទ..."></textarea>
+    <label for="assistantChatInput" id="assistantMessageLabel">Your message</label>
+    <textarea id="assistantChatInput" rows="3" placeholder="Tell me the story or feeling behind your song..."></textarea>
     <div class="actions assistant-chat-actions">
-      <button class="primary" type="button" id="assistantChatSend" onclick="sendAssistantChatMessage()">➤ Send Message</button>
+      <button class="primary" type="button" id="assistantChatSend" onclick="sendAssistantChatMessage()">➤ Send</button>
       <button class="small" type="button" id="assistantUseAsTitle" onclick="applyAssistantResponseAsTitle()" disabled>Use as Song Title</button>
       <button class="small" type="button" id="assistantUseAsLyrics" onclick="applyAssistantResponseAsLyrics()" disabled>Use as Lyrics</button>
       <button class="small" type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>Use as Song Description</button>
@@ -4967,6 +4977,7 @@ function applyAppLanguage(){
  if(document.getElementById("songsList"))applyLibraryFilters();
  window.applyCommonAppLanguage?.(language);
  window.applyCreateStudioLanguage?.(language);
+ window.applyAssistantChatLanguage?.(language);
  // Refresh mode guidance after language changes without changing the selected mode.
  if(typeof setCreateStudioMode==="function")setCreateStudioMode(document.getElementById("builder")?.dataset.studioMode||"simple");
  window.applyAccountAdminLanguage?.(language);
@@ -9622,6 +9633,13 @@ async function callSambathAI(action, extra = {}) {
   usage_recorded:data.usage_recorded===true
  }:data.answer.trim();
 }
+window.applyAssistantChatLanguage=function(language=getAppLanguage()){
+ const km=language==="km",set=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.textContent=km?kh:en;},ph=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.placeholder=km?kh:en;};
+ set("assistantSubtitle","ដៃគូជួយនិពន្ធចម្រៀង ចាប់ពីគំនិតដំបូង រហូតដល់ Lyrics ពេញលេញ។","Your songwriting partner, from first idea to finished lyrics.");
+ set("assistantMessageLabel",km?"សាររបស់អ្នក":"Your message");set("assistantChatSend",km?"➤ ផ្ញើសារ":"➤ Send");set("assistantUseAsTitle",km?"ប្រើជាចំណងជើង":"Use as Song Title");set("assistantUseAsLyrics",km?"ប្រើជា Lyrics":"Use as Lyrics");set("assistantUseAsDescription",km?"ប្រើជា Song Description":"Use as Song Description");set("assistantClearChat",km?"សន្ទនាថ្មី":"New Chat");
+ ph("assistantChatInput",km?"ឧ. ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬអារម្មណ៍ដែលអ្នកចង់ដាក់ក្នុងបទចម្រៀង...":"Tell me the story or feeling behind your song...");
+ document.querySelectorAll(".assistant-chat-author").forEach(el=>{const row=el.closest("[data-chat-role]");if(row)el.textContent=row.dataset.chatRole==="user"?(km?"អ្នក":"You"):"SAMBATH AI";});
+};
 function assistantUiText(khmerText,englishText){
  const saved=localStorage.getItem("sambath_ai_music_ui_language");
  const language=saved||((String(navigator.language||"en").toLowerCase().startsWith("km"))?"km":"en");
