@@ -3299,6 +3299,22 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .sambath-profile-menu>button.sambath-profile-signout>span:first-child{color:#c65b57}
 .sambath-profile-menu-status{margin:5px 7px 0;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:600px){.sambath-profile-menu{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow-y:auto}.sambath-profile-trigger{width:44px;height:40px}}
+.sambath-history-overlay[hidden]{display:none!important}
+.sambath-history-overlay{position:fixed;inset:0;z-index:1900;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(72px + env(safe-area-inset-top)) 14px 24px;background:rgba(12,10,16,.42);backdrop-filter:blur(3px)}
+.sambath-history-panel{display:flex;flex-direction:column;width:min(420px,100%);max-height:calc(100dvh - 112px);padding:17px;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 60px rgba(0,0,0,.25);overflow:hidden}
+.sambath-history-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sambath-history-header p{margin:0 0 3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.2px}
+.sambath-history-header h2{margin:0;font-size:21px}
+.sambath-history-header button{width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--panel2);color:var(--text);font-size:24px}
+.sambath-history-intro{margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
+.sambath-history-list{display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.sambath-history-item{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);text-align:left}
+.sambath-history-item>span:first-child{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(130,86,190,.15);color:var(--accent);font-size:17px}
+.sambath-history-item>span:last-child{display:grid;gap:3px;min-width:0}
+.sambath-history-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sambath-history-item small{font-size:10px;color:var(--muted)}
+.sambath-history-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:min(78dvh,720px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
 </style>
 </head>  
 <body>  <nav class="nav">  
@@ -3331,6 +3347,13 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
   </div>
 </div>  
 </nav>
+<div class="sambath-history-overlay" id="sambathChatHistorySheet" hidden role="dialog" aria-modal="true" aria-labelledby="sambathChatHistoryTitle">
+  <section class="sambath-history-panel">
+    <header class="sambath-history-header"><div><p>YOUR CREATIVE JOURNEY</p><h2 id="sambathChatHistoryTitle">Chat History</h2></div><button type="button" id="sambathChatHistoryClose" aria-label="Close chat history">×</button></header>
+    <p class="sambath-history-intro">ជ្រើសរើសការសន្ទនាដែលបានរក្សាទុកក្នុងគណនីរបស់អ្នក។</p>
+    <div class="sambath-history-list" id="sambathChatHistoryList" role="list" aria-live="polite"><p class="sambath-history-empty">កំពុងផ្ទុកប្រវត្តិសន្ទនា...</p></div>
+  </section>
+</div>
 <div id="appUpdateNotice" role="status" aria-live="polite" hidden style="position:sticky;top:68px;z-index:1400;background:#211b12;border-bottom:1px solid #b58a4c;padding:11px 14px;text-align:center;color:#f5e8c9">
   <span id="appUpdateMessage">មាន Version ថ្មីរួចរាល់ហើយ។</span>
   <button id="applyAppUpdate" type="button" class="small" style="margin-left:8px;background:#d6b879;color:#17130d;border:0">Update ឥឡូវនេះ</button>
@@ -5288,10 +5311,57 @@ function closeSambathProfileMenu(){
   if(menu)menu.hidden=true;
   if(toggle)toggle.setAttribute("aria-expanded","false");
 }
+async function openSambathChatHistorySheet(){
+  const sheet=document.getElementById("sambathChatHistorySheet"),list=document.getElementById("sambathChatHistoryList");
+  if(!sheet||!list)return;
+  sheet.hidden=false;list.replaceChildren();
+  const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent="កំពុងផ្ទុកប្រវត្តិសន្ទនា...";list.appendChild(loading);
+  try{
+    const data=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=50");
+    const conversations=Array.isArray(data.conversations)?data.conversations:[];
+    list.replaceChildren();
+    if(!conversations.length){const empty=document.createElement("p");empty.className="sambath-history-empty";empty.textContent="មិនទាន់មានប្រវត្តិសន្ទនាដែលបានរក្សាទុកទេ។ ចាប់ផ្ដើម Chat ថ្មីជាមួយ SAMBATH AI។";list.appendChild(empty);return;}
+    conversations.forEach(conversation=>{
+      const item=document.createElement("button");item.type="button";item.className="sambath-history-item";item.setAttribute("role","listitem");
+      const mark=document.createElement("span");mark.textContent="✦";
+      const copy=document.createElement("span");
+      const title=document.createElement("strong");title.textContent=String(conversation.title||"New conversation");
+      const meta=document.createElement("small");const date=conversation.updated_at?new Date(conversation.updated_at):null;meta.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleString(getAppLanguage()==="km"?"km-KH":"en-US",{dateStyle:"medium",timeStyle:"short"}):"Saved conversation";
+      copy.append(title,meta);item.append(mark,copy);
+      item.addEventListener("click",()=>loadSambathSavedConversation(String(conversation.id)));
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.replaceChildren();const empty=document.createElement("p");empty.className="sambath-history-empty";empty.textContent=error.message||"Chat history is not available.";list.appendChild(empty);
+    const signIn=document.createElement("button");signIn.type="button";signIn.className="sambath-history-item";signIn.textContent=getAppLanguage()==="km"?"ចូលគណនី":"Open Account / Sign in";signIn.addEventListener("click",()=>{document.getElementById("sambathChatHistorySheet").hidden=true;document.querySelector('[data-view="account"]')?.click();});list.appendChild(signIn);
+  }
+}
+async function loadSambathSavedConversation(conversationId){
+  const list=document.getElementById("sambathChatHistoryList");
+  if(list){list.replaceChildren();const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent="កំពុងបើកការសន្ទនា...";list.appendChild(loading);}
+  try{
+    const data=await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(conversationId)+"/messages?limit=100");
+    assistantConversationId=data.conversation?.id||conversationId;
+    assistantConversationHistory=(Array.isArray(data.messages)?data.messages:[]).map(item=>({role:item.role,content:item.content}));
+    assistantLastResponse=[...assistantConversationHistory].reverse().find(item=>item.role==="assistant")?.content||"";
+    const container=document.getElementById("assistantChatMessages");
+    if(container){container.replaceChildren();assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));if(!assistantConversationHistory.length)appendAssistantChatMessage("assistant","សួស្តី! តោះបន្តការសន្ទនានេះ។");}
+    document.getElementById("sambathChatHistorySheet").hidden=true;
+    document.querySelector('[data-view="assistant"]')?.click();
+    setAssistantHistoryStatus("ប្រវត្តិសន្ទនាត្រូវបានផ្ទុកពីគណនីរបស់អ្នក។");
+    container?.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){
+    if(list){list.replaceChildren();const message=document.createElement("p");message.className="sambath-history-empty";message.textContent=error.message||"Could not load this conversation.";list.appendChild(message);}
+  }
+}
 function initSambathProfileMenu(){
   const menu=document.getElementById("sambathProfileMenu"),toggle=document.getElementById("sambathProfileMenuToggle");
   if(!menu||!toggle||toggle.dataset.initialized==="true")return;
   toggle.dataset.initialized="true";
+  document.getElementById("sambathChatHistoryClose")?.addEventListener("click",()=>{document.getElementById("sambathChatHistorySheet").hidden=true;});
+  document.getElementById("sambathChatHistorySheet")?.addEventListener("click",event=>{if(event.target.id==="sambathChatHistorySheet")event.currentTarget.hidden=true;});
+  document.addEventListener("keydown",event=>{const sheet=document.getElementById("sambathChatHistorySheet");if(event.key==="Escape"&&sheet&&!sheet.hidden)sheet.hidden=true;});
+
   toggle.addEventListener("click",()=>{
     const opening=menu.hidden;
     menu.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));
@@ -5305,14 +5375,7 @@ function initSambathProfileMenu(){
     if(action==="profile"){openAccount();setTimeout(()=>accountJumpTo("accountProfileEditor"),80);return;}
     if(action==="credits"){openAccount();setTimeout(()=>accountJumpTo("accountCreditWalletTitle"),80);return;}
     if(action==="settings"){openAccount();setTimeout(()=>{const panel=document.getElementById("accountSettingsPanel"),settingsButton=document.getElementById("toggleAccountSettings");if(panel?.hidden&&settingsButton&&!settingsButton.disabled)settingsButton.click();setTimeout(()=>panel?.scrollIntoView({behavior:"smooth",block:"start"}),80);},80);return;}
-    if(action==="history"){
-      document.querySelector('[data-view="assistant"]')?.click();
-      const status=document.getElementById("assistantHistoryStatus");
-      if(status)status.textContent=getAppLanguage()==="km"?"កំពុងបើកប្រវត្តិសន្ទនារបស់អ្នក...":"Opening your conversation history...";
-      try{if(typeof ensureAssistantConversation==="function")await ensureAssistantConversation();document.getElementById("assistantChatMessages")?.scrollIntoView({behavior:"smooth",block:"start"});}
-      catch(error){if(status)status.textContent=error.message||"Chat history is not available.";}
-      return;
-    }
+    if(action==="history"){openSambathChatHistorySheet();return;}
     if(action==="signout"){document.getElementById("accountLogoutButton")?.click();return;}
   }));
 }
