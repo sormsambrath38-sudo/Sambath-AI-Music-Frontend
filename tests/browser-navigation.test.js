@@ -671,6 +671,10 @@ async function main() {
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant panel must open from its Home card.');
     assert.equal(await assistantPage.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true', 'Simple Mode must be the default.');
+    const assistantChatOptions = assistantPage.locator('.assistant-chat-options');
+    if (!(await assistantChatOptions.evaluate(details => details.open))) {
+      await assistantChatOptions.locator(':scope > summary').click();
+    }
     await assistantPage.locator('[data-assistant-mode="professional"]').click();
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true', 'Professional Mode must be selectable.');
     assert.match(await assistantPage.locator('#assistantModeHelp').textContent(), /Professional Mode/);
@@ -834,6 +838,10 @@ async function main() {
     // Vocal guidance is requested through the same continuous companion conversation.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
+    const assistantChatOptions = assistantPage.locator('.assistant-chat-options');
+    if (!(await assistantChatOptions.evaluate(details => details.open))) {
+      await assistantChatOptions.locator(':scope > summary').click();
+    }
     await assistantPage.locator('[data-assistant-mode="professional"]').click();
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true');
     await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');
