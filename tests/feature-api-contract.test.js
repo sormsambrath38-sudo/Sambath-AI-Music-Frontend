@@ -250,7 +250,7 @@ requireText('assistantConversationHistory.slice(-12)', 'Bound client-side conver
 requireText('callSambathAI("companion_chat",{', 'Every AI Assistant turn uses the single persistent companion chat endpoint');
 requireText('const assistantResult=await callSambathAI("companion_chat",{', 'AI Assistant does not switch to one-shot specialist endpoints between turns');
 requireText('language:getAssistantRequestedLanguage(message,story,lyrics)', 'AI Assistant uses the selected Create Studio language or detects the latest user message language');
-requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
+assert.match(html, /function applyAssistantResponseAsLyrics\(response\)/, 'Explicit Apply Assistant response as Lyrics Draft must accept the clicked message response.');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
 console.log('AI Assistant chat, structured draft, Song Description and Credit modal regression assertions passed.');
 
@@ -270,7 +270,7 @@ requireText('async function sendAssistantChatMessage()', 'AI Companion send hand
 requireText('const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";', 'Unified Assistant routes specialist actions and keeps companion chat as the default');
 requireText('assistantConversationHistory.slice(-12)', 'Bounded client-side conversation history');
 requireText('reference_material:reference', 'Optional reference material sent for high-level analysis');
-requireText('function applyAssistantResponseAsLyrics()', 'Explicit Lyrics Draft review action');
+assert.match(html, /function applyAssistantResponseAsLyrics\(response\)/, 'Explicit Lyrics Draft review action must accept the clicked message response.');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Song Description Draft review action');
 requireText('function parseAssistantLyricsDraft(answer)', 'Separate title and lyrics parser');
 requireText('function clearAssistantChat()', 'Clear conversation action');

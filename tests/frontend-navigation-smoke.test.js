@@ -15,8 +15,14 @@ for (const target of targets) assert.ok(ids.has(target), 'Navigation target miss
 const required = ['home', 'assistant', 'create', 'songs', 'community'];
 for (const target of required) assert.ok(targets.includes(target), 'Required navigation destination missing: ' + target);
 
-const profileControl = html.match(/<button[^>]*data-view=["']account["'][^>]*>/);
-assert.ok(profileControl, 'Account must remain accessible from the header profile control.');
+const profileControl = html.match(/<button[^>]*id=["']sambathProfileMenuToggle["'][^>]*>/);
+assert.ok(profileControl, 'Account must remain accessible from the header profile avatar.');
+assert.ok(ids.has('sambathProfileMenu'), 'The header profile menu must be present.');
+assert.ok(ids.has('sambathChatHistorySheet'), 'The account menu must include the saved Chat History panel.');
+for (const action of ['profile', 'history', 'credits', 'settings', 'signout']) {
+  assert.ok(html.includes('data-profile-action="' + action + '"') || html.includes("data-profile-action='" + action + "'"),
+    'The header profile menu must include the ' + action + ' action.');
+}
 assert.ok(!targets.includes('account'), 'Account must stay outside the five primary navigation tabs.');
 assert.ok(ids.has('assistant'), 'The AI Assistant must be a standalone top-level view.');
 

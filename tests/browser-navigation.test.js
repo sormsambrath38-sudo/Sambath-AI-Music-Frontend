@@ -115,7 +115,7 @@ async function main() {
             })
           : ['companion_chat', 'generate_lyrics'].includes(body.action)
             ? (String(body.message || body.goal || '').toLowerCase().includes('description')
-                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                ? 'SONG DESCRIPTION: A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
@@ -179,8 +179,9 @@ async function main() {
     await page.waitForSelector('#sambathThemeQuick');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
       'Fresh installs must start in Premium Dark Mode.');
-    await page.locator('button[data-view="account"]').first().click();
-    await page.locator('#toggleAccountSettings').click();
+    await page.locator('#sambathProfileMenuToggle').click();
+    await page.locator('#sambathProfileMenu [data-profile-action="settings"]').click();
+    await page.waitForSelector('#toggleAccountSettings');
     await page.waitForSelector('#sambathThemeMode');
     await page.locator('#sambathThemeMode').selectOption('light');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
@@ -224,8 +225,9 @@ async function main() {
 
     // Calculate rendered text contrast against the composited flat background layers.
     // Gradient artwork is intentionally excluded; these targets sit on token-based UI surfaces.
-    await page.locator('button[data-view="account"]').first().click();
-    await page.locator('#toggleAccountSettings').click();
+    await page.locator('#sambathProfileMenuToggle').click();
+    await page.locator('#sambathProfileMenu [data-profile-action="settings"]').click();
+    await page.waitForSelector('#toggleAccountSettings');
     await page.locator('#sambathThemeMode').selectOption('light');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     const lightContrast = await page.evaluate(() => {
@@ -290,6 +292,15 @@ async function main() {
     await page.locator('#sambathThemeMode').selectOption('dark');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await page.locator('button[data-view="home"]').first().click();
+
+    // Verify Preview-style navigation starts each destination screen at the top.
+    await page.evaluate(() => window.scrollTo(0, 520));
+    await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
+    assert.equal(await page.evaluate(() => Math.round(window.scrollY)), 0,
+      'Each primary tab must open at the top, matching the App Preview navigation.');
+    await page.locator('#appBottomNavigation button[data-view="home"]').click();
+    await page.waitForFunction(() => document.getElementById('home')?.classList.contains('active'));
 
     // Exercise the role-aware Community Post Studio with mocked community APIs.
     await page.locator('#appBottomNavigation button[data-view="community"]').click();
@@ -371,8 +382,18 @@ async function main() {
       'YOUR STORY · YOUR EMOTION · YOUR MUSIC', 'The header tagline must remain under the brand name.');
     assert.equal(await page.locator('#appLangKm').count(), 1, 'The Khmer language control must remain available.');
     assert.equal(await page.locator('#appLangEn').count(), 1, 'The English language control must remain available.');
-    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
-      'The profile control must remain in the header.');
+    assert.equal(await page.locator('#sambathProfileMenuToggle').count(), 1,
+      'The Supabase-backed profile control must remain in the header.');
+    await page.locator('#sambathProfileMenuToggle').click();
+    assert.equal(await page.locator('#sambathProfileMenu').isVisible(), true,
+      'The header profile menu must open when its avatar is tapped.');
+    for (const label of ['My Profile', 'Chat History', 'My Credits', 'Account Settings']) {
+      assert.equal(await page.locator('#sambathProfileMenu').getByRole('menuitem', { name: new RegExp(label) }).count(), 1,
+        'The profile menu must include ' + label + '.');
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#sambathProfileMenu').isVisible(), false,
+      'Escape must close the profile menu.');
     assert.equal(await page.locator('#homeRecentSongs').count(), 1,
       'Home must include the real recent-songs section.');
     assert.equal(await page.locator('[data-create-mode]').count(), 2,
@@ -382,7 +403,7 @@ async function main() {
 
     assert.equal(await page.locator('#appBottomNavigation button[data-view="account"]').count(), 0,
       'Account must remain outside the five primary navigation tabs.');
-    assert.equal(await page.locator('.nav [data-view="account"]').count(), 1,
+    assert.equal(await page.locator('#sambathProfileMenuToggle').count(), 1,
       'Account must remain accessible from the header profile control.');
     assert.equal(await page.locator('#assistant').count(), 1,
       'The unified AI Assistant must exist as one standalone top-level view.');
@@ -404,6 +425,7 @@ async function main() {
       'The approved simplified AI Chat must not show a separate row of specialist skill buttons.');
     assert.equal(await page.locator('#assistantChatInput').isVisible(), true,
       'Users must be able to request every creative skill through the single chat input.');
+    await page.locator('.assistant-chat-options > summary').click();
     assert.equal(await page.locator('[data-assistant-mode="professional"]').isVisible(), true,
       'Professional response detail must remain available inside the single chat.');
     const dock = page.locator('#appBottomNavigation');
@@ -423,7 +445,8 @@ async function main() {
     }
 
     // Account remains available from the header profile control, outside the five primary tabs.
-    await page.locator('.nav [data-view="account"]').click();
+    await page.locator('#sambathProfileMenuToggle').click();
+    await page.locator('#sambathProfileMenu [data-profile-action="profile"]').click();
     await page.waitForFunction(() => document.getElementById('account')?.classList.contains('active'));
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
 
@@ -502,7 +525,7 @@ async function main() {
             })
           : body.action === 'companion_chat'
             ? (String(body.message || '').toLowerCase().includes('description')
-                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                ? 'SONG DESCRIPTION: A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\\n\\nLYRICS:\\n[Verse 1]\\nA new original lyric.\\n\\n### Story notes\\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
@@ -657,6 +680,10 @@ async function main() {
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant panel must open from its Home card.');
     assert.equal(await assistantPage.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true', 'Simple Mode must be the default.');
+    const assistantChatOptions = assistantPage.locator('.assistant-chat-options');
+    if (!(await assistantChatOptions.evaluate(details => details.open))) {
+      await assistantChatOptions.locator(':scope > summary').click();
+    }
     await assistantPage.locator('[data-assistant-mode="professional"]').click();
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true', 'Professional Mode must be selectable.');
     assert.match(await assistantPage.locator('#assistantModeHelp').textContent(), /Professional Mode/);
@@ -718,8 +745,30 @@ async function main() {
     assert.match(assistantRequests[1].reference_material, /slow, melancholic piano-ballad/,
       'Optional reference material must be included in the second request.');
     assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
-    await assistantPage.locator('#assistantUseAsLyrics').click();
-    assert.equal(await assistantPage.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
+    await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = false; });
+    await assistantPage.locator('.assistant-chat-options').evaluate(el => { el.open = false; });
+    const applyLyricsButtons = assistantPage.getByRole('button', { name: 'Apply Lyrics', exact: true });
+    const applyLyricsCount = await applyLyricsButtons.count();
+    const applyLyricsOwner = await applyLyricsButtons.last().evaluate(el => ({
+      connected: el.isConnected,
+      messageText: el.closest('.assistant-chat-message')?.innerText || '',
+      actionsParent: el.parentElement?.className || '', pointerEvents: getComputedStyle(el).pointerEvents, rect: (()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})(), hitTarget: (()=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML?.slice(0,260)||null})()
+    }));
+    await applyLyricsButtons.last().scrollIntoViewIfNeeded();
+    await applyLyricsButtons.last().click();
+    const applyLyricsState = await assistantPage.evaluate(() => ({
+      title: document.getElementById('lyricsDraftTitlePreview')?.value ?? null,
+      lyrics: document.getElementById('lyricsDraftPreview')?.value ?? null,
+      reviewHidden: document.getElementById('lyricsDraftReview')?.hidden ?? null,
+      pendingDraft: typeof pendingLyricsDraft === 'undefined' ? 'unavailable' : pendingLyricsDraft,
+      createActive: document.getElementById('create')?.classList.contains('active') ?? false,
+      builderDisplay: getComputedStyle(document.getElementById('builder')).display,
+      actionTrace: window.__sambathAssistantActionTrace ?? null,
+      applyResult: window.__sambathLastApplyLyrics ?? null
+    }));
+    assert.equal(applyLyricsCount >= 1, true, 'An Apply Lyrics action must be rendered.');
+    assert.equal(applyLyricsState.title, 'Chat Draft Title',
+      'The AI song title must populate its own review field. ' + JSON.stringify({ applyLyricsCount, applyLyricsOwner, applyLyricsState }));
     assert.equal(await assistantPage.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
     assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
     assert.equal(await assistantPage.locator('#lyrics').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Lyrics field.');
@@ -744,25 +793,29 @@ async function main() {
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
     assert.equal(assistantRequests.length, 3, 'The Description request must make exactly one additional backend request.');
-    await assistantPage.locator('#assistantUseAsDescription').click();
-    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), true, 'Use as Song Description must open its review panel.');
-    assert.match(await assistantPage.locator('#songDescriptionDraftPreview').inputValue(), /slow Khmer heartbreak ballad/,
-      'The Assistant response must populate the editable Description preview.');
-    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Original description must remain until Apply.',
-      'Opening a Description Draft must not overwrite the original Song Description.');
-    await assistantPage.locator('#songDescriptionDraftPreview').fill('Edited description approved by the user.');
+    const descriptionApply = assistantPage.locator('#assistantChatMessages .assistant-result-action[data-assistant-action="Apply Description"]');
+    await descriptionApply.waitFor({ state: 'visible' });
     // Applying over an existing description intentionally asks the user to confirm replacement.
     assistantPage.once('dialog', dialog => dialog.accept());
-    await assistantPage.locator('#applySongDescriptionDraftButton').click();
-    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Edited description approved by the user.',
-      'Only the edited Description Draft may be applied to the original field.');
-    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), false,
-      'Applying a Description Draft must close its review panel.');
-    // Applying the draft navigates to Create Studio; reopen Home Assistant before chat assertions.
+    await descriptionApply.click();
+    assert.equal(await assistantPage.locator('#songDescription').inputValue(),
+      'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.',
+      'The Assistant Apply Description action must transfer the structured description into Create Studio.');
+    assert.equal(await assistantPage.locator('#create').isVisible(), true,
+      'Applying an Assistant description must navigate to Create Studio.');
+    // Applying the description navigates to Create Studio; reopen Home Assistant before chat assertions.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
 
+    const referenceOptions = assistantPage.locator('.assistant-chat-options');
+    if (!(await referenceOptions.evaluate(details => details.open))) {
+      await referenceOptions.locator(':scope > summary').click();
+    }
+    const referenceDetails = assistantPage.locator('.assistant-reference-details');
+    if (!(await referenceDetails.evaluate(details => details.open))) {
+      await referenceDetails.locator(':scope > summary').click();
+    }
     await assistantPage.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
     await assistantPage.locator('#assistantChatInput').fill('A final message before clearing.');
     await assistantPage.locator('#assistantChatSend').click();
@@ -820,6 +873,10 @@ async function main() {
     // Vocal guidance is requested through the same continuous companion conversation.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
+    const assistantChatOptionsAfterCreate = assistantPage.locator('.assistant-chat-options');
+    if (!(await assistantChatOptionsAfterCreate.evaluate(details => details.open))) {
+      await assistantChatOptionsAfterCreate.locator(':scope > summary').click();
+    }
     await assistantPage.locator('[data-assistant-mode="professional"]').click();
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true');
     await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');

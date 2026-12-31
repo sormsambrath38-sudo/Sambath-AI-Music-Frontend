@@ -3275,6 +3275,47 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
  #assistant .assistant-chat-apply-actions{grid-template-columns:1fr!important}
 }
 </style>
+<style id="sambath-ai-chat-clean-ui-v1">#assistant.assistant-studio-view{width:100%;max-width:820px;margin:0 auto;min-width:0;padding-top:8px}#assistant .assistant-chat-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}#assistant .assistant-chat-brand{display:flex;align-items:center;gap:10px;font-size:18px}#assistant .assistant-chat-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#a879ef,#6740a9);color:#fff}#assistant .assistant-chat-new{width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:var(--panel);color:var(--text);font-size:23px}#assistant #assistantChatMessages{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:18px!important;width:100%!important;min-height:clamp(300px,52vh,620px)!important;max-height:none!important;overflow:visible!important;padding:12px 2px 18px!important}#assistant .assistant-chat-message{max-width:min(96%,740px)!important}#assistant .assistant-chat-message.user{max-width:min(88%,680px)!important}#assistant .assistant-chat-author{font-size:11px;letter-spacing:.15px}#assistant .assistant-chat-body{font-size:15px;line-height:1.85}#assistant .assistant-chat-composer{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;display:grid;gap:7px;margin:12px 0 8px;padding:10px 12px;border:1px solid var(--border);border-radius:22px;background:var(--panel);box-shadow:0 8px 28px rgba(0,0,0,.12)}#assistant #assistantChatInput{width:100%;min-height:48px;max-height:25vh;resize:vertical;margin:0;padding:10px 4px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--text);font-size:16px;line-height:1.5}#assistant .assistant-chat-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}#assistant .assistant-chat-options{position:relative}#assistant .assistant-chat-options>summary{display:grid;place-items:center;list-style:none;width:38px;height:38px;border-radius:50%;background:var(--panel2);border:1px solid var(--border);font-size:23px;cursor:pointer}#assistant .assistant-chat-options>summary::-webkit-details-marker{display:none}#assistant .assistant-chat-options-panel{position:absolute;left:0;bottom:48px;width:min(84vw,340px);padding:13px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 12px 36px rgba(0,0,0,.2)}#assistant .assistant-chat-mode-label{font-size:12px;font-weight:700;margin-bottom:8px}#assistant .assistant-mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#assistant .assistant-mode-bar .assistant-mode-button{min-height:38px;margin:0}#assistant #assistantModeHelp{font-size:11px;margin:7px 0}#assistant .assistant-reference-details{margin-top:8px;padding:9px;border:1px solid var(--border);border-radius:12px}#assistant .assistant-reference-details textarea{min-height:76px;margin-top:8px}#assistant .assistant-chat-composer-hint{margin-left:auto;color:var(--muted);font-size:10px}#assistant .assistant-chat-send{flex:0 0 42px;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;font-size:19px}#assistant .assistant-chat-apply-actions,#assistant .assistant-chat-actions,#assistant #assistantMessageLabel{display:none!important}#assistant #assistantHistoryStatus{margin:3px 4px!important;font-size:10px;line-height:1.4;color:var(--muted)}#assistant .assistant-studio-heading,#assistant>.note{display:none!important}#assistant .assistant-chat-message.user .assistant-chat-content{padding:11px 14px;border-radius:18px 18px 5px 18px;background:var(--accent);color:#fff}#assistant .assistant-chat-message.user .assistant-chat-author,#assistant .assistant-chat-message.user .assistant-chat-body{color:#fff}#assistant .assistant-chat-message.assistant .assistant-chat-content{padding:2px 0}@media(max-width:600px){#assistant #assistantChatMessages{min-height:48vh!important;padding:10px 1px 14px!important;gap:16px!important}#assistant .assistant-chat-composer{bottom:calc(82px + env(safe-area-inset-bottom));margin-left:0;margin-right:0;padding:9px 11px}#assistant .assistant-chat-body{font-size:15px;line-height:1.8}}:root[data-theme="light"] #assistant .assistant-chat-composer{background:#fff;border-color:#e3ddeb}:root[data-theme="light"] #assistant .assistant-chat-message.user .assistant-chat-content{background:#6840a8}</style>
+<style id="sambath-ai-chat-result-actions-v1">#assistant .assistant-result-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#assistant .assistant-result-action{min-height:34px;padding:6px 11px;border:1px solid var(--border);border-radius:18px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:650}#assistant .assistant-result-action.apply{background:var(--accent);border-color:var(--accent);color:#fff}#assistant .assistant-result-editor{width:100%;min-height:130px;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;line-height:1.6}</style>
+<style id="sambath-header-profile-menu-v1">
+.sambath-header-profile{position:relative;display:flex;align-items:center;z-index:1600}
+.sambath-profile-trigger{display:flex;align-items:center;justify-content:center;gap:4px;width:46px;height:42px;padding:3px;border:1px solid var(--border);border-radius:24px;background:var(--panel);color:var(--text);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.sambath-profile-trigger img,.sambath-profile-trigger>span:first-of-type{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;object-fit:cover;border-radius:50%;background:linear-gradient(145deg,#a879ef,#6740a9);color:#fff;font-size:16px;font-weight:800}
+.sambath-profile-trigger [hidden],.sambath-profile-menu-avatar [hidden]{display:none!important}.sambath-profile-chevron{font-size:13px;color:var(--muted)}
+.sambath-profile-menu[hidden]{display:none!important}
+.sambath-profile-menu{position:absolute;top:calc(100% + 10px);right:0;width:min(310px,calc(100vw - 24px));padding:13px;border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 18px 48px rgba(0,0,0,.2);z-index:1700}
+.sambath-profile-menu-identity{display:flex;align-items:center;gap:11px;padding:5px 4px 12px;min-width:0}
+.sambath-profile-menu-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#a879ef,#6740a9);color:#fff;font-size:20px;font-weight:800}
+.sambath-profile-menu-avatar img{width:100%;height:100%;object-fit:cover}
+.sambath-profile-menu-copy{display:grid;gap:3px;min-width:0}
+.sambath-profile-menu-copy strong{font-size:14px;overflow-wrap:anywhere}
+.sambath-profile-menu-copy small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.sambath-profile-menu-copy em{justify-self:start;padding:2px 8px;border-radius:20px;background:rgba(37,160,100,.13);color:#16834e;font-size:10px;font-style:normal;font-weight:700}
+.sambath-profile-menu-divider{height:1px;margin:4px 0 8px;background:var(--border)}
+.sambath-profile-menu>button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--text);text-align:left;font-size:14px;cursor:pointer}
+.sambath-profile-menu>button:active,.sambath-profile-menu>button:focus-visible{background:var(--panel2);outline:0}
+.sambath-profile-menu>button>span:first-child{display:grid;place-items:center;width:23px;color:var(--muted);font-size:18px}
+.sambath-profile-menu>button.sambath-profile-signout{margin-top:5px;border-top:1px solid var(--border);border-radius:0 0 10px 10px;color:#c65b57}
+.sambath-profile-menu>button.sambath-profile-signout>span:first-child{color:#c65b57}
+.sambath-profile-menu-status{margin:5px 7px 0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:600px){.sambath-profile-menu{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow-y:auto}.sambath-profile-trigger{width:44px;height:40px}}
+.sambath-history-overlay[hidden]{display:none!important}
+.sambath-history-overlay{position:fixed;inset:0;z-index:1900;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(72px + env(safe-area-inset-top)) 14px 24px;background:rgba(12,10,16,.42);backdrop-filter:blur(3px)}
+.sambath-history-panel{display:flex;flex-direction:column;width:min(420px,100%);max-height:calc(100dvh - 112px);padding:17px;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 60px rgba(0,0,0,.25);overflow:hidden}
+.sambath-history-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sambath-history-header p{margin:0 0 3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.2px}
+.sambath-history-header h2{margin:0;font-size:21px}
+.sambath-history-header button{width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--panel2);color:var(--text);font-size:24px}
+.sambath-history-intro{margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
+.sambath-history-list{display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.sambath-history-item{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);text-align:left}
+.sambath-history-item>span:first-child{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(130,86,190,.15);color:var(--accent);font-size:17px}
+.sambath-history-item>span:last-child{display:grid;gap:3px;min-width:0}
+.sambath-history-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sambath-history-item small{font-size:10px;color:var(--muted)}
+.sambath-history-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:min(78dvh,720px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
+</style>
 </head>  
 <body>  <nav class="nav">  
   <div class="logo sambath-brand" aria-label="SAMBATH AI MUSIC">
@@ -3284,9 +3325,36 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 <div class="lang" role="group" aria-label="App language">
   <button type="button" id="appLangKm" onclick="setAppLanguage('km')"><span class="lang-code">KH</span> ខ្មែរ</button>
   <button type="button" id="appLangEn" onclick="setAppLanguage('en')">EN</button>
-  <button type="button" class="small" data-view="account" aria-label="Account and profile">👤</button>
+  <div class="sambath-header-profile">
+    <button type="button" class="sambath-profile-trigger" id="sambathProfileMenuToggle" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="sambathProfileMenu">
+      <img id="sambathHeaderAvatarImage" alt="" hidden>
+      <span id="sambathHeaderAvatarFallback" aria-hidden="true">♫</span>
+      <span class="sambath-profile-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sambath-profile-menu" id="sambathProfileMenu" hidden role="menu" aria-label="Account menu">
+      <div class="sambath-profile-menu-identity">
+        <span class="sambath-profile-menu-avatar"><img id="sambathMenuAvatarImage" alt="" hidden><span id="sambathMenuAvatarFallback">♫</span></span>
+        <span class="sambath-profile-menu-copy"><strong id="sambathMenuDisplayName">SAMBATH AI MUSIC</strong><small id="sambathMenuEmail">Sign in to your account</small><em id="sambathMenuAccountState">Guest</em></span>
+      </div>
+      <div class="sambath-profile-menu-divider"></div>
+      <button type="button" role="menuitem" data-profile-action="profile"><span aria-hidden="true">♙</span><span>My Profile</span></button>
+      <button type="button" role="menuitem" data-profile-action="history"><span aria-hidden="true">◷</span><span>Chat History</span></button>
+      <button type="button" role="menuitem" data-profile-action="credits"><span aria-hidden="true">◈</span><span>My Credits</span></button>
+      <button type="button" role="menuitem" data-profile-action="settings"><span aria-hidden="true">⚙</span><span>Account Settings</span></button>
+      <button type="button" role="menuitem" class="sambath-profile-signout" data-profile-action="signout" hidden><span aria-hidden="true">↪</span><span>Sign Out</span></button>
+      <p class="sambath-profile-menu-status" id="sambathProfileMenuStatus" role="status" aria-live="polite"></p>
+      <button type="button" data-view="account" hidden aria-hidden="true" tabindex="-1"></button>
+    </div>
+  </div>
 </div>  
 </nav>
+<div class="sambath-history-overlay" id="sambathChatHistorySheet" hidden role="dialog" aria-modal="true" aria-labelledby="sambathChatHistoryTitle">
+  <section class="sambath-history-panel">
+    <header class="sambath-history-header"><div><p>YOUR CREATIVE JOURNEY</p><h2 id="sambathChatHistoryTitle">Chat History</h2></div><button type="button" id="sambathChatHistoryClose" aria-label="Close chat history">×</button></header>
+    <p class="sambath-history-intro">ជ្រើសរើសការសន្ទនាដែលបានរក្សាទុកក្នុងគណនីរបស់អ្នក។</p>
+    <div class="sambath-history-list" id="sambathChatHistoryList" role="list" aria-live="polite"><p class="sambath-history-empty">កំពុងផ្ទុកប្រវត្តិសន្ទនា...</p></div>
+  </section>
+</div>
 <div id="appUpdateNotice" role="status" aria-live="polite" hidden style="position:sticky;top:68px;z-index:1400;background:#211b12;border-bottom:1px solid #b58a4c;padding:11px 14px;text-align:center;color:#f5e8c9">
   <span id="appUpdateMessage">មាន Version ថ្មីរួចរាល់ហើយ។</span>
   <button id="applyAppUpdate" type="button" class="small" style="margin-left:8px;background:#d6b879;color:#17130d;border:0">Update ឥឡូវនេះ</button>
@@ -3303,13 +3371,14 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
     <div class="badge">YOUR KHMER AI MUSIC STUDIO</div>
     <h1>Turn your story into <span>music.</span></h1>
     <p>ប្រាប់ពីរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ SAMBATH AI នឹងជួយបម្លែងវាទៅជាបទចម្រៀងដែលមានអត្ថន័យ។</p>
-    <button class="primary" type="button" data-view="create">✦ ចាប់ផ្តើមបង្កើតបទចម្រៀង</button>
+    <button class="primary" type="button" data-view="assistant">✦ ចាប់ផ្ដើមជជែកជាមួយ AI</button>
     <button class="small" id="installAppButton" type="button" hidden style="margin:12px 0 0">📲 Install SAMBATH AI MUSIC</button>
   </div>
   <div class="cards studio-home-actions">
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=assistant]').click()"><div class="icon">✧</div><h3>AI Assistant</h3><p>សន្ទនា សរសេរ Lyrics និងរៀបចំទិសដៅចម្រៀងគ្រប់ផ្នែកនៅក្នុង AI Chat តែមួយ។</p><span class="note">Open AI Chat →</span></button>
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=create]').click()"><div class="icon">🎧</div><h3>Create Music</h3><p>បង្កើតបទចម្រៀងពី Lyrics និង Song Description របស់អ្នក។</p><span class="note">Open Create Studio →</span></button>
     <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=songs]').click()"><div class="icon">♫</div><h3>My Music</h3><p>ស្តាប់ និងគ្រប់គ្រងបទចម្រៀងរបស់អ្នក។</p><span class="note">Open My Music →</span></button>
+    <button type="button" class="card home-action-card" onclick="document.querySelector('[data-view=community]').click()"><div class="icon">◎</div><h3>Community</h3><p>ចែករំលែកស្នាដៃ និងស្វែងយល់ពី Creator ផ្សេងៗ។</p><span class="note">Explore Community →</span></button>
   </div>
   <section class="home-recent-section" aria-labelledby="homeRecentTitle">
     <div class="home-recent-heading">
@@ -3322,41 +3391,7 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
   </section>
 </section>
 
-<section class="view assistant-studio-view" id="assistant">
-    <div class="assistant-studio-heading"><div><p class="assistant-eyebrow">YOUR CREATIVE PARTNER</p><h2>✨ SAMBATH AI</h2><p class="assistant-subtitle" id="assistantSubtitle">Your songwriting partner, from first idea to finished lyrics.</p></div><button type="button" class="small assistant-new-chat" onclick="document.getElementById('assistantClearChat').click()">＋ New chat</button></div>
-    <p class="note">Your creative music partner · អាចសន្ទនា សិក្សាពីគំនិតចម្រៀង សរសេរ Lyrics និងរៀបចំ Song Description ជាមួយអ្នក។</p>
-    <div class="assistant-mode-bar" role="group" aria-label="AI Assistant response detail">
-      <span class="note" id="assistantModeLabel">Response detail:</span>
-      <button type="button" class="small assistant-mode-button active" data-assistant-mode="simple" aria-pressed="true">Simple Mode</button>
-      <button type="button" class="small assistant-mode-button" data-assistant-mode="professional" aria-pressed="false">Professional Mode</button>
-    </div>
-    <p id="assistantModeHelp" class="note" aria-live="polite">Simple Mode · Clear, friendly guidance in small steps.</p>
-    <div id="assistantChatMessages" class="assistant-chat-messages" role="log" aria-live="polite" aria-label="AI Assistant conversation">
-      <div class="assistant-chat-message assistant" data-chat-role="assistant">
-        <span class="assistant-chat-avatar assistant-avatar" aria-hidden="true">✦</span>
-        <div class="assistant-chat-content"><strong class="assistant-chat-author">SAMBATH AI</strong><div class="assistant-chat-body"><p>សួស្តី! ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀងរបស់អ្នក។ យើងអាចពិភាក្សា និងកែលម្អវាជាមួយគ្នា។</p></div></div>
-      </div>
-    </div>
-    <p id="assistantHistoryStatus" class="note" aria-live="polite" aria-atomic="true">ប្រវត្តិសន្ទនានឹងបង្ហាញនៅទីនេះ។</p>
-    <div class="assistant-chat-composer">
-      <details class="assistant-reference-details"><summary id="assistantReferenceSummary">Optional reference material</summary>
-        <label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label>
-        <textarea id="assistantReferenceMaterial" rows="3" placeholder="Paste reference lyrics or describe a song. AI will study high-level craft and create original material, not copy it."></textarea>
-      </details>
-      <label for="assistantChatInput" id="assistantMessageLabel">Your message</label>
-      <textarea id="assistantChatInput" rows="3" placeholder="Tell me the story or feeling behind your song..."></textarea>
-      <div class="assistant-chat-actions">
-        <button class="primary" type="button" id="assistantChatSend" onclick="sendAssistantChatMessage()">➤ Send</button>
-        <div class="assistant-chat-apply-actions">
-          <button class="small" type="button" id="assistantUseAsTitle" onclick="applyAssistantResponseAsTitle()" disabled>Use as Song Title</button>
-          <button class="small" type="button" id="assistantUseAsLyrics" onclick="applyAssistantResponseAsLyrics()" disabled>Use as Lyrics</button>
-          <button class="small" type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>Use as Song Description</button>
-          <button class="small" type="button" id="assistantClearChat" onclick="clearAssistantChat()">New Chat</button>
-        </div>
-      </div>
-    </div>
-    <p class="note">All creative tools run inside this one AI Chat. Conversation history is saved to your account and can be resumed after signing in again. AI writing usage is subject to the configured assistant budget; music generation uses separate SAMBATH Credits.</p>
-  </section>
+<section class="view assistant-studio-view" id="assistant"><div class="assistant-studio-heading" aria-hidden="true"><h2>✨ SAMBATH AI</h2><p class="assistant-subtitle">Your songwriting partner, from first idea to finished lyrics.</p></div><div class="assistant-chat-topline"><span id="assistantSubtitle" hidden>Your songwriting partner, from first idea to finished lyrics.</span><label id="assistantMessageLabel" hidden for="assistantChatInput">Your message</label><div class="assistant-chat-brand"><span class="assistant-chat-brand-mark">✦</span><strong>SAMBATH AI</strong></div><button type="button" class="assistant-chat-new" id="assistantClearChat" onclick="clearAssistantChat()" aria-label="New chat">＋</button></div><div id="assistantChatMessages" class="assistant-chat-messages" role="log" aria-live="polite" aria-label="AI Assistant conversation"><div class="assistant-chat-message assistant" data-chat-role="assistant"><span class="assistant-chat-avatar assistant-avatar" aria-hidden="true">✦</span><div class="assistant-chat-content"><strong class="assistant-chat-author">SAMBATH AI</strong><div class="assistant-chat-body"><p>សួស្តី! ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀងរបស់អ្នក។ យើងអាចពិភាក្សា និងកែលម្អវាជាមួយគ្នា។</p></div></div></div></div><div class="assistant-chat-legacy-actions" hidden aria-hidden="true"><button type="button" id="assistantUseAsTitle" onclick="applyAssistantResponseAsTitle()" disabled>Use as Song Title</button><button type="button" id="assistantUseAsLyrics" onclick="applyAssistantResponseAsLyrics()" disabled>Use as Lyrics</button><button type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>Use as Song Description</button></div><p id="assistantHistoryStatus" class="assistant-history-status" aria-live="polite" aria-atomic="true">ប្រវត្តិសន្ទនានឹងបង្ហាញនៅទីនេះ។</p><div class="assistant-chat-composer"><textarea id="assistantChatInput" rows="1" aria-label="Your message" placeholder="សរសេរសាររបស់អ្នក..."></textarea><div class="assistant-chat-composer-bottom"><details class="assistant-chat-options"><summary aria-label="Chat options">＋</summary><div class="assistant-chat-options-panel"><div class="assistant-chat-mode-label" id="assistantModeLabel">កម្រិតការណែនាំ៖</div><div class="assistant-mode-bar" role="group" aria-label="AI Assistant response detail"><button type="button" class="small assistant-mode-button active" data-assistant-mode="simple" aria-pressed="true">Simple</button><button type="button" class="small assistant-mode-button" data-assistant-mode="professional" aria-pressed="false">Professional</button></div><p id="assistantModeHelp" class="note" aria-live="polite">Simple Mode · សន្ទនាងាយៗ និងណែនាំជាជំហានៗ។</p><details class="assistant-reference-details"><summary id="assistantReferenceSummary">Optional reference material</summary><label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label><textarea id="assistantReferenceMaterial" rows="3" placeholder="Paste reference lyrics or describe a song."></textarea></details></div></details><span class="assistant-chat-composer-hint">Enter ↵</span><button class="primary assistant-chat-send" type="button" id="assistantChatSend" onclick="sendAssistantChatMessage()" aria-label="Send message">➤</button></div></div></section>
 
   <section id="community" class="view">
     <!-- ===== COMMUNITY FEED — HOME ===== -->
@@ -4395,10 +4430,9 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));  
     targetView.classList.add('active');  
     document.querySelectorAll('.navlinks button').forEach(b=>{const active=b.dataset.view===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});  
-    // Preserve the current document scroll position when switching tabs.
-    // Resetting scrollTop on every tap can make Android Chrome recompute its
-    // visual viewport and make a fixed bottom dock appear to jump.
-    // Each tab switch only changes the active view and its selected button.  
+    // Match the approved App Preview: each destination tab opens at its top.
+    // This prevents a long previous screen's scroll offset from carrying over.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   
     if (id === 'community' && typeof loadCommunityFeed === 'function') {
       loadCommunityFeed();
@@ -5254,7 +5288,101 @@ function clearSignedOutAccountAndPlayerState() {
     console.warn("[SAMBATH AUTH] Could not fully reset local player state:", error);
   }
 }
+function renderSambathHeaderProfile(session){
+  const user=session?.user||null;
+  const metadata=user?.user_metadata||{};
+  const name=String(metadata.full_name||metadata.name||"").trim()||"SAMBATH AI MUSIC";
+  const email=String(user?.email||"");
+  const avatar=String(metadata.avatar_url||"");
+  const display=document.getElementById("sambathMenuDisplayName");
+  const emailNode=document.getElementById("sambathMenuEmail");
+  const state=document.getElementById("sambathMenuAccountState");
+  if(display)display.textContent=name;
+  if(emailNode)emailNode.textContent=email||(getAppLanguage()==="km"?"សូម Login ដើម្បីបន្ត":"Sign in to your account");
+  if(state)state.textContent=user?(getAppLanguage()==="km"?"គណនីសកម្ម":"Active account"):(getAppLanguage()==="km"?"ភ្ញៀវ":"Guest");
+  [["sambathHeaderAvatarImage","sambathHeaderAvatarFallback"],["sambathMenuAvatarImage","sambathMenuAvatarFallback"]].forEach(([imageId,fallbackId])=>{
+    const image=document.getElementById(imageId),fallback=document.getElementById(fallbackId);
+    if(image){if(avatar){image.src=avatar;image.hidden=false;}else{image.removeAttribute("src");image.hidden=true;}}
+    if(fallback)fallback.hidden=!!avatar;
+  });
+  document.querySelectorAll("#sambathProfileMenu [data-profile-action='signout']").forEach(button=>{button.hidden=!user;});
+}
+function closeSambathProfileMenu(){
+  const menu=document.getElementById("sambathProfileMenu"),toggle=document.getElementById("sambathProfileMenuToggle");
+  if(menu)menu.hidden=true;
+  if(toggle)toggle.setAttribute("aria-expanded","false");
+}
+async function openSambathChatHistorySheet(){
+  const sheet=document.getElementById("sambathChatHistorySheet"),list=document.getElementById("sambathChatHistoryList");
+  if(!sheet||!list)return;
+  sheet.hidden=false;list.replaceChildren();
+  const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent="កំពុងផ្ទុកប្រវត្តិសន្ទនា...";list.appendChild(loading);
+  try{
+    const data=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=50");
+    const conversations=Array.isArray(data.conversations)?data.conversations:[];
+    list.replaceChildren();
+    if(!conversations.length){const empty=document.createElement("p");empty.className="sambath-history-empty";empty.textContent="មិនទាន់មានប្រវត្តិសន្ទនាដែលបានរក្សាទុកទេ។ ចាប់ផ្ដើម Chat ថ្មីជាមួយ SAMBATH AI។";list.appendChild(empty);return;}
+    conversations.forEach(conversation=>{
+      const item=document.createElement("button");item.type="button";item.className="sambath-history-item";item.setAttribute("role","listitem");
+      const mark=document.createElement("span");mark.textContent="✦";
+      const copy=document.createElement("span");
+      const title=document.createElement("strong");title.textContent=String(conversation.title||"New conversation");
+      const meta=document.createElement("small");const date=conversation.updated_at?new Date(conversation.updated_at):null;meta.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleString(getAppLanguage()==="km"?"km-KH":"en-US",{dateStyle:"medium",timeStyle:"short"}):"Saved conversation";
+      copy.append(title,meta);item.append(mark,copy);
+      item.addEventListener("click",()=>loadSambathSavedConversation(String(conversation.id)));
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.replaceChildren();const empty=document.createElement("p");empty.className="sambath-history-empty";empty.textContent=error.message||"Chat history is not available.";list.appendChild(empty);
+    const signIn=document.createElement("button");signIn.type="button";signIn.className="sambath-history-item";signIn.textContent=getAppLanguage()==="km"?"ចូលគណនី":"Open Account / Sign in";signIn.addEventListener("click",()=>{document.getElementById("sambathChatHistorySheet").hidden=true;document.querySelector('[data-view="account"]')?.click();});list.appendChild(signIn);
+  }
+}
+async function loadSambathSavedConversation(conversationId){
+  const list=document.getElementById("sambathChatHistoryList");
+  if(list){list.replaceChildren();const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent="កំពុងបើកការសន្ទនា...";list.appendChild(loading);}
+  try{
+    const data=await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(conversationId)+"/messages?limit=100");
+    assistantConversationId=data.conversation?.id||conversationId;
+    assistantConversationHistory=(Array.isArray(data.messages)?data.messages:[]).map(item=>({role:item.role,content:item.content}));
+    assistantLastResponse=[...assistantConversationHistory].reverse().find(item=>item.role==="assistant")?.content||"";
+    const container=document.getElementById("assistantChatMessages");
+    if(container){container.replaceChildren();assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));if(!assistantConversationHistory.length)appendAssistantChatMessage("assistant","សួស្តី! តោះបន្តការសន្ទនានេះ។");}
+    document.getElementById("sambathChatHistorySheet").hidden=true;
+    document.querySelector('[data-view="assistant"]')?.click();
+    setAssistantHistoryStatus("ប្រវត្តិសន្ទនាត្រូវបានផ្ទុកពីគណនីរបស់អ្នក។");
+    container?.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){
+    if(list){list.replaceChildren();const message=document.createElement("p");message.className="sambath-history-empty";message.textContent=error.message||"Could not load this conversation.";list.appendChild(message);}
+  }
+}
+function initSambathProfileMenu(){
+  const menu=document.getElementById("sambathProfileMenu"),toggle=document.getElementById("sambathProfileMenuToggle");
+  if(!menu||!toggle||toggle.dataset.initialized==="true")return;
+  toggle.dataset.initialized="true";
+  document.getElementById("sambathChatHistoryClose")?.addEventListener("click",()=>{document.getElementById("sambathChatHistorySheet").hidden=true;});
+  document.getElementById("sambathChatHistorySheet")?.addEventListener("click",event=>{if(event.target.id==="sambathChatHistorySheet")event.currentTarget.hidden=true;});
+  document.addEventListener("keydown",event=>{const sheet=document.getElementById("sambathChatHistorySheet");if(event.key==="Escape"&&sheet&&!sheet.hidden)sheet.hidden=true;});
+
+  toggle.addEventListener("click",()=>{
+    const opening=menu.hidden;
+    menu.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));
+    if(opening)menu.querySelector('[role="menuitem"]')?.focus();
+  });
+  document.addEventListener("click",event=>{if(!event.target.closest(".sambath-header-profile"))closeSambathProfileMenu();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!menu.hidden){closeSambathProfileMenu();toggle.focus();}});
+  menu.querySelectorAll("[data-profile-action]").forEach(button=>button.addEventListener("click",async()=>{
+    const action=button.dataset.profileAction;closeSambathProfileMenu();
+    const openAccount=()=>document.querySelector('[data-view="account"]')?.click();
+    if(action==="profile"){openAccount();setTimeout(()=>accountJumpTo("accountProfileEditor"),80);return;}
+    if(action==="credits"){openAccount();setTimeout(()=>accountJumpTo("accountCreditWalletTitle"),80);return;}
+    if(action==="settings"){openAccount();setTimeout(()=>{const panel=document.getElementById("accountSettingsPanel"),settingsButton=document.getElementById("toggleAccountSettings");if(panel?.hidden&&settingsButton&&!settingsButton.disabled)settingsButton.click();setTimeout(()=>panel?.scrollIntoView({behavior:"smooth",block:"start"}),80);},80);return;}
+    if(action==="history"){openSambathChatHistorySheet();return;}
+    if(action==="signout"){document.getElementById("accountLogoutButton")?.click();return;}
+  }));
+}
 function showSignedOut() {
+  renderSambathHeaderProfile(null);
+  closeSambathProfileMenu();
   clearSignedOutAccountAndPlayerState();
   const settingsPanel=document.getElementById("accountSettingsPanel");if(settingsPanel)settingsPanel.hidden=true;const settingsToggle=document.getElementById("toggleAccountSettings");if(settingsToggle){settingsToggle.disabled=true;settingsToggle.setAttribute("aria-expanded","false");settingsToggle.textContent="⚙️ Settings";}  
   document.getElementById("authForms").style.display = "block";
@@ -5542,6 +5670,7 @@ async function refreshAuthState() {
     setAuthMessage("សូម Login ឬបង្កើតគណនីថ្មី ដើម្បីប្រើ SAMBATH AI MUSIC។");  
     return;  
   }  
+  renderSambathHeaderProfile(session);
   window.__sambathAccountId=session.user.id;
   await loadAccountMembership(session);
   await loadMembershipPlans(session);
@@ -5673,6 +5802,7 @@ document.getElementById("checkBackendBtn").addEventListener("click", async () =>
     button.textContent = "🔌 សាកល្បង Backend Login";  
   }  
 });  
+initSambathProfileMenu();
 if (supabaseClient) {  
     
   supabaseClient.auth.onAuthStateChange((_event, session) => {
@@ -9688,11 +9818,14 @@ async function callSambathAI(action, extra = {}) {
  }:data.answer.trim();
 }
 window.applyAssistantChatLanguage=function(language=getAppLanguage()){
- const km=language==="km",set=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.textContent=km?kh:en;},ph=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.placeholder=km?kh:en;};
+ const km=language==="km",set=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.textContent=km?kh:en;},ph=(id,kh,en)=>{const el=document.getElementById(id);if(!el)return;const value=km?kh:en;if(typeof value==="string"&&value.trim()&&!/^(undefined|null)$/i.test(value.trim()))el.placeholder=value;};
  set("assistantSubtitle","ដៃគូជួយនិពន្ធចម្រៀង ចាប់ពីគំនិតដំបូង រហូតដល់ Lyrics ពេញលេញ។","Your songwriting partner, from first idea to finished lyrics.");
  set("assistantMessageLabel",km?"សាររបស់អ្នក":"Your message");set("assistantChatSend",km?"➤ ផ្ញើសារ":"➤ Send");set("assistantUseAsTitle",km?"ប្រើជាចំណងជើង":"Use as Song Title");set("assistantUseAsLyrics",km?"ប្រើជា Lyrics":"Use as Lyrics");set("assistantUseAsDescription",km?"ប្រើជា Song Description":"Use as Song Description");set("assistantClearChat",km?"សន្ទនាថ្មី":"New Chat");
  ph("assistantChatInput",km?"ឧ. ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬអារម្មណ៍ដែលអ្នកចង់ដាក់ក្នុងបទចម្រៀង...":"Tell me the story or feeling behind your song...");
  document.querySelectorAll(".assistant-chat-author").forEach(el=>{const row=el.closest("[data-chat-role]");if(row)el.textContent=row.dataset.chatRole==="user"?(km?"អ្នក":"You"):"SAMBATH AI";});
+ // Keep the selected response detail and history status in sync with the active UI language.
+ if(typeof setAssistantMode==="function")setAssistantMode(assistantMode);
+ window.refreshAssistantHistoryLanguage?.(language);
 };
 function assistantUiText(khmerText,englishText){
  const saved=localStorage.getItem("sambath_ai_music_ui_language");
@@ -10128,8 +10261,48 @@ function appendAssistantChatMessage(role,content){
  const label=document.createElement("strong");label.className="assistant-chat-author";label.textContent=user?assistantUiText("អ្នក","You"):"SAMBATH AI";
  const body=document.createElement("div");body.className="assistant-chat-body";
  if(!user)renderAssistantMarkdown(body,content);else body.textContent=String(content||"");
- wrap.append(label,body);bubble.append(avatar,wrap);container.appendChild(bubble);container.scrollTop=container.scrollHeight;
+ wrap.append(label,body);
+ if(!user && assistantLastResponse && String(content)===String(assistantLastResponse)){
+  const actions=document.createElement("div");actions.className="assistant-result-actions";
+  const draft=parseAssistantLyricsDraft(content);
+  const hasTitle=!!draft.title;
+    const hasLyrics=/(?:^|\n)\s*(?:\[?(?:VERSE|CHORUS|BRIDGE|INTRO|OUTRO)|LYRICS\s*[:：]|អត្ថបទចម្រៀង\s*[:：])/im.test(String(content||""));
+  let descMatch=String(content||"").match(/(?:SONG DESCRIPTION|MUSIC DESCRIPTION|ការពិពណ៌នាបទចម្រៀង)\s*[:：]\s*([\s\S]*?)(?=\n#{1,3}\s|\n(?:TITLE|LYRICS|ចំណងជើង|អត្ថបទចម្រៀង)\s*[:：]|$)/i);
+  // Some valid assistant responses provide a production-ready description as a plain paragraph without a heading.
+  if(!descMatch&&!hasTitle&&!hasLyrics&&/(?:ballad|pop|acoustic|piano|guitar|strings|drums|bass|vocal|tempo|BPM|melancholic|upbeat|arrangement|production)/i.test(String(content||"").trim()))descMatch=[String(content||"").trim(),String(content||"").trim()];
+  const makeButton=(labelText,handler,kind)=>{const b=document.createElement("button");b.type="button";b.className="assistant-result-action"+(kind?" "+kind:"");b.textContent=labelText;b.dataset.assistantAction=labelText;b.dataset.assistantResponse=String(content||"");b.style.pointerEvents="auto";b.style.position="relative";b.style.zIndex="2";b.setAttribute("onclick","window.__sambathAssistantActionTrace={label:this.dataset.assistantAction,at:Date.now(),inline:true};");b.addEventListener("click",(event)=>{window.__sambathAssistantActionTrace={label:labelText,at:Date.now(),targetConnected:b.isConnected,listener:true};handler.call(b,event);},{capture:true});actions.appendChild(b);};
+  if(hasTitle)makeButton("Apply Title",()=>{const field=document.getElementById("title");if(!field)return;if(field.value.trim()&&!confirm("Title មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?"))return;field.value=draft.title;field.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector('[data-view="create"]')?.click();field.focus();},"apply");
+  if(hasLyrics)makeButton("Apply Lyrics",()=>{
+   try{
+    const applied=applyAssistantResponseAsLyrics(content);
+    if(applied)return;
+    const fallback=parseAssistantLyricsDraft(content);
+    const titleField=document.getElementById("lyricsDraftTitlePreview");
+    const lyricsField=document.getElementById("lyricsDraftPreview");
+    const review=document.getElementById("lyricsDraftReview");
+    if(!lyricsField||!review)throw new Error("Lyrics draft review controls are unavailable.");
+    pendingLyricsDraft={title:fallback.title||"",lyrics:fallback.lyrics||""};
+    if(titleField)titleField.value=fallback.title||"";
+    lyricsField.value=fallback.lyrics||"";
+    review.hidden=false;
+    document.querySelector('[data-view="create"]')?.click();
+    const builder=document.getElementById("builder");
+    if(builder)builder.style.display="block";
+    window.__sambathLastApplyLyrics={ok:true,source:"fallback"};
+    review.scrollIntoView({behavior:"smooth",block:"center"});
+   }catch(error){
+    window.__sambathLastApplyLyrics={ok:false,error:String(error?.message||error)};
+    console.error("[SAMBATH AI] Apply Lyrics failed:",error);
+   }
+  },"apply");
+  if(descMatch&&descMatch[1].trim())makeButton("Apply Description",()=>{const field=document.getElementById("songDescription");if(!field)return;if(field.value.trim()&&!confirm("Song Description មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?"))return;field.value=descMatch[1].trim();field.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector('[data-view="create"]')?.click();field.focus();},"apply");
+  makeButton("Copy",async()=>{try{await navigator.clipboard.writeText(body.innerText||String(content));}catch(error){console.warn("[SAMBATH AI] Clipboard unavailable:",error);}},"copy");
+  makeButton("Edit",()=>{if(actions.querySelector("textarea"))return;const editor=document.createElement("textarea");editor.className="assistant-result-editor";editor.value=body.innerText||String(content);body.hidden=true;actions.before(editor);actions.replaceChildren();const save=document.createElement("button");save.type="button";save.className="assistant-result-action apply";save.textContent="Save edit";save.addEventListener("click",()=>{renderAssistantMarkdown(body,editor.value);body.hidden=false;editor.remove();if(assistantLastResponse===content)assistantLastResponse=editor.value;});actions.appendChild(save);const cancel=document.createElement("button");cancel.type="button";cancel.className="assistant-result-action";cancel.textContent="Cancel";cancel.addEventListener("click",()=>{body.hidden=false;editor.remove();actions.replaceChildren();});actions.appendChild(cancel);},"edit");
+  wrap.appendChild(actions);
+ }
+ bubble.append(avatar,wrap);container.appendChild(bubble);container.scrollTop=container.scrollHeight;
 }
+if(!window.__sambathAssistantDelegatedActions){window.__sambathAssistantDelegatedActions=true;document.addEventListener("click",event=>{const button=event.target?.closest?.("#assistantChatMessages .assistant-result-action[data-assistant-action='Apply Lyrics']");if(!button)return;window.__sambathAssistantActionTrace={label:"Apply Lyrics (delegated)",at:Date.now(),targetConnected:button.isConnected};try{const ok=applyAssistantResponseAsLyrics(button.dataset.assistantResponse||"");if(!ok)throw new Error("Unable to prepare Lyrics Draft review.");window.__sambathLastApplyLyrics={ok:true,source:"delegated"};}catch(error){window.__sambathLastApplyLyrics={ok:false,error:String(error?.message||error)};console.error("[SAMBATH AI] Delegated Apply Lyrics failed:",error);}},true);}
 async function assistantHistoryRequest(path,options={}){
  if(!supabaseClient)throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Chat History។");
  const {data:{session},error}=await supabaseClient.auth.getSession();
@@ -10290,18 +10463,41 @@ function applyAssistantResponseAsTitle(){
  const field=document.getElementById("title");
  if(field){field.value=title;field.dispatchEvent(new Event("input",{bubbles:true}));field.focus();}
 }
-function applyAssistantResponseAsLyrics(){
- if(!assistantLastResponse)return;
- const draft=parseAssistantLyricsDraft(assistantLastResponse);
- if(!draft.lyrics)return;
- pendingLyricsDraft=draft;
- document.querySelector('[data-view="create"]')?.click();
- selectCreation("lyrics");
- const titlePreview=document.getElementById("lyricsDraftTitlePreview"),lyricsPreview=document.getElementById("lyricsDraftPreview"),panel=document.getElementById("lyricsDraftReview");
- if(titlePreview)titlePreview.value=draft.title;
- if(lyricsPreview)lyricsPreview.value=draft.lyrics;
- if(panel)panel.hidden=false;
- panel?.scrollIntoView({behavior:"smooth",block:"center"});
+function applyAssistantResponseAsLyrics(response){
+ const source=String(response??assistantLastResponse??"").trim();
+ if(!source)return false;
+ const draft=parseAssistantLyricsDraft(source);
+ if(!draft.lyrics)return false;
+ const createView=document.getElementById("create");
+ const builder=document.getElementById("builder");
+ const chooser=document.getElementById("chooseCreation");
+ const hero=document.querySelector("#create .hero");
+ const cards=document.querySelector("#create > .cards");
+ const titlePreview=document.getElementById("lyricsDraftTitlePreview");
+ const lyricsPreview=document.getElementById("lyricsDraftPreview");
+ const panel=document.getElementById("lyricsDraftReview");
+ if(!createView||!builder||!titlePreview||!lyricsPreview||!panel)return false;
+ pendingLyricsDraft={title:draft.title,lyrics:draft.lyrics};
+ document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===createView));
+ document.querySelectorAll(".navlinks button").forEach(button=>{
+  const active=button.dataset.view==="create";
+  button.classList.toggle("active",active);
+  if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ });
+ if(chooser)chooser.style.display="none";
+ if(hero)hero.style.display="none";
+ if(cards)cards.style.display="none";
+ builder.style.display="block";
+ const assistPanel=document.getElementById("creationAssistPanel");
+ if(assistPanel)assistPanel.hidden=true;
+ const status=document.getElementById("status");
+ if(status)status.textContent="AI Lyrics Draft រួចរាល់។ សូមពិនិត្យ Title និង Lyrics មុន Apply។";
+ titlePreview.value=draft.title;
+ lyricsPreview.value=draft.lyrics;
+ panel.hidden=false;
+ if(typeof updateCreateStatus==="function")updateCreateStatus().catch(error=>console.warn("[SAMBATH AI] Create status refresh failed:",error));
+ panel.scrollIntoView({behavior:"smooth",block:"center"});
+ return true;
 }
 function applyAssistantResponseAsDescription(){
  if(!assistantLastResponse)return;
@@ -12940,7 +13136,7 @@ main{max-width:1180px!important;padding-left:22px!important;padding-right:22px!i
 .hero h1 span{color:#c99bff!important}
 .hero p{max-width:600px;margin:0!important;color:#d2c5df!important;text-align:left!important}
 .hero .primary{margin-top:19px!important}
-.cards.studio-home-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.cards.studio-home-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important}
 .studio-home-actions .home-action-card{
   min-height:145px!important;padding:17px!important;text-align:left!important;
   background:linear-gradient(145deg,#211a30,#171321)!important;
@@ -13157,5 +13353,43 @@ main .actions button{min-height:42px!important;padding:9px 12px!important}
 #assistant .assistant-chat-actions button{min-width:0!important;white-space:normal!important;line-height:1.35!important}
 @media(max-width:420px){#assistant .assistant-chat-actions{grid-template-columns:1fr 1fr!important}#assistant .assistant-chat-actions button{font-size:12px!important;padding:10px 8px!important}}
 </style>
+<style id="sambath-ai-chat-clean-ui-final-v2">
+#assistant.assistant-studio-view{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:820px!important;margin:0 auto!important;padding:8px 12px 120px!important;min-width:0!important}
+#assistant .assistant-chat-topline{order:1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 2px 10px!important}
+#assistant .assistant-chat-brand{display:flex!important;align-items:center!important;gap:10px!important;font-size:18px!important;color:var(--text)!important}
+#assistant #assistantChatMessages{order:2!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;width:100%!important;min-height:clamp(280px,48vh,620px)!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:12px 2px 18px!important;background:transparent!important;border:0!important}
+#assistant .assistant-chat-message{display:flex!important;max-width:min(96%,740px)!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:var(--text)!important}
+#assistant .assistant-chat-message.user{align-self:flex-end!important;max-width:min(88%,680px)!important}
+#assistant .assistant-chat-message .assistant-chat-content{min-width:0!important}
+#assistant .assistant-chat-message.user .assistant-chat-content{padding:11px 14px!important;border-radius:18px 18px 5px 18px!important;background:var(--accent)!important;color:#fff!important}
+#assistant .assistant-chat-message.user .assistant-chat-author,#assistant .assistant-chat-message.user .assistant-chat-body{color:#fff!important}
+#assistant .assistant-chat-body{font-size:15px!important;line-height:1.8!important;color:var(--text)!important;overflow-wrap:anywhere!important}
+#assistant .assistant-chat-composer{order:4!important;position:relative!important;inset:auto!important;z-index:1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;margin:12px 0 8px!important;padding:9px 11px!important;border:1px solid var(--border)!important;border-radius:22px!important;background:var(--panel)!important;box-shadow:0 8px 28px rgba(0,0,0,.12)!important;scroll-margin-bottom:120px!important}
+#assistant #assistantChatInput{order:1!important;width:100%!important;min-height:48px!important;max-height:25vh!important;resize:vertical!important;margin:0!important;padding:10px 4px!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--text)!important;font-size:16px!important;line-height:1.5!important}
+#assistant .assistant-chat-composer-bottom{order:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+/* Keep the chat in document flow: sticky composers can overlap or appear above the conversation on mobile webviews. */
+#assistant .assistant-chat-composer:focus-within{scroll-margin-bottom:140px!important}
+#assistant .assistant-chat-options-panel{z-index:30!important;max-height:min(62vh,420px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#assistant .assistant-chat-options{position:relative!important;display:block!important}
+#assistant .assistant-chat-options>summary{display:grid!important;place-items:center!important;list-style:none!important;width:38px!important;height:38px!important;border-radius:50%!important;background:var(--panel2)!important;border:1px solid var(--border)!important;font-size:23px!important;cursor:pointer!important}
+#assistant .assistant-chat-options-panel{position:absolute!important;left:0!important;bottom:48px!important;width:min(84vw,340px)!important;padding:13px!important;border:1px solid var(--border)!important;border-radius:16px!important;background:var(--panel)!important;box-shadow:0 12px 36px rgba(0,0,0,.2)!important}
+#assistant .assistant-chat-mode-label{font-size:12px!important;font-weight:700!important;margin-bottom:8px!important}
+#assistant .assistant-mode-bar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+#assistant .assistant-mode-bar .assistant-mode-button{min-height:38px!important;margin:0!important}
+#assistant #assistantModeHelp{font-size:11px!important;margin:7px 0!important}
+#assistant .assistant-reference-details{margin-top:8px!important;padding:9px!important;border:1px solid var(--border)!important;border-radius:12px!important}
+#assistant .assistant-reference-details textarea{min-height:76px!important;margin-top:8px!important}
+#assistant .assistant-chat-composer-hint{margin-left:auto!important;color:var(--muted)!important;font-size:10px!important}
+#assistant .assistant-chat-send{flex:0 0 42px!important;width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border-radius:50%!important;font-size:19px!important}
+#assistant .assistant-chat-apply-actions,#assistant .assistant-chat-actions,#assistant #assistantMessageLabel,#assistant .assistant-studio-heading{display:none!important}
+#assistant #assistantHistoryStatus{order:3!important;margin:3px 4px!important;font-size:10px!important;line-height:1.4!important;color:var(--muted)!important}
+#assistant .assistant-result-actions{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-top:12px!important}
+#assistant .assistant-result-action{min-height:34px!important;padding:6px 11px!important;border:1px solid var(--border)!important;border-radius:18px!important;background:var(--panel2)!important;color:var(--text)!important;font-size:12px!important;font-weight:650!important}
+#assistant .assistant-result-action.apply{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+@media(max-width:600px){#assistant.assistant-studio-view{padding-left:10px!important;padding-right:10px!important}#assistant #assistantChatMessages{min-height:46vh!important;gap:15px!important;padding:10px 1px 14px!important}#assistant .assistant-chat-body{font-size:15px!important;line-height:1.8!important}}
+:root[data-theme="light"] #assistant .assistant-chat-composer{background:#fff!important;border-color:#e3ddeb!important}
+:root[data-theme="light"] #assistant .assistant-chat-message.user .assistant-chat-content{background:#6840a8!important}
+</style>
+<script id="sambath-ai-chat-placeholder-guard-v1">document.addEventListener("DOMContentLoaded",function(){const english=document.documentElement.lang==="en";const input=document.getElementById("assistantChatInput");if(input){if(/^(undefined|null)$/i.test(String(input.value||"").trim()))input.value="";if(!input.placeholder||/^(undefined|null)$/i.test(input.placeholder.trim()))input.placeholder=english?"Message SAMBATH AI...":"សរសេរសាររបស់អ្នក...";}const reference=document.getElementById("assistantReferenceMaterial");if(reference){if(/^(undefined|null)$/i.test(String(reference.value||"").trim()))reference.value="";if(!reference.placeholder||/^(undefined|null)$/i.test(reference.placeholder.trim()))reference.placeholder=english?"Paste reference lyrics or describe a song (optional).":"បញ្ចូល Lyrics គំរូ ឬពិពណ៌នាបទចម្រៀង (មិនចាំបាច់)...";}});</script>
 </body>
 </html>
