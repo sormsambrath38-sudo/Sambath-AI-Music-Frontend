@@ -3268,33 +3268,28 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 <section class="view assistant-studio-view" id="assistant">
     <div class="assistant-studio-heading"><div><p class="assistant-eyebrow">YOUR CREATIVE PARTNER</p><h2>✨ SAMBATH AI Assistant</h2><p class="assistant-subtitle">AI Chat តែមួយ សម្រាប់គ្រប់ដំណាក់កាលនៃការបង្កើតបទចម្រៀង។</p></div><button type="button" class="small assistant-new-chat" onclick="document.getElementById('assistantClearChat').click()">＋ New chat</button></div>
     <p class="note">Your creative music partner · អាចសន្ទនា សិក្សាពីគំនិតចម្រៀង សរសេរ Lyrics និងរៀបចំ Song Description ជាមួយអ្នក។</p>
-    <div class="assistant-mode-bar" role="group" aria-label="AI Assistant mode">
-      <span class="note">របៀបជំនួយ៖</span>
+    <div class="assistant-mode-bar" role="group" aria-label="AI Assistant response detail">
+      <span class="note" id="assistantModeLabel">Response detail:</span>
       <button type="button" class="small assistant-mode-button active" data-assistant-mode="simple" aria-pressed="true">Simple Mode</button>
       <button type="button" class="small assistant-mode-button" data-assistant-mode="professional" aria-pressed="false">Professional Mode</button>
     </div>
-    <p id="assistantModeHelp" class="note" aria-live="polite">Simple Mode · សន្ទនាងាយៗ និងណែនាំជាជំហានៗ។</p>
-    <div class="assistant-skill-chips" role="group" aria-label="All AI Assistant skills">
-      <button type="button" class="small" data-assistant-skill="lyrics">✍️ Write Lyrics</button>
-      <button type="button" class="small" data-assistant-skill="blueprint">🎼 Song Blueprint</button>
-      <button type="button" class="small" data-assistant-skill="review">🩺 Song Doctor · Review Lyrics</button>
-      <button type="button" class="small" data-assistant-skill="singability">🎼 Khmer Singability Check</button>
-      <button type="button" class="small" data-assistant-skill="vocal">🎙️ Vocal Direction</button>
-      <button type="button" class="small" data-assistant-skill="description">🎧 Song Description</button>
-    </div>
+    <p id="assistantModeHelp" class="note" aria-live="polite">Simple Mode · Clear, friendly guidance in small steps.</p>
     <div id="assistantChatMessages" class="assistant-chat-messages" role="log" aria-live="polite" aria-label="AI Assistant conversation">
       <div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! ប្រាប់ខ្ញុំពីរឿងរ៉ាវ ឬគំនិតចម្រៀងរបស់អ្នក។ យើងអាចពិភាក្សា និងកែលម្អវាជាមួយគ្នា។</p></div>
     </div>
     <p id="assistantHistoryStatus" class="note" aria-live="polite" aria-atomic="true">ប្រវត្តិសន្ទនានឹងបង្ហាញនៅទីនេះ។</p>
-    <label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label>
-    <textarea id="assistantReferenceMaterial" rows="4" placeholder="Paste reference lyrics or describe a song. AI will study high-level craft and create original material, not copy it."></textarea>
+    <details class="assistant-reference-details"><summary id="assistantReferenceSummary">Optional reference material</summary>
+      <label for="assistantReferenceMaterial">Reference Song / គំរូចម្រៀង (Optional)</label>
+      <textarea id="assistantReferenceMaterial" rows="3" placeholder="Paste reference lyrics or describe a song. AI will study high-level craft and create original material, not copy it."></textarea>
+    </details>
     <label for="assistantChatInput">Your message / សាររបស់អ្នក</label>
     <textarea id="assistantChatInput" rows="3" placeholder="ឧ. ជួយខ្ញុំបង្កើតបទចម្រៀងសោកសៅមួយបទ..."></textarea>
     <div class="actions assistant-chat-actions">
       <button class="primary" type="button" id="assistantChatSend" onclick="sendAssistantChatMessage()">➤ Send Message</button>
-      <button class="small" type="button" id="assistantUseAsLyrics" onclick="applyAssistantResponseAsLyrics()" disabled>✍️ Use as Lyrics Draft</button>
-      <button class="small" type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>🎼 Use as Song Description</button>
-      <button class="small" type="button" id="assistantClearChat" onclick="clearAssistantChat()">Clear Chat</button>
+      <button class="small" type="button" id="assistantUseAsTitle" onclick="applyAssistantResponseAsTitle()" disabled>Use as Song Title</button>
+      <button class="small" type="button" id="assistantUseAsLyrics" onclick="applyAssistantResponseAsLyrics()" disabled>Use as Lyrics</button>
+      <button class="small" type="button" id="assistantUseAsDescription" onclick="applyAssistantResponseAsDescription()" disabled>Use as Song Description</button>
+      <button class="small" type="button" id="assistantClearChat" onclick="clearAssistantChat()">New Chat</button>
     </div>
     <p class="note">All creative tools run inside this one AI Chat. Conversation history is saved to your account and can be resumed after signing in again. AI writing usage is subject to the configured assistant budget; music generation uses separate SAMBATH Credits.</p>
   </section>
@@ -9962,9 +9957,12 @@ function setAssistantMode(mode){
   button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
  });
  const help=document.getElementById("assistantModeHelp");
+ const english=getAppLanguage()!=="km";
  if(help)help.textContent=assistantMode==="professional"
-  ?"Professional Mode · ផ្តល់ការវិភាគបច្ចេកទេស លម្អិត និងណែនាំតាមផ្នែកចម្រៀង។"
-  :"Simple Mode · សន្ទនាងាយៗ និងណែនាំជាជំហានៗ។";
+  ?(english?"Professional Mode · Detailed songwriting, vocal, arrangement and production guidance.":"Professional Mode · ផ្តល់ការវិភាគបច្ចេកទេស លម្អិត និងណែនាំតាមផ្នែកចម្រៀង។")
+  :(english?"Simple Mode · Clear, friendly guidance in small steps.":"Simple Mode · សន្ទនាងាយៗ និងណែនាំជាជំហានៗ។");
+ const modeLabel=document.getElementById("assistantModeLabel");
+ if(modeLabel)modeLabel.textContent=english?"Response detail:":"កម្រិតការណែនាំ៖";
 }
 function useAssistantSkill(skill){
  const prompt=assistantSkillPrompts[skill];if(!prompt)return;
@@ -10152,29 +10150,17 @@ async function sendAssistantChatMessage(){
  const title=document.getElementById("title")?.value.trim()||"";
  try{
   const professionalGuidance=assistantMode==="professional"?"\\n\\n[Professional Mode: Give detailed, section-by-section songwriting and production guidance. Be concrete about Khmer phrasing and singability, structure, vocal technique, arrangement, dynamics and tempo. Ask a focused clarification when essential; do not invent user facts.]":"";
-  const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
-  const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
-  const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
-  if(routedAction==="companion_chat")await ensureAssistantConversation();
-  // Load the restored conversation before building the provider context.
-  const history=routedAction==="companion_chat"?assistantConversationHistory.slice(-12):[];
-  const assistantResult=await callSambathAI(routedAction,{
-   return_metadata:routedAction==="companion_chat",
-   conversation_id:routedAction==="companion_chat"?assistantConversationId:undefined,
-   message:routedAction==="companion_chat"?message+professionalGuidance:"",
-   conversation:routedAction==="companion_chat"?history:[],
-   reference_material:reference,
-   story:requestStory,
-   lyrics,
-   song_description:songDescription,
-   title,
-   goal:skillGoal||undefined,
+  await ensureAssistantConversation();
+  const history=assistantConversationHistory.slice(-12);
+  const assistantResult=await callSambathAI("companion_chat",{
+   return_metadata:true,conversation_id:assistantConversationId,
+   message:message+professionalGuidance,conversation:history,
+   reference_material:reference,story,lyrics,song_description:songDescription,title,
    language:getAssistantRequestedLanguage(message,story,lyrics),
    singing_language:getSingingLanguageName()
   });
-  const completedSkill=assistantSelectedSkill;
-  const answer=routedAction==="companion_chat"?assistantResult.answer:assistantResult;
-  const displayAnswer=formatAssistantSkillResult(completedSkill,answer);
+  const answer=assistantResult.answer;
+  const displayAnswer=answer;
   if(routedAction==="companion_chat"){
    const statusParts=[];
    if(assistantResult.history_saved){statusParts.push(assistantUiText("ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។","Conversation history saved to your account."));}
@@ -10193,10 +10179,21 @@ async function sendAssistantChatMessage(){
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
   appendAssistantChatMessage("assistant",displayAnswer);
-  const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
-  if(lyricsButton)lyricsButton.disabled=false;if(descriptionButton)descriptionButton.disabled=false;
+  const titleButton=document.getElementById("assistantUseAsTitle"),lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
+  const parsedDraft=parseAssistantLyricsDraft(answer);
+  if(titleButton)titleButton.disabled=!parsedDraft.title;
+  if(lyricsButton)lyricsButton.disabled=!parsedDraft.lyrics;
+  if(descriptionButton)descriptionButton.disabled=!answer.trim();
  }catch(error){appendAssistantChatMessage("assistant",assistantFriendlyError(error));}
  finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
+}
+function applyAssistantResponseAsTitle(){
+ if(!assistantLastResponse)return;
+ const draft=parseAssistantLyricsDraft(assistantLastResponse);
+ const title=(draft.title||"").trim();if(!title)return;
+ document.querySelector('[data-view="create"]')?.click();
+ const field=document.getElementById("title");
+ if(field){field.value=title;field.dispatchEvent(new Event("input",{bubbles:true}));field.focus();}
 }
 function applyAssistantResponseAsLyrics(){
  if(!assistantLastResponse)return;
@@ -13038,6 +13035,30 @@ main .actions button{min-height:42px!important;padding:9px 12px!important}
 :root[data-theme="light"] #assistant .assistant-chat-message,:root[data-theme="light"] #assistant .assistant-skill-chips button{background:#f2edf8!important;color:#29213b!important;border-color:#ded7e8!important}
 :root[data-theme="light"] #assistant .assistant-chat-message p,:root[data-theme="light"] #assistant .assistant-chat-message strong{color:#29213b!important}
 :root[data-theme="light"] #assistant #assistantChatInput,:root[data-theme="light"] #assistant #assistantReferenceMaterial{background:#fff!important;color:#29213b!important;border-color:#d8cfea!important}
+</style>
+<style id="sambath-light-language-chat-stabilization-v1">
+:root[data-theme="light"]{--bg:#f4f1f7!important;--panel:#fff!important;--panel2:#eee8f5!important;--text:#29213b!important;--muted:#625a70!important;--accent:#68439b!important;--accent2:#7650bb!important;--border:#ded8e7!important;color-scheme:light}
+:root[data-theme="light"] body,:root[data-theme="light"] main,:root[data-theme="light"] .view{background-color:#f4f1f7!important;color:#29213b!important}
+:root[data-theme="light"] .card,:root[data-theme="light"] .panel,:root[data-theme="light"] .account-card,:root[data-theme="light"] .membership-card,:root[data-theme="light"] .cf-compose,:root[data-theme="light"] .cf-post,:root[data-theme="light"] .cf-post-card,:root[data-theme="light"] #assistantChatMessages,:root[data-theme="light"] #builder{background:#fff!important;color:#29213b!important;border-color:#ded8e7!important;box-shadow:0 8px 24px rgba(48,34,70,.045)!important}
+:root[data-theme="light"] p,:root[data-theme="light"] small,:root[data-theme="light"] .note,:root[data-theme="light"] label,:root[data-theme="light"] .muted{color:#625a70!important}
+:root[data-theme="light"] h1,:root[data-theme="light"] h2,:root[data-theme="light"] h3,:root[data-theme="light"] h4,:root[data-theme="light"] strong{color:#29213b!important}
+:root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] select{background:#fff!important;color:#29213b!important;border:1px solid #cfc5dc!important;caret-color:#68439b!important}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#766d83!important;opacity:1!important}
+:root[data-theme="light"] button:not(.primary):not(.cf-primary):not(.generate){background:#eee8f5!important;color:#49356c!important;border-color:#d8cfea!important}
+:root[data-theme="light"] button.active,:root[data-theme="light"] button[aria-pressed="true"]{background:#68439b!important;color:#fff!important;border-color:#68439b!important}
+:root[data-theme="light"] .primary,:root[data-theme="light"] .generate,:root[data-theme="light"] .cf-primary{background:#68439b!important;color:#fff!important}
+:root[data-theme="light"] #assistant .assistant-mode-bar{background:#eee8f5!important;border-color:#ded8e7!important}
+:root[data-theme="light"] #assistant #assistantChatMessages{background:#fff!important}
+:root[data-theme="light"] #assistant .assistant-chat-message{background:#eee8f5!important;color:#29213b!important;border-color:#ded8e7!important}
+:root[data-theme="light"] #assistant .assistant-chat-message p{color:#29213b!important}
+:root[data-theme="light"] #assistant .assistant-reference-details{background:#f7f4fa!important;border:1px solid #ded8e7!important;border-radius:14px!important;padding:10px 12px!important}
+#assistant .assistant-skill-chips{display:none!important}
+#assistant .assistant-reference-details{margin:10px 0 4px}
+#assistant .assistant-reference-details summary{cursor:pointer;font-weight:650;padding:5px 2px}
+#assistant .assistant-chat-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#assistant .assistant-chat-actions #assistantChatSend{grid-column:1/-1}
+#assistant .assistant-chat-actions button{min-width:0!important;white-space:normal!important;line-height:1.35!important}
+@media(max-width:420px){#assistant .assistant-chat-actions{grid-template-columns:1fr 1fr!important}#assistant .assistant-chat-actions button{font-size:12px!important;padding:10px 8px!important}}
 </style>
 </body>
 </html>
