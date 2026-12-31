@@ -225,8 +225,9 @@ async function main() {
 
     // Calculate rendered text contrast against the composited flat background layers.
     // Gradient artwork is intentionally excluded; these targets sit on token-based UI surfaces.
-    await page.locator('button[data-view="account"]').first().click();
-    await page.locator('#toggleAccountSettings').click();
+    await page.locator('#sambathProfileMenuToggle').click();
+    await page.locator('#sambathProfileMenu [data-profile-action="settings"]').click();
+    await page.waitForSelector('#toggleAccountSettings');
     await page.locator('#sambathThemeMode').selectOption('light');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     const lightContrast = await page.evaluate(() => {
