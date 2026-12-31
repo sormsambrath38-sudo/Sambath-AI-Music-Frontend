@@ -738,8 +738,25 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantUseAsLyrics').isEnabled(), true, 'The Assistant response must be available as an optional Lyrics Draft.');
     await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = false; });
     await assistantPage.locator('.assistant-chat-options').evaluate(el => { el.open = false; });
-    await assistantPage.getByRole('button', { name: 'Apply Lyrics', exact: true }).last().click({ force: true });
-    assert.equal(await assistantPage.locator('#lyricsDraftTitlePreview').inputValue(), 'Chat Draft Title', 'The AI song title must populate its own review field.');
+    const applyLyricsButtons = assistantPage.getByRole('button', { name: 'Apply Lyrics', exact: true });
+    const applyLyricsCount = await applyLyricsButtons.count();
+    const applyLyricsOwner = await applyLyricsButtons.last().evaluate(el => ({
+      connected: el.isConnected,
+      messageText: el.closest('.assistant-chat-message')?.innerText || '',
+      actionsParent: el.parentElement?.className || ''
+    }));
+    await applyLyricsButtons.last().click({ force: true });
+    const applyLyricsState = await assistantPage.evaluate(() => ({
+      title: document.getElementById('lyricsDraftTitlePreview')?.value ?? null,
+      lyrics: document.getElementById('lyricsDraftPreview')?.value ?? null,
+      reviewHidden: document.getElementById('lyricsDraftReview')?.hidden ?? null,
+      pendingDraft: typeof pendingLyricsDraft === 'undefined' ? 'unavailable' : pendingLyricsDraft,
+      createActive: document.getElementById('create')?.classList.contains('active') ?? false,
+      builderDisplay: getComputedStyle(document.getElementById('builder')).display
+    }));
+    assert.equal(applyLyricsCount >= 1, true, 'An Apply Lyrics action must be rendered.');
+    assert.equal(applyLyricsState.title, 'Chat Draft Title',
+      'The AI song title must populate its own review field. ' + JSON.stringify({ applyLyricsCount, applyLyricsOwner, applyLyricsState }));
     assert.equal(await assistantPage.locator('#lyricsDraftPreview').inputValue(), '[Verse 1]\nA new original lyric.', 'The AI lyrics must populate only the Lyrics review field.');
     assert.equal(await assistantPage.locator('#lyricsDraftReview').isVisible(), true, 'The Lyrics Draft review panel must open before applying.');
     assert.equal(await assistantPage.locator('#lyrics').inputValue(), '', 'Opening an Assistant Lyrics Draft must not overwrite the original Lyrics field.');
