@@ -32,3 +32,13 @@ test("AI Chat conversation viewport stays internally scrollable after clean-chat
  assert.match(css,/overscroll-behavior-y:contain!important/);
  assert.match(css,/scroll-padding-block:16px 120px!important/);
 });
+
+
+test("My Music, generation polling and protected audio downloads refresh expired sessions",()=>{
+ const library=html.slice(html.indexOf("async function loadSongs(force = false)"),html.indexOf("function ",html.indexOf("async function loadSongs(force = false)")+40));
+ const poll=html.slice(html.indexOf("async function monitorGeneratedSong"),html.indexOf("function estimateHeartMuLaDurationSeconds"));
+ assert.match(library,/fetchWithSambathSession\(/);
+ assert.match(poll,/fetchWithSambathSession\(/);
+ assert.match(html,/const audioResponse = await fetchWithSambathSession\(/);
+ assert.match(html,/async function fetchWithSambathSession\([\s\S]*?refreshSession\(\)/);
+});
