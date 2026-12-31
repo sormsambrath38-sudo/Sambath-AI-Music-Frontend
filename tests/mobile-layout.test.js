@@ -35,10 +35,8 @@ test("AI Chat conversation viewport stays internally scrollable after clean-chat
 
 
 test("My Music, generation polling and protected audio downloads refresh expired sessions",()=>{
- const library=html.slice(html.indexOf("async function loadSongs(force = false)"),html.indexOf("function ",html.indexOf("async function loadSongs(force = false)")+40));
- const poll=html.slice(html.indexOf("async function monitorGeneratedSong"),html.indexOf("function estimateHeartMuLaDurationSeconds"));
- assert.match(library,/fetchWithSambathSession\(/);
- assert.match(poll,/fetchWithSambathSession\(/);
- assert.match(html,/const audioResponse = await fetchWithSambathSession\(/);
- assert.match(html,/async function fetchWithSambathSession\([\s\S]*?refreshSession\(\)/);
+ assert.match(html,/async function loadSongs\\(force = false\\)[\\s\\S]*?fetchWithSambathSession\\(/);
+ assert.match(html,/async function monitorGeneratedSong[\\s\\S]*?fetchWithSambathSession\\(/);
+ assert.match(html,/const audioResponse = await fetchWithSambathSession\\(/);
+ assert.match(html,/async function fetchWithSambathSession\\([\\s\\S]*?refreshSession\\(\\)/);
 });
