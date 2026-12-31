@@ -24,3 +24,11 @@ test("five-tab navigation remains fixed and has five equal responsive columns",(
  assert.match(css,/#appBottomNavigation\{[\s\S]*?bottom:0!important/);
  assert.match(html,/<div class="navlinks" id="appBottomNavigation"/);
 });
+
+test("AI Chat conversation viewport stays internally scrollable after clean-chat styling",()=>{
+ const css=html.slice(html.lastIndexOf('id="sambath-ai-chat-final-scroll-v1"'));
+ assert.match(css,/#assistant #assistantChatMessages\{[\s\S]*?overflow-y:auto!important/);
+ assert.match(css,/#assistant #assistantChatMessages\{[\s\S]*?max-height:min\(58vh,620px\)!important/);
+ assert.match(css,/overscroll-behavior-y:contain!important/);
+ assert.match(css,/scroll-padding-block:16px 120px!important/);
+});

@@ -13570,5 +13570,25 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style id="sambath-ai-chat-final-scroll-v1">
+/* Keep the conversation viewport scrollable after the clean-chat presentation layer. */
+#assistant #assistantChatMessages{
+  min-height:clamp(220px,40vh,420px)!important;
+  max-height:min(58vh,620px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  scroll-padding-block:16px 120px!important;
+}
+@media(max-width:600px){
+  #assistant #assistantChatMessages{
+    min-height:220px!important;
+    max-height:48vh!important;
+    padding-bottom:24px!important;
+  }
+}
+</style>
+
 </body>
 </html>
