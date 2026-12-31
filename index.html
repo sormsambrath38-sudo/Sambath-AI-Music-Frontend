@@ -3536,6 +3536,10 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
     placeholder="សរសេរជាភាសាខ្មែរ ឬ English បាន..."  
   ></textarea>  
   <small class="note" id="songDescriptionHint">អ្នកអាចសរសេរ ឬ Paste ការពិពណ៌នាជាភាសាខ្មែរ និង English បាន។</small>
+  <div class="song-description-meter" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px">
+    <small class="note" id="songDescriptionCount" aria-live="polite">0 characters</small>
+    <small class="note" id="songDescriptionTarget">គោលដៅ៖ 300–600 តួអក្សរ</small>
+  </div>
 <div class="card create-professional-only" id="songDescriptionBuilder" style="margin-top:10px">
 <h3>🎼 Song Description Builder</h3>
 <p class="note">ជ្រើសអារម្មណ៍ និងសំឡេង ដើម្បីបង្កើតសេចក្តីពិពណ៌នាគំរូដែលអាចកែបាន។</p>
@@ -4703,6 +4707,10 @@ async function generateDemo(){
       "Could not verify music provider readiness. No credits were reserved and no AI request was sent."
     );
     return;
+  }
+  if(provider==="heartmula"&&countVisibleCharacters(songDescription)>2000){
+    status.textContent=generationLanguage("Song Description វែងជាងកម្រិត Adapter បច្ចុប្បន្ន 2,000 តួអក្សរ។ សូមកាត់បន្ថយអត្ថបទមុន Generate។ អត្ថបទដើមរបស់អ្នកនៅដដែល។","This Song Description exceeds the current HeartMuLa adapter limit of 2,000 visible characters. Please shorten it before generating. Your original text is unchanged.");
+    document.getElementById("songDescription")?.focus();return;
   }
   // Show the exact owner-configured SAMBATH generation cost before any provider request.
   // The backend still performs the authoritative atomic reservation.
@@ -6134,6 +6142,19 @@ function setLibraryStatusFilter(value){
   syncLibraryFilterChips();
   applyLibraryFilters();
 }
+function countVisibleCharacters(value){
+  const source=String(value||"");
+  try{if(typeof Intl!=="undefined"&&typeof Intl.Segmenter==="function")return Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(source)).length;}catch(_){}
+  return Array.from(source).length;
+}
+function updateSongDescriptionMeter(){
+  const field=document.getElementById("songDescription"),count=document.getElementById("songDescriptionCount"),target=document.getElementById("songDescriptionTarget");
+  const mode=document.getElementById("builder")?.dataset.studioMode==="professional"?"professional":"simple";
+  const length=countVisibleCharacters(field?.value||""),minimum=mode==="professional"?600:300,maximum=mode==="professional"?1200:600,english=getAppLanguage()!=="km";
+  if(count){count.textContent=english?length+" characters":length+" តួអក្សរ";count.style.color=length>2000?"#e69a75":length>maximum?"#d9ad62":length>0&&length<minimum?"#d9ad62":"";}
+  if(target)target.textContent=english?(mode==="professional"?"Target: 600–1,200 characters":"Target: 300–600 characters"):(mode==="professional"?"គោលដៅ៖ 600–1,200 តួអក្សរ":"គោលដៅ៖ 300–600 តួអក្សរ");
+  if(field)field.setAttribute("aria-describedby","songDescriptionHint songDescriptionCount songDescriptionTarget");
+}
 function setCreateStudioMode(mode){
   const selected=mode==="professional"?"professional":"simple";
   const builder=document.getElementById("builder");
@@ -6155,6 +6176,7 @@ function setCreateStudioMode(mode){
     :(english
       ?"Simple Mode · Keep the essential song fields visible and easy to complete."
       :"Simple Mode · បង្ហាញតែព័ត៌មានសំខាន់ៗ ដើម្បីបំពេញ និងបង្កើតបទចម្រៀងបានងាយស្រួល។");
+  updateSongDescriptionMeter();
 }
 function renderHomeRecentSongs(){
   const target=document.getElementById("homeRecentSongs");
@@ -10242,6 +10264,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
  ensureAssistantConversation().catch(error=>console.warn("[SAMBATH AI] Chat history will initialize on first message:",error.message));
  setCreateStudioMode("simple");
+ document.getElementById("songDescription")?.addEventListener("input",updateSongDescriptionMeter);
+ updateSongDescriptionMeter();
  document.querySelectorAll("[data-assistant-mode]").forEach(button=>button.addEventListener("click",()=>setAssistantMode(button.dataset.assistantMode)));
  document.querySelectorAll("[data-assistant-skill]").forEach(button=>button.addEventListener("click",()=>useAssistantSkill(button.dataset.assistantSkill)));
 });
