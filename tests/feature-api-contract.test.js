@@ -270,7 +270,7 @@ requireText('async function sendAssistantChatMessage()', 'AI Companion send hand
 requireText('const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";', 'Unified Assistant routes specialist actions and keeps companion chat as the default');
 requireText('assistantConversationHistory.slice(-12)', 'Bounded client-side conversation history');
 requireText('reference_material:reference', 'Optional reference material sent for high-level analysis');
-requireText('function applyAssistantResponseAsLyrics()', 'Explicit Lyrics Draft review action');
+assert.match(html, /function applyAssistantResponseAsLyrics\(response\)/, 'Explicit Lyrics Draft review action must accept the clicked message response.');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Song Description Draft review action');
 requireText('function parseAssistantLyricsDraft(answer)', 'Separate title and lyrics parser');
 requireText('function clearAssistantChat()', 'Clear conversation action');
