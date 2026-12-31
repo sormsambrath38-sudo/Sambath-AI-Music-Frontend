@@ -18,6 +18,7 @@ for (const target of required) assert.ok(targets.includes(target), 'Required nav
 const profileControl = html.match(/<button[^>]*id=["']sambathProfileMenuToggle["'][^>]*>/);
 assert.ok(profileControl, 'Account must remain accessible from the header profile avatar.');
 assert.ok(ids.has('sambathProfileMenu'), 'The header profile menu must be present.');
+assert.ok(ids.has('sambathChatHistorySheet'), 'The account menu must include the saved Chat History panel.');
 for (const action of ['profile', 'history', 'credits', 'settings', 'signout']) {
   assert.ok(html.includes('data-profile-action="' + action + '"') || html.includes("data-profile-action='" + action + "'"),
     'The header profile menu must include the ' + action + ' action.');
