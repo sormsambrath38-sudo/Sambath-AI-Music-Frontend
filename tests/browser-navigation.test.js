@@ -400,8 +400,12 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
     assert.equal(await page.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true',
       'AI Chat must open in the beginner-friendly Simple Mode.');
-    assert.equal(await page.locator('[data-assistant-skill]').count(), 6,
-      'All creative AI skills must remain available inside the single AI Chat view.');
+    assert.equal(await page.locator('[data-assistant-skill]').count(), 0,
+      'The approved simplified AI Chat must not show a separate row of specialist skill buttons.');
+    assert.equal(await page.locator('#assistantChatInput').isVisible(), true,
+      'Users must be able to request every creative skill through the single chat input.');
+    assert.equal(await page.locator('[data-assistant-mode="professional"]').isVisible(), true,
+      'Professional response detail must remain available inside the single chat.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 0));
