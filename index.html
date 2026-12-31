@@ -13709,5 +13709,31 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style id="sambath-ai-chat-collapse-empty-space-v1">
+/* Collapse the empty conversation area; let it grow naturally as messages arrive. */
+#assistant #assistantChatMessages{
+  height:auto!important;
+  min-height:0!important;
+  max-height:min(52vh,520px)!important;
+  flex:0 1 auto!important;
+  align-content:flex-start!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:10px 2px 12px!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+}
+#assistant #assistantChatMessages:empty{display:none!important}
+@media(max-width:600px){
+  #assistant #assistantChatMessages{
+    min-height:0!important;
+    max-height:46vh!important;
+    padding:8px 1px 10px!important;
+  }
+}
+</style>
+
 </body>
 </html>
