@@ -752,7 +752,9 @@ async function main() {
       reviewHidden: document.getElementById('lyricsDraftReview')?.hidden ?? null,
       pendingDraft: typeof pendingLyricsDraft === 'undefined' ? 'unavailable' : pendingLyricsDraft,
       createActive: document.getElementById('create')?.classList.contains('active') ?? false,
-      builderDisplay: getComputedStyle(document.getElementById('builder')).display
+      builderDisplay: getComputedStyle(document.getElementById('builder')).display,
+      actionTrace: window.__sambathAssistantActionTrace ?? null,
+      applyResult: window.__sambathLastApplyLyrics ?? null
     }));
     assert.equal(applyLyricsCount >= 1, true, 'An Apply Lyrics action must be rendered.');
     assert.equal(applyLyricsState.title, 'Chat Draft Title',
