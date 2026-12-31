@@ -115,7 +115,7 @@ async function main() {
             })
           : ['companion_chat', 'generate_lyrics'].includes(body.action)
             ? (String(body.message || body.goal || '').toLowerCase().includes('description')
-                ? 'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
+                ? 'SONG DESCRIPTION: A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.'
                 : 'TITLE: Chat Draft Title\n\nLYRICS:\n[Verse 1]\nA new original lyric.\n\n### Story notes\n**Keep the emotion clear.**')
             : 'AI TEST RESPONSE: ' + (body.action || 'unknown');
         return route.fulfill({
@@ -784,21 +784,17 @@ async function main() {
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('slow Khmer heartbreak ballad'));
     assert.equal(assistantRequests.length, 3, 'The Description request must make exactly one additional backend request.');
-    await assistantPage.locator('#assistantUseAsDescription').click();
-    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), true, 'Use as Song Description must open its review panel.');
-    assert.match(await assistantPage.locator('#songDescriptionDraftPreview').inputValue(), /slow Khmer heartbreak ballad/,
-      'The Assistant response must populate the editable Description preview.');
-    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Original description must remain until Apply.',
-      'Opening a Description Draft must not overwrite the original Song Description.');
-    await assistantPage.locator('#songDescriptionDraftPreview').fill('Edited description approved by the user.');
+    const descriptionApply = assistantPage.locator('#assistantChatMessages .assistant-result-action[data-assistant-action="Apply Description"]');
+    await descriptionApply.waitFor({ state: 'visible' });
     // Applying over an existing description intentionally asks the user to confirm replacement.
     assistantPage.once('dialog', dialog => dialog.accept());
-    await assistantPage.locator('#applySongDescriptionDraftButton').click();
-    assert.equal(await assistantPage.locator('#songDescription').inputValue(), 'Edited description approved by the user.',
-      'Only the edited Description Draft may be applied to the original field.');
-    assert.equal(await assistantPage.locator('#songDescriptionDraftReview').isVisible(), false,
-      'Applying a Description Draft must close its review panel.');
-    // Applying the draft navigates to Create Studio; reopen Home Assistant before chat assertions.
+    await descriptionApply.click();
+    assert.equal(await assistantPage.locator('#songDescription').inputValue(),
+      'A slow Khmer heartbreak ballad with tender male vocals, soft piano, blues guitar and restrained drums.',
+      'The Assistant Apply Description action must transfer the structured description into Create Studio.');
+    assert.equal(await assistantPage.locator('#create').isVisible(), true,
+      'Applying an Assistant description must navigate to Create Studio.');
+    // Applying the description navigates to Create Studio; reopen Home Assistant before chat assertions.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
