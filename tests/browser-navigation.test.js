@@ -808,6 +808,14 @@ async function main() {
     await assistantPage.locator('.home-action-card').nth(0).click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant must reopen after applying a Description Draft.');
 
+    const referenceOptions = assistantPage.locator('.assistant-chat-options');
+    if (!(await referenceOptions.evaluate(details => details.open))) {
+      await referenceOptions.locator(':scope > summary').click();
+    }
+    const referenceDetails = assistantPage.locator('.assistant-reference-details');
+    if (!(await referenceDetails.evaluate(details => details.open))) {
+      await referenceDetails.locator(':scope > summary').click();
+    }
     await assistantPage.locator('#assistantReferenceMaterial').fill('Temporary reference that Clear Chat must remove.');
     await assistantPage.locator('#assistantChatInput').fill('A final message before clearing.');
     await assistantPage.locator('#assistantChatSend').click();
