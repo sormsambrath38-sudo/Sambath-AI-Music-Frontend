@@ -55,3 +55,12 @@ test("generation polling and protected audio downloads refresh expired sessions"
  assert.match(html,/const audioResponse = await fetchWithSambathSession\(/);
  assert.match(html,/async function fetchWithSambathSession\([\s\S]*?refreshSession\(\)/);
 });
+
+test("AI Chat user messages display the signed-in user's saved profile photo",()=>{
+ assert.match(html,/let sambathAssistantUserAvatarUrl=""/);
+ assert.match(html,/function updateAssistantChatUserAvatars\(\)[\s\S]*?\.assistant-chat-message\.user \.assistant-chat-avatar/);
+ assert.match(html,/sambathAssistantUserAvatarUrl=avatar;[\s\S]*?updateAssistantChatUserAvatars\(\)/);
+ assert.match(html,/if\(user\)\{avatar\.dataset\.avatarFallback="●";if\(sambathAssistantUserAvatarUrl\)/);
+ assert.match(html,/sambathAssistantUserAvatarUrl=av;updateAssistantChatUserAvatars\(\)/);
+ assert.match(html,/\.assistant-chat-avatar img\{display:block;width:100%;height:100%;object-fit:cover/);
+});
