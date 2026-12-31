@@ -10149,37 +10149,27 @@ async function sendAssistantChatMessage(){
  const songDescription=document.getElementById("songDescription")?.value.trim()||"";
  const title=document.getElementById("title")?.value.trim()||"";
  try{
-  const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
   const professionalGuidance=assistantMode==="professional"?"\\n\\n[Professional Mode: Give detailed, section-by-section songwriting and production guidance. Be concrete about Khmer phrasing and singability, structure, vocal technique, arrangement, dynamics and tempo. Ask a focused clarification when essential; do not invent user facts.]":"";
-  const skillGoal=assistantSelectedSkill==="chat"?"":("Requested specialist task ("+(assistantSkillLabels[assistantSelectedSkill]||assistantSelectedSkill)+"): "+message);
-  const requestStory=assistantSelectedSkill==="lyrics"&&!story?message:story;
-  if(routedAction==="companion_chat")await ensureAssistantConversation();
-  const history=routedAction==="companion_chat"?assistantConversationHistory.slice(-12):[];
-  const assistantResult=await callSambathAI(routedAction,{
-   return_metadata:routedAction==="companion_chat",
-   conversation_id:routedAction==="companion_chat"?assistantConversationId:undefined,
-   message:routedAction==="companion_chat"?message+professionalGuidance:"",
-   conversation:history,reference_material:reference,story:requestStory,lyrics,
-   song_description:songDescription,title,goal:skillGoal||undefined,
+  await ensureAssistantConversation();
+  const history=assistantConversationHistory.slice(-12);
+  const assistantResult=await callSambathAI("companion_chat",{
+   return_metadata:true,
+   conversation_id:assistantConversationId,
+   message:message+professionalGuidance,
+   conversation:history,
+   reference_material:reference,
+   story,lyrics,song_description:songDescription,title,
    language:getAssistantRequestedLanguage(message,story,lyrics),
    singing_language:getSingingLanguageName()
   });
-  const answer=routedAction==="companion_chat"?assistantResult.answer:assistantResult;
-  const displayAnswer=formatAssistantSkillResult(assistantSelectedSkill,answer);
-  if(routedAction==="companion_chat"){
-   const statusParts=[];
-   if(assistantResult.history_saved){statusParts.push(assistantUiText("ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។","Conversation history saved to your account."));}
-   else{statusParts.push(assistantUiText("ចម្លើយបានទទួល ប៉ុន្តែប្រវត្តិសន្ទនាមិនទាន់បានរក្សាទុកទេ។","Reply received, but conversation history was not saved."));}
-   if(assistantResult.usage_pending){statusParts.push(assistantUiText("ការកត់ត្រាការប្រើប្រាស់ AI កំពុងរង់ចាំការផ្ទៀងផ្ទាត់។","AI usage accounting is pending verification."));}
-   else if(assistantResult.usage_recorded){statusParts.push(assistantUiText("ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា។","AI usage recorded."));}
-   setAssistantHistoryStatus(statusParts.join(" "));
-  }
-  // Specialist chips act as one-shot tools; subsequent turns return to normal multi-turn chat.
-  assistantSelectedSkill="chat";
-  document.querySelectorAll("[data-assistant-skill]").forEach(button=>{
-   button.classList.remove("active");
-   button.setAttribute("aria-pressed","false");
-  });
+  const answer=assistantResult.answer;
+  const displayAnswer=answer;
+  const statusParts=[];
+  if(assistantResult.history_saved)statusParts.push(assistantUiText("ប្រវត្តិសន្ទនាត្រូវបានរក្សាទុកក្នុងគណនី។","Conversation history saved to your account."));
+  else statusParts.push(assistantUiText("ចម្លើយបានទទួល ប៉ុន្តែប្រវត្តិសន្ទនាមិនទាន់បានរក្សាទុកទេ។","Reply received, but conversation history was not saved."));
+  if(assistantResult.usage_pending)statusParts.push(assistantUiText("ការកត់ត្រាការប្រើប្រាស់ AI កំពុងរង់ចាំការផ្ទៀងផ្ទាត់។","AI usage accounting is pending verification."));
+  else if(assistantResult.usage_recorded)statusParts.push(assistantUiText("ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា។","AI usage recorded."));
+  setAssistantHistoryStatus(statusParts.join(" "));
   assistantConversationHistory.push({role:"user",content:message},{role:"assistant",content:displayAnswer});
   assistantConversationHistory=assistantConversationHistory.slice(-12);
   assistantLastResponse=answer;
