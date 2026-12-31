@@ -416,6 +416,7 @@ async function main() {
       'The approved simplified AI Chat must not show a separate row of specialist skill buttons.');
     assert.equal(await page.locator('#assistantChatInput').isVisible(), true,
       'Users must be able to request every creative skill through the single chat input.');
+    await page.locator('.assistant-chat-options > summary').click();
     assert.equal(await page.locator('[data-assistant-mode="professional"]').isVisible(), true,
       'Professional response detail must remain available inside the single chat.');
     const dock = page.locator('#appBottomNavigation');
