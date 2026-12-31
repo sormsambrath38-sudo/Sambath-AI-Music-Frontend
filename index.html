@@ -4772,9 +4772,7 @@ async function monitorGeneratedSong(jobId,accessToken){
   for(let attempt=0;attempt<maxChecks;attempt++){
     await new Promise(resolve=>setTimeout(resolve,8000));
     try{
-      const response=await fetch(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(jobId)}`,{
-        headers:{"Authorization":`Bearer ${accessToken}`}
-      });
+      const response=await fetchWithSambathSession(`${BACKEND_URL}/api/v1/music/jobs/${encodeURIComponent(jobId)}`);
       const data=await readApiResponse(response);
       if(!response.ok||data.ok!==true)throw new Error(data.error||"មិនអាចពិនិត្យស្ថានភាពបទចម្រៀងបានទេ។");
       if(data.status==="completed"&&data.audio_url){
@@ -6620,14 +6618,9 @@ async function loadSongs(force = false) {
       return;
     }  
   
-    const response = await fetch(  
-      `${BACKEND_URL}/api/v1/music/jobs`,  
-      {  
-        method: "GET",  
-        headers: {  
-          "Authorization": `Bearer ${session.access_token}`  
-        }  
-      }  
+    const response = await fetchWithSambathSession(
+      `${BACKEND_URL}/api/v1/music/jobs`,
+      { method: "GET" }
     );  
   
     const result = await response.json();  
@@ -6736,9 +6729,8 @@ async function loadSongs(force = false) {
       const audioPath = await resolveSelectedSongAudioUrl(currentJob, freshSession);
       if (playbackRequestId !== sambathPlaybackRequestId) return;
       currentJob.audio_url = audioPath;
-      const audioResponse = await fetch(
-        new URL(audioPath, BACKEND_URL.endsWith("/") ? BACKEND_URL : BACKEND_URL + "/").href,
-        { headers: { "Authorization": `Bearer ${freshSession.access_token}` } }
+      const audioResponse = await fetchWithSambathSession(
+        new URL(audioPath, BACKEND_URL.endsWith("/") ? BACKEND_URL : BACKEND_URL + "/").href
       );  
   
       if (!audioResponse.ok) {  
