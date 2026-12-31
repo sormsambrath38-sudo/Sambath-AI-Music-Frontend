@@ -10149,6 +10149,8 @@ async function sendAssistantChatMessage(){
  const songDescription=document.getElementById("songDescription")?.value.trim()||"";
  const title=document.getElementById("title")?.value.trim()||"";
  try{
+  const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
+  assistantSelectedSkill="chat"; // Skill shortcuts are intentionally consolidated into the single conversational workflow.
   const professionalGuidance=assistantMode==="professional"?"\\n\\n[Professional Mode: Give detailed, section-by-section songwriting and production guidance. Be concrete about Khmer phrasing and singability, structure, vocal technique, arrangement, dynamics and tempo. Ask a focused clarification when essential; do not invent user facts.]":"";
   await ensureAssistantConversation();
   const history=assistantConversationHistory.slice(-12);
