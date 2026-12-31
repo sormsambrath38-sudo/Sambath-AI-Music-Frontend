@@ -4429,10 +4429,9 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));  
     targetView.classList.add('active');  
     document.querySelectorAll('.navlinks button').forEach(b=>{const active=b.dataset.view===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});  
-    // Preserve the current document scroll position when switching tabs.
-    // Resetting scrollTop on every tap can make Android Chrome recompute its
-    // visual viewport and make a fixed bottom dock appear to jump.
-    // Each tab switch only changes the active view and its selected button.  
+    // Match the approved App Preview: each destination tab opens at its top.
+    // This prevents a long previous screen's scroll offset from carrying over.
+    window.scrollTo({ top: 0, behavior: 'auto' });
   
     if (id === 'community' && typeof loadCommunityFeed === 'function') {
       loadCommunityFeed();
