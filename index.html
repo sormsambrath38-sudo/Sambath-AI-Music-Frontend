@@ -3437,12 +3437,12 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
   <div class="sambath-header-profile">
     <button type="button" class="sambath-profile-trigger" id="sambathProfileMenuToggle" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="sambathProfileMenu">
       <img id="sambathHeaderAvatarImage" alt="" hidden>
-      <span id="sambathHeaderAvatarFallback" aria-hidden="true">♫</span>
+      <span id="sambathHeaderAvatarFallback" aria-hidden="true">♙</span>
       <span class="sambath-profile-chevron" aria-hidden="true">⌄</span>
     </button>
     <div class="sambath-profile-menu" id="sambathProfileMenu" hidden role="menu" aria-label="Account menu">
       <div class="sambath-profile-menu-identity">
-        <span class="sambath-profile-menu-avatar"><img id="sambathMenuAvatarImage" alt="" hidden><span id="sambathMenuAvatarFallback">♫</span></span>
+        <span class="sambath-profile-menu-avatar"><img id="sambathMenuAvatarImage" alt="" hidden><span id="sambathMenuAvatarFallback">♙</span></span>
         <span class="sambath-profile-menu-copy"><strong id="sambathMenuDisplayName">SAMBATH AI MUSIC</strong><small id="sambathMenuEmail">Sign in to your account</small><em id="sambathMenuAccountState">Guest</em></span>
       </div>
       <div class="sambath-profile-menu-divider"></div>
@@ -13500,5 +13500,38 @@ main .actions button{min-height:42px!important;padding:9px 12px!important}
 :root[data-theme="light"] #assistant .assistant-chat-message.user .assistant-chat-content{background:#6840a8!important}
 </style>
 <script id="sambath-ai-chat-placeholder-guard-v1">document.addEventListener("DOMContentLoaded",function(){const english=document.documentElement.lang==="en";const input=document.getElementById("assistantChatInput");if(input){if(/^(undefined|null)$/i.test(String(input.value||"").trim()))input.value="";if(!input.placeholder||/^(undefined|null)$/i.test(input.placeholder.trim()))input.placeholder=english?"Message SAMBATH AI...":"សរសេរសាររបស់អ្នក...";}const reference=document.getElementById("assistantReferenceMaterial");if(reference){if(/^(undefined|null)$/i.test(String(reference.value||"").trim()))reference.value="";if(!reference.placeholder||/^(undefined|null)$/i.test(reference.placeholder.trim()))reference.placeholder=english?"Paste reference lyrics or describe a song (optional).":"បញ្ចូល Lyrics គំរូ ឬពិពណ៌នាបទចម្រៀង (មិនចាំបាច់)...";}});</script>
+
+<style id="sambath-mobile-repair-2026-12-31">
+/* Keep the guest identity visually distinct from the music brand mark. */
+#sambathHeaderAvatarFallback,#sambathMenuAvatarFallback{display:grid;place-items:center;width:100%;height:100%;font-family:system-ui,sans-serif;font-size:24px;line-height:1;color:#fff}
+#sambathProfileMenu .sambath-profile-menu-identity{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important}
+#sambathProfileMenu .sambath-profile-menu-copy{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;min-width:0!important}
+#sambathProfileMenu>button{display:grid!important;grid-template-columns:26px minmax(0,1fr)!important;align-items:center!important;justify-content:start!important;gap:10px!important;text-align:left!important}
+#sambathProfileMenu>button>span:first-child{width:26px!important;height:26px!important;display:grid!important;place-items:center!important;line-height:1!important}
+#sambathProfileMenu>button>span:last-child{min-width:0!important;display:block!important}
+#assistant.assistant-studio-view{min-height:0!important}
+#assistant #assistantChatMessages,.assistant-studio-view .assistant-chat-messages{
+ min-height:clamp(190px,30vh,300px)!important;
+ max-height:42vh!important;
+ flex:0 1 auto!important;
+ align-content:start!important;
+}
+#assistant .assistant-chat-history-status{min-height:0!important}
+#assistant .assistant-chat-composer{margin-top:10px!important}
+#sambathGlobalAiShortcut{z-index:1250!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
+body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
+.library-song-meta{gap:9px!important;overflow:visible!important}
+.library-song-meta [data-audio-status]{display:inline-flex!important;align-items:center!important;min-width:0!important}
+.library-song-meta [data-audio-status]::before{content:"·";margin-right:7px;color:#9d8bb8}
+#rightsDeclaration label{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;align-items:start!important;gap:10px!important}
+#rightsDeclaration input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:3px 0 0!important;padding:0!important;accent-color:#a77bf4!important;flex:none!important}
+@media(max-width:600px){
+ #assistant.assistant-studio-view{padding:8px 10px 110px!important}
+ #assistant #assistantChatMessages,.assistant-studio-view .assistant-chat-messages{min-height:220px!important;max-height:40vh!important}
+ #sambathGlobalAiShortcut{right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ #sambathProfileMenu{max-height:calc(100dvh - 105px)!important;overflow-y:auto!important}
+}
+</style>
+
 </body>
 </html>
