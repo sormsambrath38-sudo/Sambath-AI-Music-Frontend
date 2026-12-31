@@ -400,8 +400,12 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
     assert.equal(await page.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true',
       'AI Chat must open in the beginner-friendly Simple Mode.');
-    assert.equal(await page.locator('[data-assistant-skill]').count(), 6,
-      'All creative AI skills must remain available inside the single AI Chat view.');
+    assert.equal(await page.locator('[data-assistant-skill]').count(), 0,
+      'The approved simplified AI Chat must not show a separate row of specialist skill buttons.');
+    assert.equal(await page.locator('#assistantChatInput').isVisible(), true,
+      'Users must be able to request every creative skill through the single chat input.');
+    assert.equal(await page.locator('[data-assistant-mode="professional"]').isVisible(), true,
+      'Professional response detail must remain available inside the single chat.');
     const dock = page.locator('#appBottomNavigation');
     const initialDockBox = await dock.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -657,11 +661,7 @@ async function main() {
     assert.equal(await assistantPage.locator('[data-assistant-mode="professional"]').getAttribute('aria-pressed'), 'true', 'Professional Mode must be selectable.');
     assert.match(await assistantPage.locator('#assistantModeHelp').textContent(), /Professional Mode/);
     await assistantPage.locator('[data-assistant-mode="simple"]').click();
-    await assistantPage.locator('[data-assistant-skill="lyrics"]').click();
-    assert.match(await assistantPage.locator('#assistantChatInput').inputValue(), /Lyrics/,
-      'The Lyrics skill shortcut must prepare a useful prompt in the shared chat composer.');
-    // The six visible chips are specialist skills; normal companion chat is the default state.
-    await assistantPage.evaluate(() => { assistantSelectedSkill = 'chat'; });
+    // All creative requests use the shared companion chat composer.
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     const assistantCountBeforeFirstSend = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').count();
     assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
@@ -701,6 +701,7 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
+    await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
     await assistantPage.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
     await assistantPage.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
     await assistantPage.locator('#assistantChatSend').click();
@@ -816,10 +817,9 @@ async function main() {
       description: await assistantPage.locator('#songDescription').inputValue()
     }, originalCreateState, 'Opening AI Chat and receiving a response must not modify the original Create Studio fields.');
 
-    // Return to the shared Assistant view before selecting a specialist chip.
+    // Vocal guidance is requested through the same continuous companion conversation.
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     await assistantPage.locator('.home-action-card').nth(0).click();
-    await assistantPage.locator('[data-assistant-skill="vocal"]').click();
     await assistantPage.locator('#assistantChatInput').fill('Give a section-by-section vocal map for this song.');
     const messagesBeforeVocalRequest = await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count();
     await assistantPage.locator('#assistantChatSend').click();
@@ -828,11 +828,9 @@ async function main() {
       messagesBeforeVocalRequest
     );
     const vocalRequest = assistantRequests[assistantRequests.length - 1];
-    assert.equal(vocalRequest.action, 'vocal_direction', 'Vocal Direction must call its specialist backend action.');
-    assert.match(vocalRequest.lyrics, /I will keep your light alive/, 'Specialist actions must receive the current Create lyrics.');
-    assert.match(vocalRequest.goal, /section-by-section vocal map/, 'Specialist actions must receive the user\'s explicit request.');
-    assert.equal(await assistantPage.locator('[data-assistant-skill="vocal"]').getAttribute('aria-pressed'), 'false',
-      'Specialist tools must reset after one request so the next message continues in normal chat.');
+    assert.equal(vocalRequest.action, 'companion_chat', 'Vocal guidance must use the shared companion chat endpoint.');
+    assert.match(vocalRequest.message, /section-by-section vocal map/);
+    assert.match(vocalRequest.lyrics, /I will keep your light alive/, 'The shared chat must receive current Create lyrics as context.');
 
     assert.deepEqual(assistantPageErrors, [], 'The AI Assistant raised uncaught browser errors: ' + assistantPageErrors.join(' | '));
 
@@ -841,10 +839,8 @@ async function main() {
     // not separate Home-only tools or duplicate assistant surfaces.
     await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
     await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
-    for (const skill of ['lyrics', 'description', 'vocal', 'review', 'blueprint', 'singability']) {
-      assert.equal(await assistantPage.locator('[data-assistant-skill="' + skill + '"]').count(), 1,
-        'AI Chat must expose the ' + skill + ' capability inside the unified Assistant workspace.');
-    }
+    assert.equal(await assistantPage.locator('[data-assistant-skill]').count(), 0,
+      'The simplified AI Chat must not expose separate specialist skill buttons.');
     assert.equal(await assistantPage.locator('#assistant').count(), 1,
       'All Assistant capabilities must share one AI Chat view.');
     assert.equal(await assistantPage.locator('#homeBlueprint').count(), 0,
@@ -1077,16 +1073,16 @@ async function main() {
     const originalSingabilityLyrics = '[Verse 1]\\nភ្លៀងធ្លាក់លើបេះដូង\\n[Chorus]\\nខ្ញុំនៅតែនឹកអូន';
     await page.locator('#lyrics').fill(originalSingabilityLyrics);
     await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
-    await page.locator('[data-assistant-skill="singability"]').click();
+    await page.locator('#assistantChatInput').fill('Please check whether these Khmer lyrics are natural and singable.');
     await page.locator('#assistantChatSend').click();
     await page.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length >= 3);
-    assert.equal(assistantRequests.at(-1).action, 'singability_check',
-      'Khmer Singability Check must run as a specialist action inside the unified AI Chat.');
+    assert.equal(assistantRequests.at(-1).action, 'companion_chat',
+      'Khmer Singability requests must use the shared companion chat endpoint.');
     assert.equal(assistantRequests.at(-1).lyrics, originalSingabilityLyrics,
-      'Singability analysis must receive the original Lyrics as context.');
+      'The shared chat must receive the original Lyrics as context.');
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
-      'Singability analysis must never overwrite the original Lyrics.');
+      'AI chat analysis must never overwrite the original Lyrics.');
 
     // Account/Admin interface translations must follow the selected UI language only.
     await page.evaluate(() => applyAccountAdminLanguage('km'));
