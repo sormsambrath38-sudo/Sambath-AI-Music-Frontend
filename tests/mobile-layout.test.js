@@ -32,3 +32,19 @@ test("AI Chat conversation viewport stays internally scrollable after clean-chat
  assert.match(css,/overscroll-behavior-y:contain!important/);
  assert.match(css,/scroll-padding-block:16px 120px!important/);
 });
+
+
+test("My Music and player requests refresh expired Supabase sessions",()=>{
+ assert.match(html,/fetchWithSambathSession\([\s\S]*?\/api\/v1\/music\/jobs/);
+ assert.match(html,/fetchWithSambathSession\(new URL\(path,BACKEND_URL/);
+ assert.doesNotMatch(html,/const response=await fetch\(\x60\$\{BACKEND_URL\}\/api\/v1\/music\/jobs\/\$\{encodeURIComponent\(song\.task_id\)\}/);
+});
+
+test("Mini Player favorite status uses a scoped library request guard",()=>{
+ const start=html.indexOf("async function loadMiniPlayerFavoriteStatus(job)");
+ const end=html.indexOf("\nasync function toggleCurrentSongFavorite",start);
+ const favorite=html.slice(start,end);
+ assert.match(favorite,/const libraryRequestId = sambathLibraryLoadRequestId/);
+ assert.match(favorite,/if \(libraryRequestId !== sambathLibraryLoadRequestId\) return/);
+ assert.doesNotMatch(favorite,/\bloadRequestId\b/);
+});
