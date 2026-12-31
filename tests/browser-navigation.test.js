@@ -701,6 +701,7 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
+    await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
     await assistantPage.locator('#assistantReferenceMaterial').fill('Use only a slow, melancholic piano-ballad mood as a high-level reference.');
     await assistantPage.locator('#assistantChatInput').fill('Keep the same heartbreak story, but make the chorus more memorable.');
     await assistantPage.locator('#assistantChatSend').click();
