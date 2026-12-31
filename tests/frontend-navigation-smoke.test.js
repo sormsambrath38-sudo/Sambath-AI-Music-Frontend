@@ -22,7 +22,6 @@ for (const action of ['profile', 'history', 'credits', 'settings', 'signout']) {
   assert.ok(html.includes('data-profile-action="' + action + '"') || html.includes("data-profile-action='" + action + "'"),
     'The header profile menu must include the ' + action + ' action.');
 }
-}
 assert.ok(!targets.includes('account'), 'Account must stay outside the five primary navigation tabs.');
 assert.ok(ids.has('assistant'), 'The AI Assistant must be a standalone top-level view.');
 
