@@ -48,3 +48,10 @@ test("Mini Player favorite status uses a scoped library request guard",()=>{
  assert.match(favorite,/if \(libraryRequestId !== sambathLibraryLoadRequestId\) return/);
  assert.doesNotMatch(favorite,/\bloadRequestId\b/);
 });
+
+
+test("generation polling and protected audio downloads refresh expired sessions",()=>{
+ assert.match(html,/async function monitorGeneratedSong[\s\S]*?fetchWithSambathSession\(/);
+ assert.match(html,/const audioResponse = await fetchWithSambathSession\(/);
+ assert.match(html,/async function fetchWithSambathSession\([\s\S]*?refreshSession\(\)/);
+});
