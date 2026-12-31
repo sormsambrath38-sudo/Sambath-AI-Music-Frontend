@@ -3233,6 +3233,7 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .assistant-chat-message.user{flex-direction:row-reverse}
 .assistant-chat-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;font-weight:800}
 .assistant-avatar{background:linear-gradient(145deg,#a879ef,#6740a9);color:white}.user-avatar{background:#e9e1f4;color:#593a85}
+.assistant-chat-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .assistant-chat-content{min-width:0;max-width:calc(100% - 44px);overflow-wrap:anywhere}
 .assistant-chat-author{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:var(--accent)}
 .assistant-chat-message.user .assistant-chat-author{color:#f1eaff}
@@ -5417,12 +5418,25 @@ function clearSignedOutAccountAndPlayerState() {
     console.warn("[SAMBATH AUTH] Could not fully reset local player state:", error);
   }
 }
+let sambathAssistantUserAvatarUrl="";
+function updateAssistantChatUserAvatars(){
+ document.querySelectorAll("#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar").forEach(avatar=>{
+  const fallback=avatar.dataset.avatarFallback||"●";
+  if(sambathAssistantUserAvatarUrl){
+   const image=document.createElement("img");image.src=sambathAssistantUserAvatarUrl;image.alt="";image.referrerPolicy="no-referrer";
+   image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent=fallback;},{once:true});
+   avatar.replaceChildren(image);
+  }else{avatar.replaceChildren();avatar.textContent=fallback;}
+ });
+}
 function renderSambathHeaderProfile(session){
   const user=session?.user||null;
   const metadata=user?.user_metadata||{};
   const name=String(metadata.full_name||metadata.name||"").trim()||"SAMBATH AI MUSIC";
   const email=String(user?.email||"");
   const avatar=String(metadata.avatar_url||"");
+  sambathAssistantUserAvatarUrl=avatar;
+  updateAssistantChatUserAvatars();
   const display=document.getElementById("sambathMenuDisplayName");
   const emailNode=document.getElementById("sambathMenuEmail");
   const state=document.getElementById("sambathMenuAccountState");
@@ -10390,7 +10404,7 @@ function renderAssistantMarkdown(parent,markdown){
 function appendAssistantChatMessage(role,content){
  const container=document.getElementById("assistantChatMessages");if(!container)return;
  const user=role==="user",bubble=document.createElement("div");bubble.className="assistant-chat-message "+(user?"user":"assistant");bubble.dataset.chatRole=user?"user":"assistant";
- const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";
+ const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";if(sambathAssistantUserAvatarUrl){const image=document.createElement("img");image.src=sambathAssistantUserAvatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
  const wrap=document.createElement("div");wrap.className="assistant-chat-content";
  const label=document.createElement("strong");label.className="assistant-chat-author";label.textContent=user?assistantUiText("អ្នក","You"):"SAMBATH AI";
  const body=document.createElement("div");body.className="assistant-chat-body";
@@ -11836,6 +11850,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    const saved=updated?.user?.user_metadata||{},av=saved.avatar_url||avatarUrl,cv=saved.cover_url||coverUrl;
    const dn=document.getElementById("accountDisplayName"),db=document.getElementById("accountProfileBio");if(dn)dn.textContent=saved.full_name||name;if(db)db.textContent=saved.bio||bio||"Your Story. Your Emotion. Your Music.";
    const bd=document.getElementById("accountBirthdayDisplay");if(bd){bd.hidden=!(birthday&&showBirthday);bd.textContent=bd.hidden?"":"🎂 "+birthday;}
+   sambathAssistantUserAvatarUrl=av;updateAssistantChatUserAvatars();
    const ai=document.getElementById("accountAvatarImage"),aw=document.getElementById("accountAvatar"),ci=document.getElementById("accountCoverImage"),cw=document.getElementById("accountCover");
    if(ai&&aw&&av){ai.src=av;aw.classList.add("has-image");}if(ci&&cw&&cv){ci.src=cv;cw.classList.add("has-image");}
    if(avatarInput)avatarInput.value="";if(coverInput)coverInput.value="";say("✓ បានរក្សាទុក Profile និងរូបភាពដោយជោគជ័យ។");if(profileEditor)profileEditor.hidden=true;
