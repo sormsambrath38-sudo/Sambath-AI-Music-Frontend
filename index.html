@@ -13814,5 +13814,30 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style id="sambath-ai-chat-welcome-cleanup-v1">
+/* Keep one product heading; render the opening welcome as a clean message, not a second mini-header. */
+#assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child{
+  display:block!important;max-width:min(100%,760px)!important;
+  margin:4px 0 18px!important;padding:18px 20px!important;
+  border:1px solid rgba(170,132,210,.2)!important;border-radius:20px!important;
+  background:linear-gradient(145deg,rgba(117,78,153,.13),rgba(42,32,56,.38))!important;
+}
+#assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child > .assistant-chat-avatar,
+#assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child .assistant-chat-author{display:none!important}
+#assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child .assistant-chat-content{width:100%!important;min-width:0!important}
+#assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child .assistant-chat-body p{
+  margin:0!important;color:#eee5f7!important;font-size:15px!important;line-height:1.85!important
+}
+:root[data-theme="light"] #assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child{
+  background:#f4eff9!important;border-color:#e2d8ed!important
+}
+:root[data-theme="light"] #assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child .assistant-chat-body p{color:#342a42!important}
+@media(max-width:600px){
+ #assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child{padding:16px!important;border-radius:18px!important}
+ #assistant #assistantChatMessages > .assistant-chat-message.assistant:first-child .assistant-chat-body p{font-size:14px!important;line-height:1.8!important}
+}
+</style>
+
 </body>
 </html>
