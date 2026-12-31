@@ -247,7 +247,8 @@ requireText('document.querySelector(\'[data-view="account"]\')', 'Credit actions
 for (const id of ['assistantChatMessages','assistantChatInput','assistantChatSend','assistantUseAsLyrics','assistantUseAsDescription','assistantReferenceMaterial']) requireId(id);
 requireText('async function sendAssistantChatMessage()', 'Multi-turn AI Assistant chat sender');
 requireText('assistantConversationHistory.slice(-12)', 'Bound client-side conversation history');
-requireText('const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";', 'Unified Assistant routes selected specialist skills while retaining companion chat as the default');
+requireText('callSambathAI("companion_chat",{', 'Every AI Assistant turn uses the single persistent companion chat endpoint');
+requireText('const assistantResult=await callSambathAI("companion_chat",{', 'AI Assistant does not switch to one-shot specialist endpoints between turns');
 requireText('language:getAssistantRequestedLanguage(message,story,lyrics)', 'AI Assistant uses the selected Create Studio language or detects the latest user message language');
 requireText('function applyAssistantResponseAsLyrics()', 'Explicit Apply Assistant response as Lyrics Draft');
 requireText('function applyAssistantResponseAsDescription()', 'Explicit Apply Assistant response as Song Description Draft');
