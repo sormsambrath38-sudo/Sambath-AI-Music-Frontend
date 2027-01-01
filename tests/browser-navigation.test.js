@@ -1144,6 +1144,15 @@ async function main() {
     assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
       'AI chat analysis must never overwrite the original Lyrics.');
 
+    // Home content must follow the selected app language, including the hero CTA and cards.
+    await page.evaluate(() => applyHomeLanguage('en'));
+    assert.match(await page.locator('#home .hero p').textContent(), /Tell us your story and emotions/);
+    assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /Start creating with AI/);
+    assert.match(await page.locator('#home .home-action-card').nth(1).locator('h3').textContent(), /Create Music/);
+    await page.evaluate(() => applyHomeLanguage('km'));
+    assert.match(await page.locator('#home .hero p').textContent(), /ប្រាប់ពីរឿងរ៉ាវ/);
+    assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /ចាប់ផ្ដើមជជែក/);
+
     // Account/Admin interface translations must follow the selected UI language only.
     await page.evaluate(() => applyAccountAdminLanguage('km'));
     assert.match(await page.locator('#adminDashboard > .result-title').textContent(), /ផ្ទាំងគ្រប់គ្រង/);
