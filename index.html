@@ -10478,33 +10478,30 @@ function appendAssistantChatMessage(role,content){
    const makeButton=(labelText,handler,kind)=>{
     const button=document.createElement("button");button.type="button";
     button.className="assistant-result-action"+(kind?" "+kind:"");
-    button.textContent=labelText;button.addEventListener("click",handler);
+    button.textContent=labelText;button.dataset.assistantAction=labelText;button.addEventListener("click",handler);
     actions.appendChild(button);return button;
    };
-   if(sections.title)makeButton(assistantUiText("ប្រើចំណងជើង","Apply Title"),()=>{
+   if(sections.title)makeButton("Apply Title",()=>{
     const field=document.getElementById("title");if(!field)return;
     if(field.value.trim()&&!confirm(assistantUiText("Title មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?","A title already exists. Replace it?")))return;
     field.value=sections.title;field.dispatchEvent(new Event("input",{bubbles:true}));
     document.querySelector('[data-view="create"]')?.click();field.focus();
    },"apply");
-   if(sections.lyrics)makeButton(assistantUiText("ប្រើ Lyrics","Apply Lyrics"),()=>{
+   if(sections.lyrics)makeButton("Apply Lyrics",()=>{
     const draftSource=(sections.title?"TITLE: "+sections.title+"\n":"")+"LYRICS:\n"+sections.lyrics;
     if(!applyAssistantResponseAsLyrics(draftSource))console.error("[SAMBATH AI] Could not open the Lyrics draft review panel.");
    },"apply");
-   if(sections.description)makeButton(assistantUiText("ប្រើ Description","Apply Description"),()=>{
-    pendingDescriptionDraft=sections.description;
-    document.querySelector('[data-view="create"]')?.click();
-    selectCreation("lyrics");
-    const preview=document.getElementById("songDescriptionDraftPreview");
-    const panel=document.getElementById("songDescriptionDraftReview");
-    if(preview)preview.value=pendingDescriptionDraft;
-    if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"center"});}
+   if(sections.description)makeButton("Apply Description",()=>{
+    const field=document.getElementById("songDescription");if(!field)return;
+    if(field.value.trim()&&!confirm("Song Description មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?"))return;
+    field.value=sections.description;field.dispatchEvent(new Event("input",{bubbles:true}));
+    document.querySelector('[data-view="create"]')?.click();field.focus();
    },"apply");
-   makeButton(assistantUiText("ចម្លង","Copy"),async()=>{
+   makeButton("Copy",async()=>{
     try{await navigator.clipboard.writeText(String(content||""));}
     catch(error){console.warn("[SAMBATH AI] Clipboard unavailable:",error);}
    },"copy");
-   makeButton(assistantUiText("កែសម្រួល","Edit"),()=>{
+   makeButton("Edit",()=>{
     if(actions.querySelector("textarea"))return;
     const editor=document.createElement("textarea");editor.className="assistant-result-editor";editor.value=String(content||"");
     body.hidden=true;actions.before(editor);actions.replaceChildren();
