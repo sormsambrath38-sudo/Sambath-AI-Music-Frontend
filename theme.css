@@ -2588,3 +2588,13 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
   color:#ffffff!important;
   background:#7650bb!important;
 }
+
+
+/* AI Chat response actions: only render for structured, usable songwriting drafts. */
+#assistant .assistant-result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-width:0}
+#assistant .assistant-result-action{min-height:38px;padding:8px 13px;border:1px solid var(--border);border-radius:18px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px;font-weight:650;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+#assistant .assistant-result-action.apply{background:var(--accent);border-color:var(--accent);color:#fff}
+#assistant .assistant-result-editor{display:block;width:100%;min-height:180px;margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);font:inherit;line-height:1.6;resize:vertical}
+@media(max-width:420px){#assistant .assistant-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#assistant .assistant-result-action{min-width:0;padding:8px 7px;font-size:11px}}
+:root[data-theme="light"] #assistant .assistant-result-action{background:#f0ecf5;border-color:#ded7e8;color:#49356c}
+:root[data-theme="light"] #assistant .assistant-result-action.apply{background:#6840a8;border-color:#6840a8;color:#fff}
