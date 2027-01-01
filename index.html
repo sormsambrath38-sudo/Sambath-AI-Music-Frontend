@@ -10473,6 +10473,14 @@ function appendAssistantChatMessage(role,content){
  const isLatest=!user&&assistantLastResponse&&String(content)===String(assistantLastResponse);
  if(isLatest){
   const sections=extractAssistantActionSections(content);
+  // A plain-text answer is a Song Description only when the user's immediately
+  // preceding request explicitly asked for one. Ordinary chat stays action-free.
+  const previousUserMessages=container.querySelectorAll(".assistant-chat-message.user .assistant-chat-body");
+  const previousPrompt=previousUserMessages.length?String(previousUserMessages[previousUserMessages.length-1].textContent||""):"";
+  if(!sections.title&&!sections.lyrics&&!sections.description&&/(?:song|music)\\s+description|production[- ]ready\\s+(?:song\\s+)?description|describe\\s+(?:the\\s+)?song/i.test(previousPrompt)){
+   const plainDescription=String(content||"").trim();
+   if(plainDescription.length>=30&&plainDescription.length<=1600)sections.description=plainDescription;
+  }
   if(sections.title||sections.lyrics||sections.description){
    const actions=document.createElement("div");actions.className="assistant-result-actions";
    const makeButton=(labelText,handler,kind)=>{
