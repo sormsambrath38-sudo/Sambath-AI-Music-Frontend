@@ -201,6 +201,38 @@ async function main() {
       'Bottom navigation must not overflow the mobile viewport horizontally.');
     assert.ok(Math.abs(mobileNavigation.bottom - mobileNavigation.viewportHeight) <= 2,
       'Bottom navigation must remain anchored to the mobile viewport bottom.');
+
+    // Exercise the fixed navigation and document bounds across common narrow Android viewport sizes.
+    for (const viewport of [
+      { width: 320, height: 640 },
+      { width: 360, height: 740 },
+      { width: 375, height: 812 },
+      { width: 390, height: 844 },
+      { width: 412, height: 915 },
+      { width: 432, height: 960 }
+    ]) {
+      await page.setViewportSize(viewport);
+      const responsiveBounds = await page.evaluate(() => {
+        const nav = document.querySelector('#appBottomNavigation').getBoundingClientRect();
+        return {
+          documentWidth: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth,
+          viewportWidth: window.innerWidth,
+          navLeft: nav.left,
+          navRight: nav.right,
+          navBottom: nav.bottom,
+          viewportHeight: window.innerHeight
+        };
+      });
+      assert.ok(responsiveBounds.documentWidth <= viewport.width + 1 &&
+        responsiveBounds.bodyWidth <= viewport.width + 1,
+        'The app must not create horizontal overflow at ' + viewport.width + 'px: ' + JSON.stringify(responsiveBounds));
+      assert.ok(responsiveBounds.navLeft >= -1 &&
+        responsiveBounds.navRight <= viewport.width + 1 &&
+        Math.abs(responsiveBounds.navBottom - responsiveBounds.viewportHeight) <= 2,
+        'The five-tab navigation must remain inside the viewport at ' + viewport.width + 'px: ' + JSON.stringify(responsiveBounds));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#sambathThemeQuick');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark',
