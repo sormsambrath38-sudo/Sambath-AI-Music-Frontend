@@ -2598,3 +2598,41 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
 @media(max-width:420px){#assistant .assistant-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#assistant .assistant-result-action{min-width:0;padding:8px 7px;font-size:11px}}
 :root[data-theme="light"] #assistant .assistant-result-action{background:#f0ecf5;border-color:#ded7e8;color:#49356c}
 :root[data-theme="light"] #assistant .assistant-result-action.apply{background:#6840a8;border-color:#6840a8;color:#fff}
+
+
+/* Home actions: make the whole card visibly interactive and touch-friendly. */
+.home-action-card {
+  position:relative!important;
+  cursor:pointer!important;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:rgba(169,119,235,.16);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+}
+.home-action-card::after {
+  content:"↗";
+  position:absolute;
+  top:15px;
+  right:16px;
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border:1px solid var(--border);
+  border-radius:50%;
+  color:var(--accent2);
+  background:var(--surface-soft);
+  font-size:16px;
+  font-weight:800;
+}
+.home-action-card:active {
+  transform:scale(.985)!important;
+  border-color:var(--accent)!important;
+}
+@media(hover:hover) {
+  .home-action-card:hover {
+    transform:translateY(-3px)!important;
+    border-color:var(--accent)!important;
+    box-shadow:0 12px 30px rgba(25,18,40,.16)!important;
+  }
+}
+#assistantHistoryStatus:empty {display:none!important}
