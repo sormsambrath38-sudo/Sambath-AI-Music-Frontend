@@ -10477,7 +10477,7 @@ function appendAssistantChatMessage(role,content){
   // preceding request explicitly asked for one. Ordinary chat stays action-free.
   const previousUserMessages=container.querySelectorAll(".assistant-chat-message.user .assistant-chat-body");
   const previousPrompt=previousUserMessages.length?String(previousUserMessages[previousUserMessages.length-1].textContent||""):"";
-  if(!sections.title&&!sections.lyrics&&!sections.description&&/(?:song|music)\\s+description|production[- ]ready\\s+(?:song\\s+)?description|describe\\s+(?:the\\s+)?song/i.test(previousPrompt)){
+  if(!sections.title&&!sections.lyrics&&!sections.description&&/(?:song|music)\s+description|production[- ]ready\s+(?:song\s+)?description|describe\s+(?:the\s+)?song/i.test(previousPrompt)){
    const plainDescription=String(content||"").trim();
    if(plainDescription.length>=30&&plainDescription.length<=1600)sections.description=plainDescription;
   }
