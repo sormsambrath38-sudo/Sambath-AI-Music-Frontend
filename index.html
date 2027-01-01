@@ -10437,6 +10437,30 @@ function renderAssistantMarkdown(parent,markdown){
  }
  flushList();
 }
+function extractAssistantActionSections(content){
+ const source=String(content||"").replace(/\r\n?/g,"\n").trim();
+ const lines=source.split("\n");
+ const titleIndex=lines.findIndex(line=>/^\s*(?:#{1,6}\s*)?(?:TITLE|ចំណងជើង)\s*[:：]/i.test(line));
+ const lyricsIndex=lines.findIndex(line=>/^\s*(?:#{1,6}\s*)?(?:LYRICS|អត្ថបទចម្រៀង)\s*[:：]/i.test(line));
+ const descriptionIndex=lines.findIndex(line=>/^\s*(?:#{1,6}\s*)?(?:SONG DESCRIPTION|MUSIC DESCRIPTION|ការពិពណ៌នាបទចម្រៀង)\s*[:：]/i.test(line));
+ const sectionEnd=from=>{
+  const stops=[titleIndex,lyricsIndex,descriptionIndex].filter(i=>i>from);
+  return stops.length?Math.min(...stops):lines.length;
+ };
+ const section=(index,labels)=>{
+  if(index<0)return "";
+  const first=lines[index].replace(/^\s*(?:#{1,6}\s*)?/,"").replace(new RegExp("^(?:"+labels+")\\s*[:：]\\s*","i"),"");
+  return [first,...lines.slice(index+1,sectionEnd(index))].join("\n").trim();
+ };
+ const title=titleIndex>=0?section(titleIndex,"TITLE|ចំណងជើង").split("\n")[0].replace(/^["“”']|["“”']$/g,"").trim():"";
+ let lyrics=section(lyricsIndex,"LYRICS|អត្ថបទចម្រៀង");
+ if(!lyrics&&/(?:^|\n)\s*\[?(?:VERSE\s*\d*|CHORUS|PRE-CHORUS|BRIDGE|INTRO|OUTRO)\]?\s*(?:\n|$)/i.test(source)){
+  const excluded=[titleIndex,descriptionIndex].filter(i=>i>=0);
+  lyrics=lines.filter((line,i)=>!excluded.includes(i)).join("\n").trim();
+ }
+ const description=section(descriptionIndex,"SONG DESCRIPTION|MUSIC DESCRIPTION|ការពិពណ៌នាបទចម្រៀង");
+ return {title,lyrics,description};
+}
 function appendAssistantChatMessage(role,content){
  const container=document.getElementById("assistantChatMessages");if(!container)return;
  const user=role==="user",bubble=document.createElement("div");bubble.className="assistant-chat-message "+(user?"user":"assistant");bubble.dataset.chatRole=user?"user":"assistant";
@@ -10446,47 +10470,59 @@ function appendAssistantChatMessage(role,content){
  const body=document.createElement("div");body.className="assistant-chat-body";
  if(!user)renderAssistantMarkdown(body,content);else body.textContent=String(content||"");
  wrap.append(label,body);
- if(!user && assistantLastResponse && String(content)===String(assistantLastResponse)){
-  const actions=document.createElement("div");actions.className="assistant-result-actions";
-  const draft=parseAssistantLyricsDraft(content);
-  const hasTitle=!!draft.title;
-    const hasLyrics=/(?:^|\n)\s*(?:\[?(?:VERSE|CHORUS|BRIDGE|INTRO|OUTRO)|LYRICS\s*[:：]|អត្ថបទចម្រៀង\s*[:：])/im.test(String(content||""));
-  let descMatch=String(content||"").match(/(?:SONG DESCRIPTION|MUSIC DESCRIPTION|ការពិពណ៌នាបទចម្រៀង)\s*[:：]\s*([\s\S]*?)(?=\n#{1,3}\s|\n(?:TITLE|LYRICS|ចំណងជើង|អត្ថបទចម្រៀង)\s*[:：]|$)/i);
-  // Some valid assistant responses provide a production-ready description as a plain paragraph without a heading.
-  if(!descMatch&&!hasTitle&&!hasLyrics&&/(?:ballad|pop|acoustic|piano|guitar|strings|drums|bass|vocal|tempo|BPM|melancholic|upbeat|arrangement|production)/i.test(String(content||"").trim()))descMatch=[String(content||"").trim(),String(content||"").trim()];
-  const makeButton=(labelText,handler,kind)=>{const b=document.createElement("button");b.type="button";b.className="assistant-result-action"+(kind?" "+kind:"");b.textContent=labelText;b.dataset.assistantAction=labelText;b.dataset.assistantResponse=String(content||"");b.style.pointerEvents="auto";b.style.position="relative";b.style.zIndex="2";b.setAttribute("onclick","window.__sambathAssistantActionTrace={label:this.dataset.assistantAction,at:Date.now(),inline:true};");b.addEventListener("click",(event)=>{window.__sambathAssistantActionTrace={label:labelText,at:Date.now(),targetConnected:b.isConnected,listener:true};handler.call(b,event);},{capture:true});actions.appendChild(b);};
-  if(hasTitle)makeButton("Apply Title",()=>{const field=document.getElementById("title");if(!field)return;if(field.value.trim()&&!confirm("Title មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?"))return;field.value=draft.title;field.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector('[data-view="create"]')?.click();field.focus();},"apply");
-  if(hasLyrics)makeButton("Apply Lyrics",()=>{
-   try{
-    const applied=applyAssistantResponseAsLyrics(content);
-    if(applied)return;
-    const fallback=parseAssistantLyricsDraft(content);
-    const titleField=document.getElementById("lyricsDraftTitlePreview");
-    const lyricsField=document.getElementById("lyricsDraftPreview");
-    const review=document.getElementById("lyricsDraftReview");
-    if(!lyricsField||!review)throw new Error("Lyrics draft review controls are unavailable.");
-    pendingLyricsDraft={title:fallback.title||"",lyrics:fallback.lyrics||""};
-    if(titleField)titleField.value=fallback.title||"";
-    lyricsField.value=fallback.lyrics||"";
-    review.hidden=false;
-    document.querySelector('[data-view="create"]')?.click();
-    const builder=document.getElementById("builder");
-    if(builder)builder.style.display="block";
-    window.__sambathLastApplyLyrics={ok:true,source:"fallback"};
-    review.scrollIntoView({behavior:"smooth",block:"center"});
-   }catch(error){
-    window.__sambathLastApplyLyrics={ok:false,error:String(error?.message||error)};
-    console.error("[SAMBATH AI] Apply Lyrics failed:",error);
-   }
-  },"apply");
-  if(descMatch&&descMatch[1].trim())makeButton("Apply Description",()=>{const field=document.getElementById("songDescription");if(!field)return;if(field.value.trim()&&!confirm("Song Description មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?"))return;field.value=descMatch[1].trim();field.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector('[data-view="create"]')?.click();field.focus();},"apply");
-  makeButton("Copy",async()=>{try{await navigator.clipboard.writeText(body.innerText||String(content));}catch(error){console.warn("[SAMBATH AI] Clipboard unavailable:",error);}},"copy");
-  makeButton("Edit",()=>{if(actions.querySelector("textarea"))return;const editor=document.createElement("textarea");editor.className="assistant-result-editor";editor.value=body.innerText||String(content);body.hidden=true;actions.before(editor);actions.replaceChildren();const save=document.createElement("button");save.type="button";save.className="assistant-result-action apply";save.textContent="Save edit";save.addEventListener("click",()=>{renderAssistantMarkdown(body,editor.value);body.hidden=false;editor.remove();if(assistantLastResponse===content)assistantLastResponse=editor.value;});actions.appendChild(save);const cancel=document.createElement("button");cancel.type="button";cancel.className="assistant-result-action";cancel.textContent="Cancel";cancel.addEventListener("click",()=>{body.hidden=false;editor.remove();actions.replaceChildren();});actions.appendChild(cancel);},"edit");
-  wrap.appendChild(actions);
+ const isLatest=!user&&assistantLastResponse&&String(content)===String(assistantLastResponse);
+ if(isLatest){
+  const sections=extractAssistantActionSections(content);
+  if(sections.title||sections.lyrics||sections.description){
+   const actions=document.createElement("div");actions.className="assistant-result-actions";
+   const makeButton=(labelText,handler,kind)=>{
+    const button=document.createElement("button");button.type="button";
+    button.className="assistant-result-action"+(kind?" "+kind:"");
+    button.textContent=labelText;button.dataset.assistantAction=labelText;button.addEventListener("click",handler);
+    actions.appendChild(button);return button;
+   };
+   if(sections.title)makeButton("Apply Title",()=>{
+    const field=document.getElementById("title");if(!field)return;
+    if(field.value.trim()&&!confirm(assistantUiText("Title មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?","A title already exists. Replace it?")))return;
+    field.value=sections.title;field.dispatchEvent(new Event("input",{bubbles:true}));
+    document.querySelector('[data-view="create"]')?.click();field.focus();
+   },"apply");
+   if(sections.lyrics)makeButton("Apply Lyrics",()=>{
+    const draftSource=(sections.title?"TITLE: "+sections.title+"\n":"")+"LYRICS:\n"+sections.lyrics;
+    if(!applyAssistantResponseAsLyrics(draftSource))console.error("[SAMBATH AI] Could not open the Lyrics draft review panel.");
+   },"apply");
+   if(sections.description)makeButton("Apply Description",()=>{
+    const field=document.getElementById("songDescription");if(!field)return;
+    if(field.value.trim()&&!confirm("Song Description មានអត្ថបទរួចហើយ។ តើអ្នកចង់ជំនួសទេ?"))return;
+    field.value=sections.description;field.dispatchEvent(new Event("input",{bubbles:true}));
+    document.querySelector('[data-view="create"]')?.click();field.focus();
+   },"apply");
+   makeButton("Copy",async()=>{
+    try{await navigator.clipboard.writeText(String(content||""));}
+    catch(error){console.warn("[SAMBATH AI] Clipboard unavailable:",error);}
+   },"copy");
+   makeButton("Edit",()=>{
+    if(actions.querySelector("textarea"))return;
+    const editor=document.createElement("textarea");editor.className="assistant-result-editor";editor.value=String(content||"");
+    body.hidden=true;actions.before(editor);actions.replaceChildren();
+    const save=document.createElement("button");save.type="button";save.className="assistant-result-action apply";save.textContent=assistantUiText("រក្សាទុក","Save edit");
+    save.addEventListener("click",()=>{
+     const updated=editor.value.trim();if(!updated)return;
+     renderAssistantMarkdown(body,updated);body.hidden=false;editor.remove();
+     if(assistantLastResponse===content)assistantLastResponse=updated;
+     const last=assistantConversationHistory[assistantConversationHistory.length-1];
+     if(last?.role==="assistant")last.content=updated;
+     actions.remove();
+    });
+    const cancel=document.createElement("button");cancel.type="button";cancel.className="assistant-result-action";cancel.textContent=assistantUiText("បោះបង់","Cancel");
+    cancel.addEventListener("click",()=>{body.hidden=false;editor.remove();actions.replaceChildren();actions.remove();});
+    actions.append(save,cancel);
+   },"edit");
+   wrap.appendChild(actions);
+  }
  }
  bubble.append(avatar,wrap);container.appendChild(bubble);container.scrollTop=container.scrollHeight;
 }
-if(!window.__sambathAssistantDelegatedActions){window.__sambathAssistantDelegatedActions=true;document.addEventListener("click",event=>{const button=event.target?.closest?.("#assistantChatMessages .assistant-result-action[data-assistant-action='Apply Lyrics']");if(!button)return;window.__sambathAssistantActionTrace={label:"Apply Lyrics (delegated)",at:Date.now(),targetConnected:button.isConnected};try{const ok=applyAssistantResponseAsLyrics(button.dataset.assistantResponse||"");if(!ok)throw new Error("Unable to prepare Lyrics Draft review.");window.__sambathLastApplyLyrics={ok:true,source:"delegated"};}catch(error){window.__sambathLastApplyLyrics={ok:false,error:String(error?.message||error)};console.error("[SAMBATH AI] Delegated Apply Lyrics failed:",error);}},true);}
 async function assistantHistoryRequest(path,options={}){
  if(!supabaseClient)throw new Error("សូម Login ម្តងទៀត មុនប្រើ AI Chat History។");
  const {data:{session},error}=await supabaseClient.auth.getSession();
