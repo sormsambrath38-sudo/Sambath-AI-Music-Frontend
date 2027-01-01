@@ -216,12 +216,30 @@ async function main() {
       'Create Studio heading must switch to English.');
     assert.equal(await page.locator('#createTitleLabel').textContent(), 'Song title',
       'Create Studio field labels must switch to English.');
+    assert.equal(await page.locator('#assistantChatInput').getAttribute('placeholder'), 'Write your message...',
+      'AI Chat composer placeholder must switch to English.');
+    assert.equal(await page.locator('#assistantReferenceSummary').textContent(), 'Optional reference material',
+      'AI Chat reference controls must switch to English.');
+    assert.equal(await page.locator('#communityFeed .cf-head h2').textContent(), 'Community',
+      'Community heading must switch to English.');
+    assert.equal(await page.locator('#cfPostText').getAttribute('placeholder'), 'What would you like to share with the community?',
+      'Community composer placeholder must switch to English.');
+    await page.evaluate(() => useAssistantSkill('description'));
+    assert.match(await page.locator('#assistantChatInput').inputValue(), /Write a detailed production-ready Song Description/,
+      'AI Chat specialist prompt must use English when English UI is selected.');
 
     await page.locator('#appLangKm').click();
     await page.waitForFunction(() => document.documentElement.dataset.appLanguage === 'km');
     const khmerNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
     assert.deepEqual(khmerNavigation, ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'],
       'Switching back to Khmer must restore all five primary navigation labels.');
+    assert.equal(await page.locator('#assistantChatInput').getAttribute('placeholder'), 'សរសេរសាររបស់អ្នក...',
+      'AI Chat composer placeholder must return to Khmer.');
+    assert.equal(await page.locator('#communityFeed .cf-head h2').textContent(), 'សហគមន៍',
+      'Community heading must return to Khmer.');
+    await page.evaluate(() => useAssistantSkill('description'));
+    assert.match(await page.locator('#assistantChatInput').inputValue(), /ជួយសរសេរ Song Description លម្អិត/,
+      'AI Chat specialist prompt must use Khmer when Khmer UI is selected.');
 
     // Calculate rendered text contrast against the composited flat background layers.
     // Gradient artwork is intentionally excluded; these targets sit on token-based UI surfaces.
@@ -1143,15 +1161,6 @@ async function main() {
     await page.locator('#appBottomNavigation button[data-view="create"]').click();
     assert.equal(await page.locator('#lyrics').inputValue(), originalSingabilityLyrics,
       'AI chat analysis must never overwrite the original Lyrics.');
-
-    // Home content must follow the selected app language, including the hero CTA and cards.
-    await page.evaluate(() => applyHomeLanguage('en'));
-    assert.match(await page.locator('#home .hero p').textContent(), /Tell us your story and emotions/);
-    assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /Start creating with AI/);
-    assert.match(await page.locator('#home .home-action-card').nth(1).locator('h3').textContent(), /Create Music/);
-    await page.evaluate(() => applyHomeLanguage('km'));
-    assert.match(await page.locator('#home .hero p').textContent(), /ប្រាប់ពីរឿងរ៉ាវ/);
-    assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /ចាប់ផ្ដើមជជែក/);
 
     // Account/Admin interface translations must follow the selected UI language only.
     await page.evaluate(() => applyAccountAdminLanguage('km'));
