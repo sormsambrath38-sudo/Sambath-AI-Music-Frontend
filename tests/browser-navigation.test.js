@@ -953,7 +953,7 @@ async function main() {
       const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
       const view = document.getElementById('songs');
       return !!card && !!view &&
-        Math.abs(card.getBoundingClientRect().height - 78) < 1 &&
+        Math.abs(card.getBoundingClientRect().height - 104) < 1 &&
         getComputedStyle(view).opacity === '1';
     }, null, { timeout: 5000 });
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
@@ -993,9 +993,9 @@ async function main() {
     if (compactCardMetrics.height !== 78) {
       console.error('MY_SONGS_CARD_LAYOUT_DIAGNOSTIC', JSON.stringify(compactCardMetrics));
     }
-    assert.equal(compactCardMetrics.height, 78,
-      'My Songs cards must use the fixed compact Mini Player row height. Layout diagnostic: ' + JSON.stringify(compactCardMetrics));
-    assert.equal(compactCardMetrics.cover, 48, 'My Songs artwork must match the 48px Mini Player artwork.');
+    assert.equal(compactCardMetrics.height, 104,
+      'My Songs cards must use the spacious App Preview row height. Layout diagnostic: ' + JSON.stringify(compactCardMetrics));
+    assert.equal(compactCardMetrics.cover, 64, 'My Songs artwork must match the spacious App Preview cover size.');
     assert.equal(compactCardMetrics.dateDisplay, 'none', 'Compact My Songs rows must not expand due to date metadata.');
     await page.locator('#songsList [data-play-job="test-song-001"]').click();
     await page.waitForFunction(() => {
