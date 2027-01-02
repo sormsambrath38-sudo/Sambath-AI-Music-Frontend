@@ -5244,11 +5244,50 @@ function applyCommunityLanguage(language=getAppLanguage()){
 }
 window.applyCommunityLanguage=applyCommunityLanguage;
 
+
+function applyHomeLanguage(language=getAppLanguage()){
+ const km=language==="km";
+ const set=(selector,kh,en)=>{const element=document.querySelector(selector);if(element)element.textContent=km?kh:en;};
+ const heroTitle=document.querySelector("#home .hero h1");
+ if(heroTitle)heroTitle.innerHTML=km?"បម្លែងរឿងរ៉ាវរបស់អ្នកទៅជា <span>បទចម្រៀង។</span>":"Turn your story into <span>music.</span>";
+ set("#home .hero .badge","ស្ទូឌីយោតន្ត្រី AI ភាសាខ្មែរ","YOUR KHMER AI MUSIC STUDIO");
+ set("#home .hero p","ប្រាប់ពីរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក។ SAMBATH AI នឹងជួយបម្លែងវាទៅជាបទចម្រៀងដែលមានអត្ថន័យ។","Tell us your story and emotions. SAMBATH AI will help turn them into meaningful songs.");
+ set("#home .hero button[data-view='assistant']","✦ ចាប់ផ្ដើមជជែកជាមួយ AI","✦ Start creating with AI");
+ const cards=document.querySelectorAll("#home .home-action-card");
+ const copy=km?[
+  ["AI Assistant","សន្ទនា សរសេរ Lyrics និងរៀបចំទិសដៅចម្រៀងគ្រប់ផ្នែកនៅក្នុង AI Chat តែមួយ។","បើក AI Chat →"],
+  ["បង្កើតចម្រៀង","បង្កើតបទចម្រៀងពី Lyrics និង Song Description របស់អ្នក។","បើក Create Studio →"],
+  ["ចម្រៀងរបស់ខ្ញុំ","ស្តាប់ និងគ្រប់គ្រងបទចម្រៀងរបស់អ្នក។","បើកចម្រៀងរបស់ខ្ញុំ →"],
+  ["សហគមន៍","ចែករំលែកស្នាដៃ និងស្វែងយល់ពី Creator ផ្សេងៗ។","ចូលមើលសហគមន៍ →"]
+ ]:[
+  ["AI Assistant","Chat, write lyrics, and plan every part of your song in one AI Chat.","Open AI Chat →"],
+  ["Create Music","Turn your lyrics and song description into a song.","Open Create Studio →"],
+  ["My Music","Listen to and manage your songs.","Open My Music →"],
+  ["Community","Share your creations and discover other creators.","Explore Community →"]
+ ];
+ cards.forEach((card,index)=>{
+  const [title,description,action]=copy[index]||[];
+  const heading=card.querySelector("h3"),body=card.querySelector("p"),note=card.querySelector(".note");
+  if(heading)heading.textContent=title;
+  if(body)body.textContent=description;
+  if(note)note.textContent=action;
+ });
+ set("#homeRecentTitle","ចម្រៀងថ្មីៗ","Recent Songs");
+ const recentHeading=document.querySelector("#home .home-recent-heading p");
+ if(recentHeading)recentHeading.textContent=km?"ស្នាដៃចម្រៀងថ្មីៗរបស់អ្នក":"Your latest music creations";
+ const recentAll=document.querySelector("#home .home-recent-all");
+ if(recentAll)recentAll.innerHTML=km?'មើលទាំងអស់ <span aria-hidden="true">→</span>':'View all <span aria-hidden="true">→</span>';
+ const empty=document.querySelector("#homeRecentSongs .home-recent-empty");
+ if(empty)empty.textContent=km?"សូមចូល My Music ដើម្បីមើលបទចម្រៀងថ្មីៗរបស់អ្នក។":"Open My Music to see your latest songs.";
+}
+window.applyHomeLanguage=applyHomeLanguage;
+
 function applyAppLanguage(){
  const language=getAppLanguage();
  // Update the Chat and Community controls before any other view-specific refresh can exit early.
  window.applyAssistantChatLanguage?.(language);
  window.applyCommunityLanguage?.(language);
+ window.applyHomeLanguage?.(language);
  document.documentElement.lang=language;
  document.documentElement.dataset.appLanguage=language;
  document.documentElement.dir=language==="ar"?"rtl":"ltr";
@@ -10876,7 +10915,14 @@ document.addEventListener("DOMContentLoaded",()=>{
  detachCreateDraftReviewPanels();
  const input=document.getElementById("assistantChatInput");
  input?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAssistantChatMessage();}});
- ensureAssistantConversation().catch(error=>console.warn("[SAMBATH AI] Chat history will initialize on first message:",error.message));
+ // Only create private conversation history after confirming an authenticated session.
+ if(supabaseClient?.auth?.getSession){
+  supabaseClient.auth.getSession().then(({data,error})=>{
+   if(error)throw error;
+   if(data?.session)ensureAssistantConversation().catch(error=>console.warn("[SAMBATH AI] Chat history initialization failed:",error.message));
+   else setAssistantHistoryStatus("");
+  }).catch(error=>console.warn("[SAMBATH AI] Could not check session for chat history:",error.message));
+ }
  setCreateStudioMode("simple");
  document.getElementById("songDescription")?.addEventListener("input",updateSongDescriptionMeter);
  updateSongDescriptionMeter();
