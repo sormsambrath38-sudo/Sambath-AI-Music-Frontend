@@ -713,6 +713,10 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'AI Assistant panel must open from its Home card.');
     await assistantPage.locator('#appBottomNavigation button[data-view="home"]').click();
     assert.equal(await assistantPage.locator('#assistant').isVisible(), false, 'Returning Home must hide the single AI Chat workspace.');
+    // Re-enter the Assistant tab before interacting with controls inside its hidden view.
+    await assistantPage.locator('#appBottomNavigation button[data-view="assistant"]').click();
+    await assistantPage.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'), null, { timeout: 5000 });
+    assert.equal(await assistantPage.locator('#assistant').isVisible(), true, 'The AI Chat tab must show the unified workspace again.');
     assert.equal(await assistantPage.locator('[data-assistant-mode="simple"]').getAttribute('aria-pressed'), 'true', 'Simple Mode must be the default.');
     const assistantChatOptions = assistantPage.locator('.assistant-chat-options');
     if (!(await assistantChatOptions.evaluate(details => details.open))) {
