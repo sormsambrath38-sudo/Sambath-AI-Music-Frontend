@@ -68,7 +68,7 @@ async function main() {
           body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
