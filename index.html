@@ -3321,7 +3321,7 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .sambath-history-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sambath-history-item small{font-size:10px;color:var(--muted)}
 .sambath-history-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
-@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 10px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
+@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(78px + env(safe-area-inset-bottom));background:rgba(12,10,16,.62);pointer-events:auto}.sambath-history-panel{position:relative;z-index:10001;width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 104px - env(safe-area-inset-bottom));min-height:220px;padding:18px 15px 14px;border-radius:22px 22px 0 0}.sambath-history-list{min-height:120px;max-height:52dvh;overscroll-behavior:contain;touch-action:pan-y}.sambath-history-item{position:relative;z-index:1;min-height:64px;touch-action:manipulation}}
 </style>
 <style>
 /* Match the approved Preview's compact, balanced My Music row.
@@ -5564,10 +5564,15 @@ function clearSignedOutAccountAndPlayerState() {
 }
 let sambathAssistantUserAvatarUrl="";
 function updateAssistantChatUserAvatars(){
+ const headerImage=document.getElementById("sambathHeaderAvatarImage");
+ const profileImageUrl=String(sambathAssistantUserAvatarUrl||headerImage?.getAttribute("src")||"").trim();
+ if(profileImageUrl)sambathAssistantUserAvatarUrl=profileImageUrl;
  document.querySelectorAll("#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar").forEach(avatar=>{
   const fallback=avatar.dataset.avatarFallback||"●";
-  if(sambathAssistantUserAvatarUrl){
-   const image=document.createElement("img");image.src=sambathAssistantUserAvatarUrl;image.alt="";image.referrerPolicy="no-referrer";
+  if(profileImageUrl){
+   const current=avatar.querySelector("img");
+   if(current?.getAttribute("src")===profileImageUrl)return;
+   const image=document.createElement("img");image.src=profileImageUrl;image.alt="";image.referrerPolicy="no-referrer";
    image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent=fallback;},{once:true});
    avatar.replaceChildren(image);
   }else{avatar.replaceChildren();avatar.textContent=fallback;}
@@ -10638,7 +10643,7 @@ function extractAssistantActionSections(content){
 function appendAssistantChatMessage(role,content){
  const container=document.getElementById("assistantChatMessages");if(!container)return;
  const user=role==="user",bubble=document.createElement("div");bubble.className="assistant-chat-message "+(user?"user":"assistant");bubble.dataset.chatRole=user?"user":"assistant";
- const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";if(sambathAssistantUserAvatarUrl){const image=document.createElement("img");image.src=sambathAssistantUserAvatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
+ const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";const profileImageUrl=String(sambathAssistantUserAvatarUrl||document.getElementById("sambathHeaderAvatarImage")?.getAttribute("src")||"").trim();if(profileImageUrl){sambathAssistantUserAvatarUrl=profileImageUrl;const image=document.createElement("img");image.src=profileImageUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
  const wrap=document.createElement("div");wrap.className="assistant-chat-content";
  const label=document.createElement("strong");label.className="assistant-chat-author";label.textContent=user?assistantUiText("អ្នក","You"):"SAMBATH AI";
  const body=document.createElement("div");body.className="assistant-chat-body";
