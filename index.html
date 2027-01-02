@@ -14108,5 +14108,25 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style>
+/* Keep the cover wrapper at the Preview size even when legacy image rules
+   constrain the nested artwork element. */
+#songsList .library-song-card .library-song-cover{
+  width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;
+  max-width:64px!important;max-height:64px!important;flex:0 0 64px!important;
+}
+#songsList .library-song-card .library-song-cover img{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;object-fit:cover!important;
+}
+@media(max-width:380px){
+  #songsList .library-song-card .library-song-cover{
+    width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+    max-width:56px!important;max-height:56px!important;flex-basis:56px!important;
+  }
+}
+</style>
+
 </body>
 </html>
