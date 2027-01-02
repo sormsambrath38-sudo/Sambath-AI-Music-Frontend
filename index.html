@@ -5470,7 +5470,7 @@ function clearSignedOutAccountAndPlayerState() {
     accountProfileBio: "Your Story. Your Emotion. Your Music.",
     accountCreditBalance: "—",
     accountCreditStatus: "",
-    accountLegacyCreditNote: "សូម Login ដើម្បីមើល Legacy Credit។",
+    accountLegacyCreditNote: getAppLanguage()!=="km" ? "Sign in to view Legacy Credits." : "សូម Login ដើម្បីមើល Legacy Credit។",
     signedInRole: "",
     signedInEmail: "",
     accountProfileEmail: ""
@@ -6570,7 +6570,7 @@ function getAccountDownloadStorageKey(){
 function renderAccountDownloadHistory(){
  const list=document.getElementById("accountDownloadsList");if(!list)return;
  let items=[];try{items=JSON.parse(localStorage.getItem(getAccountDownloadStorageKey())||"[]");}catch(_){}
- if(!Array.isArray(items)||!items.length){list.innerHTML='<p class="note">មិនទាន់មានប្រវត្តិទាញយកនៅលើឧបករណ៍នេះទេ។</p>';return;}
+ if(!Array.isArray(items)||!items.length){list.innerHTML=getAppLanguage()!=="km"?'<p class="note">No downloads recorded on this device yet.</p>':'<p class="note">មិនទាន់មានប្រវត្តិទាញយកនៅលើឧបករណ៍នេះទេ។</p>';return;}
  list.replaceChildren();
  items.slice(0,30).forEach(item=>{
   const row=document.createElement("div");row.className="account-download-entry";
@@ -6612,7 +6612,7 @@ function accountJumpTo(targetId) {
   const target = document.getElementById(targetId);
   const status = document.getElementById("accountQuickMenuStatus");
   if (!target) {
-    if (status) status.textContent = "ផ្នែកនេះមិនទាន់មាននៅក្នុង Version បច្ចុប្បន្នទេ។";
+    if (status) status.textContent = getAppLanguage()!=="km" ? "This section is not available in the current version." : "ផ្នែកនេះមិនទាន់មាននៅក្នុង Version បច្ចុប្បន្នទេ។";
     return;
   }
   const settingsPanel = target.closest("#accountSettingsPanel");
@@ -6625,7 +6625,7 @@ function accountJumpTo(targetId) {
     if (profileToggle) profileToggle.click();
   }
   target.scrollIntoView({behavior:"smooth",block:"center"});
-  if (status) { const heading = target.matches("h1,h2,h3,h4,h5,h6") ? target : target.querySelector("h1,h2,h3,h4,h5,h6"); const label = heading?.textContent?.trim() || target.getAttribute("aria-label") || "ការកំណត់"; status.textContent = "បានបើកផ្នែក " + label + "។"; }
+  if (status) { const heading = target.matches("h1,h2,h3,h4,h5,h6") ? target : target.querySelector("h1,h2,h3,h4,h5,h6"); const label = heading?.textContent?.trim() || target.getAttribute("aria-label") || (getAppLanguage()!=="km"?"Settings":"ការកំណត់"); status.textContent = getAppLanguage()!=="km" ? "Opened section: " + label + "." : "បានបើកផ្នែក " + label + "។"; }
 }
 document.querySelectorAll("[data-account-target]").forEach((button) => {
   button.addEventListener("click", () => accountJumpTo(button.dataset.accountTarget));
@@ -7171,8 +7171,7 @@ async function loadSongs(force = false) {
   
   } catch (error) {
     if (loadRequestId !== sambathLibraryLoadRequestId) return;
-    status.textContent =  
-      "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;  
+    status.textContent = getAppLanguage()!=="km" ? "Could not load songs: " + error.message : "មិនអាចទាញយកចម្រៀងបានទេ: " + error.message;  
   }  
 }  
     
@@ -7206,7 +7205,7 @@ async function updateCreateStatus() {
   const status = document.getElementById("status");  
   
   if (!supabaseClient) {  
-    status.textContent = "មិនទាន់ភ្ជាប់ Supabase ទេ។";  
+    status.textContent = getAppLanguage()!=="km" ? "Supabase is not connected." : "មិនទាន់ភ្ជាប់ Supabase ទេ។";  
     return;  
   }  
   
@@ -7214,11 +7213,11 @@ async function updateCreateStatus() {
     await supabaseClient.auth.getSession();  
   
   if (error) {  
-    status.textContent = "បញ្ហា Login Session: " + error.message;  
+    status.textContent = (getAppLanguage()!=="km" ? "Login session error: " : "បញ្ហា Login Session: ") + error.message;  
   } else if (session) {  
-    status.textContent = "បាន Login ជោគជ័យ។ អាចរៀបចំចម្រៀងបាន។";  
+    status.textContent = getAppLanguage()!=="km" ? "Signed in successfully. You can create music." : "បាន Login ជោគជ័យ។ អាចរៀបចំចម្រៀងបាន។";  
   } else {  
-    status.textContent = "សូម Login មុនពេលបង្កើតចម្រៀង។";  
+    status.textContent = getAppLanguage()!=="km" ? "Please sign in before creating music." : "សូម Login មុនពេលបង្កើតចម្រៀង។";  
   }  
 }  
   
