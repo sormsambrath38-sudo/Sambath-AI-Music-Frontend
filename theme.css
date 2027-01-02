@@ -2652,3 +2652,71 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
   display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
 }
 @media(max-width:600px){.sambath-profile-trigger{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important}.sambath-profile-trigger img,.sambath-profile-trigger>span:first-of-type{width:43px!important;height:43px!important;min-width:43px!important;min-height:43px!important;flex-basis:43px!important}}
+
+
+/* v18 — consistent My Music status spacing and accessible Day/Night status colors. */
+#songsList .library-song-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px 9px !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+#songsList .library-song-meta [data-audio-status] {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+#songsList .library-song-card .library-status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  min-height: 20px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+:root:not([data-theme="light"]) #songsList .library-song-card .library-status-pill.completed {
+  color: #d7f5df !important;
+  background: rgba(38,120,72,.24) !important;
+  border: 1px solid rgba(140,210,165,.5) !important;
+}
+:root:not([data-theme="light"]) #songsList .library-song-card .library-status-pill.failed {
+  color: #ffdce1 !important;
+  background: rgba(164,45,61,.25) !important;
+  border: 1px solid rgba(231,139,153,.5) !important;
+}
+:root:not([data-theme="light"]) #songsList .library-song-card .library-status-pill:not(.completed):not(.failed) {
+  color: #ffe8b8 !important;
+  background: rgba(166,119,43,.2) !important;
+  border: 1px solid rgba(218,181,111,.45) !important;
+}
+:root[data-theme="light"] #songsList .library-song-card .library-status-pill.completed {
+  color: #17623a !important;
+  background: #e5f5eb !important;
+  border: 1px solid #9bc9aa !important;
+}
+:root[data-theme="light"] #songsList .library-song-card .library-status-pill.failed {
+  color: #982536 !important;
+  background: #fde9ec !important;
+  border: 1px solid #e8aab4 !important;
+}
+:root[data-theme="light"] #songsList .library-song-card .library-status-pill:not(.completed):not(.failed) {
+  color: #765018 !important;
+  background: #fff4d9 !important;
+  border: 1px solid #e6cc91 !important;
+}
+:root[data-theme="light"] #songsList .library-song-meta [data-audio-status] {
+  color: #514a5d !important;
+}
+@media (max-width: 380px) {
+  #songsList .library-song-meta {
+    gap: 4px 7px !important;
+    font-size: 10px !important;
+  }
+}
