@@ -10818,26 +10818,34 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
  retry.className="assistant-chat-retry";
  retry.textContent=assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
  retry.setAttribute("aria-label",retry.textContent);
+ let cooldownWaitScheduled=false;
  retry.addEventListener("click",()=>{
   const input=document.getElementById("assistantChatInput");
   if(!input)return;
   input.value=String(retryMessage||"");
   input.focus();
-  // Keep the error and failed message visible when the provider's reset window is long.
+  // Keep the error visible during a long provider cooldown, then make the same
+  // retry action available again without requiring a page reload.
   const waitSeconds=Math.max(0,Number(retryAfterSeconds)||0);
-  if(waitSeconds>120){
+  if(waitSeconds>120&&!cooldownWaitScheduled){
    const hours=Math.floor(waitSeconds/3600);
    const minutes=Math.ceil((waitSeconds%3600)/60);
    const waitLabel=hours>0?hours+"h "+minutes+"m":minutes+"m";
+   cooldownWaitScheduled=true;
    retry.disabled=true;
    retry.textContent=assistantUiText("សូមសាកល្បងក្រោយ "+waitLabel,"Try again after "+waitLabel);
+   window.setTimeout(()=>{
+    retry.disabled=false;
+    retry.textContent=assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
+    retry.focus?.();
+   },waitSeconds*1000);
    return;
   }
   errorBubble.remove();
   failedUserBubble?.remove();
   retry.disabled=true;
   retry.textContent=assistantUiText("កំពុងរង់ចាំ...","Waiting to retry...");
-  window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds*1000);
+  window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds>120?0:waitSeconds*1000);
  });
  content.appendChild(retry);
 }
