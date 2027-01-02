@@ -990,7 +990,7 @@ async function main() {
           .map(rule => rule.cssText).slice(-8)
       };
     });
-    if (compactCardMetrics.height !== 78) {
+    if (compactCardMetrics.height !== 104) {
       console.error('MY_SONGS_CARD_LAYOUT_DIAGNOSTIC', JSON.stringify(compactCardMetrics));
     }
     assert.equal(compactCardMetrics.height, 104,
