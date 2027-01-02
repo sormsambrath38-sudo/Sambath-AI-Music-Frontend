@@ -4577,7 +4577,9 @@ document.querySelectorAll('[data-view]').forEach(btn=>{
     document.querySelectorAll('.navlinks button').forEach(b=>{const active=b.dataset.view===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});  
     // Match the approved App Preview: each destination tab opens at its top.
     // This prevents a long previous screen's scroll offset from carrying over.
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   
     if (id === 'community' && typeof loadCommunityFeed === 'function') {
       loadCommunityFeed();
