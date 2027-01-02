@@ -1,0 +1,78 @@
+/* SAMBATH AI MUSIC — Preview parity presentation layer.
+   Presentation-only overrides. Production DOM, APIs, auth, credits and player state remain untouched. */
+:root[data-theme="dark"] {
+  --bg:#100d19; --panel:#191425; --panel2:#211a30; --text:#faf7ff;
+  --muted:#c5bbd3; --accent:#a77bf4; --accent2:#7448bd;
+  --border:#382b4d; --surface-soft:#211a30; --surface-raised:#171321;
+  --focus:#c5a5ff;
+}
+:root[data-theme="light"] {
+  --bg:#f6f3f9; --panel:#ffffff; --panel2:#f0ebf7; --text:#292238;
+  --muted:#655d70; --accent:#8058c8; --accent2:#6240a6;
+  --border:#e1dbe9; --surface-soft:#f2eef7; --surface-raised:#ffffff;
+  --focus:#7046bd;
+}
+body {
+  background:radial-gradient(ellipse at 50% -15%,color-mix(in srgb,var(--accent) 13%,var(--bg)),var(--bg) 48%)!important;
+  color:var(--text)!important;
+}
+.nav {
+  background:color-mix(in srgb,var(--bg) 94%,transparent)!important;
+  border-bottom:1px solid color-mix(in srgb,var(--border) 80%,transparent)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.12)!important;
+}
+.logo span,.nav .lang button.active {color:var(--accent)!important}
+.navlinks {
+  background:color-mix(in srgb,var(--panel) 97%,transparent)!important;
+  border-color:color-mix(in srgb,var(--accent) 30%,var(--border))!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.16)!important;
+}
+.navlinks button.active {
+  color:var(--accent)!important;
+  background:color-mix(in srgb,var(--accent) 15%,var(--panel))!important;
+}
+.card,.builder,.result,.account-quick-menu,.account-settings-menu,
+.account-settings-grid>.card,.account-profile-shell,.account-profile-editor,
+.cf-compose,.cf-empty,.cf-creator-profile {
+  background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+.card h3,.section-title h2,.account-settings-heading h3,
+.account-profile-identity h3,.account-info-row strong,label {color:var(--text)!important}
+.card p,.note,.account-settings-row small,.account-info-row span,
+.account-profile-identity p,.cf-note {color:var(--muted)!important}
+input,textarea,select {
+  background:var(--surface-raised)!important;color:var(--text)!important;
+  border-color:var(--border)!important;
+}
+input::placeholder,textarea::placeholder {color:var(--muted)!important;opacity:.8}
+.primary,.cf-primary,.library-play-button {
+  background:linear-gradient(135deg,var(--accent),var(--accent2))!important;
+  color:#fff!important;border-color:transparent!important;
+}
+.small,.choice button,.account-settings-row,.account-quick-item {
+  background:var(--surface-soft)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+#appBottomNavigation.navlinks>button.active {
+  color:var(--accent)!important;
+  border-color:color-mix(in srgb,var(--accent) 38%,var(--border))!important;
+}
+#miniPlayer,#fullPlayer,.full-player,.song-menu,.playing-queue {
+  background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+/* Profile is a quiet circular human-photo entry point, not a glowing CTA. */
+.sambath-header-profile {display:flex!important;align-items:center!important;flex:0 0 auto!important}
+.sambath-profile-trigger {
+  border:1px solid var(--border)!important;
+  box-shadow:none!important;outline:none!important;
+  background:var(--panel2)!important;
+}
+.sambath-profile-trigger:focus-visible {
+  outline:2px solid var(--focus)!important;outline-offset:2px!important;
+}
+.sambath-profile-trigger img {object-fit:cover!important;border-radius:50%!important}
+.sambath-profile-chevron {display:none!important}
+@media(max-width:600px) {
+  main {padding-left:14px!important;padding-right:14px!important}
+  .card,.builder {border-radius:18px!important}
+  .nav {padding-left:12px!important;padding-right:12px!important}
+}
