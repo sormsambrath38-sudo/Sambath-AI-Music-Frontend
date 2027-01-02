@@ -3305,21 +3305,23 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .sambath-profile-menu-status{margin:5px 7px 0;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:600px){.sambath-profile-menu{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow-y:auto}.sambath-profile-trigger{width:44px;height:40px}}
 .sambath-history-overlay[hidden]{display:none!important}
-.sambath-history-overlay{position:fixed;inset:0;z-index:1900;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(72px + env(safe-area-inset-top)) 14px 24px;background:rgba(12,10,16,.42);backdrop-filter:blur(3px)}
-.sambath-history-panel{display:flex;flex-direction:column;width:min(420px,100%);max-height:calc(100dvh - 112px);padding:17px;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 60px rgba(0,0,0,.25);overflow:hidden}
-.sambath-history-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* History is a true modal: it must sit above the fixed app navigation on mobile. */
+.sambath-history-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(72px + env(safe-area-inset-top)) 14px 24px;background:rgba(12,10,16,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sambath-history-panel{display:flex;flex-direction:column;min-height:0;width:min(420px,100%);max-height:calc(100dvh - 112px);padding:17px;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 60px rgba(0,0,0,.25);overflow:hidden}
+.sambath-history-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
 .sambath-history-header p{margin:0 0 3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.2px}
 .sambath-history-header h2{margin:0;font-size:21px}
-.sambath-history-header button{width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--panel2);color:var(--text);font-size:24px}
-.sambath-history-intro{margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
-.sambath-history-list{display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px}
-.sambath-history-item{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);text-align:left}
+.sambath-history-header button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid var(--border);border-radius:50%;background:var(--panel2);color:var(--text);font-size:24px;cursor:pointer}
+.sambath-history-intro{flex:0 0 auto;margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
+.sambath-history-list{display:grid;align-content:start;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 10px}
+.sambath-history-item{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.sambath-history-item:focus-visible,.sambath-history-header button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sambath-history-item>span:first-child{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(130,86,190,.15);color:var(--accent);font-size:17px}
 .sambath-history-item>span:last-child{display:grid;gap:3px;min-width:0}
 .sambath-history-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sambath-history-item small{font-size:10px;color:var(--muted)}
 .sambath-history-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
-@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:min(78dvh,720px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
+@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 10px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
 </style>
 <style>
 /* Match the approved Preview's compact, balanced My Music row.
@@ -5609,6 +5611,7 @@ async function openSambathChatHistorySheet(){
   const sheet=document.getElementById("sambathChatHistorySheet"),list=document.getElementById("sambathChatHistoryList");
   if(!sheet||!list)return;
   sheet.hidden=false;list.replaceChildren();
+  document.getElementById("sambathChatHistoryClose")?.focus({preventScroll:true});
   const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent=getAppLanguage()==="km"?"កំពុងផ្ទុកប្រវត្តិសន្ទនា...":"Loading chat history...";list.appendChild(loading);
   try{
     const data=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=50");
