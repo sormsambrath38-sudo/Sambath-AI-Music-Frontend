@@ -5308,6 +5308,33 @@ function applyAppLanguage(){
  // Refresh mode guidance after language changes without changing the selected mode.
  if(typeof setCreateStudioMode==="function")setCreateStudioMode(document.getElementById("builder")?.dataset.studioMode||"simple");
  window.applyAccountAdminLanguage?.(language);
+ // Refresh persistent Full Player chrome whenever the app language changes.
+ const playerText = language === "km" ? {
+  now:"កំពុងចាក់", lyrics:"អត្ថបទចម្រៀង · Sync តាមសំឡេង", syncHint:"Sync អត្ថបទម្តង ដើម្បីឱ្យបន្ទាត់នីមួយៗដើរតាមសំឡេងចម្រៀង។",
+  syncStart:"♫ Sync អត្ថបទ", syncMark:"កំណត់បន្ទាត់បន្ទាប់", syncSave:"រក្សាទុក Sync", syncCancel:"បោះបង់",
+  queue:"☷ បញ្ជីចាក់", speed:"ល្បឿន 1×", close:"បិទ Player", more:"ជម្រើសបន្ថែម", favorite:"ចូលចិត្ត"
+ } : {
+  now:"NOW PLAYING", lyrics:"LYRICS · SYNCED TO AUDIO", syncHint:"Sync lyrics once to make each line follow the actual song playback.",
+  syncStart:"♫ Sync Lyrics", syncMark:"Mark Next Line", syncSave:"Save Sync", syncCancel:"Cancel",
+  queue:"☷ Queue", speed:"1× Speed", close:"Close player", more:"More options", favorite:"Favorite"
+ };
+ const playerSet=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+ const playerAttr=(id,name,value)=>{const node=document.getElementById(id);if(node)node.setAttribute(name,value);};
+ playerSet("fullPlayerSyncHint",playerText.syncHint);
+ playerSet("fullPlayerSyncStart",playerText.syncStart);
+ playerSet("fullPlayerSyncMark",playerText.syncMark);
+ playerSet("fullPlayerSyncFinish",playerText.syncSave);
+ playerSet("fullPlayerSyncCancel",playerText.syncCancel);
+ playerSet("fullPlayerQueue",playerText.queue);
+ playerSet("fullPlayerSpeed",playerText.speed);
+ const playerHeader=document.querySelector("#fullPlayer .full-player-label");
+ if(playerHeader)playerHeader.textContent=playerText.now;
+ const playerLyricsHeading=document.querySelector("#fullPlayer .full-player-section-title span:first-child");
+ if(playerLyricsHeading)playerLyricsHeading.textContent=playerText.lyrics;
+ playerAttr("fullPlayerClose","aria-label",playerText.close);
+ playerAttr("fullPlayerMore","aria-label",playerText.more);
+ playerAttr("fullPlayerFavorite","aria-label",playerText.favorite);
+ if(typeof updateFullPlayerInfo==="function" && document.getElementById("fullPlayer")?.classList.contains("active")) updateFullPlayerInfo();
 }
 
 
