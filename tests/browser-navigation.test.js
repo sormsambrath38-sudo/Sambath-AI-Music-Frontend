@@ -359,6 +359,7 @@ async function main() {
     await page.evaluate(() => window.scrollTo(0, 520));
     await page.locator('#appBottomNavigation button[data-view="assistant"]').click();
     await page.waitForFunction(() => document.getElementById('assistant')?.classList.contains('active'));
+    await page.waitForFunction(() => Math.abs(window.scrollY) <= 2, null, { timeout: 1500 });
     assert.ok(Math.abs(await page.evaluate(() => window.scrollY)) <= 2,
       'Each primary tab must open at the top (within 2px of the viewport origin), matching the App Preview navigation.');
     await page.locator('#appBottomNavigation button[data-view="home"]').click();
