@@ -5611,18 +5611,18 @@ async function openSambathChatHistorySheet(){
   const sheet=document.getElementById("sambathChatHistorySheet"),list=document.getElementById("sambathChatHistoryList");
   if(!sheet||!list)return;
   sheet.hidden=false;list.replaceChildren();
-  const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent="កំពុងផ្ទុកប្រវត្តិសន្ទនា...";list.appendChild(loading);
+  const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent=getAppLanguage()==="km"?"កំពុងផ្ទុកប្រវត្តិសន្ទនា...":"Loading chat history...";list.appendChild(loading);
   try{
     const data=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=50");
     const conversations=Array.isArray(data.conversations)?data.conversations:[];
     list.replaceChildren();
-    if(!conversations.length){const empty=document.createElement("p");empty.className="sambath-history-empty";empty.textContent="មិនទាន់មានប្រវត្តិសន្ទនាដែលបានរក្សាទុកទេ។ ចាប់ផ្ដើម Chat ថ្មីជាមួយ SAMBATH AI។";list.appendChild(empty);return;}
+    if(!conversations.length){const empty=document.createElement("p");empty.className="sambath-history-empty";empty.textContent=getAppLanguage()==="km"?"មិនទាន់មានប្រវត្តិសន្ទនាដែលបានរក្សាទុកទេ។ ចាប់ផ្ដើម Chat ថ្មីជាមួយ SAMBATH AI។":"No saved conversations yet. Start a new chat with SAMBATH AI.";list.appendChild(empty);return;}
     conversations.forEach(conversation=>{
       const item=document.createElement("button");item.type="button";item.className="sambath-history-item";item.setAttribute("role","listitem");
       const mark=document.createElement("span");mark.textContent="✦";
       const copy=document.createElement("span");
       const title=document.createElement("strong");title.textContent=String(conversation.title||"New conversation");
-      const meta=document.createElement("small");const date=conversation.updated_at?new Date(conversation.updated_at):null;meta.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleString(getAppLanguage()==="km"?"km-KH":"en-US",{dateStyle:"medium",timeStyle:"short"}):"Saved conversation";
+      const meta=document.createElement("small");const date=conversation.updated_at?new Date(conversation.updated_at):null;meta.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleString(getAppLanguage()==="km"?"km-KH":"en-US",{dateStyle:"medium",timeStyle:"short"}):(getAppLanguage()==="km"?"បានរក្សាទុកការសន្ទនា":"Saved conversation");
       copy.append(title,meta);item.append(mark,copy);
       item.addEventListener("click",()=>loadSambathSavedConversation(String(conversation.id)));
       list.appendChild(item);
@@ -5634,17 +5634,17 @@ async function openSambathChatHistorySheet(){
 }
 async function loadSambathSavedConversation(conversationId){
   const list=document.getElementById("sambathChatHistoryList");
-  if(list){list.replaceChildren();const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent="កំពុងបើកការសន្ទនា...";list.appendChild(loading);}
+  if(list){list.replaceChildren();const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent=getAppLanguage()==="km"?"កំពុងបើកការសន្ទនា...":"Opening conversation...";list.appendChild(loading);}
   try{
     const data=await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(conversationId)+"/messages?limit=100");
     assistantConversationId=data.conversation?.id||conversationId;
     assistantConversationHistory=(Array.isArray(data.messages)?data.messages:[]).map(item=>({role:item.role,content:item.content}));
     assistantLastResponse=[...assistantConversationHistory].reverse().find(item=>item.role==="assistant")?.content||"";
     const container=document.getElementById("assistantChatMessages");
-    if(container){container.replaceChildren();assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));if(!assistantConversationHistory.length)appendAssistantChatMessage("assistant","សួស្តី! តោះបន្តការសន្ទនានេះ។");}
+    if(container){container.replaceChildren();assistantConversationHistory.forEach(item=>appendAssistantChatMessage(item.role,item.content));if(!assistantConversationHistory.length)appendAssistantChatMessage("assistant",getAppLanguage()==="km"?"សួស្តី! តោះបន្តការសន្ទនានេះ។":"Hello! Let’s continue this conversation.");}
     document.getElementById("sambathChatHistorySheet").hidden=true;
     document.querySelector('[data-view="assistant"]')?.click();
-    setAssistantHistoryStatus("ប្រវត្តិសន្ទនាត្រូវបានផ្ទុកពីគណនីរបស់អ្នក។");
+    setAssistantHistoryStatus(getAppLanguage()==="km"?"ប្រវត្តិសន្ទនាត្រូវបានផ្ទុកពីគណនីរបស់អ្នក។":"Conversation history loaded from your account.");
     container?.scrollIntoView({behavior:"smooth",block:"start"});
   }catch(error){
     if(list){list.replaceChildren();const message=document.createElement("p");message.className="sambath-history-empty";message.textContent=error.message||"Could not load this conversation.";list.appendChild(message);}
