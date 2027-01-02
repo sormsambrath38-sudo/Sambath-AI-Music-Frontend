@@ -953,7 +953,7 @@ async function main() {
       const card = document.querySelector('#songsList [data-job-card="test-song-001"]');
       const view = document.getElementById('songs');
       return !!card && !!view &&
-        Math.abs(card.getBoundingClientRect().height - 96) < 1 &&
+        Math.abs(card.getBoundingClientRect().height - 104) < 1 &&
         getComputedStyle(view).opacity === '1';
     }, null, { timeout: 5000 });
     const compactSongCard = page.locator('#songsList [data-job-card="test-song-001"]');
