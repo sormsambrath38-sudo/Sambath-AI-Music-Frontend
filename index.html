@@ -10742,7 +10742,7 @@ async function startNewAssistantConversation(){
   const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
   if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
   const container=document.getElementById("assistantChatMessages");
-  if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមការសន្ទនាថ្មី។</p></div>';
+  if(container){container.replaceChildren();appendAssistantChatMessage("assistant",assistantUiText("សួស្តី! តោះចាប់ផ្ដើមការសន្ទនាថ្មី។","Hello! Let's start a new conversation."));}
   return;
  }
  const button=document.getElementById("assistantClearChat");
@@ -10761,7 +10761,7 @@ async function startNewAssistantConversation(){
   const created=await assistantHistoryRequest("/api/v1/assistant/conversations",{method:"POST",body:JSON.stringify({title:"New conversation"})});
   assistantConversationId=created.conversation.id;
   const container=document.getElementById("assistantChatMessages");
-  if(container)container.innerHTML='<div class="assistant-chat-message assistant"><strong>SAMBATH AI</strong><p>សួស្តី! តោះចាប់ផ្ដើមការសន្ទនាថ្មី។</p></div>';
+  if(container){container.replaceChildren();appendAssistantChatMessage("assistant",assistantUiText("សួស្តី! តោះចាប់ផ្ដើមការសន្ទនាថ្មី។","Hello! Let's start a new conversation."));}
   const input=document.getElementById("assistantChatInput");if(input)input.value="";
   const reference=document.getElementById("assistantReferenceMaterial");if(reference)reference.value="";
   const lyricsButton=document.getElementById("assistantUseAsLyrics"),descriptionButton=document.getElementById("assistantUseAsDescription");
@@ -10792,8 +10792,7 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble){
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
  const message=input?.value.trim()||"";if(!message)return;
- appendAssistantChatMessage("user",message);
- const failedUserBubble=document.getElementById("assistantChatMessages")?.lastElementChild||null;
+ let failedUserBubble=null;
  input.value="";
  if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
  const reference=document.getElementById("assistantReferenceMaterial")?.value.trim()||"";
@@ -10805,7 +10804,11 @@ async function sendAssistantChatMessage(){
   const routedAction=assistantSkillActions[assistantSelectedSkill]||"companion_chat";
   assistantSelectedSkill="chat"; // Skill shortcuts are intentionally consolidated into the single conversational workflow.
 
+  // Restore saved messages before adding the current user message. Otherwise
+  // ensureAssistantConversation() may replace the message list and erase it.
   await ensureAssistantConversation();
+  appendAssistantChatMessage("user",message);
+  failedUserBubble=document.getElementById("assistantChatMessages")?.lastElementChild||null;
   const history=assistantConversationHistory.slice(-12);
   const assistantResult=await callSambathAI("companion_chat",{
    return_metadata:true,
