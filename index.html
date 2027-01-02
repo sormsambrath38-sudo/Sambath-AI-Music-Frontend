@@ -10532,6 +10532,7 @@ function openHomeTool(which){
 let assistantConversationHistory=[];
 let assistantConversationId=null;
 let assistantConversationInitPromise=null;
+let assistantChatSending=false;
 let assistantLastResponse="";
 let assistantMode="simple";
 let assistantSelectedSkill="chat";
@@ -10885,13 +10886,18 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
 }
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
- const message=input?.value.trim()||"";if(!message)return;
- if(!supabaseClient){setAuthMessage(assistantUiText("មិនទាន់អាចភ្ជាប់ប្រព័ន្ធ Login បានទេ។","Sign-in is not available right now."),"error");document.querySelector('[data-view="account"]')?.click();return;}
- const authCheck=await supabaseClient.auth.getSession();
- if(authCheck.error||!authCheck.data?.session){setAuthMessage(assistantUiText("សូម Login ឬ Register មុនពេលប្រើ AI Chat។","Please log in or register before using AI Chat."),"error");document.querySelector('[data-view="account"]')?.click();document.getElementById("authEmail")?.focus();return;}
+ const message=input?.value.trim()||"";if(!message||assistantChatSending)return;
+ // Lock synchronously before the first await so rapid taps/Enter presses cannot
+ // create duplicate billable requests for the same message.
+ assistantChatSending=true;
+ if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
+ if(!supabaseClient){assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}setAuthMessage(assistantUiText("មិនទាន់អាចភ្ជាប់ប្រព័ន្ធ Login បានទេ។","Sign-in is not available right now."),"error");document.querySelector('[data-view="account"]')?.click();return;}
+ let authCheck;
+ try{authCheck=await supabaseClient.auth.getSession();}
+ catch(authError){assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}setAuthMessage(assistantUiText("មិនអាចពិនិត្យ Login បានទេ។ សូមសាកល្បងម្ដងទៀត។","Could not verify your sign-in session. Please try again."),"error");return;}
+ if(authCheck.error||!authCheck.data?.session){assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}setAuthMessage(assistantUiText("សូម Login ឬ Register មុនពេលប្រើ AI Chat។","Please log in or register before using AI Chat."),"error");document.querySelector('[data-view="account"]')?.click();document.getElementById("authEmail")?.focus();return;}
  let failedUserBubble=null;
  input.value="";
- if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
  const reference=document.getElementById("assistantReferenceMaterial")?.value.trim()||"";
  const story=document.getElementById("lyricsIdea")?.value.trim()||"";
  const lyrics=document.getElementById("lyrics")?.value.trim()||"";
@@ -10936,7 +10942,7 @@ async function sendAssistantChatMessage(){
   if(lyricsButton)lyricsButton.disabled=!parsedDraft.lyrics;
   if(descriptionButton)descriptionButton.disabled=!answer.trim();
  }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble,error?.retryAfterSeconds||0);}
- finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
+ finally{assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
 }
 function applyAssistantResponseAsTitle(){
  if(!assistantLastResponse)return;
