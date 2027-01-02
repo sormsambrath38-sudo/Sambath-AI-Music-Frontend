@@ -5320,7 +5320,8 @@ function applyAppLanguage(){
  };
  const playerSet=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
  const playerAttr=(id,name,value)=>{const node=document.getElementById(id);if(node)node.setAttribute(name,value);};
- playerSet("fullPlayerSyncHint",playerText.syncHint);
+ // Recompute the sync hint from existing lyric/timing state; do not re-render lyrics.
+ window.refreshFullPlayerLanguage?.(language);
  playerSet("fullPlayerSyncStart",playerText.syncStart);
  playerSet("fullPlayerSyncMark",playerText.syncMark);
  playerSet("fullPlayerSyncFinish",playerText.syncSave);
