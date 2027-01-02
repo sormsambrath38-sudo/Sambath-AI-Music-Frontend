@@ -825,6 +825,16 @@ async function main() {
     assert.equal(userAvatarStyle.radius, '50%', 'AI Chat profile photos must use a circular crop.');
     assert.equal(userAvatarStyle.borderWidth, '0px', 'AI Chat profile photos must not have a highlighted rim.');
     assert.equal(userAvatarStyle.boxShadow, 'none', 'AI Chat profile photos must not have a glowing ring or shadow.');
+    // The saved-history drawer must expose tappable conversations above the mobile bottom navigation.
+    await assistantPage.locator('#sambathProfileMenuToggle').click();
+    await assistantPage.locator('#sambathProfileMenu [data-profile-action="history"]').click();
+    await assistantPage.locator('#sambathChatHistorySheet').waitFor({ state: 'visible' });
+    const savedConversation = assistantPage.locator('#sambathChatHistoryList .sambath-history-item').first();
+    await savedConversation.waitFor({ state: 'visible' });
+    await savedConversation.click();
+    await assistantPage.waitForFunction(() => document.getElementById('sambathChatHistorySheet')?.hidden === true);
+    assert.match(await assistantPage.locator('#assistantChatMessages').innerText(), /Earlier saved user message/,
+      'Selecting a saved Chat History item must load its saved messages into AI Chat.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
