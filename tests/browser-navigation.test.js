@@ -555,7 +555,7 @@ async function main() {
       const url = route.request().url();
       if (url === 'https://example.test/sambath-profile.png') {
         // Valid 2x2 PNG fixture (generated with a PNG encoder) for reliable Chromium decoding.
-        const avatarPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNsCrjEwMDAxMDAwMDAAAATigGoTIa2ZgAAAABJRU5ErkJggg==', 'base64');
+        const avatarPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR4nGPojr78H4QZ/kMBAGuCDWml/YpQAAAAAElFTkSuQmCC', 'base64');
         return route.fulfill({ status: 200, contentType: 'image/png', body: avatarPng });
       }
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
