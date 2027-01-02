@@ -25,3 +25,12 @@ test("Profile avatar stays circular and avoids a decorative glow", () => {
   assert.match(css, /\.sambath-profile-trigger img\s*\{[^}]*border-radius:50%/s);
   assert.match(css, /\.sambath-profile-trigger:focus-visible/);
 });
+
+
+test("My Music cover artwork is centered and fills a square slot without distortion", () => {
+  const coverCss = fs.readFileSync("song-cover-preview-parity.css", "utf8");
+  assert.match(coverCss, /#songsList \.library-song-card > \.library-song-cover\s*\{[^}]*align-self:center/s);
+  assert.match(coverCss, /#songsList \.library-song-card > \.library-song-cover\s*\{[^}]*justify-self:center/s);
+  assert.match(coverCss, /#songsList \.library-song-card > \.library-song-cover > img\s*\{[^}]*object-fit:cover/s);
+  assert.match(coverCss, /#songsList \.library-song-card > \.library-song-cover > img\s*\{[^}]*object-position:50% 50%/s);
+});
