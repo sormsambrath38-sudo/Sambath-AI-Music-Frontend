@@ -14442,3 +14442,61 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 #assistant #assistantClearChat{font-size:0!important;line-height:0!important}
 #assistant #assistantClearChat::before{content:"＋"!important;font-size:25px!important;line-height:1!important}
 </style>
+
+
+<style id="sambath-header-avatar-exclusive-render-v1">
+/* Render exactly one header avatar layer: photo OR guest fallback, never both. */
+.sambath-profile-trigger#sambathProfileMenuToggle{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:50px!important;
+  height:50px!important;
+  min-width:50px!important;
+  min-height:50px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  border-radius:50%!important;
+  box-shadow:none!important;
+}
+#sambathProfileMenuToggle #sambathHeaderAvatarImage{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  object-fit:cover!important;
+  object-position:50% 38%!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+}
+#sambathProfileMenuToggle #sambathHeaderAvatarImage[hidden],
+#sambathProfileMenuToggle #sambathHeaderAvatarFallback[hidden]{
+  display:none!important;
+}
+#sambathProfileMenuToggle #sambathHeaderAvatarFallback{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  font-size:22px!important;
+  line-height:1!important;
+}
+#sambathProfileMenuToggle #sambathHeaderAvatarImage:not([hidden]) + #sambathHeaderAvatarFallback{
+  display:none!important;
+}
+#sambathProfileMenuToggle .sambath-profile-chevron{display:none!important}
+</style>
