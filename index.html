@@ -6985,7 +6985,10 @@ async function loadSongs(force = false) {
       const isFavorite=favoriteTaskIds.has(String(job.task_id));
       const created=job.created_at?safe(new Date(job.created_at).toLocaleString()):"";
       const artworkUrl=[job.artwork_url,job.cover_url,job.album_art_url,job.image_url].find(value=>typeof value==="string" && /^https?:\/\//i.test(value))||"";
-      const cover=artworkUrl?`<img src="${safe(artworkUrl)}" alt="" loading="lazy">`:`<span aria-hidden="true">♫</span>`;
+      // Every My Music card gets artwork: use remote cover or existing no-cost mood-based SVG.
+      const fallbackArtwork=createSongMoodCoverDataUrl(job);
+      const coverSource=artworkUrl||fallbackArtwork;
+      const cover=`<img src="${safe(coverSource)}" data-song-artwork data-fallback-artwork="${safe(fallbackArtwork)}" alt="" loading="lazy" decoding="async">`;
       const audioStatus=job.audio_url?(getAppLanguage()!=="km"?"MP3 ready":"MP3 រួចរាល់"):(getAppLanguage()!=="km"?"Preparing audio":"កំពុងរៀបចំសំឡេង");
       const statusLabel=/complete|success|done/i.test(songStatus)?(getAppLanguage()!=="km"?"Completed":"រួចរាល់"):/fail|error|cancel/i.test(songStatus)?(getAppLanguage()!=="km"?"Failed":"បរាជ័យ"):(getAppLanguage()!=="km"?"Processing":"កំពុងដំណើរការ");
       const statusClass=/complete|success|done/i.test(songStatus)?"completed":/fail|error|cancel/i.test(songStatus)?"failed":"processing";
@@ -7008,6 +7011,17 @@ async function loadSongs(force = false) {
         </article>`;
     }).join("");  
   
+    // Replace broken remote artwork with the generated fallback once.
+    list.querySelectorAll("img[data-song-artwork]").forEach(image=>{
+      image.addEventListener("error",()=>{
+        const fallback=image.dataset.fallbackArtwork||"";
+        if(fallback&&image.src!==fallback){
+          image.dataset.fallbackArtwork="";
+          image.src=fallback;
+        }
+      },{once:true});
+    });
+
     // បង្ហាញ Play Button ភ្លាមៗសម្រាប់បទ Completed; Audio URL resolve នៅពេលចុច។
     jobs.forEach(job => {  
       if (!job.task_id) return;  
