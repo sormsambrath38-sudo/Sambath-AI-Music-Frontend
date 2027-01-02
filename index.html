@@ -14326,6 +14326,45 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style id="sambath-preview-mobile-parity-2027-01-02">
+/* App Preview parity: mobile Home + My Music. Scoped layout-only overrides; preserve data and handlers. */
+@media (max-width: 760px) {
+  #home .cards.studio-home-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:12px!important;margin:20px 0 28px!important}
+  #home .studio-home-actions .home-action-card{width:100%!important;min-width:0!important;min-height:150px!important;padding:16px!important;overflow-wrap:anywhere}
+  #home .home-recent-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+  #home .home-recent-heading>div{min-width:0!important}
+  #home .home-recent-all{flex:0 0 auto!important;max-width:46%!important}
+  #home .home-recent-list,#home .home-recent-list>*{width:100%!important;min-width:0!important;max-width:100%!important}
+  #songs .section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important}
+  #songs .section-title h2{min-width:0!important;font-size:clamp(23px,6vw,30px)!important}
+  #songs .section-title>[data-view="create"]{flex:0 0 auto!important}
+  #songs .library-filter-chips{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 1px 9px!important;margin:12px 0!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+  #songs .library-filter-chips::-webkit-scrollbar{display:none!important}
+  #songs .library-filter-chips>button{flex:0 0 auto!important;white-space:nowrap!important;min-height:40px!important;padding:9px 15px!important;border-radius:999px!important;font-size:13px!important}
+  #songs .library-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;gap:9px!important;width:100%!important;min-width:0!important;padding:12px!important;border:1px solid #40324f!important;border-radius:20px!important;background:#191522!important}
+  #songs #librarySearch{min-width:0!important;width:100%!important;min-height:48px!important}
+  #songs #refreshLibraryBtn{width:44px!important;min-width:44px!important;min-height:48px!important}
+  #songs #libraryStatusFilter,#songs #librarySort{grid-column:1/-1!important;min-width:0!important}
+  #songs #songsList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important}
+  #songs #songsList .library-song-card{width:100%!important;max-width:100%!important;min-width:0!important;grid-template-columns:64px minmax(0,1fr) 64px!important;height:auto!important;min-height:104px!important;max-height:none!important;padding:12px!important;gap:10px!important;overflow:hidden!important}
+  #songs #songsList .library-song-content,#songs #songsList .library-song-heading{min-width:0!important}
+  #songs #songsList .library-song-heading{gap:4px!important}
+  #songs #songsList .library-song-heading h3{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important}
+  #songs #songsList .library-song-meta{display:flex!important;flex-wrap:wrap!important;white-space:normal!important;overflow:visible!important;gap:5px!important;line-height:1.35!important}
+  #songs #songsList .library-song-actions{width:64px!important;min-width:64px!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important}
+  #songs #songsList .library-song-actions .library-play-button{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;font-size:0!important}
+}
+@media (max-width:420px) {
+  #home .cards.studio-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #home .studio-home-actions .home-action-card{min-height:145px!important;padding:13px!important}
+  #home .studio-home-actions .home-action-card p{font-size:12px!important;line-height:1.55!important}
+  #songs #songsList .library-song-card{grid-template-columns:54px minmax(0,1fr) 48px!important;gap:8px!important;padding:10px!important}
+  #songs #songsList .library-song-cover{width:54px!important;height:54px!important}
+  #songs #songsList .library-song-actions{width:48px!important;min-width:48px!important}
+  #songs #songsList .library-song-actions .library-play-button{width:40px!important;min-width:40px!important;height:40px!important}
+}
+</style>
 </html>
 
 
