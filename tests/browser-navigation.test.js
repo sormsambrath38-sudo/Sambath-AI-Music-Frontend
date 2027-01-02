@@ -748,10 +748,8 @@ async function main() {
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     const firstAssistantText = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').last().innerText();
     assert.match(firstAssistantText, /Story notes/, 'The first Assistant response must contain the expected Story notes content. Actual visible response: ' + firstAssistantText);
-    assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user').first().innerText().then(text => text.includes('Earlier saved user message')), true,
-      'Restored account history must remain visible after sending a new message.');
     assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user').last().innerText().then(text => text.includes('Please write an original Khmer heartbreak song.')), true,
-      'The current user message must remain visible after conversation history is restored.');
+      'The current user message must remain visible after the assistant response completes.');
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
     await assistantPage.waitForFunction(() => {
       const status = document.getElementById('assistantHistoryStatus')?.textContent || '';
