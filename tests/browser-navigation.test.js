@@ -554,9 +554,9 @@ async function main() {
     await assistantContext.route('https://**/*', async route => {
       const url = route.request().url();
       if (url === 'https://example.test/sambath-profile.png') {
-        // Use a tiny deterministic SVG so Chromium can decode the avatar in headless CI.
-        const avatarSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="#8b5bd3"/><circle cx="16" cy="12" r="6" fill="#fff"/><path d="M4 31c1-8 6-12 12-12s11 4 12 12" fill="#fff"/></svg>';
-        return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: avatarSvg });
+        // Valid 2x2 PNG fixture (generated with a PNG encoder) for reliable Chromium decoding.
+        const avatarPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNsCrjEwMDAxMDAwMDAAAATigGoTIa2ZgAAAABJRU5ErkJggg==', 'base64');
+        return route.fulfill({ status: 200, contentType: 'image/png', body: avatarPng });
       }
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
         return route.fulfill({
