@@ -3484,8 +3484,8 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
       </div>
       <div class="sambath-profile-menu-divider"></div>
       <div class="sambath-profile-guest-actions" id="sambathProfileGuestActions">
-        <button type="button" role="menuitem" data-profile-action="login">🔐 Login</button>
-        <button type="button" role="menuitem" data-profile-action="register">＋ Register</button>
+        <button type="button" role="menuitem" data-profile-action="login" id="sambathGuestLogin">🔐 Login</button>
+        <button type="button" role="menuitem" data-profile-action="register" id="sambathGuestRegister">＋ Register</button>
       </div>
       <div class="sambath-profile-member-actions" id="sambathProfileMemberActions" hidden>
       <button type="button" role="menuitem" data-profile-action="profile"><span aria-hidden="true">👤</span><span>My Profile</span></button>
@@ -5588,6 +5588,9 @@ function renderSambathHeaderProfile(session){
   if(display)display.textContent=name;
   if(emailNode)emailNode.textContent=email||(getAppLanguage()==="km"?"សូម Login ដើម្បីបន្ត":"Sign in to your account");
   if(state)state.textContent=user?(getAppLanguage()==="km"?"គណនីសកម្ម":"Active account"):(getAppLanguage()==="km"?"ភ្ញៀវ":"Guest");
+   const guestLogin=document.getElementById("sambathGuestLogin"),guestRegister=document.getElementById("sambathGuestRegister");
+   if(guestLogin)guestLogin.textContent=getAppLanguage()==="km"?"🔐 ចូលគណនី":"🔐 Login";
+   if(guestRegister)guestRegister.textContent=getAppLanguage()==="km"?"＋ ចុះឈ្មោះ":"＋ Register";
   [["sambathHeaderAvatarImage","sambathHeaderAvatarFallback"],["sambathMenuAvatarImage","sambathMenuAvatarFallback"]].forEach(([imageId,fallbackId])=>{
     const image=document.getElementById(imageId),fallback=document.getElementById(fallbackId);
     if(image){if(avatar){image.src=avatar;image.hidden=false;}else{image.removeAttribute("src");image.hidden=true;}}
@@ -14050,5 +14053,16 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style id="sambath-account-guest-state-and-chat-controls-v1">
+#sambathProfileMenu [hidden],#sambathProfileGuestActions[hidden],#sambathProfileMemberActions[hidden]{display:none!important}
+#sambathProfileGuestActions,#sambathProfileMemberActions{display:grid;gap:5px}
+#sambathProfileGuestActions button,#sambathProfileMemberActions button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:var(--text);text-align:left;font-size:14px;font-weight:650;cursor:pointer}
+#sambathProfileGuestActions button:focus-visible,#sambathProfileMemberActions button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+#assistant #assistantChatSend{font-size:0!important;line-height:1!important;display:grid!important;place-items:center!important;min-width:52px!important;min-height:52px!important;border-radius:50%!important}
+#assistant #assistantChatSend::before{content:"➤";font-size:23px!important;line-height:1!important}
+#assistant #assistantClearChat{font-size:0!important;display:grid!important;place-items:center!important;min-width:48px!important;min-height:48px!important}
+#assistant #assistantClearChat::before{content:"＋";font-size:25px!important;line-height:1!important}
+</style>
 </body>
 </html>
