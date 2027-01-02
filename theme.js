@@ -13,6 +13,14 @@
     chatStyle.href = "./ai-chat-open-avatar.css";
     document.head.appendChild(chatStyle);
   }
+  const coverStyleId = "sambath-song-cover-preview-parity-v1";
+  if (!document.getElementById(coverStyleId)) {
+    const coverStyle = document.createElement("link");
+    coverStyle.id = coverStyleId;
+    coverStyle.rel = "stylesheet";
+    coverStyle.href = "./song-cover-preview-parity.css";
+    document.head.appendChild(coverStyle);
+  }
   const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const read = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
