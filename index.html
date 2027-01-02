@@ -6703,8 +6703,17 @@ function renderHomeRecentSongs(){
     info.className="home-recent-info";
     const title=document.createElement("strong");
     title.textContent=sourceCard.querySelector(".library-song-heading h3")?.textContent?.trim()||"Untitled Song";
-    const meta=document.createElement("small");
-    meta.textContent=sourceCard.querySelector(".library-song-meta")?.textContent?.trim()||"SAMBATH AI MUSIC";
+    const meta=document.createElement("div");
+    meta.className="home-recent-meta";
+    const status=sourceCard.querySelector(".library-song-meta .library-status-pill")?.cloneNode(true);
+    const audioStatus=sourceCard.querySelector(".library-song-meta [data-audio-status]")?.cloneNode(true);
+    if(status)meta.appendChild(status);
+    if(audioStatus)meta.appendChild(audioStatus);
+    if(!status&&!audioStatus){
+      const fallback=document.createElement("span");
+      fallback.textContent="SAMBATH AI MUSIC";
+      meta.appendChild(fallback);
+    }
     info.append(title,meta);
     const play=document.createElement("button");
     play.type="button";
@@ -14540,4 +14549,38 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
   display:none!important;
 }
 #sambathProfileMenuToggle .sambath-profile-chevron{display:none!important}
+</style>
+
+<style id="sambath-my-music-cover-centering-and-home-status-v1">
+/* Match the Preview's centered cover treatment and keep recent-song statuses distinct. */
+#songsList .library-song-card{align-items:center!important}
+#songsList .library-song-card .library-song-cover{
+  display:grid!important;place-items:center!important;align-self:center!important;
+  justify-self:center!important;overflow:hidden!important;position:relative!important;
+}
+#songsList .library-song-card .library-song-cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;
+  margin:auto!important;object-fit:cover!important;object-position:50% 50%!important;
+}
+#home .home-recent-song{align-items:center!important}
+#home .home-recent-song .library-song-cover{
+  display:grid!important;place-items:center!important;align-self:center!important;
+  justify-self:center!important;overflow:hidden!important;flex:0 0 76px!important;
+  width:76px!important;height:76px!important;
+}
+#home .home-recent-song .library-song-cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  margin:auto!important;object-fit:cover!important;object-position:50% 50%!important;
+}
+#home .home-recent-meta{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:7px!important;min-width:0!important;color:var(--muted)!important;
+  font-size:12px!important;line-height:1.45!important;
+}
+#home .home-recent-meta .library-status-pill{flex:0 0 auto!important}
+#home .home-recent-meta [data-audio-status]{min-width:0!important;overflow-wrap:anywhere!important}
+@media(max-width:600px){
+  #home .home-recent-song .library-song-cover{width:66px!important;height:66px!important;flex-basis:66px!important}
+}
 </style>
