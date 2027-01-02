@@ -10540,9 +10540,12 @@ function formatAssistantSkillResult(skill,answer){
 function getAssistantRequestedLanguage(message,story="",lyrics=""){
  const picker=document.getElementById("lyricsLanguage");
  if(picker&&picker.value&&picker.value!=="Auto")return picker.value;
- const source=[message,story,lyrics].filter(Boolean).join("\n");
- if(/(?:write|make|create|generate|sing|lyrics?).{0,50}\bkhmer\b|\bkhmer\b.{0,50}(?:lyrics?|song|language)/i.test(String(message||"")))return "Khmer";
- return detectCreateLanguage(source);
+ // In chat Auto mode, let the assistant identify the language of the latest
+ // user message instead of guessing from the app/browser locale. This supports
+ // Khmer, English and other languages, including Latin-script languages.
+ const request=String(message||"");
+ if(/(?:write|make|create|generate|sing|lyrics?).{0,50}\bkhmer\b|\bkhmer\b.{0,50}(?:lyrics?|song|language)/i.test(request))return "Khmer";
+ return "Auto-detect from the latest user message; reply in that same language unless the user explicitly requests another language";
 }
 function appendAssistantInlineMarkdown(parent,text){
  const source=String(text||"");
@@ -14395,4 +14398,31 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
     height:68px!important;min-height:68px!important;max-height:68px!important;
   }
 }
+</style>
+
+
+<style id="sambath-ai-chat-legacy-avatar-and-single-newchat-v4">
+/* Restore the legacy tall portrait pill proportions and restrained neutral rim. */
+#assistant .assistant-chat-message.user .assistant-chat-avatar{
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+ height:76px!important;min-height:76px!important;max-height:76px!important;
+ border:1px solid rgba(236,226,248,.48)!important;border-radius:999px!important;
+ overflow:hidden!important;padding:0!important;background:#241b31!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.18)!important;
+}
+#assistant .assistant-chat-message.user .assistant-chat-avatar img{
+ display:block!important;width:100%!important;height:100%!important;
+ min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:cover!important;object-position:center!important;border-radius:999px!important;
+}
+@media(max-width:600px){
+ #assistant .assistant-chat-message.user .assistant-chat-avatar{
+  flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:68px!important;min-height:68px!important;max-height:68px!important;
+ }
+}
+/* The markup already contains a plus glyph. Render only the established pseudo-element glyph. */
+#assistant #assistantClearChat{font-size:0!important;line-height:0!important}
+#assistant #assistantClearChat::before{content:"＋"!important;font-size:25px!important;line-height:1!important}
 </style>
