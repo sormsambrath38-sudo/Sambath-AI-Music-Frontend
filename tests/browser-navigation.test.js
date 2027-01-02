@@ -239,7 +239,7 @@ async function main() {
     const khmerNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
     assert.deepEqual(khmerNavigation, ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'],
       'Switching back to Khmer must restore all five primary navigation labels.');
-    assert.match(await page.locator('#home .hero p').textContent(), /ប្រាប់ពីរឿងរ៉ាវ/,
+    assert.match(await page.locator('#home .hero p').textContent(), /បម្លែងរឿងរ៉ាវ និងអារម្មណ៍របស់អ្នក/,
       'Home hero description must return to Khmer.');
     assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /ចាប់ផ្ដើមជជែក/,
       'Home hero CTA must return to Khmer.');
