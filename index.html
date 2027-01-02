@@ -7225,6 +7225,9 @@ document.querySelectorAll('[data-view="create"]').forEach(btn => {
   btn.addEventListener("click", updateCreateStatus);  
 });  
   
+// Admin Dashboard — language-aware UI text (frontend only).
+function adminUiText(km,en){ return getAppLanguage()==="km" ? km : en; }
+
 // Admin Dashboard — Safe read-only overview.  
 document.getElementById("loadAdminOverview").addEventListener("click", async () => {  
   const button = document.getElementById("loadAdminOverview");  
@@ -7232,14 +7235,14 @@ document.getElementById("loadAdminOverview").addEventListener("click", async () 
   const dataBox = document.getElementById("adminOverviewData");  
   
   button.disabled = true;  
-  status.textContent = "កំពុងទាញយកទិន្នន័យ Admin...";  
+  status.textContent = adminUiText("កំពុងទាញយកទិន្នន័យ Admin...","Loading admin data...");  
   
   try {  
     const { data: { session }, error } =  
       await supabaseClient.auth.getSession();  
   
     if (error) throw error;  
-    if (!session) throw new Error("សូម Login ជាមុនសិន។");  
+    if (!session) throw new Error(adminUiText("សូម Login ជាមុនសិន។","Please sign in first."));  
   
     const response = await fetch(  
       `${BACKEND_URL}/api/v1/admin/overview`,  
@@ -7254,27 +7257,27 @@ document.getElementById("loadAdminOverview").addEventListener("click", async () 
     const result = await response.json();  
   
     if (!response.ok) {  
-      throw new Error(result.error || "មិនអាចចូល Admin Dashboard បានទេ។");  
+      throw new Error(result.error || adminUiText("មិនអាចចូល Admin Dashboard បានទេ។","Could not load the Admin Dashboard."));  
     }  
 dataBox.innerHTML = `  
   <div class="cards" style="margin-top:14px">  
     <div class="card">  
-      <h3>👥 Total Users</h3>  
+      <h3>👥 ${adminUiText("អ្នកប្រើប្រាស់សរុប","Total Users")}</h3>  
       <p>${Number(result.overview?.total_users ?? 0).toLocaleString()}</p>  
     </div>  
     <div class="card">  
-      <h3>🎵 Total Jobs</h3>  
+      <h3>🎵 ${adminUiText("ការបង្កើតបទសរុប","Total Jobs")}</h3>  
       <p>${Number(result.overview?.total_songs ?? 0).toLocaleString()}</p>  
     </div>  
     <div class="card">  
-      <h3>💳 Total Credits</h3>  
+      <h3>💳 ${adminUiText("Credit សរុប","Total Credits")}</h3>  
       <p>${Number(result.overview?.total_credits ?? 0).toLocaleString()}</p>  
     </div>  
   </div>  
 `;  
-    status.textContent = "បានទាញយកទិន្នន័យ Admin ជោគជ័យ។";  
+    status.textContent = adminUiText("បានទាញយកទិន្នន័យ Admin ជោគជ័យ។","Admin data loaded successfully.");  
       } catch (error) {  
-    status.textContent = "បញ្ហា Admin: " + error.message;  
+    status.textContent = adminUiText("បញ្ហា Admin: ","Admin error: ") + error.message;  
     dataBox.innerHTML = "";  
   } finally {  
     button.disabled = false;  
@@ -7292,39 +7295,39 @@ async function adminApi(path, options={}) {
     ...(options.headers||{})
   }});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(result.error||"Admin API request failed.");
+  if(!response.ok) throw new Error(result.error||adminUiText("សំណើ Admin API បរាជ័យ។","Admin API request failed."));
   return result;
 }
 const financeLoadButton=document.getElementById("loadAdminFinance");
 if(financeLoadButton) financeLoadButton.addEventListener("click",async()=>{
  const status=document.getElementById("adminFinanceStatus"),summary=document.getElementById("adminFinanceSummary"),entries=document.getElementById("adminFinanceEntries");
- financeLoadButton.disabled=true;status.textContent="កំពុងទាញយក Finance...";
+ financeLoadButton.disabled=true;status.textContent=adminUiText("កំពុងទាញយក Finance...","Loading finance data...");
  try{
   const period=document.getElementById("adminFinancePeriod").value;
   const result=await adminApi("/api/v1/admin/finance?period="+encodeURIComponent(period));
   const fmt=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" USD";
   summary.innerHTML=[
-   ["Recorded Revenue",fmt(result.totals.revenue)],
-   ["Recorded Expenses",fmt(result.totals.expenses)],
-   ["Net (recorded only)",fmt(result.totals.net)]
+   [adminUiText("ចំណូលដែលបានកត់ត្រា","Recorded Revenue"),fmt(result.totals.revenue)],
+   [adminUiText("ចំណាយដែលបានកត់ត្រា","Recorded Expenses"),fmt(result.totals.expenses)],
+   [adminUiText("ចំណូលសុទ្ធ (តាមទិន្នន័យកត់ត្រា)","Net (recorded only)"),fmt(result.totals.net)]
   ].map(([k,v])=>'<div class="card"><h3>'+k+'</h3><p>'+v+'</p></div>').join("");
-  entries.innerHTML="<h4>Recent entries</h4>"+(result.entries.length?result.entries.map(x=>'<div class="card" style="margin:8px 0"><strong>'+String(x.entry_type).toUpperCase()+' · '+fmt(x.amount_usd)+'</strong><p>'+String(x.category||"")+' — '+String(x.description||"")+'</p><p class="note">'+new Date(x.occurred_at).toLocaleString()+' · '+String(x.source||"")+'</p></div>').join(""):'<p class="note">មិនទាន់មានប្រតិបត្តិការក្នុងរយៈពេលនេះ។</p>');
-  status.textContent="បានទាញយក "+result.totals.entries+" records។";
- }catch(e){status.textContent="Finance: "+e.message;summary.textContent="";entries.textContent="";}
+  entries.innerHTML="<h4>"+adminUiText("ប្រតិបត្តិការថ្មីៗ","Recent entries")+"</h4>"+(result.entries.length?result.entries.map(x=>'<div class="card" style="margin:8px 0"><strong>'+String(x.entry_type).toUpperCase()+' · '+fmt(x.amount_usd)+'</strong><p>'+String(x.category||"")+' — '+String(x.description||"")+'</p><p class="note">'+new Date(x.occurred_at).toLocaleString()+' · '+String(x.source||"")+'</p></div>').join("") :'<p class="note">'+adminUiText('មិនទាន់មានប្រតិបត្តិការក្នុងរយៈពេលនេះ។','No transactions recorded for this period.')+'</p>');
+  status.textContent=adminUiText("បានទាញយក ","Loaded ")+result.totals.entries+adminUiText(" records។"," records.");
+ }catch(e){status.textContent=adminUiText("Finance: ","Finance: ")+e.message;summary.textContent="";entries.textContent="";}
  finally{financeLoadButton.disabled=false;}
 });
 const financeAIButton=document.getElementById("runAdminFinanceAI");
 if(financeAIButton) financeAIButton.addEventListener("click",async()=>{
  const status=document.getElementById("adminFinanceAIStatus"),box=document.getElementById("adminFinanceAIResult");
- financeAIButton.disabled=true;status.textContent="AI កំពុងវិភាគទិន្នន័យ Finance ដែលបានកត់ត្រា...";
+ financeAIButton.disabled=true;status.textContent=adminUiText("AI កំពុងវិភាគទិន្នន័យ Finance ដែលបានកត់ត្រា...","AI is analyzing recorded finance data...");
  box.textContent="";
  try{
   const period=document.getElementById("adminFinancePeriod").value;
   const result=await adminApi("/api/v1/admin/finance/insights",{method:"POST",body:JSON.stringify({period})});
   const d=result.finance_data||{};
   box.textContent=result.answer+"\\n\\n---\\nទិន្នន័យដែលបានផ្ដល់ឱ្យ AI៖ "+d.records_analyzed+" records · ចំណូល "+Number(d.recorded_revenue_usd||0).toFixed(2)+" USD · ចំណាយ "+Number(d.recorded_expenses_usd||0).toFixed(2)+" USD · Net "+Number(d.recorded_net_usd||0).toFixed(2)+" USD"+(d.possibly_truncated?"\\n⚠️ ទិន្នន័យអាចមានលើស 1,000 records; លទ្ធផលមិនពេញលេញទេ.":"");
-  status.textContent="AI analysis completed. សូមពិនិត្យការព្រមាន និងទិន្នន័យមូលដ្ឋាន។";
- }catch(e){status.textContent="AI Finance: "+e.message;box.textContent="";}
+  status.textContent=adminUiText("AI បានវិភាគរួចរាល់។ សូមពិនិត្យការព្រមាន និងទិន្នន័យមូលដ្ឋាន។","AI analysis completed. Review the warnings and source data.");
+ }catch(e){status.textContent=adminUiText("AI Finance: ","AI Finance: ")+e.message;box.textContent="";}
  finally{financeAIButton.disabled=false;}
 });
 const generationUsageButton=document.getElementById("loadAdminGenerationUsage");
@@ -7333,7 +7336,7 @@ if(generationUsageButton) generationUsageButton.addEventListener("click",async()
  const summaryBox=document.getElementById("adminGenerationUsageSummary");
  const providersBox=document.getElementById("adminGenerationUsageProviders");
  generationUsageButton.disabled=true;
- status.textContent="កំពុងទាញយក AI Generation Usage...";
+ status.textContent=adminUiText("កំពុងទាញយកការប្រើប្រាស់ AI Generation...","Loading AI generation usage...");
  summaryBox.replaceChildren();
  providersBox.replaceChildren();
  try{
@@ -7344,15 +7347,15 @@ if(generationUsageButton) generationUsageButton.addEventListener("click",async()
   const money=value=>value===null||value===undefined?"Unknown":Number(value).toFixed(4)+" USD";
   const seconds=value=>value===null||value===undefined?"Unknown":Number(value).toFixed(1)+" sec";
   const metrics=[
-   ["Jobs",data.jobs||0],
-   ["Completed",data.completed||0],
-   ["Failed",data.failed||0],
-   ["Processing",data.processing||0],
-   ["Known-cost jobs",data.known_cost_jobs||0],
-   ["Unknown-cost jobs",data.unknown_cost_jobs||0],
-   ["Verified allocated cost",Number(data.known_cost_jobs||0)>0?money(data.total_known_cost_usd):"Unknown"],
-   ["Average known cost / job",money(data.average_known_cost_usd)],
-   ["Average backend elapsed",seconds(data.average_backend_elapsed_seconds)]
+   [adminUiText("ការងារសរុប","Jobs"),data.jobs||0],
+   [adminUiText("បានបញ្ចប់","Completed"),data.completed||0],
+   [adminUiText("បរាជ័យ","Failed"),data.failed||0],
+   [adminUiText("កំពុងដំណើរការ","Processing"),data.processing||0],
+   [adminUiText("ការងារដែលដឹងថ្លៃដើម","Known-cost jobs"),data.known_cost_jobs||0],
+   [adminUiText("ការងារដែលមិនទាន់ដឹងថ្លៃដើម","Unknown-cost jobs"),data.unknown_cost_jobs||0],
+   [adminUiText("ថ្លៃដើមដែលបានផ្ទៀងផ្ទាត់","Verified allocated cost"),Number(data.known_cost_jobs||0)>0?money(data.total_known_cost_usd):"Unknown"],
+   [adminUiText("ថ្លៃដើមមធ្យមក្នុងមួយការងារ","Average known cost / job"),money(data.average_known_cost_usd)],
+   [adminUiText("រយៈពេល Backend មធ្យម","Average backend elapsed"),seconds(data.average_backend_elapsed_seconds)]
   ];
   for(const [label,value] of metrics){
    const card=document.createElement("div");card.className="card";
@@ -7368,9 +7371,9 @@ if(generationUsageButton) generationUsageButton.addEventListener("click",async()
    detail.textContent="Jobs "+Number(provider.jobs||0)+" · Completed "+Number(provider.completed||0)+" · Failed "+Number(provider.failed||0)+" · Known cost "+Number(provider.known_cost_jobs||0)+" jobs / "+money(provider.known_cost_usd);
    card.append(heading,detail);providersBox.append(card);
   }
-  status.textContent="បានទាញយក Usage សម្រាប់ "+String(result.period?.month||month||"ខែបច្ចុប្បន្ន")+"។"+(data.summary_truncated?" ⚠️ ទិន្នន័យបង្ហាញត្រឹម 5,000 jobs ថ្មីៗបំផុត។":"");
+  status.textContent=adminUiText("បានទាញយក Usage សម្រាប់ ","Loaded usage for ")+String(result.period?.month||month||adminUiText("ខែបច្ចុប្បន្ន","current month"))+adminUiText("។","")+(data.summary_truncated?adminUiText(" ⚠️ ទិន្នន័យបង្ហាញត្រឹម 5,000 jobs ថ្មីៗបំផុត។"," ⚠️ Showing only the latest 5,000 jobs."):"");
  }catch(error){
-  status.textContent="Generation Usage: "+error.message;
+  status.textContent=adminUiText("Generation Usage: ","Generation Usage: ")+error.message;
   summaryBox.replaceChildren();providersBox.replaceChildren();
  }finally{generationUsageButton.disabled=false;}
 });
@@ -7386,11 +7389,11 @@ if(financeSaveButton) financeSaveButton.addEventListener("click",async()=>{
    amount_usd:amount,category,source:document.getElementById("adminFinanceSource").value.trim()||"manual",
    description:document.getElementById("adminFinanceDescription").value.trim()
   })});
-  status.textContent="បានរក្សាទុក Finance Entry។";
+  status.textContent=adminUiText("បានរក្សាទុក Finance Entry។","Finance entry saved.");
   document.getElementById("adminFinanceAmount").value="";
   document.getElementById("adminFinanceDescription").value="";
   financeLoadButton?.click();
- }catch(e){status.textContent="មិនអាចរក្សាទុកបាន៖ "+e.message;}
+ }catch(e){status.textContent=adminUiText("មិនអាចរក្សាទុកបាន៖ ","Could not save: ")+e.message;}
  finally{financeSaveButton.disabled=false;}
 });
 
@@ -7428,26 +7431,26 @@ if(businessPlanButton) businessPlanButton.addEventListener("click",()=>{
 const adminSecurityButton=document.getElementById("loadAdminSecurity");
 if(adminSecurityButton) adminSecurityButton.addEventListener("click",async()=>{
  const status=document.getElementById("adminSecurityStatus"),summary=document.getElementById("adminSecuritySummary"),warnings=document.getElementById("adminSecurityWarnings"),eventsBox=document.getElementById("adminSecurityEvents");
- adminSecurityButton.disabled=true;status.textContent="កំពុងពិនិត្យ Admin Security...";
+ adminSecurityButton.disabled=true;status.textContent=adminUiText("កំពុងពិនិត្យ Admin Security...","Checking admin security...");
  try{
   const result=await adminApi("/api/v1/admin/security");
   const s=result.summary||{};
-  summary.innerHTML=[["Audit Events",s.total_events||0],["Denied Attempts",s.denied_attempts||0],["Admin API Access",s.granted_admin_requests||0],["Denied IPs",s.unique_denied_ips||0]].map(([label,value])=>'<div class="card"><strong>'+label+'</strong><p>'+Number(value).toLocaleString()+'</p></div>').join("");
+  summary.innerHTML=[[adminUiText("ព្រឹត្តិការណ៍ Audit","Audit Events"),s.total_events||0],[adminUiText("ការប៉ុនប៉ងត្រូវបានបដិសេធ","Denied Attempts"),s.denied_attempts||0],[adminUiText("ការចូលប្រើ Admin API","Admin API Access"),s.granted_admin_requests||0],[adminUiText("IP ត្រូវបានបដិសេធ","Denied IPs"),s.unique_denied_ips||0]].map(([label,value])=>'<div class="card"><strong>'+label+'</strong><p>'+Number(value).toLocaleString()+'</p></div>').join("");
   warnings.innerHTML=(result.warnings||[]).map(x=>'<div class="card" style="margin:8px 0"><strong>⚠️ '+String(x.severity||"notice").toUpperCase()+'</strong><p>'+String(x.message||"")+'</p></div>').join("");
-  eventsBox.innerHTML="<h4>Recent Admin Audit Events</h4>"+(result.events||[]).map(x=>'<div class="card" style="margin:8px 0"><strong>'+String(x.event_type||"")+'</strong><p>'+String(x.actor_email||"Unknown account")+' · '+String(x.route||"")+'</p><p class="note">'+new Date(x.created_at).toLocaleString()+' · IP '+String(x.ip_address||"not recorded")+'</p></div>').join("")||'<p class="note">មិនទាន់មាន Audit Events។</p>';
-  status.textContent="បានទាញយក Audit Log។ ចំនួនទិន្នន័យមានកំណត់ត្រឹម 200 events ថ្មីៗបំផុត។";
- }catch(e){status.textContent="Admin Security: "+e.message;summary.textContent="";warnings.textContent="";eventsBox.textContent="";}
+  eventsBox.innerHTML="<h4>"+adminUiText("ព្រឹត្តិការណ៍ Admin Audit ថ្មីៗ","Recent Admin Audit Events")+"</h4>"+(result.events||[]).map(x=>'<div class="card" style="margin:8px 0"><strong>'+String(x.event_type||"")+'</strong><p>'+String(x.actor_email||"Unknown account")+' · '+String(x.route||"")+'</p><p class="note">'+new Date(x.created_at).toLocaleString()+' · IP '+String(x.ip_address||"not recorded")+'</p></div>').join("")||'<p class="note">'+adminUiText('មិនទាន់មាន Audit Events។','No audit events yet.')+'</p>';
+  status.textContent=adminUiText("បានទាញយក Audit Log។ ចំនួនទិន្នន័យមានកំណត់ត្រឹម 200 events ថ្មីៗបំផុត។","Audit log loaded. Limited to the latest 200 events.");
+ }catch(e){status.textContent=adminUiText("Admin Security: ","Admin Security: ")+e.message;summary.textContent="";warnings.textContent="";eventsBox.textContent="";}
  finally{adminSecurityButton.disabled=false;}
 });
 const alertsButton=document.getElementById("loadAdminAlerts");
 if(alertsButton) alertsButton.addEventListener("click",async()=>{
  const status=document.getElementById("adminAlertsStatus"),box=document.getElementById("adminAlertsData");
- alertsButton.disabled=true;status.textContent="កំពុងពិនិត្យ System...";
+ alertsButton.disabled=true;status.textContent=adminUiText("កំពុងពិនិត្យ System...","Checking system configuration...");
  try{
   const result=await adminApi("/api/v1/admin/alerts");
   box.innerHTML=result.checks.map(x=>'<div class="card" style="margin:8px 0"><strong>'+(x.ok?'✅ ':'⚠️ ')+String(x.label)+'</strong><p>'+String(x.detail)+'</p><span class="note">Severity: '+String(x.severity)+'</span></div>').join("");
-  status.textContent=result.alert_count?result.alert_count+" configuration warning(s) found.":"Configuration checks passed.";
- }catch(e){status.textContent="Alerts: "+e.message;box.textContent="";}
+  status.textContent=result.alert_count?result.alert_count+adminUiText(" ការព្រមានអំពីការកំណត់ត្រូវបានរកឃើញ។"," configuration warning(s) found."):adminUiText("ការត្រួតពិនិត្យការកំណត់បានជោគជ័យ។","Configuration checks passed.");
+ }catch(e){status.textContent=adminUiText("Alerts: ","Alerts: ")+e.message;box.textContent="";}
  finally{alertsButton.disabled=false;}
 });
 
@@ -7461,11 +7464,11 @@ if (loadAdminUsersButton) {
   const status = document.getElementById("adminUsersStatus");  
   const dataBox = document.getElementById("adminUsersData");  
   button.disabled = true;  
-  status.textContent = "កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...";  
+  status.textContent = adminUiText("កំពុងទាញយកបញ្ជីអ្នកប្រើប្រាស់...","Loading user list...");  
   
   try {  
     if (!supabaseClient) {  
-      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");  
+      throw new Error(adminUiText("មិនទាន់ភ្ជាប់ Supabase ទេ។","Supabase is not connected."));  
     }  
   
     const { data: { session }, error } =  
@@ -7512,7 +7515,7 @@ table.style.borderCollapse = "collapse";
   
     const header = document.createElement("tr");  
   
-    ["Email", "Role", "Credits", "Manage"].forEach(label => {  
+    [adminUiText("អ៊ីមែល","Email"), adminUiText("តួនាទី","Role"), "Credits", adminUiText("គ្រប់គ្រង","Manage")].forEach(label => {  
       const th = document.createElement("th");  
       th.textContent = label;  
       header.appendChild(th);  
@@ -7538,17 +7541,17 @@ table.style.borderCollapse = "collapse";
       amountInput.type = "number";  
       amountInput.min = "1";  
       amountInput.step = "1";  
-      amountInput.placeholder = "ចំនួន";  
+      amountInput.placeholder = adminUiText("ចំនួន","Amount");  
       amountInput.style.width = "85px";  
   
       const addButton = document.createElement("button");  
       addButton.type = "button";  
-      addButton.textContent = "➕ Add";  
+      addButton.textContent = "➕ "+adminUiText("បន្ថែម","Add");  
       addButton.className = "small";  
   
       const subtractButton = document.createElement("button");  
       subtractButton.type = "button";  
-      subtractButton.textContent = "➖ Subtract";  
+      subtractButton.textContent = "➖ "+adminUiText("ដក","Subtract");  
       subtractButton.className = "small";  
         
       const pendingCreditStorageKey =  
@@ -7590,12 +7593,12 @@ async function changeCredits(action) {
           amount <= 0 ||  
           amount > 2147483647  
         ) {  
-          alert("សូមបញ្ចូលចំនួន Credit ជាចំនួនគត់ធំជាង 0។");  
+          alert(adminUiText("សូមបញ្ចូលចំនួន Credit ជាចំនួនគត់ធំជាង 0។","Enter a whole number of Credits greater than 0."));  
           return;  
         }  
   
         if (!confirm(  
-          `${action === "add" ? "បន្ថែម" : "ដក"} ${amount} Credits សម្រាប់ ${user.email} មែនទេ?`  
+          `${action === "add" ? adminUiText("បន្ថែម","Add") : adminUiText("ដក","Subtract")} ${amount} Credits ${adminUiText("សម្រាប់","for")} ${user.email}?`  
         )) return;  
   
         if (pendingCreditOperation) {  
@@ -7604,7 +7607,7 @@ async function changeCredits(action) {
             pendingCreditOperation.action !== action  
           ) {  
             alert(  
-              "សូមសាកល្បងប្រតិបត្តិការចាស់ម្តងទៀត ដោយប្រើចំនួន Credit និងសកម្មភាពដដែលសិន។"  
+              adminUiText("សូមសាកល្បងប្រតិបត្តិការចាស់ម្តងទៀត ដោយប្រើចំនួន Credit និងសកម្មភាពដដែលសិន។","Retry the previous operation using the same Credit amount and action first.")  
             );  
             return;  
           }  
@@ -7622,7 +7625,7 @@ async function changeCredits(action) {
     );  
   } catch (error) {  
     pendingCreditOperation = null;  
-    alert("មិនអាចរក្សាទុកប្រតិបត្តិការ Credit បានទេ។ សូមពិនិត្យ Browser Storage។");  
+    alert(adminUiText("មិនអាចរក្សាទុកប្រតិបត្តិការ Credit បានទេ។ សូមពិនិត្យ Browser Storage។","Could not save the Credit operation. Check browser storage."));  
     return;  
   }  
         }  
@@ -7646,7 +7649,7 @@ async function changeCredits(action) {
           const updateResult = await updateResponse.json();  
   
           if (!updateResponse.ok || !updateResult.ok) {  
-            throw new Error(updateResult.error || "មិនអាចកែ Credit បានទេ។");  
+            throw new Error(updateResult.error || adminUiText("មិនអាចកែ Credit បានទេ។","Could not update Credits."));  
           }  
   
           pendingCreditOperation = null;  
@@ -7657,13 +7660,13 @@ async function changeCredits(action) {
           }  
   
           status.textContent =  
-            `បានកែ Credit របស់ ${user.email} ជោគជ័យ។`;  
+            adminUiText(`បានកែ Credit របស់ ${user.email} ជោគជ័យ។`,`Credits updated successfully for ${user.email}.`);  
   
           amountInput.value = "";  
           document.getElementById("loadAdminUsers").click();  
   
         } catch (error) {  
-          alert("បញ្ហា Credit: " + error.message);  
+          alert(adminUiText("បញ្ហា Credit: ","Credit error: ") + error.message);  
         } finally {  
           addButton.disabled = false;  
           subtractButton.disabled = false;  
@@ -7685,10 +7688,10 @@ async function changeCredits(action) {
     tableWrapper.appendChild(table);  
 dataBox.appendChild(tableWrapper);  
   
-status.textContent = `បានរកឃើញអ្នកប្រើប្រាស់ ${users.length} នាក់។`;  
+status.textContent = adminUiText(`បានរកឃើញអ្នកប្រើប្រាស់ ${users.length} នាក់។`,`Found ${users.length} users.`);  
   
   } catch (error) {  
-    status.textContent = "បញ្ហា User Management: " + error.message;  
+    status.textContent = adminUiText("បញ្ហា User Management: ","User Management error: ") + error.message;  
     dataBox.innerHTML = "";  
   } finally {  
     button.disabled = false;  
