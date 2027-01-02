@@ -12671,7 +12671,7 @@ apply();
   flex:0 0 48px!important;aspect-ratio:1/1!important;
   border-radius:10px!important;font-size:23px!important;
 }
-#songsList .library-song-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+#songsList [data-job-card].library-song-card .library-song-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
 #songsList .library-song-content{min-width:0!important;width:100%!important}
 #songsList .library-song-heading{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important}
 #songsList .library-song-heading h3{
@@ -14082,7 +14082,7 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
   background:linear-gradient(145deg,#302044 0%,#1d1730 100%)!important;
   box-shadow:0 0 0 1px rgba(183,122,240,.2),0 12px 28px rgba(0,0,0,.22)!important;
 }
-#songsList .library-song-cover{
+#songsList [data-job-card].library-song-card .library-song-cover{
   display:grid!important;place-items:center!important;box-sizing:border-box!important;
   width:64px!important;height:64px!important;min-width:64px!important;max-width:64px!important;
   min-height:64px!important;max-height:64px!important;flex:0 0 64px!important;
@@ -14145,7 +14145,7 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 :root[data-theme="light"] #songsList .library-more-button{color:#62418e!important}
 @media(max-width:380px){
   #songsList .library-song-card{grid-template-columns:56px minmax(0,1fr)!important;gap:10px!important;padding:10px 78px 10px 12px!important;height:96px!important;min-height:96px!important;max-height:96px!important}
-  #songsList .library-song-cover{width:56px!important;height:56px!important;min-width:56px!important;max-width:56px!important;min-height:56px!important;max-height:56px!important;flex-basis:56px!important}
+  #songsList [data-job-card].library-song-card .library-song-cover{width:56px!important;height:56px!important;min-width:56px!important;max-width:56px!important;min-height:56px!important;max-height:56px!important;flex-basis:56px!important}
   #songsList .library-song-heading h3{font-size:14px!important;line-height:1.35!important}
   #songsList .library-song-meta{font-size:11px!important;gap:5px!important}
   #songsList .library-song-actions{inset-inline-end:8px!important;width:64px!important;min-width:64px!important}
