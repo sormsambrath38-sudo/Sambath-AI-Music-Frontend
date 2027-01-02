@@ -3483,11 +3483,17 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
         <span class="sambath-profile-menu-copy"><strong id="sambathMenuDisplayName">SAMBATH AI MUSIC</strong><small id="sambathMenuEmail">Sign in to your account</small><em id="sambathMenuAccountState">Guest</em></span>
       </div>
       <div class="sambath-profile-menu-divider"></div>
+      <div class="sambath-profile-guest-actions" id="sambathProfileGuestActions">
+        <button type="button" role="menuitem" data-profile-action="login">🔐 Login</button>
+        <button type="button" role="menuitem" data-profile-action="register">＋ Register</button>
+      </div>
+      <div class="sambath-profile-member-actions" id="sambathProfileMemberActions" hidden>
       <button type="button" role="menuitem" data-profile-action="profile"><span aria-hidden="true">👤</span><span>My Profile</span></button>
       <button type="button" role="menuitem" data-profile-action="history"><span aria-hidden="true">◷</span><span>Chat History</span></button>
       <button type="button" role="menuitem" data-profile-action="credits"><span aria-hidden="true">◈</span><span>My Credits</span></button>
       <button type="button" role="menuitem" data-profile-action="settings"><span aria-hidden="true">⚙</span><span>Account Settings</span></button>
       <button type="button" role="menuitem" class="sambath-profile-signout" data-profile-action="signout" hidden><span aria-hidden="true">↪</span><span>Sign Out</span></button>
+      </div>
       <p class="sambath-profile-menu-status" id="sambathProfileMenuStatus" role="status" aria-live="polite"></p>
       <button type="button" data-view="account" hidden aria-hidden="true" tabindex="-1"></button>
     </div>
@@ -5452,6 +5458,13 @@ function setAuthMessage(message, kind="") {
 function clearSignedOutAccountAndPlayerState() {
   // Clear account-specific presentation only. Supabase profile/media records remain untouched.
   window.__sambathAccountId = null;
+   assistantConversationId=null;assistantConversationHistory=[];assistantLastResponse="";
+   sambathAssistantUserAvatarUrl="";
+   const chatMessages=document.getElementById("assistantChatMessages");
+   if(chatMessages){chatMessages.replaceChildren();appendAssistantChatMessage("assistant",assistantUiText("សូម Login ដើម្បីចាប់ផ្ដើមសន្ទនាជាមួយ SAMBATH AI។","Please sign in to start chatting with SAMBATH AI."));}
+   ["assistantChatInput","assistantReferenceMaterial"].forEach(id=>{const field=document.getElementById(id);if(field)field.value="";});
+   const historyStatus=document.getElementById("assistantHistoryStatus");if(historyStatus)historyStatus.textContent="";
+   ["assistantUseAsTitle","assistantUseAsLyrics","assistantUseAsDescription"].forEach(id=>{const button=document.getElementById(id);if(button)button.disabled=true;});
   const textDefaults = {
     accountDisplayName: "SAMBATH AI MUSIC MEMBER",
     accountProfileBio: "Your Story. Your Emotion. Your Music.",
@@ -5580,7 +5593,11 @@ function renderSambathHeaderProfile(session){
     if(image){if(avatar){image.src=avatar;image.hidden=false;}else{image.removeAttribute("src");image.hidden=true;}}
     if(fallback)fallback.hidden=!!avatar;
   });
-  document.querySelectorAll("#sambathProfileMenu [data-profile-action='signout']").forEach(button=>{button.hidden=!user;});
+  const guestActions=document.getElementById("sambathProfileGuestActions");
+   const memberActions=document.getElementById("sambathProfileMemberActions");
+   if(guestActions)guestActions.hidden=!!user;
+   if(memberActions)memberActions.hidden=!user;
+   document.querySelectorAll("#sambathProfileMenu [data-profile-action='signout']").forEach(button=>{button.hidden=!user;});
 }
 function closeSambathProfileMenu(){
   const menu=document.getElementById("sambathProfileMenu"),toggle=document.getElementById("sambathProfileMenuToggle");
@@ -5648,7 +5665,8 @@ function initSambathProfileMenu(){
   menu.querySelectorAll("[data-profile-action]").forEach(button=>button.addEventListener("click",async()=>{
     const action=button.dataset.profileAction;closeSambathProfileMenu();
     const openAccount=()=>document.querySelector('[data-view="account"]')?.click();
-    if(action==="profile"){openAccount();setTimeout(()=>accountJumpTo("accountProfileEditor"),80);return;}
+    if(action==="login"||action==="register"){openAccount();setTimeout(()=>{document.getElementById("authEmail")?.focus();document.getElementById(action==="register"?"registerBtn":"loginBtn")?.scrollIntoView({behavior:"smooth",block:"center"});},120);return;}
+     if(action==="profile"){openAccount();setTimeout(()=>accountJumpTo("accountProfileEditor"),80);return;}
     if(action==="credits"){openAccount();setTimeout(()=>accountJumpTo("accountCreditWalletTitle"),80);return;}
     if(action==="settings"){openAccount();setTimeout(()=>{const panel=document.getElementById("accountSettingsPanel"),settingsButton=document.getElementById("toggleAccountSettings");if(panel?.hidden&&settingsButton&&!settingsButton.disabled)settingsButton.click();setTimeout(()=>panel?.scrollIntoView({behavior:"smooth",block:"start"}),80);},80);return;}
     if(action==="history"){openSambathChatHistorySheet();return;}
@@ -10114,11 +10132,11 @@ window.applyAssistantChatLanguage=function(language=getAppLanguage()){
  ph("assistantChatInput","សរសេរសាររបស់អ្នក...","Write your message...");
  attr("assistantChatSend","aria-label","ផ្ញើសារ","Send message");
  attr("assistantChatSend","title","ផ្ញើសារ","Send message");
- set("assistantChatSend", "➤ ផ្ញើសារ", "➤ Send");
+ const sendButton=document.getElementById("assistantChatSend");if(sendButton){sendButton.textContent="➤";sendButton.setAttribute("aria-label",km?"ផ្ញើសារ":"Send message");sendButton.setAttribute("title",km?"ផ្ញើសារ":"Send message");}
  set("assistantUseAsTitle","ប្រើជាចំណងជើង","Use as Song Title");
  set("assistantUseAsLyrics","ប្រើជា Lyrics","Use as Lyrics");
  set("assistantUseAsDescription","ប្រើជា Song Description","Use as Song Description");
- set("assistantClearChat","សន្ទនាថ្មី","New Chat");
+ const newChatButton=document.getElementById("assistantClearChat");if(newChatButton){newChatButton.textContent="＋";newChatButton.setAttribute("aria-label",km?"សន្ទនាថ្មី":"New Chat");newChatButton.setAttribute("title",km?"សន្ទនាថ្មី":"New Chat");}
  set("assistantReferenceSummary","ឯកសារយោងបន្ថែម (ស្រេចចិត្ត)","Optional reference material");
  const referenceLabel=document.querySelector('label[for="assistantReferenceMaterial"]');
  if(referenceLabel)referenceLabel.textContent=km?"ឯកសារយោងបទចម្រៀង (ស្រេចចិត្ត)":"Reference song / material (optional)";
@@ -10792,6 +10810,9 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble){
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
  const message=input?.value.trim()||"";if(!message)return;
+ if(!supabaseClient){setAuthMessage(assistantUiText("មិនទាន់អាចភ្ជាប់ប្រព័ន្ធ Login បានទេ។","Sign-in is not available right now."),"error");document.querySelector('[data-view="account"]')?.click();return;}
+ const authCheck=await supabaseClient.auth.getSession();
+ if(authCheck.error||!authCheck.data?.session){setAuthMessage(assistantUiText("សូម Login ឬ Register មុនពេលប្រើ AI Chat។","Please log in or register before using AI Chat."),"error");document.querySelector('[data-view="account"]')?.click();document.getElementById("authEmail")?.focus();return;}
  let failedUserBubble=null;
  input.value="";
  if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
