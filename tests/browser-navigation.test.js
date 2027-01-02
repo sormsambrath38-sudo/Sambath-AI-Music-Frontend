@@ -8,6 +8,7 @@ const root = process.cwd();
 const htmlPath = path.join(root, 'index.html');
 const html = fs.readFileSync(htmlPath);
 const assistantRequests = [];
+const assistantHistoryRequests = [];
 
 async function main() {
   let assistantContext = null;
@@ -86,6 +87,7 @@ async function main() {
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant/conversations')) {
         const method = route.request().method();
+        assistantHistoryRequests.push({ method, url });
         const isMessages = /\/messages(?:\?|$)/.test(url);
         const responseBody = method === 'GET'
           ? (isMessages
@@ -551,6 +553,11 @@ async function main() {
     // Install equivalent deterministic mocks here so Assistant tests never call live Supabase/Render.
     await assistantContext.route('https://**/*', async route => {
       const url = route.request().url();
+      if (url === 'https://example.test/sambath-profile.png') {
+        // Keep the avatar deterministic: the production renderer intentionally falls back when an image fails to load.
+        const avatarSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="#8058c8"/><circle cx="16" cy="12" r="6" fill="#fff"/><path d="M5 30c1-8 6-11 11-11s10 3 11 11" fill="#fff"/></svg>';
+        return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: avatarSvg });
+      }
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
         return route.fulfill({
           status: 200,
@@ -558,7 +565,7 @@ async function main() {
           body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
@@ -664,7 +671,7 @@ async function main() {
         return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
@@ -682,6 +689,7 @@ async function main() {
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant/conversations')) {
         const method = route.request().method();
+        assistantHistoryRequests.push({ method, url });
         const isMessages = url.includes('/messages');
         const responseBody = method === 'GET'
           ? (isMessages
@@ -803,6 +811,20 @@ async function main() {
     assert.match(assistantStatusText, /AI usage recorded|ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា/,
       'The chat must display verified usage-accounting status in the active UI language.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
+    assert.equal(await assistantPage.locator('#sambathHeaderAvatarImage').getAttribute('src'),
+      'https://example.test/sambath-profile.png',
+      'The header must use the authenticated profile photo when Supabase provides picture metadata.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar img').first().getAttribute('src'),
+      'https://example.test/sambath-profile.png',
+      'User message avatars must reuse the same authenticated profile photo as the header.');
+    const userAvatarStyle = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar').first().evaluate(el => {
+      const style = getComputedStyle(el);
+      return { width: style.width, height: style.height, radius: style.borderRadius, borderWidth: style.borderWidth, boxShadow: style.boxShadow };
+    });
+    assert.equal(userAvatarStyle.width, userAvatarStyle.height, 'AI Chat profile photos must remain perfectly circular.');
+    assert.equal(userAvatarStyle.radius, '50%', 'AI Chat profile photos must use a circular crop.');
+    assert.equal(userAvatarStyle.borderWidth, '0px', 'AI Chat profile photos must not have a highlighted rim.');
+    assert.equal(userAvatarStyle.boxShadow, 'none', 'AI Chat profile photos must not have a glowing ring or shadow.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
@@ -905,6 +927,28 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
     await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length === 1, null, { timeout: 5000 });
     assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
+    assert.equal(assistantHistoryRequests.some(request => request.method === 'DELETE'), false,
+      'New Chat must never archive or hide the previous conversation.');
+    assert.equal(assistantHistoryRequests.some(request => request.method === 'POST'),
+      true, 'New Chat must create a separate saved conversation.');
+    await assistantPage.locator('#sambathProfileMenuToggle').click();
+    await assistantPage.locator('#sambathProfileMenu [data-profile-action="history"]').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#sambathChatHistorySheet')?.hidden === false);
+    assert.match(await assistantPage.locator('#sambathChatHistoryList').textContent(), /Test conversation/,
+      'The previous saved conversation must remain available in Chat History after New Chat.');
+    const historyLayering = await assistantPage.evaluate(() => ({
+      overlay: Number(getComputedStyle(document.querySelector('#sambathChatHistorySheet')).zIndex),
+      navigation: Number(getComputedStyle(document.querySelector('#appBottomNavigation')).zIndex),
+      panelBottom: document.querySelector('.sambath-history-panel').getBoundingClientRect().bottom,
+      viewportBottom: window.innerHeight
+    }));
+    assert.ok(historyLayering.overlay > historyLayering.navigation,
+      'Chat History must display above the fixed bottom navigation on mobile.');
+    assert.ok(historyLayering.panelBottom <= historyLayering.viewportBottom + 1,
+      'Chat History panel must remain inside the mobile viewport.');
+    assert.equal(await assistantPage.locator('#sambathChatHistoryList .sambath-history-item').first().isEnabled(), true,
+      'Saved conversations must be real, tappable buttons.');
+    await assistantPage.locator('#sambathChatHistoryClose').click();
     await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('A new original lyric.'));
