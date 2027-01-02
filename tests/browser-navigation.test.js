@@ -835,6 +835,14 @@ async function main() {
     await assistantPage.waitForFunction(() => document.getElementById('sambathChatHistorySheet')?.hidden === true);
     assert.match(await assistantPage.locator('#assistantChatMessages').innerText(), /Earlier saved user message/,
       'Selecting a saved Chat History item must load its saved messages into AI Chat.');
+    await assistantPage.evaluate(() => appendAssistantChatError('Rate limit retry test', 'Please retry this message', null, 2));
+    const cooldownRetry = assistantPage.locator('#assistantChatMessages .assistant-chat-retry').last();
+    assert.equal(await cooldownRetry.isDisabled(), true, 'Retry must remain disabled during the provider cooldown.');
+    await cooldownRetry.waitFor({ state: 'visible' });
+    await assistantPage.waitForFunction(() => {
+      const button = document.querySelector('#assistantChatMessages .assistant-chat-retry:last-of-type');
+      return button && !button.disabled && /Retry message|សាកល្បងផ្ញើម្ដងទៀត/.test(button.textContent || '');
+    }, null, { timeout: 5000 });
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
