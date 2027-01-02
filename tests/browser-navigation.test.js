@@ -775,7 +775,11 @@ async function main() {
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     const assistantCountBeforeFirstSend = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').count();
     assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
-    await assistantPage.locator('#assistantChatSend').click();
+    // Simulate two near-simultaneous send attempts; only one provider request may be issued.
+    await Promise.all([
+      assistantPage.evaluate(() => sendAssistantChatMessage()),
+      assistantPage.evaluate(() => sendAssistantChatMessage())
+    ]);
     assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
     // Wait for the request lifecycle to finish before asserting the rendered content.
     // If the app appends an error message instead of the expected answer, fail with
