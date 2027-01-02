@@ -2720,3 +2720,135 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
     font-size: 10px !important;
   }
 }
+
+
+/* v19 — unify Full Player lyrics, sync tools and playback controls with SAMBATH themes. */
+#fullPlayer .full-player-lyrics {
+  background: #191426 !important;
+  color: #f5f1fb !important;
+  border: 1px solid #49365f !important;
+  box-shadow: inset 0 1px 8px rgba(0,0,0,.18) !important;
+}
+#fullPlayer .full-player-section-title,
+#fullPlayer .full-player-section-title > span:first-child {
+  color: #d7b8ff !important;
+}
+#fullPlayer #fullPlayerLanguage {
+  color: #c9b8df !important;
+}
+#fullPlayer .full-player-sync-tools {
+  background: #211a30 !important;
+  border-color: #49365f !important;
+}
+#fullPlayer #fullPlayerSyncHint {
+  color: #d0c5df !important;
+}
+#fullPlayer .full-player-sync-actions button {
+  color: #f3eaff !important;
+  background: #302342 !important;
+  border-color: #73539a !important;
+}
+#fullPlayer .full-player-sync-actions #fullPlayerSyncFinish {
+  color: #21152e !important;
+  background: linear-gradient(135deg,#d8b8ff,#9a69d5) !important;
+  border-color: transparent !important;
+}
+#fullPlayer #fullPlayerLyricsContent {
+  color: #f1eafa !important;
+}
+#fullPlayer #fullPlayerLyricsContent .lyrics-placeholder {
+  max-width: 38rem !important;
+  margin: 18px auto !important;
+  padding: 18px 16px !important;
+  color: #c5b8d5 !important;
+  line-height: 1.8 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+}
+#fullPlayer #fullPlayerLyricsContent .lyric-line {
+  color: #c8bdd8 !important;
+}
+#fullPlayer #fullPlayerLyricsContent .lyric-line.active {
+  color: #f1dcff !important;
+  background: rgba(171,119,224,.18) !important;
+}
+#fullPlayer #fullPlayerLyricsContent .lyric-line.sync-target {
+  color: #fff !important;
+  outline-color: #c79cf5 !important;
+  background: rgba(171,119,224,.22) !important;
+}
+#fullPlayer .full-player-time {
+  color: #c9bfd8 !important;
+}
+#fullPlayer .full-player-controls button:not(#fullPlayerPlayPause) {
+  color: #e2d5f1 !important;
+}
+#fullPlayer .full-player-extra button {
+  color: #f0e5ff !important;
+  background: #302342 !important;
+  border-color: #73539a !important;
+}
+#fullPlayer #fullPlayerPlayPause {
+  color: #21152e !important;
+  background: linear-gradient(135deg,#e3c7ff,#a779df) !important;
+  border-color: #c49ae9 !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-lyrics {
+  background: #f7f4fb !important;
+  color: #2d2439 !important;
+  border-color: #d9cce8 !important;
+  box-shadow: inset 0 1px 6px rgba(50,35,70,.04) !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-section-title,
+:root[data-theme="light"] #fullPlayer .full-player-section-title > span:first-child {
+  color: #67408f !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLanguage {
+  color: #73558f !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-sync-tools {
+  background: #eee8f6 !important;
+  border-color: #d7c8e7 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerSyncHint {
+  color: #51445f !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-sync-actions button,
+:root[data-theme="light"] #fullPlayer .full-player-extra button {
+  color: #49305f !important;
+  background: #eee7f6 !important;
+  border-color: #cbb8df !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-sync-actions #fullPlayerSyncFinish,
+:root[data-theme="light"] #fullPlayer #fullPlayerPlayPause {
+  color: #fff !important;
+  background: linear-gradient(135deg,#8054b4,#65408f) !important;
+  border-color: transparent !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent,
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line {
+  color: #30263d !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyrics-placeholder {
+  color: #5d5269 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line.active {
+  color: #4b286d !important;
+  background: #e9def5 !important;
+}
+:root[data-theme="light"] #fullPlayer #fullPlayerLyricsContent .lyric-line.sync-target {
+  color: #3c2457 !important;
+  outline-color: #8a63b2 !important;
+  background: #eee5f7 !important;
+}
+:root[data-theme="light"] #fullPlayer .full-player-time,
+:root[data-theme="light"] #fullPlayer .full-player-controls button:not(#fullPlayerPlayPause) {
+  color: #51445f !important;
+}
+@media (max-width: 380px) {
+  #fullPlayer .full-player-lyrics { padding: 12px !important; }
+  #fullPlayer #fullPlayerLyricsContent .lyrics-placeholder {
+    padding: 12px 8px !important;
+    font-size: 13px !important;
+  }
+}
