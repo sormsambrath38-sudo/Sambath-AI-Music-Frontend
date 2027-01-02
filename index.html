@@ -10060,6 +10060,7 @@ async function callSambathAI(action, extra = {}) {
   usage_recorded:data.usage_recorded===true
  }:data.answer.trim();
 }
+// Centralized AI Chat renderer: keep every chat control synchronized with the active UI language.
 window.applyAssistantChatLanguage=function(language=getAppLanguage()){
  const km=language==="km";
  const set=(id,kh,en)=>{const el=document.getElementById(id);if(el)el.textContent=km?kh:en;};
