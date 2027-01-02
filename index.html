@@ -10093,7 +10093,7 @@ async function callSambathAI(action, extra = {}) {
  if(!response.ok || data.ok!==true) {
   console.error("[SAMBATH AI ASSISTANT] Request failed:",{status:response.status,code:data.code});
   const err=new Error(assistantUiText("មិនអាចបញ្ចប់សំណើនេះបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","We could not complete this request. Please try again later."));
-  err.status=response.status; err.code=data.code; throw err;
+  err.status=response.status; err.code=data.code; err.retryAfterSeconds=Number.isFinite(Number(data.retry_after_seconds))?Math.max(0,Math.min(120,Number(data.retry_after_seconds))):0; throw err;
  }
  if(typeof data.answer!=="string"||!data.answer.trim()){
   console.error("[SAMBATH AI ASSISTANT] Empty AI answer:",{status:response.status});
@@ -10781,7 +10781,7 @@ async function startNewAssistantConversation(){
   appendAssistantChatMessage("assistant",assistantFriendlyError(error));
  }finally{if(button)button.disabled=false;}
 }
-function appendAssistantChatError(message, retryMessage, failedUserBubble){
+function appendAssistantChatError(message, retryMessage, failedUserBubble, retryAfterSeconds=0){
  appendAssistantChatMessage("assistant",message);
  const container=document.getElementById("assistantChatMessages");
  const errorBubble=container?.lastElementChild;
@@ -10796,7 +10796,22 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble){
   errorBubble.remove();
   failedUserBubble?.remove();
   const input=document.getElementById("assistantChatInput");
-  if(input){input.value=String(retryMessage||"");input.focus();}
+  if(!input)return;
+  input.value=String(retryMessage||"");
+  input.focus();
+  // Do not hammer the provider when its Retry-After window is long (for example, a TPM reset).
+  const waitSeconds=Math.max(0,Number(retryAfterSeconds)||0);
+  if(waitSeconds>120){
+   const hours=Math.floor(waitSeconds/3600);
+   const minutes=Math.ceil((waitSeconds%3600)/60);
+   const waitLabel=hours>0?hours+"h "+minutes+"m":minutes+"m";
+   retry.disabled=true;
+   retry.textContent=assistantUiText("សូមសាកល្បងក្រោយ "+waitLabel,"Try again after "+waitLabel);
+   return;
+  }
+  retry.disabled=true;
+  retry.textContent=assistantUiText("កំពុងរង់ចាំ...","Waiting to retry...");
+  window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds*1000);
  });
  content.appendChild(retry);
 }
@@ -10852,7 +10867,7 @@ async function sendAssistantChatMessage(){
   if(titleButton)titleButton.disabled=!parsedDraft.title;
   if(lyricsButton)lyricsButton.disabled=!parsedDraft.lyrics;
   if(descriptionButton)descriptionButton.disabled=!answer.trim();
- }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble);}
+ }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble,error?.retryAfterSeconds||0);}
  finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
 }
 function applyAssistantResponseAsTitle(){
