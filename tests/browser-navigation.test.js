@@ -216,7 +216,7 @@ async function main() {
       'Create Studio heading must switch to English.');
     assert.equal(await page.locator('#createTitleLabel').textContent(), 'Song title',
       'Create Studio field labels must switch to English.');
-    assert.match(await page.locator('#home .hero p').textContent(), /Tell us your story and emotions/,
+    assert.match(await page.locator('#home .hero p').textContent(), /Turn your stories and emotions into meaningful songs\./,
       'Home hero description must switch to English.');
     assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /Start creating with AI/,
       'Home hero CTA must switch to English.');
