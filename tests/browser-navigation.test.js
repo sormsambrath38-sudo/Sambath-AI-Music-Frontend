@@ -447,6 +447,11 @@ async function main() {
     assert.equal(await page.locator('#appLangEn').count(), 1, 'The English language control must remain available.');
     assert.equal(await page.locator('#sambathProfileMenuToggle').count(), 1,
       'The Supabase-backed profile control must remain in the header.');
+    assert.equal(await page.locator('#sambathHeaderAvatarImage').isVisible(), false,
+      'A guest must not display a broken or empty profile image.');
+    assert.equal(await page.locator('#sambathHeaderAvatarFallback').isVisible(), true,
+      'A guest must see the circular fallback avatar beside the language controls.');
+
     await page.locator('#sambathProfileMenuToggle').click();
     assert.equal(await page.locator('#sambathProfileMenu').isVisible(), true,
       'The header profile menu must open when its avatar is tapped.');
