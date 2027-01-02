@@ -5,6 +5,14 @@
   const START_KEY = "sambath-theme-day-start";
   const END_KEY = "sambath-theme-night-start";
   const root = document.documentElement;
+  const chatStyleId = "sambath-ai-chat-open-avatar-v1";
+  if (!document.getElementById(chatStyleId)) {
+    const chatStyle = document.createElement("link");
+    chatStyle.id = chatStyleId;
+    chatStyle.rel = "stylesheet";
+    chatStyle.href = "./ai-chat-open-avatar.css";
+    document.head.appendChild(chatStyle);
+  }
   const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const read = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
