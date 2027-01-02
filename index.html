@@ -5917,20 +5917,20 @@ async function loadAccountMembership(session){
    if(nt)nt.textContent=getAppLanguage()!=="km"?"No active plan is linked to this account. Viewing plans does not make a purchase.":"គណនីនេះមិនទាន់មានគម្រោងសកម្មទេ។ ការមើលគម្រោងមិនមែនជាការទិញទេ។";
    return;
   }
-  const p=x.plan||{},labels={active:"កំពុងសកម្ម",pending:"រង់ចាំការទូទាត់",past_due:"ហួសកាលបរិច្ឆេទបង់ប្រាក់",canceled:"បានបោះបង់",expired:"ផុតកំណត់"};
+  const p=x.plan||{},labels={active:"កំពុងសកម្ម",pending:"រង់ចាំការទូទាត់",past_due:"ហួសកាលបរិច្ឆេទបង់ប្រាក់",canceled:"បានបោះបង់",expired:"ផុតកំណត់"},englishLabels={active:"Active",pending:"Pending payment",past_due:"Past due",canceled:"Canceled",expired:"Expired"};
   const status=getAppLanguage()!=="km"?(x.status||"Unknown"):labels[x.status]||x.status||"មិនស្គាល់";
   const title=p.display_name||p.code||"Membership";
   if(n)n.textContent=title;if(mta)mta.textContent=status+" · "+(p.billing_interval||"");
   if(st)st.textContent=status;if(pn)pn.textContent=title;
   if(ed){const date=x.current_period_end?new Date(x.current_period_end):null;ed.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(getAppLanguage()==="km"?"km-KH":"en-US",{year:"numeric",month:"short",day:"numeric"}):"—";}
-  if(nt)nt.textContent=x.cancel_at_period_end?"គម្រោងនឹងបញ្ចប់នៅចុងរយៈពេលបច្ចុប្បន្ន។":"ព័ត៌មានសមាជិកភាពត្រូវបានផ្ទៀងផ្ទាត់ពីគណនីរបស់អ្នក។";
+  if(nt)nt.textContent=getAppLanguage()!=="km"?(x.cancel_at_period_end?"Your plan will end at the close of the current period.":"Membership information has been verified from your account."):(x.cancel_at_period_end?"គម្រោងនឹងបញ្ចប់នៅចុងរយៈពេលបច្ចុប្បន្ន។":"ព័ត៌មានសមាជិកភាពត្រូវបានផ្ទៀងផ្ទាត់ពីគណនីរបស់អ្នក។");
  }catch(e){
   sambathMembershipState={loaded:false,membership:null,history:[],error:e.code||e.message};
   const pending=e.code==="MEMBERSHIP_MIGRATION_REQUIRED"||e.status===404;
-  if(n)n.textContent=pending?"Membership កំពុងរង់ចាំការភ្ជាប់ Backend":"មិនអាចទាញយកស្ថានភាព Membership បានទេ";
-  if(mta)mta.textContent="សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";
+  if(n)n.textContent=getAppLanguage()!=="km"?(pending?"Membership is awaiting backend setup":"Could not load membership status"):(pending?"Membership កំពុងរង់ចាំការភ្ជាប់ Backend":"មិនអាចទាញយកស្ថានភាព Membership បានទេ");
+  if(mta)mta.textContent=getAppLanguage()!=="km"?"Please try again later.":"សូមព្យាយាមម្ដងទៀតពេលក្រោយ។";
   if(st)st.textContent="—";if(pn)pn.textContent="—";if(ed)ed.textContent="—";
-  if(nt)nt.textContent=pending?"មុខងារ Membership កំពុងរង់ចាំការដាក់ Backend Version ថ្មី។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។":"មិនអាចផ្ទៀងផ្ទាត់ Membership បានទេ។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។";
+  if(nt)nt.textContent=getAppLanguage()!=="km"?(pending?"Membership is awaiting a newer backend version. No account changes were made.":"Membership could not be verified. No account changes were made."):(pending?"មុខងារ Membership កំពុងរង់ចាំការដាក់ Backend Version ថ្មី។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។":"មិនអាចផ្ទៀងផ្ទាត់ Membership បានទេ។ មិនមានការផ្លាស់ប្ដូរគណនីឡើយ។");
  }
 }
 (function initMembershipCenter(){
