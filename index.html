@@ -6371,7 +6371,7 @@ async function toggleCurrentSongFavorite(button) {
     if (sessionError) throw sessionError;  
   
     if (!session) {  
-      throw new Error("សូម Login ម្ដងទៀត។");  
+      throw new Error(assistantUiText("សូម Login ម្ដងទៀត។","Please sign in again."));  
     }  
   
     const taskId = String(currentMiniJob.task_id);
@@ -6890,7 +6890,7 @@ async function loadSongs(force = false) {
       if (sessionError) throw sessionError;  
   
       if (!freshSession) {  
-        throw new Error("សូម Login ម្ដងទៀត។");  
+        throw new Error(assistantUiText("សូម Login ម្ដងទៀត។","Please sign in again."));  
       }  
   
       const audioPath = await resolveSelectedSongAudioUrl(currentJob, freshSession);
@@ -9891,7 +9891,7 @@ function closeSongVersionHistory() {
 async function restoreSongVersion(version) {
   const selectedSong = sambathSelectedSong || currentMiniJob;
   if (!selectedSong?.task_id || !version) return;
-  const confirmed = window.confirm("Restore this version? The current lyrics and description will be saved as a new version; existing history will remain unchanged.");
+  const confirmed = window.confirm(assistantUiText("ស្ដារកំណែនេះមកប្រើវិញឬ? Lyrics និង Description បច្ចុប្បន្ននឹងត្រូវរក្សាទុកជាកំណែថ្មី ហើយប្រវត្តិកំណែចាស់នឹងនៅដដែល។","Restore this version? The current lyrics and description will be saved as a new version; existing history will remain unchanged."));
   if (!confirmed) return;
   try {
     const { data: { session }, error } = await supabaseClient.auth.getSession();
@@ -9913,7 +9913,7 @@ async function restoreSongVersion(version) {
     );
     const result = await response.json();
     if (!response.ok || !result.ok || !result.metadata) {
-      throw new Error(result.error || "មិនអាច Restore Version បានទេ។");
+      throw new Error(result.error || assistantUiText("មិនអាចស្ដារ Version បានទេ។","Could not restore this version."));
     }
     selectedSong.lyrics = result.metadata.lyrics;
     selectedSong.song_description = result.metadata.song_description;
@@ -9924,12 +9924,12 @@ async function restoreSongVersion(version) {
       currentMiniJob.current_version_number = result.metadata.current_version_number;
       fullPlayerLyricTimings = [];
       renderFullPlayerLyrics(currentMiniJob.lyrics || "");
-      updateFullPlayerSyncStatus("Lyrics restored. Please sync this restored version again.");
+      updateFullPlayerSyncStatus(assistantUiText("បានស្ដារ Lyrics រួចរាល់។ សូម Sync កំណែដែលបានស្ដារនេះម្ដងទៀត។","Lyrics restored. Please sync this restored version again."));
     }
-    alert("បាន Restore ជាកំណែថ្មី Version " + result.metadata.current_version_number + ". ប្រវត្តិកំណែចាស់នៅដដែល។");
+    alert(assistantUiText("បានស្ដារជាកំណែថ្មី Version ","Restored as new version ") + result.metadata.current_version_number + assistantUiText("។ ប្រវត្តិកំណែចាស់នៅដដែល។",". Previous version history remains unchanged."));
     await openSongVersionHistory();
   } catch (error) {
-    alert(error.message || "មិនអាច Restore Version បានទេ។");
+    alert(error.message || assistantUiText("មិនអាចស្ដារ Version បានទេ។","Could not restore this version."));
   }
 }
 
@@ -9937,7 +9937,7 @@ async function openSongVersionHistory() {
   try {
     const selectedVersionSong = sambathSelectedSong || currentMiniJob;
     if (!selectedVersionSong?.task_id) {
-      throw new Error("មិនមានព័ត៌មានបទចម្រៀងទេ។");
+      throw new Error(assistantUiText("មិនមានព័ត៌មានបទចម្រៀងទេ។","Song information is unavailable."));
     }
 
     const { data: { session }, error } =
@@ -9951,7 +9951,7 @@ async function openSongVersionHistory() {
     closeSongMenuPanel();
 
     songVersionHistoryContent.textContent =
-      "⏳ កំពុងទាញយក Version History...";
+      assistantUiText("⏳ កំពុងទាញយកប្រវត្តិកំណែ...","⏳ Loading version history...");
 
     songVersionHistory.classList.add("active");
 songVersionHistory.setAttribute("aria-hidden", "false");
@@ -9969,7 +9969,7 @@ songVersionHistory.setAttribute("aria-hidden", "false");
 
     if (!response.ok || !result.ok) {
       throw new Error(
-        result.error || "មិនអាចទាញយក Version History បានទេ។"
+        result.error || assistantUiText("មិនអាចទាញយកប្រវត្តិកំណែបានទេ។","Could not load version history.")
       );
     }
 
@@ -9983,7 +9983,7 @@ songVersionHistory.setAttribute("aria-hidden", "false");
       const emptyMessage = document.createElement("p");
       emptyMessage.className = "note";
       emptyMessage.textContent =
-        "មិនទាន់មាន Version History ទេ។";
+        assistantUiText("មិនទាន់មានប្រវត្តិកំណែទេ។","No version history yet.");
 
       songVersionHistoryContent.appendChild(emptyMessage);
       return;
@@ -9997,7 +9997,7 @@ songVersionHistory.setAttribute("aria-hidden", "false");
       heading.textContent =
         `Version ${version.version_number}` +
         (Number(version.version_number) === 1
-          ? " — Original Version"
+          ? assistantUiText(" — កំណែដើម"," — Original Version")
           : "");
 
       const date = document.createElement("p");
@@ -10007,37 +10007,37 @@ songVersionHistory.setAttribute("aria-hidden", "false");
         version.edited_at || version.created_at;
 
       date.textContent = dateValue
-        ? `Date: ${new Date(dateValue).toLocaleString()}`
-        : "Date: Unknown";
+        ? assistantUiText(`កាលបរិច្ឆេទ៖ ${new Date(dateValue).toLocaleString()}`, `Date: ${new Date(dateValue).toLocaleString()}`)
+        : assistantUiText("កាលបរិច្ឆេទ៖ មិនស្គាល់","Date: Unknown");
 
       const lyricsTitle = document.createElement("strong");
-      lyricsTitle.textContent = "Lyrics";
+      lyricsTitle.textContent = assistantUiText("អត្ថបទចម្រៀង","Lyrics");
 
       const lyrics = document.createElement("details");
       const lyricsSummary = document.createElement("summary");
-      lyricsSummary.textContent = "View Lyrics";
+      lyricsSummary.textContent = assistantUiText("មើលអត្ថបទចម្រៀង","View Lyrics");
 
       const lyricsContent = document.createElement("p");
       lyricsContent.textContent =
-        version.lyrics || "No lyrics";
+        version.lyrics || assistantUiText("មិនមានអត្ថបទចម្រៀង","No lyrics");
 
       lyrics.append(lyricsSummary, lyricsContent);
 
       const descriptionTitle = document.createElement("strong");
-      descriptionTitle.textContent = "Song Description";
+      descriptionTitle.textContent = assistantUiText("ការពិពណ៌នាបទចម្រៀង","Song Description");
 
       const description = document.createElement("details");
       const descriptionSummary = document.createElement("summary");
-      descriptionSummary.textContent = "View Song Description";
+      descriptionSummary.textContent = assistantUiText("មើលការពិពណ៌នាបទចម្រៀង","View Song Description");
 
       const descriptionContent = document.createElement("p");
       descriptionContent.textContent =
-        version.song_description || "No Song Description";
+        version.song_description || assistantUiText("មិនមានការពិពណ៌នាបទចម្រៀង","No Song Description");
 
       const restoreButton = document.createElement("button");
       restoreButton.type = "button";
       restoreButton.className = "small";
-      restoreButton.textContent = "Restore this version as a new current version";
+      restoreButton.textContent = assistantUiText("ស្ដារកំណែនេះជាកំណែថ្មីបច្ចុប្បន្ន","Restore this version as the new current version");
       restoreButton.addEventListener("click", () => restoreSongVersion(version));
 
       description.append(
@@ -10061,7 +10061,7 @@ songVersionHistory.setAttribute("aria-hidden", "false");
     console.error("[SONG VERSION HISTORY]", error);
 
     songVersionHistoryContent.textContent =
-      error.message || "មានបញ្ហាក្នុងការទាញយក Version History។";
+      error.message || assistantUiText("មានបញ្ហាក្នុងការទាញយកប្រវត្តិកំណែ។","There was a problem loading version history.");
   }
 }
 
