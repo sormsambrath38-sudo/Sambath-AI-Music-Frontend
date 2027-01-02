@@ -10843,26 +10843,41 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
  retry.className="assistant-chat-retry";
  retry.textContent=assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
  retry.setAttribute("aria-label",retry.textContent);
+ let remaining=Math.max(0,Math.min(86400,Math.ceil(Number(retryAfterSeconds)||0)));
+ let countdownTimer=null;
+ const retryLabel=()=>assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
+ const updateCountdown=()=>{
+  if(remaining<=0){
+   if(countdownTimer!==null)window.clearInterval(countdownTimer);
+   countdownTimer=null;
+   retry.disabled=false;
+   retry.textContent=retryLabel();
+   retry.setAttribute("aria-label",retry.textContent);
+   return;
+  }
+  const hours=Math.floor(remaining/3600);
+  const minutes=Math.floor((remaining%3600)/60);
+  const seconds=remaining%60;
+  const waitLabel=hours>0?hours+"h "+minutes+"m":minutes>0?minutes+"m "+seconds+"s":seconds+"s";
+  retry.disabled=true;
+  retry.textContent=assistantUiText("សូមរង់ចាំ "+waitLabel,"Try again in "+waitLabel);
+  retry.setAttribute("aria-label",retry.textContent);
+ };
+ if(remaining>0){
+  updateCountdown();
+  countdownTimer=window.setInterval(()=>{remaining-=1;updateCountdown();},1000);
+ }
  retry.addEventListener("click",()=>{
+  if(retry.disabled)return;
   const input=document.getElementById("assistantChatInput");
   if(!input)return;
   input.value=String(retryMessage||"");
   input.focus();
-  // Keep the error and failed message visible when the provider's reset window is long.
-  const waitSeconds=Math.max(0,Number(retryAfterSeconds)||0);
-  if(waitSeconds>120){
-   const hours=Math.floor(waitSeconds/3600);
-   const minutes=Math.ceil((waitSeconds%3600)/60);
-   const waitLabel=hours>0?hours+"h "+minutes+"m":minutes+"m";
-   retry.disabled=true;
-   retry.textContent=assistantUiText("សូមសាកល្បងក្រោយ "+waitLabel,"Try again after "+waitLabel);
-   return;
-  }
   errorBubble.remove();
   failedUserBubble?.remove();
   retry.disabled=true;
-  retry.textContent=assistantUiText("កំពុងរង់ចាំ...","Waiting to retry...");
-  window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds*1000);
+  retry.textContent=assistantUiText("កំពុងផ្ញើម្ដងទៀត...","Retrying...");
+  window.setTimeout(()=>sendAssistantChatMessage(),0);
  });
  content.appendChild(retry);
 }
