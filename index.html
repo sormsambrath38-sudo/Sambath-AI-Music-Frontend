@@ -5334,7 +5334,7 @@ function applyAppLanguage(){
  playerAttr("fullPlayerClose","aria-label",playerText.close);
  playerAttr("fullPlayerMore","aria-label",playerText.more);
  playerAttr("fullPlayerFavorite","aria-label",playerText.favorite);
- if(typeof updateFullPlayerInfo==="function" && document.getElementById("fullPlayer")?.classList.contains("active")) updateFullPlayerInfo();
+ // Do not re-render lyrics here: it would clear saved lyric timings and reset the active line.
 }
 
 
