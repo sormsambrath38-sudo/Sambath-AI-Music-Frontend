@@ -125,3 +125,22 @@
   document.addEventListener("DOMContentLoaded", ensureControls);
   window.addEventListener("pageshow", () => { applyTheme(); ensureControls(); });
 })();
+
+/* Load the isolated Preview parity layer after the base theme without changing app behavior. */
+(() => {
+  "use strict";
+  const id = "sambath-preview-parity-styles";
+  function loadPreviewParityStyles() {
+    if (document.getElementById(id)) return;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = "./preview-parity.css";
+    document.head.appendChild(link);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadPreviewParityStyles, { once: true });
+  } else {
+    loadPreviewParityStyles();
+  }
+})();
