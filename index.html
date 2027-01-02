@@ -5566,7 +5566,7 @@ function clearSignedOutAccountAndPlayerState() {
 let sambathAssistantUserAvatarUrl="";
 function updateAssistantChatUserAvatars(){
  const headerImage=document.getElementById("sambathHeaderAvatarImage");
- const profileImageUrl=String(sambathAssistantUserAvatarUrl||headerImage?.getAttribute("src")||"").trim();
+ const profileImageUrl=String(sambathAssistantUserAvatarUrl||headerImage?.currentSrc||headerImage?.src||headerImage?.getAttribute("src")||"").trim();
  if(profileImageUrl)sambathAssistantUserAvatarUrl=profileImageUrl;
  document.querySelectorAll("#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar").forEach(avatar=>{
   const fallback=avatar.dataset.avatarFallback||"●";
@@ -10646,7 +10646,7 @@ function extractAssistantActionSections(content){
 function appendAssistantChatMessage(role,content){
  const container=document.getElementById("assistantChatMessages");if(!container)return;
  const user=role==="user",bubble=document.createElement("div");bubble.className="assistant-chat-message "+(user?"user":"assistant");bubble.dataset.chatRole=user?"user":"assistant";
- const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";const profileImageUrl=String(sambathAssistantUserAvatarUrl||document.getElementById("sambathHeaderAvatarImage")?.getAttribute("src")||"").trim();if(profileImageUrl){sambathAssistantUserAvatarUrl=profileImageUrl;const image=document.createElement("img");image.src=profileImageUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
+ const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";const profileImageUrl=String(sambathAssistantUserAvatarUrl||document.getElementById("sambathHeaderAvatarImage")?.currentSrc||document.getElementById("sambathHeaderAvatarImage")?.src||document.getElementById("sambathHeaderAvatarImage")?.getAttribute("src")||"").trim();if(profileImageUrl){sambathAssistantUserAvatarUrl=profileImageUrl;const image=document.createElement("img");image.src=profileImageUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
  const wrap=document.createElement("div");wrap.className="assistant-chat-content";
  const label=document.createElement("strong");label.className="assistant-chat-author";label.textContent=user?assistantUiText("អ្នក","You"):"SAMBATH AI";
  const body=document.createElement("div");body.className="assistant-chat-body";
