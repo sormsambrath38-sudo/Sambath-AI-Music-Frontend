@@ -936,6 +936,18 @@ async function main() {
     await assistantPage.waitForFunction(() => document.querySelector('#sambathChatHistorySheet')?.hidden === false);
     assert.match(await assistantPage.locator('#sambathChatHistoryList').textContent(), /Test conversation/,
       'The previous saved conversation must remain available in Chat History after New Chat.');
+    const historyLayering = await assistantPage.evaluate(() => ({
+      overlay: Number(getComputedStyle(document.querySelector('#sambathChatHistorySheet')).zIndex),
+      navigation: Number(getComputedStyle(document.querySelector('#appBottomNavigation')).zIndex),
+      panelBottom: document.querySelector('.sambath-history-panel').getBoundingClientRect().bottom,
+      viewportBottom: window.innerHeight
+    }));
+    assert.ok(historyLayering.overlay > historyLayering.navigation,
+      'Chat History must display above the fixed bottom navigation on mobile.');
+    assert.ok(historyLayering.panelBottom <= historyLayering.viewportBottom + 1,
+      'Chat History panel must remain inside the mobile viewport.');
+    assert.equal(await assistantPage.locator('#sambathChatHistoryList .sambath-history-item').first().isEnabled(), true,
+      'Saved conversations must be real, tappable buttons.');
     await assistantPage.locator('#sambathChatHistoryClose').click();
     await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
     await assistantPage.locator('#assistantChatSend').click();

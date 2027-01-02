@@ -39,3 +39,11 @@
     max-height:40px!important;
   }
 }
+
+/* Higher-specificity guard: later mobile/theme rules must not add a rim back. */
+#assistant .assistant-chat-message.user .assistant-chat-avatar{
+  border:0!important;border-radius:50%!important;box-shadow:none!important;
+}
+#assistant .assistant-chat-message.user .assistant-chat-avatar img{
+  border:0!important;border-radius:50%!important;box-shadow:none!important;
+}
