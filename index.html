@@ -5566,6 +5566,17 @@ function clearSignedOutAccountAndPlayerState() {
 let sambathAssistantUserAvatarUrl="";
 function updateAssistantChatUserAvatars(){
  const headerImage=document.getElementById("sambathHeaderAvatarImage");
+ if(headerImage&&!headerImage.dataset.chatAvatarObserver&&window.MutationObserver){
+  const observer=new MutationObserver(()=>{
+   const latestUrl=String(headerImage.currentSrc||headerImage.src||headerImage.getAttribute("src")||"").trim();
+   if(latestUrl&&latestUrl!==sambathAssistantUserAvatarUrl){
+    sambathAssistantUserAvatarUrl=latestUrl;
+    updateAssistantChatUserAvatars();
+   }
+  });
+  observer.observe(headerImage,{attributes:true,attributeFilter:["src"]});
+  headerImage.dataset.chatAvatarObserver="true";
+ }
  const profileImageUrl=String(sambathAssistantUserAvatarUrl||headerImage?.currentSrc||headerImage?.src||headerImage?.getAttribute("src")||"").trim();
  if(profileImageUrl)sambathAssistantUserAvatarUrl=profileImageUrl;
  document.querySelectorAll("#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar").forEach(avatar=>{
