@@ -3321,7 +3321,7 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .sambath-history-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:min(78dvh,720px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
 </style>
-<style id="sambath-my-music-preview-parity-v1">
+<style>
 /* Match the approved Preview's compact, balanced My Music row.
    Keep the real song title, favorite, play, and overflow actions wired. */
 #songsList .library-song-card{
@@ -14064,5 +14064,95 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 #assistant #assistantClearChat{font-size:0!important;display:grid!important;place-items:center!important;min-width:48px!important;min-height:48px!important}
 #assistant #assistantClearChat::before{content:"＋";font-size:25px!important;line-height:1!important}
 </style>
+
+<style id="sambath-my-music-preview-parity-v1">
+/* Match the approved Preview's spacious, readable My Music song rows.
+   Keep existing song data, filter, favorite, playback and overflow handlers. */
+#songsList .library-song-card{
+  grid-template-columns:64px minmax(0,1fr)!important;
+  gap:14px!important;
+  height:104px!important;min-height:104px!important;max-height:104px!important;
+  padding:12px 82px 12px 16px!important;
+  margin:0 0 12px!important;border-radius:22px!important;
+}
+#songsList .library-song-cover{
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:64px!important;height:64px!important;min-width:64px!important;
+  max-width:64px!important;min-height:64px!important;max-height:64px!important;
+  flex:0 0 64px!important;border-radius:16px!important;overflow:hidden!important;
+}
+#songsList .library-song-cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;border-radius:inherit!important;
+}
+#songsList .library-song-content{height:68px!important;gap:6px!important}
+#songsList .library-song-heading h3{font-size:16px!important;line-height:1.45!important}
+#songsList .library-song-meta{font-size:13px!important;line-height:1.4!important;gap:7px!important}
+#songsList .library-song-actions{right:10px!important;width:66px!important;min-width:66px!important;height:52px!important;gap:5px!important}
+#songsList .library-song-actions .library-play-slot{width:42px!important;min-width:42px!important;height:46px!important}
+#songsList .library-song-actions .library-play-button{
+  width:42px!important;min-width:42px!important;max-width:42px!important;
+  height:42px!important;min-height:42px!important;border-radius:50%!important;
+}
+#songsList .library-song-actions .library-play-button::after{font-size:16px!important}
+#songsList .library-more-button{width:24px!important;min-width:24px!important;height:42px!important;font-size:18px!important}
+@media(max-width:380px){
+  #songsList .library-song-card{grid-template-columns:56px minmax(0,1fr)!important;gap:10px!important;padding:10px 72px 10px 12px!important;height:94px!important;min-height:94px!important;max-height:94px!important}
+  #songsList .library-song-cover,#songsList .library-song-cover img{width:56px!important;height:56px!important;min-width:56px!important;max-width:56px!important;min-height:56px!important;max-height:56px!important;flex-basis:56px!important}
+  #songsList .library-song-heading h3{font-size:14px!important}
+  #songsList .library-song-meta{font-size:11px!important}
+  #songsList .library-song-actions{right:6px!important;width:60px!important;min-width:60px!important}
+  #songsList .library-song-actions .library-play-slot,#songsList .library-song-actions .library-play-button{width:38px!important;min-width:38px!important;max-width:38px!important}
+  #songsList .library-song-actions .library-play-button{height:38px!important;min-height:38px!important}
+}
+</style>
+
+
+<style>
+/* Keep the cover wrapper at the Preview size even when legacy image rules
+   constrain the nested artwork element. */
+#songsList .library-song-card .library-song-cover{
+  width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;
+  max-width:64px!important;max-height:64px!important;flex:0 0 64px!important;
+}
+#songsList .library-song-card .library-song-cover img{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;object-fit:cover!important;
+}
+@media(max-width:380px){
+  #songsList .library-song-card .library-song-cover{
+    width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+    max-width:56px!important;max-height:56px!important;flex-basis:56px!important;
+  }
+}
+</style>
+
+
+<style>
+/* Highest-specificity final override for the actual song artwork node. */
+#songsList [data-job-card] .library-song-cover{
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;
+  width:64px!important;min-width:64px!important;max-width:64px!important;
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+  flex:0 0 64px!important;aspect-ratio:1/1!important;
+  transform:none!important;scale:1!important;
+}
+#songsList [data-job-card] .library-song-cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;transform:none!important;
+}
+@media(max-width:380px){
+  #songsList [data-job-card] .library-song-cover{
+    width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    flex-basis:56px!important;
+  }
+}
+</style>
+
 </body>
 </html>
