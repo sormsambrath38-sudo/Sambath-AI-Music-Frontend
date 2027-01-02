@@ -555,8 +555,8 @@ async function main() {
       const url = route.request().url();
       if (url === 'https://example.test/sambath-profile.png') {
         // Keep the avatar deterministic: the production renderer intentionally falls back when an image fails to load.
-        const onePixelPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZioAAAAASUVORK5CYII=';
-        return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(onePixelPng, 'base64') });
+        const avatarSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="#8058c8"/><circle cx="16" cy="12" r="6" fill="#fff"/><path d="M5 30c1-8 6-11 11-11s10 3 11 11" fill="#fff"/></svg>';
+        return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: avatarSvg });
       }
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
         return route.fulfill({
