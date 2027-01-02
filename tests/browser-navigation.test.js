@@ -553,6 +553,11 @@ async function main() {
     // Install equivalent deterministic mocks here so Assistant tests never call live Supabase/Render.
     await assistantContext.route('https://**/*', async route => {
       const url = route.request().url();
+      if (url === 'https://example.test/sambath-profile.png') {
+        // Keep the avatar deterministic: the production renderer intentionally falls back when an image fails to load.
+        const onePixelPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZioAAAAASUVORK5CYII=';
+        return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(onePixelPng, 'base64') });
+      }
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
         return route.fulfill({
           status: 200,
