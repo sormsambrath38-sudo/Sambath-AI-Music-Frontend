@@ -14075,11 +14075,16 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
   padding:12px 82px 12px 16px!important;
   margin:0 0 12px!important;border-radius:22px!important;
 }
-#songsList .library-song-cover,
-#songsList .library-song-cover img{
+#songsList .library-song-cover{
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
   width:64px!important;height:64px!important;min-width:64px!important;
   max-width:64px!important;min-height:64px!important;max-height:64px!important;
-  flex:0 0 64px!important;border-radius:16px!important;
+  flex:0 0 64px!important;border-radius:16px!important;overflow:hidden!important;
+}
+#songsList .library-song-cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;border-radius:inherit!important;
 }
 #songsList .library-song-content{height:68px!important;gap:6px!important}
 #songsList .library-song-heading h3{font-size:16px!important;line-height:1.45!important}
