@@ -560,7 +560,7 @@ async function main() {
           body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
@@ -666,7 +666,7 @@ async function main() {
         return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
