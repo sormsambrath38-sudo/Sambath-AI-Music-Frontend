@@ -19,8 +19,8 @@ test("Full Player labels refresh for Khmer and English language changes",()=>{
 
 test("Full Player refresh preserves active song data and updates it after language changes",()=>{
  const start=html.indexOf("// Refresh persistent Full Player chrome whenever the app language changes.");
- const end=html.indexOf("\\n}",start);
+ const end=html.indexOf("\n}",start);
  const block=html.slice(start,end);
- assert.doesNotMatch(block,/updateFullPlayerInfo\\(\\)/,"Language switching must not re-render lyrics or clear saved timing state.");
+ assert.doesNotMatch(block,/updateFullPlayerInfo\(\)/,"Language switching must not re-render lyrics or clear saved timing state.");
  assert.match(html,/function updateFullPlayerInfo\(\)/);
 });
