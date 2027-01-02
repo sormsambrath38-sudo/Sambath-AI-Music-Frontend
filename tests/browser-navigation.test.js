@@ -8,6 +8,7 @@ const root = process.cwd();
 const htmlPath = path.join(root, 'index.html');
 const html = fs.readFileSync(htmlPath);
 const assistantRequests = [];
+const assistantHistoryRequests = [];
 
 async function main() {
   let assistantContext = null;
@@ -86,6 +87,7 @@ async function main() {
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant/conversations')) {
         const method = route.request().method();
+        assistantHistoryRequests.push({ method, url });
         const isMessages = /\/messages(?:\?|$)/.test(url);
         const responseBody = method === 'GET'
           ? (isMessages
@@ -551,6 +553,11 @@ async function main() {
     // Install equivalent deterministic mocks here so Assistant tests never call live Supabase/Render.
     await assistantContext.route('https://**/*', async route => {
       const url = route.request().url();
+      if (url === 'https://example.test/sambath-profile.png') {
+        // Valid 2x2 PNG fixture (generated with a PNG encoder) for reliable Chromium decoding.
+        const avatarPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR4nGPojr78H4QZ/kMBAGuCDWml/YpQAAAAAElFTkSuQmCC', 'base64');
+        return route.fulfill({ status: 200, contentType: 'image/png', body: avatarPng });
+      }
       if (url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js@2')) {
         return route.fulfill({
           status: 200,
@@ -558,7 +565,7 @@ async function main() {
           body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
@@ -664,7 +671,7 @@ async function main() {
         return route.fulfill({ status: 200, contentType: 'application/javascript', body: `window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: {} } } }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-access-token', user: { id: 'test-user', email: 'test@example.test', user_metadata: { picture: 'https://example.test/sambath-profile.png' } } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: () => ({
@@ -682,6 +689,7 @@ async function main() {
       }
       if (url.includes('sambath-ai-music-backend.onrender.com/api/v1/assistant/conversations')) {
         const method = route.request().method();
+        assistantHistoryRequests.push({ method, url });
         const isMessages = url.includes('/messages');
         const responseBody = method === 'GET'
           ? (isMessages
@@ -767,7 +775,11 @@ async function main() {
     await assistantPage.locator('#assistantChatInput').fill('Please write an original Khmer heartbreak song.');
     const assistantCountBeforeFirstSend = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').count();
     assistantLog('before-first-send-click', { assistantCountBeforeFirstSend });
-    await assistantPage.locator('#assistantChatSend').click();
+    // Simulate two near-simultaneous send attempts; only one provider request may be issued.
+    await Promise.all([
+      assistantPage.evaluate(() => sendAssistantChatMessage()),
+      assistantPage.evaluate(() => sendAssistantChatMessage())
+    ]);
     assistantLog('after-first-send-click', { requestCount: assistantRequests.length });
     // Wait for the request lifecycle to finish before asserting the rendered content.
     // If the app appends an error message instead of the expected answer, fail with
@@ -802,7 +814,47 @@ async function main() {
     const assistantStatusText = await assistantPage.locator('#assistantHistoryStatus').textContent();
     assert.match(assistantStatusText, /AI usage recorded|ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា/,
       'The chat must display verified usage-accounting status in the active UI language.');
+    const providerErrorMessages = await assistantPage.evaluate(() => ({
+      quota: assistantFriendlyError({ status: 503, code: 'AI_ASSISTANT_QUOTA_EXHAUSTED' }),
+      timeout: assistantFriendlyError({ status: 504, code: 'AI_ASSISTANT_TIMEOUT_RECONCILIATION_REQUIRED' })
+    }));
+    assert.match(providerErrorMessages.quota, /Quota|quota|Billing|billing/,
+      'An exhausted provider quota must be explained as a provider billing/quota issue, not a generic server error.');
+    assert.match(providerErrorMessages.timeout, /outcome|confirm|បញ្ជាក់|ប្រវត្តិ/,
+      'An uncertain provider outcome must tell users to check history before retrying to avoid duplicate requests.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
+    assert.equal(await assistantPage.locator('#sambathHeaderAvatarImage').getAttribute('src'),
+      'https://example.test/sambath-profile.png',
+      'The header must use the authenticated profile photo when Supabase provides picture metadata.');
+    assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar img').first().getAttribute('src'),
+      'https://example.test/sambath-profile.png',
+      'User message avatars must reuse the same authenticated profile photo as the header.');
+    const userAvatarStyle = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar').first().evaluate(el => {
+      const style = getComputedStyle(el);
+      return { width: style.width, height: style.height, radius: style.borderRadius, borderWidth: style.borderWidth, boxShadow: style.boxShadow };
+    });
+    assert.equal(userAvatarStyle.width, userAvatarStyle.height, 'AI Chat profile photos must remain perfectly circular.');
+    assert.equal(userAvatarStyle.radius, '50%', 'AI Chat profile photos must use a circular crop.');
+    assert.equal(userAvatarStyle.borderWidth, '0px', 'AI Chat profile photos must not have a highlighted rim.');
+    assert.equal(userAvatarStyle.boxShadow, 'none', 'AI Chat profile photos must not have a glowing ring or shadow.');
+    // The saved-history drawer must expose tappable conversations above the mobile bottom navigation.
+    await assistantPage.locator('#sambathProfileMenuToggle').click();
+    await assistantPage.locator('#sambathProfileMenu [data-profile-action="history"]').click();
+    await assistantPage.locator('#sambathChatHistorySheet').waitFor({ state: 'visible' });
+    const savedConversation = assistantPage.locator('#sambathChatHistoryList .sambath-history-item').first();
+    await savedConversation.waitFor({ state: 'visible' });
+    await savedConversation.click();
+    await assistantPage.waitForFunction(() => document.getElementById('sambathChatHistorySheet')?.hidden === true);
+    assert.match(await assistantPage.locator('#assistantChatMessages').innerText(), /Earlier saved user message/,
+      'Selecting a saved Chat History item must load its saved messages into AI Chat.');
+    await assistantPage.evaluate(() => appendAssistantChatError('Rate limit retry test', 'Please retry this message', null, 2));
+    const cooldownRetry = assistantPage.locator('#assistantChatMessages .assistant-chat-retry').last();
+    assert.equal(await cooldownRetry.isDisabled(), true, 'Retry must remain disabled during the provider cooldown.');
+    await cooldownRetry.waitFor({ state: 'visible' });
+    await assistantPage.waitForFunction(() => {
+      const button = document.querySelector('#assistantChatMessages .assistant-chat-retry:last-of-type');
+      return button && !button.disabled && /Retry message|សាកល្បងផ្ញើម្ដងទៀត/.test(button.textContent || '');
+    }, null, { timeout: 5000 });
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
@@ -905,6 +957,16 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantUseAsDescription').isEnabled(), false, 'Clear Chat must disable the Description Draft action.');
     await assistantPage.waitForFunction(() => document.querySelectorAll('#assistantChatMessages .assistant-chat-message').length === 1, null, { timeout: 5000 });
     assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message').count(), 1, 'Clear Chat must restore only the welcome message.');
+    assert.equal(assistantHistoryRequests.some(request => request.method === 'DELETE'), false,
+      'New Chat must never archive or hide the previous conversation.');
+    assert.equal(assistantHistoryRequests.some(request => request.method === 'POST'),
+      true, 'New Chat must create a separate saved conversation.');
+    await assistantPage.locator('#sambathProfileMenuToggle').click();
+    await assistantPage.locator('#sambathProfileMenu [data-profile-action="history"]').click();
+    await assistantPage.waitForFunction(() => document.querySelector('#sambathChatHistorySheet')?.hidden === false);
+    assert.match(await assistantPage.locator('#sambathChatHistoryList').textContent(), /Test conversation/,
+      'The previous saved conversation must remain available in Chat History after New Chat.');
+    await assistantPage.locator('#sambathChatHistoryClose').click();
     await assistantPage.locator('#assistantChatInput').fill('Start a completely new song conversation.');
     await assistantPage.locator('#assistantChatSend').click();
     await assistantPage.waitForFunction(() => document.querySelector('#assistantChatMessages')?.textContent.includes('A new original lyric.'));

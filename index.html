@@ -360,6 +360,7 @@ DARK PREMIUM + CHAMPAGNE GOLD
 .library-status-pill{border-radius:20px;padding:2px 6px;background:rgba(198,163,108,.12);color:#ddc18e}
 .library-status-pill.completed{color:#b9d8b6;background:rgba(105,160,105,.12)}
 .library-status-pill.failed{color:#f0a0a0;background:rgba(190,75,75,.12)}
+.library-meta-separator{flex:0 0 auto;color:var(--muted);opacity:.72}
 .library-song-date{display:none!important}
 .library-song-actions{display:flex;align-items:center;gap:6px;min-height:20px}
 .library-play-slot{display:inline-flex;min-width:0}
@@ -3305,21 +3306,23 @@ body>.nav .lang button{min-width:40px!important;min-height:40px!important;paddin
 .sambath-profile-menu-status{margin:5px 7px 0;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:600px){.sambath-profile-menu{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow-y:auto}.sambath-profile-trigger{width:44px;height:40px}}
 .sambath-history-overlay[hidden]{display:none!important}
-.sambath-history-overlay{position:fixed;inset:0;z-index:1900;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(72px + env(safe-area-inset-top)) 14px 24px;background:rgba(12,10,16,.42);backdrop-filter:blur(3px)}
-.sambath-history-panel{display:flex;flex-direction:column;width:min(420px,100%);max-height:calc(100dvh - 112px);padding:17px;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 60px rgba(0,0,0,.25);overflow:hidden}
-.sambath-history-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* History is a true modal: it must sit above the fixed app navigation on mobile. */
+.sambath-history-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(72px + env(safe-area-inset-top)) 14px 24px;background:rgba(12,10,16,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sambath-history-panel{display:flex;flex-direction:column;min-height:0;width:min(420px,100%);max-height:calc(100dvh - 112px);padding:17px;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 60px rgba(0,0,0,.25);overflow:hidden}
+.sambath-history-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
 .sambath-history-header p{margin:0 0 3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.2px}
 .sambath-history-header h2{margin:0;font-size:21px}
-.sambath-history-header button{width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--panel2);color:var(--text);font-size:24px}
-.sambath-history-intro{margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
-.sambath-history-list{display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px}
-.sambath-history-item{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);text-align:left}
+.sambath-history-header button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid var(--border);border-radius:50%;background:var(--panel2);color:var(--text);font-size:24px;cursor:pointer}
+.sambath-history-intro{flex:0 0 auto;margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
+.sambath-history-list{display:grid;align-content:start;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 10px}
+.sambath-history-item{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.sambath-history-item:focus-visible,.sambath-history-header button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sambath-history-item>span:first-child{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(130,86,190,.15);color:var(--accent);font-size:17px}
 .sambath-history-item>span:last-child{display:grid;gap:3px;min-width:0}
 .sambath-history-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sambath-history-item small{font-size:10px;color:var(--muted)}
 .sambath-history-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
-@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:0;background:rgba(12,10,16,.5)}.sambath-history-panel{width:100%;max-height:min(78dvh,720px);padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
+@media(max-width:600px){.sambath-history-overlay{align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(78px + env(safe-area-inset-bottom));background:rgba(12,10,16,.62);pointer-events:auto}.sambath-history-panel{position:relative;z-index:10001;width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 104px - env(safe-area-inset-bottom));min-height:220px;padding:18px 15px 14px;border-radius:22px 22px 0 0}.sambath-history-list{min-height:120px;max-height:52dvh;overscroll-behavior:contain;touch-action:pan-y}.sambath-history-item{position:relative;z-index:1;min-height:64px;touch-action:manipulation}}
 </style>
 <style>
 /* Match the approved Preview's compact, balanced My Music row.
@@ -5562,10 +5565,26 @@ function clearSignedOutAccountAndPlayerState() {
 }
 let sambathAssistantUserAvatarUrl="";
 function updateAssistantChatUserAvatars(){
+ const headerImage=document.getElementById("sambathHeaderAvatarImage");
+ if(headerImage&&!headerImage.dataset.chatAvatarObserver&&window.MutationObserver){
+  const observer=new MutationObserver(()=>{
+   const latestUrl=String(headerImage.currentSrc||headerImage.src||headerImage.getAttribute("src")||"").trim();
+   if(latestUrl&&latestUrl!==sambathAssistantUserAvatarUrl){
+    sambathAssistantUserAvatarUrl=latestUrl;
+    updateAssistantChatUserAvatars();
+   }
+  });
+  observer.observe(headerImage,{attributes:true,attributeFilter:["src"]});
+  headerImage.dataset.chatAvatarObserver="true";
+ }
+ const profileImageUrl=String(sambathAssistantUserAvatarUrl||headerImage?.currentSrc||headerImage?.src||headerImage?.getAttribute("src")||"").trim();
+ if(profileImageUrl)sambathAssistantUserAvatarUrl=profileImageUrl;
  document.querySelectorAll("#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar").forEach(avatar=>{
   const fallback=avatar.dataset.avatarFallback||"●";
-  if(sambathAssistantUserAvatarUrl){
-   const image=document.createElement("img");image.src=sambathAssistantUserAvatarUrl;image.alt="";image.referrerPolicy="no-referrer";
+  if(profileImageUrl){
+   const current=avatar.querySelector("img");
+   if(current?.getAttribute("src")===profileImageUrl)return;
+   const image=document.createElement("img");image.src=profileImageUrl;image.alt="";image.referrerPolicy="no-referrer";
    image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent=fallback;},{once:true});
    avatar.replaceChildren(image);
   }else{avatar.replaceChildren();avatar.textContent=fallback;}
@@ -5576,7 +5595,8 @@ function renderSambathHeaderProfile(session){
   const metadata=user?.user_metadata||{};
   const name=String(metadata.full_name||metadata.name||"").trim()||"SAMBATH AI MUSIC";
   const email=String(user?.email||"");
-  const avatar=String(metadata.avatar_url||"");
+  const identityAvatar=Array.isArray(user?.identities)?user.identities.map(identity=>identity?.identity_data?.avatar_url||identity?.identity_data?.picture||"").find(Boolean)||"":"";
+  const avatar=String(metadata.avatar_url||metadata.picture||metadata.profile_image_url||identityAvatar||"").trim();
   sambathAssistantUserAvatarUrl=avatar;
   updateAssistantChatUserAvatars();
   const display=document.getElementById("sambathMenuDisplayName");
@@ -5593,6 +5613,8 @@ function renderSambathHeaderProfile(session){
     if(image){if(avatar){image.src=avatar;image.hidden=false;}else{image.removeAttribute("src");image.hidden=true;}}
     if(fallback)fallback.hidden=!!avatar;
   });
+  // Refresh message avatars after the header image source has been applied.
+  updateAssistantChatUserAvatars();
   const guestActions=document.getElementById("sambathProfileGuestActions");
    const memberActions=document.getElementById("sambathProfileMemberActions");
    if(guestActions)guestActions.hidden=!!user;
@@ -5608,6 +5630,7 @@ async function openSambathChatHistorySheet(){
   const sheet=document.getElementById("sambathChatHistorySheet"),list=document.getElementById("sambathChatHistoryList");
   if(!sheet||!list)return;
   sheet.hidden=false;list.replaceChildren();
+  document.getElementById("sambathChatHistoryClose")?.focus({preventScroll:true});
   const loading=document.createElement("p");loading.className="sambath-history-empty";loading.textContent=getAppLanguage()==="km"?"កំពុងផ្ទុកប្រវត្តិសន្ទនា...":"Loading chat history...";list.appendChild(loading);
   try{
     const data=await assistantHistoryRequest("/api/v1/assistant/conversations?limit=50");
@@ -6999,7 +7022,7 @@ async function loadSongs(force = false) {
             <div class="library-song-heading"><h3>${title}</h3>
               <button class="library-favorite-button ${isFavorite?"active":""}" type="button" data-favorite-job="${taskId}" aria-pressed="${String(isFavorite)}" aria-label="Toggle favorite">${isFavorite?"♥":"♡"}</button>
             </div>
-            <div class="library-song-meta"><span class="library-status-pill ${statusClass}">${statusLabel}</span><span data-audio-status>${audioStatus}</span></div>
+            <div class="library-song-meta"><span class="library-status-pill ${statusClass}">${statusLabel}</span><span class="library-meta-separator" aria-hidden="true">·</span><span data-audio-status>${audioStatus}</span></div>
             <p class="library-song-date">${created}</p>
             <div class="library-song-actions"><span class="library-play-slot"></span>
               <button class="library-more-button" type="button" data-song-menu-job="${taskId}" aria-label="Song options">•••</button>
@@ -10225,7 +10248,9 @@ function assistantFriendlyError(error){
   return assistantUiText("AI Assistant មិនទាន់ភ្ជាប់ AI Model Provider ត្រឹមត្រូវទេ។ ត្រូវពិនិត្យការកំណត់ Provider នៅ Backend។","AI Assistant is not connected to a valid AI model provider. The backend provider configuration needs to be checked.");
  }
  if(code==="AI_ASSISTANT_PROVIDER_RATE_LIMIT"||code==="AI_ASSISTANT_RATE_LIMITED"||code==="AI_ASSISTANT_RATE_LIMIT"||status===429)return assistantUiText("សេវា AI កំពុងដល់កម្រិតប្រើប្រាស់ Token បណ្ដោះអាសន្ន។ សូមរង់ចាំបន្តិច មុនផ្ញើម្ដងទៀត។ កុំចុចផ្ញើសារដដែលៗ។","The AI provider has temporarily reached its token rate limit. Please wait before trying again; avoid repeatedly resending the same message.");
+ if(code==="AI_ASSISTANT_QUOTA_EXHAUSTED")return assistantUiText("គណនីសេវា AI បានអស់ Quota ឬត្រូវការពិនិត្យ Billing។ សូម Owner ពិនិត្យគណនី Provider មុនបន្តប្រើ។","The AI provider account has exhausted its quota or needs a billing review. The owner must check provider billing before chat can continue.");
  if(code==="AI_ASSISTANT_BUDGET_LIMIT_REACHED")return assistantUiText("ថវិកាសាកល្បង AI Assistant បានដល់កម្រិតកំណត់ហើយ។ សូមទាក់ទង Owner មុនបន្តប្រើ។","The AI Assistant pilot budget limit has been reached. Please contact the owner before continuing.");
+ if(code==="AI_ASSISTANT_TIMEOUT_RECONCILIATION_REQUIRED"||code==="AI_ASSISTANT_OUTCOME_UNKNOWN")return assistantUiText("សំណើ AI មិនទាន់អាចបញ្ជាក់លទ្ធផលបានទេ។ សូមពិនិត្យប្រវត្តិ Chat មុនផ្ញើសំណើដដែលម្ដងទៀត ដើម្បីជៀសវាងការប្រើប្រាស់ស្ទួន។","The AI request outcome could not be confirmed. Check your chat history before resending the same request to avoid duplicate usage.");
  if(code==="ASSISTANT_HISTORY_UNAVAILABLE"||code==="AI_ASSISTANT_ACCOUNTING_UNAVAILABLE")return assistantUiText("ប្រព័ន្ធរក្សាទុកប្រវត្តិសន្ទនា ឬការគ្រប់គ្រងការប្រើប្រាស់ AI មិនទាន់អាចប្រើបាន។ សូមសាកល្បងពេលក្រោយ។","Assistant history or usage accounting is temporarily unavailable. Please try again later.");
  if(status===503)return assistantUiText("សេវា AI មិនទាន់រួចរាល់ទេ។ សូមសាកល្បងពេលក្រោយ។","The AI service is temporarily unavailable. Please try again later.");
  return assistantUiText("មិនអាចបញ្ចប់សំណើនេះបានទេ។ សូមសាកល្បងម្តងទៀត។","We couldn't complete this request. Please try again.");
@@ -10507,6 +10532,7 @@ function openHomeTool(which){
 let assistantConversationHistory=[];
 let assistantConversationId=null;
 let assistantConversationInitPromise=null;
+let assistantChatSending=false;
 let assistantLastResponse="";
 let assistantMode="simple";
 let assistantSelectedSkill="chat";
@@ -10634,7 +10660,7 @@ function extractAssistantActionSections(content){
 function appendAssistantChatMessage(role,content){
  const container=document.getElementById("assistantChatMessages");if(!container)return;
  const user=role==="user",bubble=document.createElement("div");bubble.className="assistant-chat-message "+(user?"user":"assistant");bubble.dataset.chatRole=user?"user":"assistant";
- const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";if(sambathAssistantUserAvatarUrl){const image=document.createElement("img");image.src=sambathAssistantUserAvatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
+ const avatar=document.createElement("span");avatar.className="assistant-chat-avatar "+(user?"user-avatar":"assistant-avatar");avatar.setAttribute("aria-hidden","true");avatar.textContent=user?"●":"✦";if(user){avatar.dataset.avatarFallback="●";const profileImageUrl=String(sambathAssistantUserAvatarUrl||document.getElementById("sambathHeaderAvatarImage")?.currentSrc||document.getElementById("sambathHeaderAvatarImage")?.src||document.getElementById("sambathHeaderAvatarImage")?.getAttribute("src")||"").trim();if(profileImageUrl){sambathAssistantUserAvatarUrl=profileImageUrl;const image=document.createElement("img");image.src=profileImageUrl;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{avatar.replaceChildren();avatar.textContent="●";},{once:true});avatar.replaceChildren(image);}}
  const wrap=document.createElement("div");wrap.className="assistant-chat-content";
  const label=document.createElement("strong");label.className="assistant-chat-author";label.textContent=user?assistantUiText("អ្នក","You"):"SAMBATH AI";
  const body=document.createElement("div");body.className="assistant-chat-body";
@@ -10790,8 +10816,10 @@ async function startNewAssistantConversation(){
  if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
  if(button)button.disabled=true;
  try{
-  if(assistantConversationId){
-   try{await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(assistantConversationId),{method:"DELETE"});}catch(error){console.warn("[SAMBATH AI] Could not archive prior conversation:",error.message);}
+  // Keep the previous conversation active in account history. New Chat must
+  // create a separate conversation, never archive or hide the user's earlier work.
+  if(assistantConversationInitPromise){
+   try{await assistantConversationInitPromise;}catch(error){console.warn("[SAMBATH AI] Initial conversation check did not finish:",error.message);}
   }
   assistantConversationId=null;
   assistantConversationHistory=[];assistantLastResponse="";
@@ -10818,38 +10846,58 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
  retry.className="assistant-chat-retry";
  retry.textContent=assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
  retry.setAttribute("aria-label",retry.textContent);
+ let remaining=Math.max(0,Math.min(86400,Math.ceil(Number(retryAfterSeconds)||0)));
+ let countdownTimer=null;
+ const retryLabel=()=>assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
+ const updateCountdown=()=>{
+  if(remaining<=0){
+   if(countdownTimer!==null)window.clearInterval(countdownTimer);
+   countdownTimer=null;
+   retry.disabled=false;
+   retry.textContent=retryLabel();
+   retry.setAttribute("aria-label",retry.textContent);
+   return;
+  }
+  const hours=Math.floor(remaining/3600);
+  const minutes=Math.floor((remaining%3600)/60);
+  const seconds=remaining%60;
+  const waitLabel=hours>0?hours+"h "+minutes+"m":minutes>0?minutes+"m "+seconds+"s":seconds+"s";
+  retry.disabled=true;
+  retry.textContent=assistantUiText("សូមរង់ចាំ "+waitLabel,"Try again in "+waitLabel);
+  retry.setAttribute("aria-label",retry.textContent);
+ };
+ if(remaining>0){
+  updateCountdown();
+  countdownTimer=window.setInterval(()=>{remaining-=1;updateCountdown();},1000);
+ }
  retry.addEventListener("click",()=>{
+  if(retry.disabled)return;
   const input=document.getElementById("assistantChatInput");
   if(!input)return;
   input.value=String(retryMessage||"");
   input.focus();
-  // Keep the error and failed message visible when the provider's reset window is long.
-  const waitSeconds=Math.max(0,Number(retryAfterSeconds)||0);
-  if(waitSeconds>120){
-   const hours=Math.floor(waitSeconds/3600);
-   const minutes=Math.ceil((waitSeconds%3600)/60);
-   const waitLabel=hours>0?hours+"h "+minutes+"m":minutes+"m";
-   retry.disabled=true;
-   retry.textContent=assistantUiText("សូមសាកល្បងក្រោយ "+waitLabel,"Try again after "+waitLabel);
-   return;
-  }
   errorBubble.remove();
   failedUserBubble?.remove();
   retry.disabled=true;
-  retry.textContent=assistantUiText("កំពុងរង់ចាំ...","Waiting to retry...");
-  window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds*1000);
+  retry.textContent=assistantUiText("កំពុងផ្ញើម្ដងទៀត...","Retrying...");
+  window.setTimeout(()=>sendAssistantChatMessage(),0);
  });
  content.appendChild(retry);
 }
 async function sendAssistantChatMessage(){
  const input=document.getElementById("assistantChatInput"),send=document.getElementById("assistantChatSend");
- const message=input?.value.trim()||"";if(!message)return;
- if(!supabaseClient){setAuthMessage(assistantUiText("មិនទាន់អាចភ្ជាប់ប្រព័ន្ធ Login បានទេ។","Sign-in is not available right now."),"error");document.querySelector('[data-view="account"]')?.click();return;}
- const authCheck=await supabaseClient.auth.getSession();
- if(authCheck.error||!authCheck.data?.session){setAuthMessage(assistantUiText("សូម Login ឬ Register មុនពេលប្រើ AI Chat។","Please log in or register before using AI Chat."),"error");document.querySelector('[data-view="account"]')?.click();document.getElementById("authEmail")?.focus();return;}
+ const message=input?.value.trim()||"";if(!message||assistantChatSending)return;
+ // Lock synchronously before the first await so rapid taps/Enter presses cannot
+ // create duplicate billable requests for the same message.
+ assistantChatSending=true;
+ if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
+ if(!supabaseClient){assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}setAuthMessage(assistantUiText("មិនទាន់អាចភ្ជាប់ប្រព័ន្ធ Login បានទេ។","Sign-in is not available right now."),"error");document.querySelector('[data-view="account"]')?.click();return;}
+ let authCheck;
+ try{authCheck=await supabaseClient.auth.getSession();}
+ catch(authError){assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}setAuthMessage(assistantUiText("មិនអាចពិនិត្យ Login បានទេ។ សូមសាកល្បងម្ដងទៀត។","Could not verify your sign-in session. Please try again."),"error");return;}
+ if(authCheck.error||!authCheck.data?.session){assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}setAuthMessage(assistantUiText("សូម Login ឬ Register មុនពេលប្រើ AI Chat។","Please log in or register before using AI Chat."),"error");document.querySelector('[data-view="account"]')?.click();document.getElementById("authEmail")?.focus();return;}
  let failedUserBubble=null;
  input.value="";
- if(send){send.disabled=true;send.setAttribute("aria-busy","true");}
  const reference=document.getElementById("assistantReferenceMaterial")?.value.trim()||"";
  const story=document.getElementById("lyricsIdea")?.value.trim()||"";
  const lyrics=document.getElementById("lyrics")?.value.trim()||"";
@@ -10894,7 +10942,7 @@ async function sendAssistantChatMessage(){
   if(lyricsButton)lyricsButton.disabled=!parsedDraft.lyrics;
   if(descriptionButton)descriptionButton.disabled=!answer.trim();
  }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble,error?.retryAfterSeconds||0);}
- finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
+ finally{assistantChatSending=false;if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
 }
 function applyAssistantResponseAsTitle(){
  if(!assistantLastResponse)return;
@@ -14540,4 +14588,39 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
   display:none!important;
 }
 #sambathProfileMenuToggle .sambath-profile-chevron{display:none!important}
+</style>
+
+<style id="sambath-ai-chat-profile-photo-parity-v2">
+/* App Preview parity: clean circular human profile photo, without a highlighted rim. */
+.sambath-profile-trigger{
+  box-sizing:border-box!important;
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:2px!important;gap:0!important;
+  border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+.sambath-profile-trigger img,
+.sambath-profile-trigger>span:first-of-type{
+  display:block!important;box-sizing:border-box!important;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  flex:0 0 40px!important;border:0!important;border-radius:50%!important;
+  object-fit:cover!important;box-shadow:none!important;
+}
+.sambath-profile-trigger .sambath-profile-chevron{display:none!important}
+#assistant .assistant-chat-message.user .assistant-chat-avatar{
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  flex:0 0 42px!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+#assistant .assistant-chat-message.user .assistant-chat-avatar img{
+  display:block!important;width:100%!important;height:100%!important;
+  border:0!important;border-radius:50%!important;object-fit:cover!important;box-shadow:none!important;
+}
+@media(max-width:600px){
+  .sambath-profile-trigger{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  .sambath-profile-trigger img,
+  .sambath-profile-trigger>span:first-of-type{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important}
+}
 </style>

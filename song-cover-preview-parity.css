@@ -19,3 +19,30 @@
 #home .home-recent-song .library-song-cover:has(img){background:transparent!important}
 #songsList .library-song-card.is-playing .library-song-cover{border-color:rgba(226,213,240,.28)!important;box-shadow:none!important}
 @media(max-width:600px){#songsList .library-song-card .library-song-cover{border-radius:15px!important}}
+
+/* Keep My Music artwork geometrically centered inside its own square slot.
+   The legacy card styles define several competing cover dimensions; these
+   scoped rules make the final card layout deterministic without changing data. */
+#songsList .library-song-card > .library-song-cover{
+  display:grid!important;
+  place-items:center!important;
+  align-self:center!important;
+  justify-self:center!important;
+  margin:0!important;
+  transform:none!important;
+  overflow:hidden!important;
+}
+#songsList .library-song-card > .library-song-cover > img{
+  display:block!important;
+  position:static!important;
+  place-self:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+}
