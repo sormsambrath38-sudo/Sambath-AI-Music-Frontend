@@ -14128,5 +14128,31 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 }
 </style>
 
+
+<style>
+/* Highest-specificity final override for the actual song artwork node. */
+#songsList [data-job-card] .library-song-cover{
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;
+  width:64px!important;min-width:64px!important;max-width:64px!important;
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+  flex:0 0 64px!important;aspect-ratio:1/1!important;
+  transform:none!important;scale:1!important;
+}
+#songsList [data-job-card] .library-song-cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;transform:none!important;
+}
+@media(max-width:380px){
+  #songsList [data-job-card] .library-song-cover{
+    width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    flex-basis:56px!important;
+  }
+}
+</style>
+
 </body>
 </html>
