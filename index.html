@@ -360,6 +360,7 @@ DARK PREMIUM + CHAMPAGNE GOLD
 .library-status-pill{border-radius:20px;padding:2px 6px;background:rgba(198,163,108,.12);color:#ddc18e}
 .library-status-pill.completed{color:#b9d8b6;background:rgba(105,160,105,.12)}
 .library-status-pill.failed{color:#f0a0a0;background:rgba(190,75,75,.12)}
+.library-meta-separator{flex:0 0 auto;color:var(--muted);opacity:.72}
 .library-song-date{display:none!important}
 .library-song-actions{display:flex;align-items:center;gap:6px;min-height:20px}
 .library-play-slot{display:inline-flex;min-width:0}
@@ -7010,7 +7011,7 @@ async function loadSongs(force = false) {
             <div class="library-song-heading"><h3>${title}</h3>
               <button class="library-favorite-button ${isFavorite?"active":""}" type="button" data-favorite-job="${taskId}" aria-pressed="${String(isFavorite)}" aria-label="Toggle favorite">${isFavorite?"♥":"♡"}</button>
             </div>
-            <div class="library-song-meta"><span class="library-status-pill ${statusClass}">${statusLabel}</span><span data-audio-status>${audioStatus}</span></div>
+            <div class="library-song-meta"><span class="library-status-pill ${statusClass}">${statusLabel}</span><span class="library-meta-separator" aria-hidden="true">·</span><span data-audio-status>${audioStatus}</span></div>
             <p class="library-song-date">${created}</p>
             <div class="library-song-actions"><span class="library-play-slot"></span>
               <button class="library-more-button" type="button" data-song-menu-job="${taskId}" aria-label="Song options">•••</button>
