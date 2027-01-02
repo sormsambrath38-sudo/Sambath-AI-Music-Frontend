@@ -5601,6 +5601,8 @@ function renderSambathHeaderProfile(session){
     if(image){if(avatar){image.src=avatar;image.hidden=false;}else{image.removeAttribute("src");image.hidden=true;}}
     if(fallback)fallback.hidden=!!avatar;
   });
+  // Refresh message avatars after the header image source has been applied.
+  updateAssistantChatUserAvatars();
   const guestActions=document.getElementById("sambathProfileGuestActions");
    const memberActions=document.getElementById("sambathProfileMemberActions");
    if(guestActions)guestActions.hidden=!!user;
