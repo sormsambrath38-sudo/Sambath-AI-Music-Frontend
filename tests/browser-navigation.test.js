@@ -89,7 +89,10 @@ async function main() {
         const isMessages = /\/messages(?:\?|$)/.test(url);
         const responseBody = method === 'GET'
           ? (isMessages
-              ? { ok: true, conversation: { id: 'test-conversation-id', title: 'Test conversation' }, messages: [], has_more: false }
+              ? { ok: true, conversation: { id: 'test-conversation-id', title: 'Test conversation' }, messages: [
+                  { role: 'user', content: 'Earlier saved user message' },
+                  { role: 'assistant', content: 'Earlier saved assistant reply' }
+                ], has_more: false }
               : { ok: true, conversations: [{ id: 'test-conversation-id', title: 'Test conversation' }] })
           : method === 'POST'
             ? { ok: true, conversation: { id: 'test-conversation-id', title: 'New conversation' } }
@@ -745,6 +748,8 @@ async function main() {
     if (assistantPage.isClosed()) throw new Error('Assistant page closed before Markdown assertions; lifecycle=' + assistantLifecycle.join(','));
     const firstAssistantText = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.assistant').last().innerText();
     assert.match(firstAssistantText, /Story notes/, 'The first Assistant response must contain the expected Story notes content. Actual visible response: ' + firstAssistantText);
+    assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user').last().innerText().then(text => text.includes('Please write an original Khmer heartbreak song.')), true,
+      'The current user message must remain visible after the assistant response completes.');
     assert.equal(await assistantPage.locator('#assistantChatMessages h3').last().textContent(), 'Story notes', 'The new Assistant response must render its Markdown heading as a semantic heading.');
     await assistantPage.waitForFunction(() => {
       const status = document.getElementById('assistantHistoryStatus')?.textContent || '';

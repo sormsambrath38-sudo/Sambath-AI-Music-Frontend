@@ -2636,3 +2636,19 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
   }
 }
 #assistantHistoryStatus:empty {display:none!important}
+
+
+/* Profile image parity: use the same full-bleed circular photo treatment in header and Community. */
+.sambath-profile-trigger{
+  width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+  padding:3px!important;border-radius:50%!important;overflow:hidden!important;
+}
+.sambath-profile-trigger img,.sambath-profile-trigger>span:first-of-type{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;border-radius:50%!important;object-fit:cover!important;
+}
+.cf-compose-identity .cf-avatar{width:46px!important;height:46px!important;flex-basis:46px!important;overflow:hidden!important;border-radius:50%!important;}
+.cf-compose-identity .cf-avatar img,.cf-post .cf-avatar img,.cf-post .cf-avatar-photo{
+  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
+}
+@media(max-width:600px){.sambath-profile-trigger{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important}.sambath-profile-trigger img,.sambath-profile-trigger>span:first-of-type{width:43px!important;height:43px!important;min-width:43px!important;min-height:43px!important;flex-basis:43px!important}}
