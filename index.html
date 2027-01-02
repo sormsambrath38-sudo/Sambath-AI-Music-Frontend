@@ -14267,3 +14267,132 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 </style>
 
 </html>
+
+
+<style id="sambath-ai-chat-avatar-identity-mobile-v2">
+/* SAMBATH identity: keep account photos circular and undistorted in every chat row. */
+#assistant .assistant-chat-message .assistant-chat-avatar{
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 46px!important;
+  width:46px!important;
+  min-width:46px!important;
+  max-width:46px!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  aspect-ratio:1 / 1!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  padding:0!important;
+  line-height:1!important;
+}
+#assistant .assistant-chat-message .assistant-chat-avatar img{
+  display:block!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  aspect-ratio:1 / 1!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:50%!important;
+}
+#assistant .assistant-chat-message.user .assistant-chat-avatar{
+  border:2px solid rgba(220,190,255,.72)!important;
+  box-shadow:0 2px 10px rgba(10,7,18,.2)!important;
+}
+#assistant .assistant-chat-message.assistant .assistant-chat-avatar{
+  background:linear-gradient(145deg,#b17cf3,#7042b7)!important;
+  color:#fff!important;
+  box-shadow:0 3px 12px rgba(112,66,183,.2)!important;
+}
+/* The New Chat control is an icon-only action; prevent its label wrapping. */
+#assistant #assistantClearChat{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 48px!important;
+  width:48px!important;
+  min-width:48px!important;
+  max-width:48px!important;
+  height:48px!important;
+  min-height:48px!important;
+  max-height:48px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  border-radius:50%!important;
+  font-size:27px!important;
+  line-height:1!important;
+}
+@media(max-width:600px){
+  #assistant .assistant-chat-message .assistant-chat-avatar{
+    flex-basis:42px!important;
+    width:42px!important;min-width:42px!important;max-width:42px!important;
+    height:42px!important;min-height:42px!important;max-height:42px!important;
+  }
+  #assistant #assistantClearChat{
+    flex-basis:46px!important;width:46px!important;min-width:46px!important;
+    max-width:46px!important;height:46px!important;min-height:46px!important;
+    max-height:46px!important;
+  }
+}
+</style>
+
+
+<style id="sambath-ai-chat-legacy-portrait-avatar-v3">
+/* Restore the distinctive legacy portrait-pill user photo inside AI Chat only.
+   Keep the global header/profile-menu avatar circular. */
+#assistant .assistant-chat-message.user .assistant-chat-avatar{
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 48px!important;
+  width:48px!important;
+  min-width:48px!important;
+  max-width:48px!important;
+  height:76px!important;
+  min-height:76px!important;
+  max-height:76px!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+  padding:0!important;
+  border:2px solid rgba(220,190,255,.72)!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg,#b17cf3,#7042b7)!important;
+  box-shadow:0 3px 12px rgba(10,7,18,.22)!important;
+}
+#assistant .assistant-chat-message.user .assistant-chat-avatar img{
+  display:block!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  aspect-ratio:auto!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:999px!important;
+}
+#assistant .assistant-chat-message.assistant .assistant-chat-avatar{
+  flex:0 0 46px!important;
+  width:46px!important;
+  min-width:46px!important;
+  max-width:46px!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  border-radius:50%!important;
+}
+@media(max-width:600px){
+  #assistant .assistant-chat-message.user .assistant-chat-avatar{
+    flex-basis:44px!important;
+    width:44px!important;min-width:44px!important;max-width:44px!important;
+    height:68px!important;min-height:68px!important;max-height:68px!important;
+  }
+}
+</style>
