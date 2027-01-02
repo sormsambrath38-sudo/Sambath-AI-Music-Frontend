@@ -52,6 +52,8 @@ jobs:
 
       - name: Test global language foundation
         run: node tests/global-language-system.test.js
+      - name: Test Full Player language refresh
+        run: node tests/full-player-language-refresh.test.js
       - name: Smoke-test navigation targets
         run: node tests/frontend-navigation-smoke.test.js
       - name: Contract-test feature controls and API wiring
