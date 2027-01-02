@@ -5576,7 +5576,8 @@ function renderSambathHeaderProfile(session){
   const metadata=user?.user_metadata||{};
   const name=String(metadata.full_name||metadata.name||"").trim()||"SAMBATH AI MUSIC";
   const email=String(user?.email||"");
-  const avatar=String(metadata.avatar_url||"");
+  const identityAvatar=Array.isArray(user?.identities)?user.identities.map(identity=>identity?.identity_data?.avatar_url||identity?.identity_data?.picture||"").find(Boolean)||"":"";
+  const avatar=String(metadata.avatar_url||metadata.picture||metadata.profile_image_url||identityAvatar||"").trim();
   sambathAssistantUserAvatarUrl=avatar;
   updateAssistantChatUserAvatars();
   const display=document.getElementById("sambathMenuDisplayName");
@@ -10790,8 +10791,10 @@ async function startNewAssistantConversation(){
  if(lyricsButton)lyricsButton.disabled=true;if(descriptionButton)descriptionButton.disabled=true;
  if(button)button.disabled=true;
  try{
-  if(assistantConversationId){
-   try{await assistantHistoryRequest("/api/v1/assistant/conversations/"+encodeURIComponent(assistantConversationId),{method:"DELETE"});}catch(error){console.warn("[SAMBATH AI] Could not archive prior conversation:",error.message);}
+  // Keep the previous conversation active in account history. New Chat must
+  // create a separate conversation, never archive or hide the user's earlier work.
+  if(assistantConversationInitPromise){
+   try{await assistantConversationInitPromise;}catch(error){console.warn("[SAMBATH AI] Initial conversation check did not finish:",error.message);}
   }
   assistantConversationId=null;
   assistantConversationHistory=[];assistantLastResponse="";
@@ -14540,4 +14543,39 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
   display:none!important;
 }
 #sambathProfileMenuToggle .sambath-profile-chevron{display:none!important}
+</style>
+
+<style id="sambath-ai-chat-profile-photo-parity-v2">
+/* App Preview parity: clean circular human profile photo, without a highlighted rim. */
+.sambath-profile-trigger{
+  box-sizing:border-box!important;
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:2px!important;gap:0!important;
+  border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+.sambath-profile-trigger img,
+.sambath-profile-trigger>span:first-of-type{
+  display:block!important;box-sizing:border-box!important;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  flex:0 0 40px!important;border:0!important;border-radius:50%!important;
+  object-fit:cover!important;box-shadow:none!important;
+}
+.sambath-profile-trigger .sambath-profile-chevron{display:none!important}
+#assistant .assistant-chat-message.user .assistant-chat-avatar{
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  flex:0 0 42px!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+#assistant .assistant-chat-message.user .assistant-chat-avatar img{
+  display:block!important;width:100%!important;height:100%!important;
+  border:0!important;border-radius:50%!important;object-fit:cover!important;box-shadow:none!important;
+}
+@media(max-width:600px){
+  .sambath-profile-trigger{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  .sambath-profile-trigger img,
+  .sambath-profile-trigger>span:first-of-type{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important}
+}
 </style>
