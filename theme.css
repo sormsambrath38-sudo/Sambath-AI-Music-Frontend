@@ -2884,3 +2884,41 @@ main {padding-top:22px!important;padding-bottom:calc(124px + env(safe-area-inset
 :root[data-theme="light"] #communityFeed .cf-actions button{color:#49356c!important;background:#f0eaf7!important;border-color:#d9cde8!important}
 :root[data-theme="light"] #communityFeed .cf-media,:root[data-theme="light"] #communityFeed .cf-song{background:#f3eef8!important;border-color:#ded5ea!important;color:#332744!important}
 @media(max-width:600px){.sambath-profile-trigger{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}#communityFeed .cf-post{padding:15px!important;border-radius:18px!important}#communityFeed .cf-avatar{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}#communityFeed .cf-content{font-size:14px!important}}
+
+/* AI Chat + profile parity: full-bleed user photos and collision-safe composer. */
+.sambath-profile-trigger{
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+  padding:0!important;overflow:hidden!important;border-radius:50%!important;
+}
+.sambath-profile-trigger #sambathHeaderAvatarImage{
+  display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  object-fit:cover!important;object-position:center!important;border-radius:50%!important;
+}
+.sambath-profile-trigger #sambathHeaderAvatarImage[hidden]{display:none!important}
+.sambath-profile-trigger #sambathHeaderAvatarImage:not([hidden])~.sambath-profile-chevron{display:none!important}
+#sambathHeaderAvatarFallback{width:100%!important;height:100%!important;border-radius:50%!important}
+.assistant-chat-message .assistant-chat-avatar{flex:0 0 42px!important;width:42px!important;height:42px!important;overflow:hidden!important;border-radius:50%!important}
+.assistant-chat-message.user .assistant-chat-avatar{flex-basis:48px!important;width:48px!important;height:58px!important;border-radius:50% / 44%!important}
+.assistant-chat-message .assistant-chat-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:inherit!important}
+#assistant .assistant-chat-composer{box-sizing:border-box!important;min-width:0!important;width:100%!important}
+#assistant .assistant-chat-composer #assistantChatInput{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+#assistant .assistant-chat-composer-bottom{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important;width:100%!important}
+#assistant .assistant-chat-composer-hint{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}
+#assistant .assistant-chat-composer-bottom .assistant-chat-send{
+  display:grid!important;place-items:center!important;flex:0 0 48px!important;
+  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;margin:0!important;padding:0!important;line-height:1!important;
+  overflow:hidden!important;white-space:nowrap!important;border-radius:50%!important;
+}
+#assistant .assistant-chat-message[data-assistant-welcome="true"]{max-width:min(96%,740px)!important}
+@media(max-width:600px){
+  .sambath-profile-trigger{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important}
+  .assistant-chat-message.user .assistant-chat-avatar{flex-basis:46px!important;width:46px!important;height:56px!important}
+  #assistant .assistant-chat-composer{padding:10px!important}
+  #assistant .assistant-chat-composer-bottom{gap:8px!important}
+  #assistant .assistant-chat-composer-bottom .assistant-chat-send{flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important}
+}
+@media(max-width:360px){
+  #assistant .assistant-chat-composer-hint{font-size:9px!important}
+}
