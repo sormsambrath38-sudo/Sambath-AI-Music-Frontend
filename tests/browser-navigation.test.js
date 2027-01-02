@@ -216,6 +216,12 @@ async function main() {
       'Create Studio heading must switch to English.');
     assert.equal(await page.locator('#createTitleLabel').textContent(), 'Song title',
       'Create Studio field labels must switch to English.');
+    assert.match(await page.locator('#home .hero p').textContent(), /Tell us your story and emotions/,
+      'Home hero description must switch to English.');
+    assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /Start creating with AI/,
+      'Home hero CTA must switch to English.');
+    assert.equal(await page.locator('#home .home-action-card').nth(1).locator('h3').textContent(), 'Create Music',
+      'Home action cards must switch to English.');
     assert.equal(await page.locator('#assistantChatInput').getAttribute('placeholder'), 'Write your message...',
       'AI Chat composer placeholder must switch to English.');
     assert.equal(await page.locator('#assistantReferenceSummary').textContent(), 'Optional reference material',
@@ -233,6 +239,10 @@ async function main() {
     const khmerNavigation = await page.locator('#appBottomNavigation .nav-label').allTextContents();
     assert.deepEqual(khmerNavigation, ['ទំព័រដើម', 'AI Chat', 'បង្កើតចម្រៀង', 'ចម្រៀងរបស់ខ្ញុំ', 'សហគមន៍'],
       'Switching back to Khmer must restore all five primary navigation labels.');
+    assert.match(await page.locator('#home .hero p').textContent(), /ប្រាប់ពីរឿងរ៉ាវ/,
+      'Home hero description must return to Khmer.');
+    assert.match(await page.locator('#home .hero button[data-view="assistant"]').textContent(), /ចាប់ផ្ដើមជជែក/,
+      'Home hero CTA must return to Khmer.');
     assert.equal(await page.locator('#assistantChatInput').getAttribute('placeholder'), 'សរសេរសាររបស់អ្នក...',
       'AI Chat composer placeholder must return to Khmer.');
     assert.equal(await page.locator('#communityFeed .cf-head h2').textContent(), 'សហគមន៍',
