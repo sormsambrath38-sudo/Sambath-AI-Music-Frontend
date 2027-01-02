@@ -817,6 +817,14 @@ async function main() {
     assert.equal(await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar img').first().getAttribute('src'),
       'https://example.test/sambath-profile.png',
       'User message avatars must reuse the same authenticated profile photo as the header.');
+    const userAvatarStyle = await assistantPage.locator('#assistantChatMessages .assistant-chat-message.user .assistant-chat-avatar').first().evaluate(el => {
+      const style = getComputedStyle(el);
+      return { width: style.width, height: style.height, radius: style.borderRadius, borderWidth: style.borderWidth, boxShadow: style.boxShadow };
+    });
+    assert.equal(userAvatarStyle.width, userAvatarStyle.height, 'AI Chat profile photos must remain perfectly circular.');
+    assert.equal(userAvatarStyle.radius, '50%', 'AI Chat profile photos must use a circular crop.');
+    assert.equal(userAvatarStyle.borderWidth, '0px', 'AI Chat profile photos must not have a highlighted rim.');
+    assert.equal(userAvatarStyle.boxShadow, 'none', 'AI Chat profile photos must not have a glowing ring or shadow.');
     assert.equal((await assistantPage.locator('#assistantChatMessages').textContent()).includes('### Story notes'), false, 'Raw Markdown heading markers must not be shown.');
     assert.equal(assistantRequests.length, 1, 'The first Assistant message must make exactly one backend request.');
     await assistantPage.locator('.assistant-reference-details').evaluate(el => { el.open = true; });
