@@ -6768,7 +6768,7 @@ async function loadSongs(force = false) {
   
   try {  
     if (!supabaseClient) {  
-      throw new Error("មិនទាន់ភ្ជាប់ Supabase ទេ។");  
+      throw new Error(getAppLanguage()!=="km"?"Supabase is not connected.":"មិនទាន់ភ្ជាប់ Supabase ទេ។");  
     }  
   
     const { data: { session }, error: sessionError } =  
@@ -6781,7 +6781,7 @@ async function loadSongs(force = false) {
       status.textContent = getAppLanguage()!=="km"
         ? "Sign in to access your personal music library."
         : "សូម Login ដើម្បីចូលមើលបណ្ណាល័យចម្រៀងរបស់អ្នក។";
-      list.innerHTML = '<div class="empty">សូម Login ដើម្បីចូលមើល និងស្ដាប់បទចម្រៀងដែលអ្នកបានបង្កើត។</div>';
+      list.innerHTML = getAppLanguage()!=="km" ? '<div class="empty">Sign in to view and listen to the songs you have created.</div>' : '<div class="empty">សូម Login ដើម្បីចូលមើល និងស្ដាប់បទចម្រៀងដែលអ្នកបានបង្កើត។</div>';
       return;
     }  
   
@@ -6794,7 +6794,7 @@ async function loadSongs(force = false) {
   
     if (!response.ok || !result.ok) {  
       throw new Error(  
-        result.error || "មិនអាចទាញយកចម្រៀងបានទេ។"  
+        result.error || (getAppLanguage()!=="km"?"Could not load songs.":"មិនអាចទាញយកចម្រៀងបានទេ។")  
       );  
     }  
   
@@ -6805,11 +6805,11 @@ async function loadSongs(force = false) {
     if (jobs.length === 0) {  
       list.innerHTML = `  
         <div class="empty">  
-          មិនទាន់មានបទចម្រៀងទេ។<br>  
-          បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song។  
+          ${getAppLanguage()!=="km"?"No songs yet.":"មិនទាន់មានបទចម្រៀងទេ។"}<br>  
+          ${getAppLanguage()!=="km"?"Create your first song in the Create Song section.":"បង្កើតបទដំបូងរបស់អ្នកនៅផ្នែក Create Song."}  
         </div>  
       `;  
-      status.textContent = "មិនទាន់មានចម្រៀងក្នុងគណនីនេះទេ។"
+      status.textContent = getAppLanguage()!=="km" ? "There are no songs in this account yet." : "មិនទាន់មានចម្រៀងក្នុងគណនីនេះទេ។"
       renderHomeRecentSongs();;  
       return;  
     }  
@@ -7036,7 +7036,7 @@ async function loadSongs(force = false) {
     });  
   
     status.textContent =  
-      `បានរកឃើញ ${jobs.length} បទចម្រៀង។`;
+      (getAppLanguage()!=="km" ? `Found ${jobs.length} song(s).` : `បានរកឃើញ ${jobs.length} បទចម្រៀង។`);
     applyLibraryFilters();
     syncLibraryFilterChips();
     renderHomeRecentSongs();  
