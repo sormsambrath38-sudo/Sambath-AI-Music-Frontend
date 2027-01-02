@@ -5791,9 +5791,9 @@ async function loadAccountCreditWallet(session) {
 async function loadAccountCreditLedger(){
  const panel=document.getElementById("accountCreditHistory"),button=document.getElementById("accountCreditHistoryButton");
  if(!panel)return;
- if(!panel.hidden){panel.hidden=true;if(button)button.textContent="មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ";return;}
- panel.hidden=false;panel.textContent="⏳ កំពុងទាញយកប្រវត្តិ Credit...";
- if(button)button.textContent="លាក់ប្រវត្តិ Credit";
+ if(!panel.hidden){panel.hidden=true;if(button)button.textContent=getAppLanguage()!=="km"?"View 30 Credit transactions":"មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ";return;}
+ panel.hidden=false;panel.textContent=getAppLanguage()!=="km"?"⏳ Loading Credit history...":"⏳ កំពុងទាញយកប្រវត្តិ Credit...";
+ if(button)button.textContent=getAppLanguage()!=="km"?"Hide Credit history":"លាក់ប្រវត្តិ Credit";
  try{
   if(!supabaseClient)throw new Error("សូម Login ជាមុនសិន។");
   const {data:{session},error}=await supabaseClient.auth.getSession();
@@ -5804,8 +5804,8 @@ async function loadAccountCreditLedger(){
   if(!response.ok||result.ok!==true)throw new Error(result.error||"មិនអាចទាញយកប្រវត្តិ Credit បានទេ។");
   panel.replaceChildren();
   const entries=Array.isArray(result.entries)?result.entries:[];
-  if(!entries.length){panel.textContent="មិនទាន់មានប្រតិបត្តិការ Credit នៅក្នុង Wallet ថ្មីទេ។";return;}
-  const labels={generation:"បង្កើតចម្រៀង",download:"ទាញយក",song_doctor:"Song Doctor",plan_allowance:"Credit គម្រោង",top_up:"បញ្ចូល Credit",usage:"ប្រើប្រាស់",refund:"Refund",admin_adjustment:"កែតម្រូវដោយ Admin",expiry:"ផុតកំណត់"};
+  if(!entries.length){panel.textContent=getAppLanguage()!=="km"?"No transactions in the new Credit Wallet yet.":"មិនទាន់មានប្រតិបត្តិការ Credit នៅក្នុង Wallet ថ្មីទេ។";return;}
+  const labels=getAppLanguage()!=="km"?{generation:"Song Generation",download:"Download",song_doctor:"Song Doctor",plan_allowance:"Plan Credits",top_up:"Credit Top-up",usage:"Usage",refund:"Refund",admin_adjustment:"Admin Adjustment",expiry:"Expired"}:{generation:"បង្កើតចម្រៀង",download:"ទាញយក",song_doctor:"Song Doctor",plan_allowance:"Credit គម្រោង",top_up:"បញ្ចូល Credit",usage:"ប្រើប្រាស់",refund:"Refund",admin_adjustment:"កែតម្រូវដោយ Admin",expiry:"ផុតកំណត់"};
   entries.forEach(entry=>{
    const row=document.createElement("div");row.style.cssText="padding:10px 0;border-bottom:1px solid rgba(212,175,115,.14)";
    const heading=document.createElement("strong");
@@ -5821,9 +5821,9 @@ async function loadAccountCreditLedger(){
    panel.append(row);
   });
  }catch(error){
-  panel.textContent=error.message||"មិនអាចទាញយកប្រវត្តិ Credit បានទេ។";
+  panel.textContent=error.message||(getAppLanguage()!=="km"?"Could not load Credit history.":"មិនអាចទាញយកប្រវត្តិ Credit បានទេ។");
  }finally{
-  if(button)button.textContent=panel.hidden?"មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ":"លាក់ប្រវត្តិ Credit";
+  if(button)button.textContent=panel.hidden?(getAppLanguage()!=="km"?"View 30 Credit transactions":"មើលប្រវត្តិ Credit 30 ប្រតិបត្តិការ"):(getAppLanguage()!=="km"?"Hide Credit history":"លាក់ប្រវត្តិ Credit");
  }
 }
 
