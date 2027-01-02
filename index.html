@@ -14229,4 +14229,54 @@ body:has(#assistant.active) #sambathGlobalAiShortcut{display:none!important}
 </style>
 
 </body>
+
+<style id="sambath-my-music-preview-authoritative-final-v3">
+/* Final App Preview contract: override all legacy appended card rules on every viewport. */
+#songsList .library-song-card{
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:64px minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:14px!important;
+  width:100%!important;
+  height:104px!important;
+  min-height:104px!important;
+  max-height:104px!important;
+  padding:12px 88px 12px 16px!important;
+  overflow:hidden!important;
+}
+#songsList [data-job-card].library-song-card .library-song-cover,
+#songsList .library-song-card .library-song-cover{
+  box-sizing:border-box!important;
+  width:64px!important;
+  min-width:64px!important;
+  max-width:64px!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  flex:0 0 64px!important;
+  aspect-ratio:1/1!important;
+}
+#songsList .library-song-cover img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+@media(max-width:420px){
+  #songsList .library-song-card{
+    grid-template-columns:64px minmax(0,1fr)!important;
+    height:104px!important;
+    min-height:104px!important;
+    max-height:104px!important;
+    padding:12px 88px 12px 16px!important;
+  }
+  #songsList .library-song-card .library-song-cover{
+    width:64px!important;height:64px!important;
+    min-width:64px!important;max-width:64px!important;
+    min-height:64px!important;max-height:64px!important;
+  }
+}
+</style>
+
 </html>
