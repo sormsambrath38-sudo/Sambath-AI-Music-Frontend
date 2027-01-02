@@ -9515,7 +9515,7 @@ async function openSongMetadataEditor(field) {
 
   try {
     if (songMetadataEditorStatus) {
-      songMetadataEditorStatus.textContent = "កំពុងទាញយកទិន្នន័យ...";
+      songMetadataEditorStatus.textContent = adminUiText("កំពុងទាញយកទិន្នន័យ...","Loading song details...");
     }
 
     const { song } = await getSongDetailsForMenu();
@@ -9523,19 +9523,19 @@ async function openSongMetadataEditor(field) {
     songMetadataEditField = field;
 
     if (field === "lyrics") {
-      songMetadataEditorTitle.textContent = "EDIT LYRICS";
+      songMetadataEditorTitle.textContent = adminUiText("កែ Lyrics","EDIT LYRICS");
       songMetadataEditorLabel.textContent = "Lyrics";
-      songMetadataEditorInput.placeholder = "Edit your lyrics...";
+      songMetadataEditorInput.placeholder = adminUiText("កែ Lyrics របស់អ្នក...","Edit your lyrics...");
       songMetadataEditorInput.value = song.lyrics || "";
     } else {
-      songMetadataEditorTitle.textContent = "EDIT SONG DESCRIPTION";
+      songMetadataEditorTitle.textContent = adminUiText("កែ Song Description","EDIT SONG DESCRIPTION");
       songMetadataEditorLabel.textContent = "Song Description";
-      songMetadataEditorInput.placeholder = "Edit your song description...";
+      songMetadataEditorInput.placeholder = adminUiText("កែការពិពណ៌នាបទចម្រៀង...","Edit your song description...");
       songMetadataEditorInput.value = song.song_description || "";
     }
 
     songMetadataEditorStatus.textContent =
-      "ការកែនេះប៉ះពាល់តែ Metadata ប៉ុណ្ណោះ មិនប្ដូរ Original MP3 ទេ។";
+      adminUiText("ការកែនេះប៉ះពាល់តែ Metadata ប៉ុណ្ណោះ មិនប្ដូរ Original MP3 ទេ។","These edits affect metadata only; the original MP3 is unchanged.");
 
     songMetadataEditor.classList.add("active");
 songMetadataEditor.setAttribute("aria-hidden", "false");
@@ -9548,7 +9548,7 @@ songMetadataEditor.setAttribute("aria-hidden", "false");
 
 async function saveSongMetadataChanges() {
   if (!songMetadataEditField || !currentMiniJob?.task_id) {
-    alert("មិនមានបទចម្រៀងសម្រាប់កែទេ។");
+    alert(adminUiText("មិនមានបទចម្រៀងសម្រាប់កែទេ។","No song is available to edit."));
     return;
   }
 
@@ -9558,12 +9558,12 @@ async function saveSongMetadataChanges() {
   const value = songMetadataEditorInput.value;
 
   if (!value.trim()) {
-    alert("សូមបញ្ចូលទិន្នន័យជាមុនសិន។");
+    alert(adminUiText("សូមបញ្ចូលទិន្នន័យជាមុនសិន។","Please enter the content first."));
     return;
   }
 
   saveButton.disabled = true;
-  songMetadataEditorStatus.textContent = "កំពុងរក្សាទុក...";
+  songMetadataEditorStatus.textContent = adminUiText("កំពុងរក្សាទុក...","Saving...");
 
   try {
     const { data: { session }, error } =
@@ -9591,7 +9591,7 @@ async function saveSongMetadataChanges() {
     const result = await response.json();
 
     if (!response.ok || !result.ok || !result.metadata) {
-      throw new Error(result.error || "មិនអាចរក្សាទុក Metadata បានទេ។");
+      throw new Error(result.error || adminUiText("មិនអាចរក្សាទុក Metadata បានទេ។","Could not save metadata."));
     }
 
     const editedSong = sambathSelectedSong || currentMiniJob;
@@ -9689,11 +9689,11 @@ document.getElementById("songMetadataEditorCancel")
  };
  openButton.addEventListener("click",()=>{
   selectedSong=sambathSelectedSong||currentMiniJob;
-  if(!selectedSong?.task_id){alert("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។");return;}
+  if(!selectedSong?.task_id){alert(adminUiText("សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។","Please select a song with audio first."));return;}
   title.textContent=selectedSong.title||"Untitled Song";
-  meta.textContent="SAMBATH AI MUSIC · Original audio stays unchanged";
+  meta.textContent=adminUiText("SAMBATH AI MUSIC · ឯកសារសំឡេងដើមមិនត្រូវបានកែប្រែ","SAMBATH AI MUSIC · Original audio stays unchanged");
   selectFormat("original");
-  status.textContent="ជ្រើសរើសទម្រង់ រួចចុច Download។ WAV នឹងត្រូវបម្លែងនៅលើឧបករណ៍របស់អ្នក។";
+  status.textContent=adminUiText("ជ្រើសរើសទម្រង់ រួចចុច Download។ WAV នឹងត្រូវបម្លែងនៅលើឧបករណ៍របស់អ្នក។","Choose a format, then tap Download. WAV conversion happens on your device.");
   panel.classList.add("active");panel.setAttribute("aria-hidden","false");
  });
  closeButton?.addEventListener("click",hide);
@@ -9835,7 +9835,7 @@ document.getElementById("songMetadataEditorCancel")
  startButton.addEventListener("click",async()=>{
   const song=selectedSong||sambathSelectedSong||currentMiniJob;
   if(!song?.task_id){status.textContent="សូមជ្រើសរើសបទចម្រៀងដែលមាន Audio ជាមុនសិន។";return;}
-  startButton.disabled=true;status.textContent="⏳ កំពុងរៀបចំឯកសារទាញយក...";
+  startButton.disabled=true;status.textContent=adminUiText("⏳ កំពុងរៀបចំឯកសារទាញយក...","⏳ Preparing download...");
   let context=null;
   try{
    const blob=await getAudio(song);
@@ -9845,7 +9845,7 @@ document.getElementById("songMetadataEditorCancel")
    const isWav=mime.includes("wav");
    const isM4a=mime.includes("mp4")||mime.includes("m4a")||mime.includes("aac");
    const originalExt=isMp3?"mp3":isWav?"wav":isM4a?"m4a":"audio";
-   if(selectedFormat==="mp3"&&!isMp3)throw new Error("ឯកសារដើមមិនមែន MP3 ទេ។ សូមជ្រើស Original Audio ឬ WAV។");
+   if(selectedFormat==="mp3"&&!isMp3)throw new Error(adminUiText("ឯកសារដើមមិនមែន MP3 ទេ។ សូមជ្រើស Original Audio ឬ WAV។","The original file is not MP3. Choose Original Audio or WAV."));
    if(selectedFormat==="original"){
     await saveBlob(blob,name+"."+originalExt);
     status.textContent="✓ Original Audio បានទាញយករួចរាល់។ ឯកសារដើមមិនត្រូវបានកែប្រែទេ។";
@@ -9854,18 +9854,18 @@ document.getElementById("songMetadataEditorCancel")
     await saveBlob(exportCopy,name+".mp3");
     status.textContent="✓ MP3 Copy បានបន្ថែម Title, Artist, Album, Genre និង Cover Metadata។ Original Audio មិនត្រូវបានកែប្រែទេ។";
    }else if(selectedFormat==="wav"){
-    if(!window.AudioContext&&!window.webkitAudioContext)throw new Error("Browser នេះមិនគាំទ្រ WAV conversion ទេ។");
-    if(blob.size>100*1024*1024)throw new Error("ឯកសារធំពេកសម្រាប់បម្លែងក្នុង Browser (កំណត់ 100MB)។");
+    if(!window.AudioContext&&!window.webkitAudioContext)throw new Error(adminUiText("Browser នេះមិនគាំទ្រ WAV conversion ទេ។","This browser does not support WAV conversion."));
+    if(blob.size>100*1024*1024)throw new Error(adminUiText("ឯកសារធំពេកសម្រាប់បម្លែងក្នុង Browser (កំណត់ 100MB)។","File is too large for browser conversion (100 MB limit)."));
     context=new (window.AudioContext||window.webkitAudioContext)();
     const decoded=await context.decodeAudioData(await blob.arrayBuffer());
-    if(decoded.duration>600)throw new Error("បទលើស 10 នាទី។ សូមប្រើ Original Audio។");
-    status.textContent="⏳ កំពុងបម្លែងជា WAV 16-bit PCM...";
+    if(decoded.duration>600)throw new Error(adminUiText("បទលើស 10 នាទី។ សូមប្រើ Original Audio។","Song exceeds 10 minutes. Please use Original Audio."));
+    status.textContent=adminUiText("⏳ កំពុងបម្លែងជា WAV 16-bit PCM...","⏳ Converting to WAV 16-bit PCM...");
     const rate=Math.min(48000,Math.max(32000,decoded.sampleRate));
     const offline=new OfflineAudioContext(Math.min(2,decoded.numberOfChannels),Math.ceil(decoded.duration*rate),rate);
     const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
     const rendered=await offline.startRendering();
     await saveBlob(encodeWav(rendered,songExportMetadata(song)),name+".wav");
-    status.textContent="✓ WAV 16-bit PCM បានបង្កើត និងទាញយករួចរាល់។";
+    status.textContent=adminUiText("✓ WAV 16-bit PCM បានបង្កើត និងទាញយករួចរាល់។","✓ WAV 16-bit PCM created and downloaded.");
    }
   }catch(error){console.error("[Download Studio]",error);status.textContent="មិនអាចទាញយកបានទេ៖ "+error.message;}
   finally{if(context)await context.close().catch(()=>{});startButton.disabled=false;}
