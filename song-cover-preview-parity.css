@@ -1,0 +1,54 @@
+/* SAMBATH AI MUSIC — album artwork parity with the approved App Preview.
+   Keep the artwork itself full-size; remove the purple mat/glow around it. */
+#songsList .library-song-card .library-song-cover,
+#home .home-recent-song .library-song-cover{
+  position:relative!important;
+  box-sizing:border-box!important;
+  display:block!important;
+  flex:0 0 64px!important;
+  width:64px!important;
+  min-width:64px!important;
+  max-width:64px!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(226,213,240,.18)!important;
+  border-radius:16px!important;
+  background:#211a2b!important;
+  box-shadow:none!important;
+}
+#songsList .library-song-card .library-song-cover img,
+#home .home-recent-song .library-song-cover img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  box-shadow:none!important;
+}
+#songsList .library-song-card .library-song-cover:has(img),
+#home .home-recent-song .library-song-cover:has(img){
+  background:transparent!important;
+}
+#songsList .library-song-card.is-playing .library-song-cover{
+  border-color:rgba(226,213,240,.28)!important;
+  box-shadow:none!important;
+}
+@media(max-width:600px){
+  #songsList .library-song-card .library-song-cover{
+    border-radius:15px!important;
+  }
+}
