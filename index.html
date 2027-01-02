@@ -10093,7 +10093,7 @@ async function callSambathAI(action, extra = {}) {
  if(!response.ok || data.ok!==true) {
   console.error("[SAMBATH AI ASSISTANT] Request failed:",{status:response.status,code:data.code});
   const err=new Error(assistantUiText("មិនអាចបញ្ចប់សំណើនេះបានទេ។ សូមសាកល្បងម្ដងទៀតពេលក្រោយ។","We could not complete this request. Please try again later."));
-  err.status=response.status; err.code=data.code; err.retryAfterSeconds=Number.isFinite(Number(data.retry_after_seconds))?Math.max(0,Math.min(120,Number(data.retry_after_seconds))):0; throw err;
+  err.status=response.status; err.code=data.code; err.retryAfterSeconds=Number.isFinite(Number(data.retry_after_seconds))?Math.max(0,Math.min(86400,Number(data.retry_after_seconds))):0; throw err;
  }
  if(typeof data.answer!=="string"||!data.answer.trim()){
   console.error("[SAMBATH AI ASSISTANT] Empty AI answer:",{status:response.status});
@@ -10793,13 +10793,11 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
  retry.textContent=assistantUiText("សាកល្បងផ្ញើម្ដងទៀត","Retry message");
  retry.setAttribute("aria-label",retry.textContent);
  retry.addEventListener("click",()=>{
-  errorBubble.remove();
-  failedUserBubble?.remove();
   const input=document.getElementById("assistantChatInput");
   if(!input)return;
   input.value=String(retryMessage||"");
   input.focus();
-  // Do not hammer the provider when its Retry-After window is long (for example, a TPM reset).
+  // Keep the error and failed message visible when the provider's reset window is long.
   const waitSeconds=Math.max(0,Number(retryAfterSeconds)||0);
   if(waitSeconds>120){
    const hours=Math.floor(waitSeconds/3600);
@@ -10809,6 +10807,8 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
    retry.textContent=assistantUiText("សូមសាកល្បងក្រោយ "+waitLabel,"Try again after "+waitLabel);
    return;
   }
+  errorBubble.remove();
+  failedUserBubble?.remove();
   retry.disabled=true;
   retry.textContent=assistantUiText("កំពុងរង់ចាំ...","Waiting to retry...");
   window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds*1000);
