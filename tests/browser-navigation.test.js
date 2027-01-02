@@ -810,6 +810,14 @@ async function main() {
     const assistantStatusText = await assistantPage.locator('#assistantHistoryStatus').textContent();
     assert.match(assistantStatusText, /AI usage recorded|ការប្រើប្រាស់ AI ត្រូវបានកត់ត្រា/,
       'The chat must display verified usage-accounting status in the active UI language.');
+    const providerErrorMessages = await assistantPage.evaluate(() => ({
+      quota: assistantFriendlyError({ status: 503, code: 'AI_ASSISTANT_QUOTA_EXHAUSTED' }),
+      timeout: assistantFriendlyError({ status: 504, code: 'AI_ASSISTANT_TIMEOUT_RECONCILIATION_REQUIRED' })
+    }));
+    assert.match(providerErrorMessages.quota, /Quota|quota|Billing|billing/,
+      'An exhausted provider quota must be explained as a provider billing/quota issue, not a generic server error.');
+    assert.match(providerErrorMessages.timeout, /outcome|confirm|បញ្ជាក់|ប្រវត្តិ/,
+      'An uncertain provider outcome must tell users to check history before retrying to avoid duplicate requests.');
     assert.equal(await assistantPage.locator('#assistantChatMessages strong').last().textContent(), 'Keep the emotion clear.', 'Assistant Markdown emphasis must render as bold text.');
     assert.equal(await assistantPage.locator('#sambathHeaderAvatarImage').getAttribute('src'),
       'https://example.test/sambath-profile.png',
