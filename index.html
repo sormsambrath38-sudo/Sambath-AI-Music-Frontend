@@ -10799,12 +10799,19 @@ function appendAssistantChatError(message, retryMessage, failedUserBubble, retry
   if(!input)return;
   input.value=String(retryMessage||"");
   input.focus();
-  // A retry button must actually retry the failed message, not merely refill the composer.
-  // Respect the provider's Retry-After hint when one is available.
-  const waitMs=Math.max(0,Math.min(120,Number(retryAfterSeconds)||0))*1000;
+  // Do not hammer the provider when its Retry-After window is long (for example, a TPM reset).
+  const waitSeconds=Math.max(0,Number(retryAfterSeconds)||0);
+  if(waitSeconds>120){
+   const hours=Math.floor(waitSeconds/3600);
+   const minutes=Math.ceil((waitSeconds%3600)/60);
+   const waitLabel=hours>0?hours+"h "+minutes+"m":minutes+"m";
+   retry.disabled=true;
+   retry.textContent=assistantUiText("សូមសាកល្បងក្រោយ "+waitLabel,"Try again after "+waitLabel);
+   return;
+  }
   retry.disabled=true;
   retry.textContent=assistantUiText("កំពុងរង់ចាំ...","Waiting to retry...");
-  window.setTimeout(()=>sendAssistantChatMessage(),waitMs);
+  window.setTimeout(()=>sendAssistantChatMessage(),waitSeconds*1000);
  });
  content.appendChild(retry);
 }
@@ -10860,7 +10867,7 @@ async function sendAssistantChatMessage(){
   if(titleButton)titleButton.disabled=!parsedDraft.title;
   if(lyricsButton)lyricsButton.disabled=!parsedDraft.lyrics;
   if(descriptionButton)descriptionButton.disabled=!answer.trim();
- }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble);}
+ }catch(error){appendAssistantChatError(assistantFriendlyError(error),message,failedUserBubble,error?.retryAfterSeconds||0);}
  finally{if(send){send.disabled=false;send.removeAttribute("aria-busy");}input?.focus();}
 }
 function applyAssistantResponseAsTitle(){
